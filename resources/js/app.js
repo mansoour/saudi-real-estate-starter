@@ -1,0 +1,43 @@
+import Alpine from 'alpinejs';
+import { stylingEditor } from './styling-editor';
+import { heroEditor } from './hero-editor';
+import { footerEditor } from './footer-editor';
+import { startFooterSeal } from './footer-seal';
+import { startFloatingActions } from './floating-actions';
+import { startPageLoader } from './page-loader';
+import { startCheckoutTracker } from './checkout-tracker';
+import { markdownEditor } from './markdown-editor';
+import { startMotion } from './motion';
+import { startHomepage } from './homepage';
+import { startHero } from './hero';
+import { startHeroLogo } from './hero-logo';
+import { startPresence } from './presence';
+import { bindThemeButtons } from './theme';
+import { enhancePasswordFields } from './password-toggle';
+import { enhanceFileInputs, watchFileInputs } from './file-inputs';
+import { enhanceScrollRows } from './scroll-row';
+import { keepTabOnSubmit } from './keep-tab';
+
+window.Alpine = Alpine;
+
+Alpine.data('markdownEditor', markdownEditor);
+Alpine.data('stylingEditor', stylingEditor);
+Alpine.data('heroEditor', heroEditor);
+Alpine.data('footerEditor', footerEditor);
+
+Alpine.start();
+bindThemeButtons();
+enhancePasswordFields();
+enhanceFileInputs();
+watchFileInputs();
+enhanceScrollRows();
+keepTabOnSubmit();
+startPresence();
+startMotion();
+startHomepage();
+startHero();
+startFooterSeal();
+startFloatingActions();
+startPageLoader();
+startCheckoutTracker();
+void startHeroLogo();

@@ -1,0 +1,13 @@
+{
+    "extends": "@vue/tsconfig/tsconfig.dom.json",
+    "compilerOptions": {
+        "paths": {
+            "@/*": ["./resources/app/src/*"]
+        },
+        "types": ["vite/client"],
+        "resolveJsonModule": true,
+        "strict": true,
+        "noUncheckedIndexedAccess": true
+    },
+    "include": ["resources/app/src/**/*.ts", "resources/app/src/**/*.vue", "resources/app/tests/**/*.ts"]
+}

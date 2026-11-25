@@ -1,0 +1,69 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Local AI assistant files — never committed
+/.claude/
+update.md
+
+# Design source files (brand packs, store assets, screenshots, hero art). Kept locally, never deployed.
+/design-assets/
+
+# Local PHP runtime config for this dev machine (not portable)
+/php.ini
+
+# Database backups / dumps — never commit real data
+*.sql
+*.sql.gz
+/database/backups
+/storage/backups
+
+# Test/tool output
+/test-results
+/playwright-report
+/coverage
+
+# Chrome extension build output and packaged archives
+/extension/node_modules
+/extension/dist
+/extension/*.zip
+/extension/*.crx
+/extension/*.pem
+
+# Mobile (Capacitor) generated builds and signing material
+/mobile/node_modules
+/mobile/android/app/build
+/mobile/android/.gradle
+/mobile/ios/App/Pods
+/mobile/ios/App/build
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Private notes, not in the repository.
+/docs/marketing-strategy.md

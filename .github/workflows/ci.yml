@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+    # Changelog and docs alone need no test run (saves Actions minutes).
+    paths-ignore: ['docs/**', '**/*.md']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: PHP tests, Pint, translations (SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite, pdo_mysql, gd, zip, bcmath, sodium
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Blade pages reference the Vite manifest, so feature tests need built assets.
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pint
+        run: vendor/bin/pint --test
+
+      # Includes TranslationConsistencyTest (translations:check + catalog:export --check),
+      # which needs the migrated `locales` table to know which languages are active.
+      - name: PHPUnit
+        run: php artisan test
+
+  mariadb:
+    name: PHP tests on MariaDB (migrations, collation, locking)
+    # The production database: on main, pull requests and manual runs; develop runs the SQLite suite.
+    if: github.ref == 'refs/heads/main' || github.event_name != 'push'
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        # Production target: a maintained MariaDB LTS (docs/decisions.md ADR-002).
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: saas_testing
+          MARIADB_USER: saas
+          MARIADB_PASSWORD: secret
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite, pdo_mysql, gd, zip, bcmath, sodium
+          coverage: none
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: |
+          npm ci
+          npm run build
+
+      - name: PHPUnit against MariaDB
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+        env:
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: saas_testing
+          DB_USERNAME: saas
+          DB_PASSWORD: secret
+
+  frontend:
+    name: Vue typecheck and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  extension:
+    name: Chrome extension typecheck, tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run extension:typecheck
+      - run: npm run extension:test
+      - run: npm run extension:build

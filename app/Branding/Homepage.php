@@ -1,0 +1,246 @@
+<?php
+
+namespace App\Branding;
+
+use App\Models\User;
+use App\Services\Audit\AuditLogger;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/** Homepage section visibility and localized copy, saved separately from hero artwork. */
+class Homepage
+{
+    private const CACHE_KEY = 'saas.homepage.v1';
+
+    /** @var array<string, mixed>|null */
+    private ?array $values = null;
+
+    public const SECTIONS = ['hero', 'stats', 'features', 'steps', 'pricing', 'banner', 'testimonials', 'community', 'faq', 'final'];
+
+    public function __construct(private readonly AuditLogger $audit) {}
+
+    /** @return array<string, mixed> */
+    public function all(): array
+    {
+        return $this->values ??= Cache::rememberForever(self::CACHE_KEY, function (): array {
+            $json = DB::table('settings')->where('key', 'homepage')->value('value');
+
+            return $json ? (json_decode($json, true) ?: []) : [];
+        });
+    }
+
+    /** The figures the stats section can show (counted live, see HomePageController). */
+    public const METRICS = ['members', 'threads', 'posts', 'plans'];
+
+    /**
+     * How each statistic is shown: the live count from the database, a number staff set, or the
+     * live count with a number staff set added (for what happened before this site, say).
+     */
+    public const STAT_MODES = ['live', 'fixed', 'boost'];
+
+    /** The closing section's darkening over its picture, in percent, until staff set it. */
+    public const FINAL_OVERLAY = 60;
+
+    /** Each section's own starting values: real reviews only. */
+    private const SECTION_DEFAULTS = [
+        'testimonials' => ['show_samples' => false],
+    ];
+
+    /** @return array{enabled: bool, texts: array<string, array<string, string>>, animate: bool, metrics: list<string>, show_cta: bool, show_samples: bool} */
+    public function section(string $section): array
+    {
+        return array_replace([
+            'enabled' => true, 'texts' => [], 'animate' => true,
+            'metrics' => self::METRICS, 'figures' => [],
+            'show_cta' => true, 'show_samples' => true,
+            'background' => null, 'overlay' => self::FINAL_OVERLAY,
+        ], self::SECTION_DEFAULTS[$section] ?? [], $this->all()[$section] ?? []);
+    }
+
+    public function enabled(string $section): bool
+    {
+        return (bool) $this->section($section)['enabled'];
+    }
+
+    /**
+     * Each statistic's mode and number, as set in Homepage → Statistics.
+     *
+     * @return array<string, array{mode: string, value: int}>
+     */
+    public function statFigures(): array
+    {
+        $saved = (array) $this->section('stats')['figures'];
+        $figures = [];
+        foreach (self::METRICS as $metric) {
+            $mode = $saved[$metric]['mode'] ?? 'live';
+            $figures[$metric] = ['mode' => in_array($mode, self::STAT_MODES, true) ? $mode : 'live', 'value' => max(0, (int) ($saved[$metric]['value'] ?? 0))];
+        }
+
+        return $figures;
+    }
+
+    /** The number a statistic shows: its live count, the number set, or both added. */
+    public function statValue(string $metric, int $live): int
+    {
+        $figure = $this->statFigures()[$metric] ?? ['mode' => 'live', 'value' => 0];
+
+        return match ($figure['mode']) {
+            'fixed' => $figure['value'],
+            'boost' => $live + $figure['value'],
+            default => $live,
+        };
+    }
+
+    /** The closing section's background picture, if one is set. @return array{url: string, file: string, width: int, height: int, overlay: int}|null */
+    public function finalBackground(): ?array
+    {
+        $section = $this->section('final');
+        $image = $section['background'];
+        if (! is_array($image) || ! preg_match('/^[a-z0-9]{24}\.(png|jpg|webp)$/D', (string) ($image['file'] ?? ''))
+            || ! Storage::disk('media')->exists('homepage/final/'.$image['file'])) {
+            return null;
+        }
+
+        return [...$image, 'url' => route('media.homepage-final', $image['file']), 'overlay' => max(0, min(90, (int) $section['overlay']))];
+    }
+
+    /**
+     * Saves the closing section: its texts and switch, its background picture (a new one, kept,
+     * or removed) and how much it is darkened.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public function saveFinal(array $values, User $actor): void
+    {
+        $background = $this->section('final')['background'];
+        $obsolete = null;
+        $upload = $values['background'] ?? null;
+        if ($upload || ($values['remove_background'] ?? false)) {
+            $obsolete = is_array($background) ? 'homepage/final/'.$background['file'] : null;
+            $background = null;
+        }
+        if ($upload) {
+            $extension = $upload->guessExtension() === 'jpeg' ? 'jpg' : $upload->guessExtension();
+            $file = Str::lower(Str::random(24)).'.'.$extension;
+            Storage::disk('media')->put('homepage/final/'.$file, $upload->getContent());
+            [$width, $height] = getimagesize($upload->getRealPath());
+            $background = ['file' => $file, 'width' => $width, 'height' => $height];
+        }
+        $this->saveSection('final', [
+            'enabled' => (bool) $values['enabled'], 'texts' => $values['texts'] ?? [],
+            'background' => $background, 'overlay' => (int) ($values['overlay'] ?? self::FINAL_OVERLAY),
+        ], $actor);
+        if ($obsolete) {
+            Storage::disk('media')->delete($obsolete);
+        }
+    }
+
+    /** @return array{url: string, file: string, width: int, height: int, link: ?string}|null */
+    public function banner(string $locale): ?array
+    {
+        $image = $this->all()['banner']['images'][$locale] ?? null;
+        if (! $image || ! in_array($locale, ['ar', 'en'], true)
+            || ! preg_match('/^[a-z0-9]{24}\.(png|jpg|webp)$/D', $image['file'])
+            || ! Storage::disk('media')->exists('homepage/banners/'.$image['file'])) {
+            return null;
+        }
+
+        return [...$image, 'url' => route('media.homepage-banner', [$locale, $image['file']]), 'link' => $this->all()['banner']['links'][$locale] ?? null];
+    }
+
+    /** @param array<string, mixed> $values */
+    public function saveBanner(array $values, User $actor): void
+    {
+        $images = $this->all()['banner']['images'] ?? [];
+        $links = $this->all()['banner']['links'] ?? [];
+        $obsolete = [];
+        foreach (['ar', 'en'] as $locale) {
+            if (array_key_exists('banner_'.$locale.'_url', $values)) {
+                $links[$locale] = $values['banner_'.$locale.'_url'];
+            }
+            $upload = $values['banner_'.$locale] ?? null;
+            if ($upload || ($values['remove_'.$locale] ?? false)) {
+                if (isset($images[$locale])) {
+                    $obsolete[] = 'homepage/banners/'.$images[$locale]['file'];
+                }
+                unset($images[$locale]);
+            }
+            if ($upload) {
+                $extension = $upload->guessExtension() === 'jpeg' ? 'jpg' : $upload->guessExtension();
+                $file = Str::lower(Str::random(24)).'.'.$extension;
+                Storage::disk('media')->put('homepage/banners/'.$file, $upload->getContent());
+                [$width, $height] = getimagesize($upload->getRealPath());
+                $images[$locale] = ['file' => $file, 'width' => $width, 'height' => $height];
+            }
+        }
+        $this->saveSection('banner', ['enabled' => (bool) $values['enabled'], 'texts' => [], 'images' => $images, 'links' => $links], $actor);
+        Storage::disk('media')->delete($obsolete);
+    }
+
+    /** @return list<string> */
+    public function copyKeys(string $section): array
+    {
+        $home = array_keys(Arr::dot(__('public.home', [], 'en')));
+        $keys = array_filter($home, function (string $key) use ($section): bool {
+            return match ($section) {
+                'stats' => str_starts_with($key, 'stats.'),
+                'features' => str_starts_with($key, 'features'),
+                'steps' => str_starts_with($key, 'steps_tools'),
+                'pricing' => str_starts_with($key, 'pricing_'),
+                'testimonials' => str_starts_with($key, 'testimonials_'),
+                'community' => str_starts_with($key, 'community_'),
+                'faq' => str_starts_with($key, 'faq_'),
+                'final' => str_starts_with($key, 'final_') || $key === 'notice',
+                'hero' => in_array($key, ['eyebrow', 'headline', 'intro', 'cta_start', 'cta_register', 'cta_how']) || str_starts_with($key, 'preview.'),
+                default => false,
+            };
+        });
+        $keys = array_map(fn (string $key): string => 'public.home.'.$key, array_values($keys));
+
+        return $keys;
+    }
+
+    public function field(string $key): string
+    {
+        return str_replace('.', '__', $key);
+    }
+
+    /** @param array<string, mixed> $replace */
+    public function text(string $key, array $replace = []): string
+    {
+        $field = $this->field($key);
+        $locale = app()->getLocale();
+        foreach (self::SECTIONS as $section) {
+            $texts = $this->all()[$section]['texts'][$field] ?? [];
+            $text = $texts[$locale] ?? $texts[config('app.fallback_locale', 'en')] ?? null;
+            if (filled($text)) {
+                foreach ($replace as $name => $value) {
+                    $text = str_replace(':'.$name, (string) $value, $text);
+                }
+
+                return $text;
+            }
+        }
+
+        return __($key, $replace);
+    }
+
+    /** @param array<string, mixed> $values */
+    public function saveSection(string $section, array $values, User $actor): void
+    {
+        DB::transaction(function () use ($section, $values, $actor): void {
+            DB::table('settings')->insertOrIgnore(['key' => 'homepage', 'value' => '{}', 'created_at' => now(), 'updated_at' => now()]);
+            $current = json_decode(DB::table('settings')->where('key', 'homepage')->lockForUpdate()->value('value'), true) ?: [];
+            $current[$section] = $values;
+            DB::table('settings')->where('key', 'homepage')->update([
+                'value' => json_encode($current, JSON_UNESCAPED_UNICODE), 'updated_by' => $actor->id, 'updated_at' => now(),
+            ]);
+            $this->audit->record('homepage.updated', metadata: ['section' => $section], actor: $actor);
+        });
+        Cache::forget(self::CACHE_KEY);
+        $this->values = null;
+    }
+}

@@ -1,0 +1,347 @@
+/* The site's emails: the site's colours (Admin → Styling defaults), its logo in the header, and
+   right-to-left Arabic (.rtl on the wrapper). Inlined into each email when it is sent. */
+
+/* Base */
+
+body,
+body *:not(html):not(style):not(br):not(tr):not(code) {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Roboto, Helvetica, Arial, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+    position: relative;
+}
+
+body {
+    -webkit-text-size-adjust: none;
+    background-color: #f8fafc;
+    color: #0f172a;
+    height: 100%;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+p,
+ul,
+ol,
+blockquote {
+    line-height: 1.7;
+    text-align: left;
+}
+
+a {
+    color: #4f46e5;
+}
+
+a img {
+    border: none;
+}
+
+/* Typography */
+
+h1 {
+    color: #4f46e5;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 0;
+    text-align: left;
+}
+
+h2 {
+    color: #4f46e5;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 0;
+    text-align: left;
+}
+
+h3 {
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 0;
+    text-align: left;
+}
+
+p {
+    color: #0f172a;
+    font-size: 16px;
+    line-height: 1.7em;
+    margin-top: 0;
+    text-align: left;
+}
+
+p.sub {
+    font-size: 12px;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* Layout */
+
+.wrapper {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #f8fafc;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.content {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+/* Header: the logo on the cream page, above a lime line */
+
+.header {
+    padding: 28px 16px 16px;
+}
+
+.header-inner {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.header-cell {
+    padding: 0 4px;
+    text-align: left;
+}
+
+.header a {
+    color: #4f46e5;
+    font-size: 22px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.logo {
+    height: 44px;
+    max-height: 44px;
+    width: auto;
+}
+
+/* Body */
+
+.body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #f8fafc;
+    border-bottom: 1px solid #f8fafc;
+    border-top: 1px solid #f8fafc;
+    margin: 0;
+    padding: 0 16px;
+    width: 100%;
+}
+
+.inner-body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+    border-radius: 16px;
+    border-top: 4px solid #0ea5e9;
+    border-width: 1px;
+    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08);
+    margin: 0 auto;
+    max-width: 570px;
+    padding: 0;
+    width: 100%;
+}
+
+.inner-body a {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Subcopy */
+
+.subcopy {
+    border-top: 1px solid #e2e8f0;
+    margin-top: 25px;
+    padding-top: 25px;
+}
+
+.subcopy p {
+    color: #475569;
+    font-size: 13px;
+}
+
+/* Footer */
+
+.footer-outer {
+    padding: 0 16px;
+}
+
+.footer {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    margin: 0 auto;
+    max-width: 570px;
+    padding: 0;
+    width: 100%;
+}
+
+.footer-cell {
+    padding: 24px 4px 32px;
+    text-align: left;
+}
+
+.footer p {
+    color: #475569;
+    font-size: 12px;
+    text-align: left;
+}
+
+.footer a {
+    color: #475569;
+    text-decoration: underline;
+}
+
+/* Tables */
+
+.table table {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 30px auto;
+    width: 100%;
+}
+
+.table th {
+    border-bottom: 1px solid #e2e8f0;
+    margin: 0;
+    padding-bottom: 8px;
+}
+
+.table td {
+    color: #0f172a;
+    font-size: 15px;
+    line-height: 18px;
+    margin: 0;
+    padding: 10px 0;
+}
+
+.content-cell {
+    padding: 32px;
+}
+
+/* Buttons */
+
+.action {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 26px 0;
+    padding: 0;
+    text-align: left;
+    width: 100%;
+    float: unset;
+}
+
+.button {
+    -webkit-text-size-adjust: none;
+    border-radius: 10px;
+    color: #ffffff;
+    display: inline-block;
+    font-weight: bold;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.button-blue,
+.button-primary {
+    background-color: #4f46e5;
+    border-bottom: 10px solid #4f46e5;
+    border-left: 22px solid #4f46e5;
+    border-right: 22px solid #4f46e5;
+    border-top: 10px solid #4f46e5;
+}
+
+.button-green,
+.button-success {
+    background-color: #4f46e5;
+    border-bottom: 10px solid #4f46e5;
+    border-left: 22px solid #4f46e5;
+    border-right: 22px solid #4f46e5;
+    border-top: 10px solid #4f46e5;
+}
+
+.button-red,
+.button-error {
+    background-color: #dc2626;
+    border-bottom: 10px solid #dc2626;
+    border-left: 22px solid #dc2626;
+    border-right: 22px solid #dc2626;
+    border-top: 10px solid #dc2626;
+}
+
+/* Panels */
+
+.panel {
+    border-left: #0ea5e9 solid 4px;
+    margin: 21px 0;
+}
+
+.panel-content {
+    background-color: #f8fafc;
+    color: #0f172a;
+    padding: 16px;
+}
+
+.panel-content p {
+    color: #0f172a;
+}
+
+.panel-item {
+    padding: 0;
+}
+
+.panel-item p:last-of-type {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* Utilities */
+
+.break-all {
+    word-break: break-all;
+}
+
+/* Right to left (Arabic): everything from the right */
+
+.rtl .content-cell,
+.rtl p,
+.rtl ul,
+.rtl ol,
+.rtl blockquote,
+.rtl h1,
+.rtl h2,
+.rtl h3 {
+    direction: rtl;
+    text-align: right;
+}
+
+.rtl .footer p,
+.rtl .footer-cell,
+.rtl .action,
+.rtl .header-cell {
+    text-align: right;
+}
+
+.rtl .panel {
+    border-left: 0;
+    border-right: #0ea5e9 solid 4px;
+}
