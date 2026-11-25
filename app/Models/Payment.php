@@ -14,14 +14,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * One payment for a plan period (or an extra-use pack): online (a Tuwaiq Pay bill), whose status only changes after
+ * One payment for a plan period, an extra-use pack or a shop order: online (a Tuwaiq Pay bill), whose status only changes after
  * the provider's API confirms it (App\Billing\Payments\PaymentSync), never from a webhook
  * body alone; or by bank transfer or wallet (provider "transfer"), confirmed by staff from the
  * receipt the member uploads. Kept after an account is deleted (the member link is cleared).
  * Once paid, it has an invoice numbered in sequence within the year (INV-2026-00001).
  */
 #[Fillable([
-    'user_id', 'plan_id', 'usage_pack_id', 'pack_items', 'subscription_id', 'provider', 'payment_account_id', 'period', 'amount', 'currency', 'discount_percent', 'promo_code_id', 'original_amount', 'promo_discount',
+    'user_id', 'plan_id', 'usage_pack_id', 'pack_items', 'subscription_id', 'order_id', 'provider', 'payment_account_id', 'period', 'amount', 'currency', 'discount_percent', 'promo_code_id', 'original_amount', 'promo_discount',
     'status', 'provider_status', 'transaction_id', 'merchant_transaction_id', 'bill_id', 'payment_link',
     'payment_method', 'customer_name', 'customer_email', 'customer_mobile', 'failure_reason', 'is_renewal',
     'expires_at', 'paid_at', 'last_checked_at', 'refunded_at', 'refund_note', 'refunded_by',
@@ -130,6 +130,18 @@ class Payment extends Model
         return $this->belongsTo(UsagePack::class);
     }
 
+    /** @return BelongsTo<Order, $this> */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    /** Pays for a shop order rather than a plan period or packs. */
+    public function isOrder(): bool
+    {
+        return $this->order_id !== null;
+    }
+
     /** Buys extra-use packs rather than a plan period. */
     public function isPack(): bool
     {
@@ -155,6 +167,9 @@ class Payment extends Model
     /** What was bought: "Plus · 6 months" or "100 extra AI questions + 50 extra assistant answers". */
     public function itemLabel(?string $locale = null): string
     {
+        if ($this->isOrder()) {
+            return __('store.payments.item', ['number' => (string) $this->order?->number], $locale);
+        }
         if ($this->isPack()) {
             $labels = array_map(fn (array $line) => trans_choice('billing.packs.items.'.$line['feature'], $line['amount'], ['count' => number_format($line['amount'])], $locale), $this->packLines());
 

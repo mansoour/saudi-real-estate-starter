@@ -12,6 +12,7 @@ use App\Models\UsageCredit;
 use App\Notifications\MemberNotification;
 use App\Notifications\StaffAlerts;
 use App\Services\Audit\AuditLogger;
+use App\Store\Orders\OrderPayments;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -178,6 +179,10 @@ class PaymentSync
      */
     public function activate(Payment $payment): Payment
     {
+        // A shop order: marked paid (and its digital items delivered) by the store.
+        if ($payment->isOrder()) {
+            return app(OrderPayments::class)->paid($payment);
+        }
         if ($payment->isPack()) {
             return $this->grantPack($payment);
         }

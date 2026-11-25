@@ -1,0 +1,224 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\HasLocalizedFields;
+use Database\Factories\ProductFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Something the store sells: a physical item that is shipped, or a digital one delivered
+ * once paid (download links, a license key from the product's pool, a fixed text such as an
+ * access link, or by hand by staff). A product may have options (size, colour) whose
+ * combinations are its variants, each with its own stock and, optionally, price.
+ */
+#[Fillable([
+    'type', 'status', 'slug', 'name', 'summary', 'description', 'category_id', 'brand_id', 'sku', 'price', 'compare_at_price', 'cost_price',
+    'is_taxable', 'track_stock', 'stock', 'allow_backorder', 'low_stock_threshold', 'weight_grams', 'max_per_order',
+    'delivery_mode', 'delivery_text', 'download_limit', 'download_days', 'is_featured', 'seo_title', 'seo_description', 'sort_order', 'published_at',
+])]
+class Product extends Model
+{
+    /** @use HasFactory<ProductFactory> */
+    use HasFactory, HasLocalizedFields;
+
+    public const PHYSICAL = 'physical';
+
+    public const DIGITAL = 'digital';
+
+    public const TYPES = [self::PHYSICAL, self::DIGITAL];
+
+    public const STATUSES = ['draft', 'active', 'archived'];
+
+    /** How a digital product reaches the customer: files to download, a license key, a fixed text, or by staff. */
+    public const DELIVERY_MODES = ['download', 'keys', 'text', 'manual'];
+
+    public const LOCALIZED = ['name', 'summary', 'description', 'delivery_text', 'seo_title', 'seo_description'];
+
+    public const DISK = 'media';
+
+    protected static function booted(): void
+    {
+        // Names, summaries and codes in every language as plain lower-case text, for the shop's search.
+        static::saving(function (Product $product): void {
+            $words = collect([...array_values((array) $product->name), ...array_values((array) $product->summary), $product->sku])
+                ->filter(fn ($value) => is_string($value) && trim($value) !== '')->implode(' ');
+            $product->search_text = mb_strtolower(mb_substr($words, 0, 5000));
+        });
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'price' => 'decimal:2',
+            'compare_at_price' => 'decimal:2',
+            'cost_price' => 'decimal:2',
+            'is_taxable' => 'boolean',
+            'track_stock' => 'boolean',
+            'stock' => 'integer',
+            'allow_backorder' => 'boolean',
+            'low_stock_threshold' => 'integer',
+            'weight_grams' => 'integer',
+            'max_per_order' => 'integer',
+            'download_limit' => 'integer',
+            'download_days' => 'integer',
+            'is_featured' => 'boolean',
+            'rating_average' => 'decimal:2',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<StoreCategory, $this> */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(StoreCategory::class, 'category_id');
+    }
+
+    /** @return BelongsTo<StoreBrand, $this> */
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(StoreBrand::class, 'brand_id');
+    }
+
+    /** @return HasMany<ProductImage, $this> */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<ProductOption, $this> */
+    public function options(): HasMany
+    {
+        return $this->hasMany(ProductOption::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<ProductVariant, $this> */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<ProductFile, $this> */
+    public function files(): HasMany
+    {
+        return $this->hasMany(ProductFile::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<LicenseKey, $this> */
+    public function licenseKeys(): HasMany
+    {
+        return $this->hasMany(LicenseKey::class);
+    }
+
+    /** @return HasMany<ProductReview, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    /** @return HasMany<StockMovement, $this> */
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    /** @return HasMany<OrderItem, $this> */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * On sale in the shop: active and published (now or earlier).
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeVisible(Builder $query): void
+    {
+        $query->where('status', 'active')->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
+    }
+
+    public function isVisible(): bool
+    {
+        return $this->status === 'active' && ($this->published_at === null || $this->published_at->isPast());
+    }
+
+    public function isDigital(): bool
+    {
+        return $this->type === self::DIGITAL;
+    }
+
+    public function isPhysical(): bool
+    {
+        return $this->type === self::PHYSICAL;
+    }
+
+    /** Has options to choose from: the customer picks a variant. */
+    public function hasVariants(): bool
+    {
+        return $this->relationLoaded('variants') ? $this->variants->isNotEmpty() : $this->variants()->exists();
+    }
+
+    /**
+     * How many can still be sold: null when stock is not counted. License keys are the stock
+     * of a product delivered by key.
+     */
+    public function available(?ProductVariant $variant = null): ?int
+    {
+        if ($this->isDigital() && $this->delivery_mode === 'keys') {
+            return $this->licenseKeys()->whereNull('order_item_id')->when($variant, fn ($q) => $q->where(fn ($w) => $w->whereNull('product_variant_id')->orWhere('product_variant_id', $variant->id)))->count();
+        }
+        if (! $this->track_stock || $this->allow_backorder) {
+            return null;
+        }
+
+        return max(0, $variant ? $variant->stock : $this->stock);
+    }
+
+    public function inStock(?ProductVariant $variant = null): bool
+    {
+        if ($variant === null && $this->hasVariants()) {
+            return $this->variants->where('is_active', true)->contains(fn (ProductVariant $v) => ($this->available($v) ?? 1) > 0);
+        }
+
+        return ($this->available($variant) ?? 1) > 0;
+    }
+
+    /** Stock at or under the product's warning level (or the store's). */
+    public function isLowStock(int $threshold): bool
+    {
+        return $this->track_stock && ! $this->hasVariants() && $this->stock <= ($this->low_stock_threshold ?? $threshold);
+    }
+
+    /** The lowest and highest price across its variants (or its own price twice). */
+    public function priceRange(): array
+    {
+        $prices = $this->relationLoaded('variants') && $this->variants->isNotEmpty()
+            ? $this->variants->where('is_active', true)->map(fn (ProductVariant $v) => (float) ($v->price ?? $this->price))
+            : collect([(float) $this->price]);
+
+        return [(float) $prices->min(), (float) $prices->max()];
+    }
+
+    public function onSale(?ProductVariant $variant = null): bool
+    {
+        $compare = $variant?->compare_at_price ?? $this->compare_at_price;
+
+        return $compare !== null && (float) $compare > (float) ($variant?->price ?? $this->price);
+    }
+
+    public function coverImage(): ?ProductImage
+    {
+        return $this->relationLoaded('images') ? $this->images->first() : $this->images()->first();
+    }
+
+    public function url(): string
+    {
+        return route('shop.product', $this->slug);
+    }
+}

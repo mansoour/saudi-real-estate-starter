@@ -24,7 +24,7 @@ class SiteMenu
 
     /** Site pages an item can open, with their built-in names. */
     public const PAGES = [
-        'home' => 'ui.nav.home', 'about' => 'ui.nav.about', 'pricing' => 'ui.nav.pricing',
+        'home' => 'ui.nav.home', 'shop' => 'ui.nav.shop', 'about' => 'ui.nav.about', 'pricing' => 'ui.nav.pricing',
         'chrome-extension' => 'ui.nav.extension', 'reviews' => 'ui.nav.reviews',
         'blog' => 'ui.nav.blog', 'community' => 'ui.nav.community', 'help' => 'ui.nav.help', 'contact' => 'ui.nav.contact',
         'newsletter' => 'ui.nav.newsletter', 'partners' => 'ui.nav.partners', 'privacy' => 'ui.nav.privacy',
@@ -42,7 +42,7 @@ class SiteMenu
     public function defaults(): array
     {
         return array_map(fn (string $target) => ['target' => $target, 'url' => '', 'label' => ['ar' => '', 'en' => ''], 'enabled' => true],
-            ['page:home', 'page:about', 'page:pricing', 'page:blog', 'page:community', 'page:help', 'app']);
+            ['page:home', 'page:shop', 'page:about', 'page:blog', 'page:help', 'page:contact']);
     }
 
     /** @return list<array{target: string, url: string, label: array<string, string>, enabled: bool}> */

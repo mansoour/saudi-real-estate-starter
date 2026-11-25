@@ -16,7 +16,7 @@ use InvalidArgumentException;
 class SettingsRegistry
 {
     /** Sections of the settings page, in order. */
-    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'trials', 'follow_ups', 'community', 'blog', 'engagement', 'storage', 'extension', 'live_cards', 'partners', 'checkouts', 'staff_alerts', 'telegram_posts'];
+    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'store', 'trials', 'follow_ups', 'community', 'blog', 'engagement', 'storage', 'extension', 'live_cards', 'partners', 'checkouts', 'staff_alerts', 'telegram_posts'];
 
     /** @var array<string, SettingDefinition> */
     private array $definitions;
@@ -143,6 +143,34 @@ class SettingsRegistry
             new SettingDefinition('partners.hold_days', 'integer', 14, ['min:0', 'max:90'], nullable: false, group: 'partners'),
             new SettingDefinition('partners.min_payout', 'integer', 100, ['min:0', 'max:100000'], nullable: false, group: 'partners'),
             new SettingDefinition('partners.payout_days', 'integer', 7, ['min:1', 'max:60'], nullable: false, group: 'partners'),
+
+            // The store (Store → Settings): checkout, payment ways, tax, stock, orders, reviews and returns.
+            new SettingDefinition('store.enabled', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.catalog_only', 'boolean', false, nullable: false, group: 'store'),
+            new SettingDefinition('store.guest_checkout', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.phone_required', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.default_country', 'string', 'SA', ['size:2', 'alpha'], nullable: false, group: 'store'),
+            new SettingDefinition('store.min_order', 'integer', 0, ['min:0', 'max:1000000'], nullable: false, group: 'store'),
+            new SettingDefinition('store.pay_online', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.pay_transfer', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.pay_cod', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.cod_max', 'integer', 0, ['min:0', 'max:1000000'], nullable: false, group: 'store'),
+            new SettingDefinition('store.tax_percent', 'integer', 15, ['min:0', 'max:50'], nullable: false, group: 'store'),
+            new SettingDefinition('store.prices_include_tax', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.tax_shipping', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.tax_number', 'string', null, ['max:30'], group: 'store'),
+            new SettingDefinition('store.hold_hours', 'integer', 24, ['min:1', 'max:336'], nullable: false, group: 'store'),
+            new SettingDefinition('store.low_stock', 'integer', 5, ['min:0', 'max:10000'], nullable: false, group: 'store'),
+            new SettingDefinition('store.show_stock', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.complete_after_days', 'integer', 7, ['min:0', 'max:90'], nullable: false, group: 'store'),
+            new SettingDefinition('store.cancel_requests', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.return_days', 'integer', 14, ['min:0', 'max:365'], nullable: false, group: 'store'),
+            new SettingDefinition('store.reviews', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.wishlist', 'boolean', true, nullable: false, group: 'store'),
+            new SettingDefinition('store.download_limit', 'integer', 5, ['min:0', 'max:1000'], nullable: false, group: 'store'),
+            new SettingDefinition('store.download_days', 'integer', 30, ['min:0', 'max:3650'], nullable: false, group: 'store'),
+            new SettingDefinition('store.cart_reminder_hours', 'integer', 0, ['min:0', 'max:336'], nullable: false, group: 'store'),
+            new SettingDefinition('store.checkout_note', 'localized', null, ['max:500'], group: 'store'),
 
             // Minutes between two posts in the same Telegram channel or group (0: each at once), on Telegram → Posts.
             new SettingDefinition('telegram.post_interval_minutes', 'integer', 30, ['min:0', 'max:1440'], nullable: false, group: 'telegram_posts'),

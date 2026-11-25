@@ -54,6 +54,18 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SiteMenuController;
 use App\Http\Controllers\Admin\SiteNoticeController;
 use App\Http\Controllers\Admin\StaffAlertController;
+use App\Http\Controllers\Admin\Store\CouponController as AdminCouponController;
+use App\Http\Controllers\Admin\Store\InventoryController as AdminInventoryController;
+use App\Http\Controllers\Admin\Store\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\Store\OrderRequestController as AdminOrderRequestController;
+use App\Http\Controllers\Admin\Store\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\Store\ProductPartsController as AdminProductPartsController;
+use App\Http\Controllers\Admin\Store\ProductReviewController as AdminProductReviewController;
+use App\Http\Controllers\Admin\Store\SalesController as AdminSalesController;
+use App\Http\Controllers\Admin\Store\ShippingController as AdminShippingController;
+use App\Http\Controllers\Admin\Store\StoreBrandController as AdminStoreBrandController;
+use App\Http\Controllers\Admin\Store\StoreCategoryController as AdminStoreCategoryController;
+use App\Http\Controllers\Admin\Store\StoreSettingsController as AdminStoreSettingsController;
 use App\Http\Controllers\Admin\StudioController;
 use App\Http\Controllers\Admin\StylingController;
 use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
@@ -93,6 +105,13 @@ use App\Http\Controllers\ResendWebhookController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ShareImageController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\Store\CartController;
+use App\Http\Controllers\Store\CheckoutController as StoreCheckoutController;
+use App\Http\Controllers\Store\DownloadController;
+use App\Http\Controllers\Store\OrderController;
+use App\Http\Controllers\Store\ProductReviewController;
+use App\Http\Controllers\Store\ShopController;
+use App\Http\Controllers\Store\WishlistController;
 use App\Http\Controllers\TelegramAccountController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\TuwaiqPayWebhookController;
@@ -152,6 +171,39 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/reviews', [ReviewController::class, 'store'])->middleware('throttle:6,1')->name('reviews.store');
     Route::delete('/reviews', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
+
+// The shop (Store → Settings switches it off; its pages are then hidden like any other).
+Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
+Route::get('/shop/category/{slug}', [ShopController::class, 'category'])->where('slug', '[a-z0-9-]+')->name('shop.category');
+Route::get('/shop/brand/{slug}', [ShopController::class, 'brand'])->where('slug', '[a-z0-9-]+')->name('shop.brand');
+Route::get('/shop/{slug}', [ShopController::class, 'product'])->where('slug', '[a-z0-9-]+')->name('shop.product');
+Route::post('/shop/{product}/reviews', [ProductReviewController::class, 'store'])->whereNumber('product')->middleware(['auth', 'verified', 'throttle:6,1'])->name('shop.reviews.store');
+Route::get('/media/products/{image}/{file}', [ShopController::class, 'image'])->whereNumber('image')->name('media.product-image');
+Route::get('/media/categories/{category}', [ShopController::class, 'categoryImage'])->whereNumber('category')->name('media.store-category');
+Route::get('/media/brands/{brand}', [ShopController::class, 'brandLogo'])->whereNumber('brand')->name('media.store-brand');
+Route::prefix('cart')->name('cart.')->controller(CartController::class)->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::post('/items', 'add')->middleware('throttle:60,1')->name('add');
+    Route::patch('/items/{item}', 'update')->whereNumber('item')->name('update');
+    Route::delete('/items/{item}', 'remove')->whereNumber('item')->name('remove');
+    Route::post('/coupon', 'applyCoupon')->middleware('throttle:20,1')->name('coupon');
+    Route::delete('/coupon', 'removeCoupon')->name('coupon.remove');
+});
+Route::get('/cart/checkout', [StoreCheckoutController::class, 'show'])->name('store.checkout');
+Route::post('/cart/checkout/quote', [StoreCheckoutController::class, 'quote'])->middleware('throttle:120,1')->name('store.checkout.quote');
+Route::post('/cart/checkout', [StoreCheckoutController::class, 'place'])->middleware('throttle:10,1')->name('store.checkout.place');
+// An order's own page: by its link (with its key) or, for members, from their account.
+Route::get('/orders/track', [OrderController::class, 'trackForm'])->name('orders.track');
+Route::post('/orders/track', [OrderController::class, 'track'])->middleware('throttle:10,1')->name('orders.track.find');
+Route::prefix('orders/{order}')->name('orders.')->controller(OrderController::class)->where(['order' => '[0-9]+'])->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::get('/paid', 'paid')->name('paid');
+    Route::post('/pay', 'pay')->middleware('throttle:10,1')->name('pay');
+    Route::post('/receipt', 'receipt')->middleware('throttle:10,1')->name('receipt');
+    Route::post('/requests', 'request')->middleware('throttle:5,1')->name('request');
+    Route::get('/invoice', 'invoice')->name('invoice');
+});
+Route::get('/downloads/{token}', DownloadController::class)->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:30,1')->name('downloads.show');
 
 // The newsletter, for members and visitors alike; the token links come from its emails.
 Route::get('/newsletter', [NewsletterController::class, 'show'])->name('newsletter.show');
@@ -224,6 +276,11 @@ Route::get('/app/{path?}', AppShellController::class)
 
 // Account settings (sign-in details, password, deletion) stay server-rendered.
 Route::middleware('auth')->group(function () {
+    // The member's orders, downloads and saved products.
+    Route::get('/account/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/account/downloads', [DownloadController::class, 'index'])->name('downloads.index');
+    Route::get('/account/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])->whereNumber('product')->middleware('throttle:60,1')->name('wishlist.toggle');
     Route::get('/account', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/account', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/account', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -422,6 +479,80 @@ Route::prefix('admin')
             Route::post('/members/{member}/unlock', [MemberController::class, 'unlock'])
                 ->middleware('can:'.Permission::UsersManage->value)
                 ->name('members.unlock');
+            // The store: orders, the catalog, stock, shipping, coupons, reviews, requests, sales and its settings.
+            Route::prefix('store')->name('store.')->group(function () {
+                Route::middleware('can:'.Permission::StoreView->value)->group(function () {
+                    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+                    Route::get('/orders/export', [AdminOrderController::class, 'export'])->name('orders.export');
+                    Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+                    Route::get('/orders/{order}/invoice', [AdminOrderController::class, 'invoice'])->whereNumber('order')->name('orders.invoice');
+                    Route::get('/orders/{order}/packing-slip', [AdminOrderController::class, 'packingSlip'])->whereNumber('order')->name('orders.packing-slip');
+                    Route::get('/sales', AdminSalesController::class)->name('sales');
+                    Route::get('/requests', [AdminOrderRequestController::class, 'index'])->name('requests.index');
+                    Route::get('/inventory', [AdminInventoryController::class, 'index'])->name('inventory.index');
+                    Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+                    Route::get('/products/export', [AdminProductController::class, 'export'])->name('products.export');
+                });
+                Route::middleware('can:'.Permission::OrdersManage->value)->prefix('orders/{order}')->name('orders.')->group(function () {
+                    Route::post('/paid', [AdminOrderController::class, 'markPaid'])->whereNumber('order')->name('paid');
+                    Route::post('/shipments', [AdminOrderController::class, 'ship'])->whereNumber('order')->name('ship');
+                    Route::patch('/shipments/{shipment}', [AdminOrderController::class, 'updateShipment'])->whereNumber('order')->whereNumber('shipment')->name('shipments.update');
+                    Route::post('/items/{item}/deliver', [AdminOrderController::class, 'deliver'])->whereNumber('order')->whereNumber('item')->name('deliver');
+                    Route::post('/items/{item}/downloads', [AdminOrderController::class, 'resetDownloads'])->whereNumber('order')->whereNumber('item')->name('downloads.reset');
+                    Route::post('/resend', [AdminOrderController::class, 'resend'])->whereNumber('order')->middleware('throttle:10,1')->name('resend');
+                    Route::post('/complete', [AdminOrderController::class, 'complete'])->whereNumber('order')->name('complete');
+                    Route::post('/cancel', [AdminOrderController::class, 'cancel'])->whereNumber('order')->name('cancel');
+                    Route::post('/notes', [AdminOrderController::class, 'note'])->whereNumber('order')->name('notes');
+                    Route::patch('/customer', [AdminOrderController::class, 'updateCustomer'])->whereNumber('order')->name('customer');
+                });
+                Route::middleware('can:'.Permission::OrdersManage->value)->group(function () {
+                    Route::post('/requests/{orderRequest}', [AdminOrderRequestController::class, 'decide'])->whereNumber('orderRequest')->name('requests.decide');
+                });
+                Route::middleware('can:'.Permission::RefundsManage->value)->group(function () {
+                    Route::post('/orders/{order}/refund', [AdminOrderController::class, 'refund'])->whereNumber('order')->name('orders.refund');
+                });
+                Route::middleware('can:'.Permission::ProductsManage->value)->group(function () {
+                    Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
+                    Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+                    Route::get('/products/{product}/edit', [AdminProductController::class, 'edit'])->whereNumber('product')->name('products.edit');
+                    Route::put('/products/{product}', [AdminProductController::class, 'update'])->whereNumber('product')->name('products.update');
+                    Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->whereNumber('product')->name('products.destroy');
+                    Route::post('/products/{product}/duplicate', [AdminProductController::class, 'duplicate'])->whereNumber('product')->name('products.duplicate');
+                    Route::prefix('products/{product}')->name('products.')->group(function () {
+                        Route::post('/images', [AdminProductPartsController::class, 'uploadImages'])->whereNumber('product')->name('images.store');
+                        Route::patch('/images', [AdminProductPartsController::class, 'sortImages'])->whereNumber('product')->name('images.sort');
+                        Route::delete('/images/{image}', [AdminProductPartsController::class, 'deleteImage'])->whereNumber('product')->whereNumber('image')->name('images.destroy');
+                        Route::put('/options', [AdminProductPartsController::class, 'saveOptions'])->whereNumber('product')->name('options');
+                        Route::put('/variants', [AdminProductPartsController::class, 'saveVariants'])->whereNumber('product')->name('variants');
+                        Route::post('/files', [AdminProductPartsController::class, 'uploadFile'])->whereNumber('product')->name('files.store');
+                        Route::get('/files/{file}', [AdminProductPartsController::class, 'downloadFile'])->whereNumber('product')->whereNumber('file')->name('files.show');
+                        Route::delete('/files/{file}', [AdminProductPartsController::class, 'deleteFile'])->whereNumber('product')->whereNumber('file')->name('files.destroy');
+                        Route::post('/keys', [AdminProductPartsController::class, 'importKeys'])->whereNumber('product')->name('keys.store');
+                        Route::delete('/keys/{key}', [AdminProductPartsController::class, 'deleteKey'])->whereNumber('product')->whereNumber('key')->name('keys.destroy');
+                        Route::post('/stock', [AdminProductPartsController::class, 'adjustStock'])->whereNumber('product')->name('stock');
+                    });
+                    Route::resource('categories', AdminStoreCategoryController::class)->except(['show']);
+                    Route::resource('brands', AdminStoreBrandController::class)->except(['show']);
+                    Route::get('/reviews', [AdminProductReviewController::class, 'index'])->name('reviews.index');
+                    Route::patch('/reviews/{review}', [AdminProductReviewController::class, 'update'])->whereNumber('review')->name('reviews.update');
+                    Route::delete('/reviews/{review}', [AdminProductReviewController::class, 'destroy'])->whereNumber('review')->name('reviews.destroy');
+                });
+                Route::middleware('can:'.Permission::StoreSetup->value)->group(function () {
+                    Route::get('/shipping', [AdminShippingController::class, 'index'])->name('shipping.index');
+                    Route::post('/shipping/zones', [AdminShippingController::class, 'storeZone'])->name('shipping.zones.store');
+                    Route::put('/shipping/zones/{zone}', [AdminShippingController::class, 'updateZone'])->whereNumber('zone')->name('shipping.zones.update');
+                    Route::delete('/shipping/zones/{zone}', [AdminShippingController::class, 'destroyZone'])->whereNumber('zone')->name('shipping.zones.destroy');
+                    Route::post('/shipping/zones/{zone}/methods', [AdminShippingController::class, 'storeMethod'])->whereNumber('zone')->name('shipping.methods.store');
+                    Route::put('/shipping/methods/{method}', [AdminShippingController::class, 'updateMethod'])->whereNumber('method')->name('shipping.methods.update');
+                    Route::delete('/shipping/methods/{method}', [AdminShippingController::class, 'destroyMethod'])->whereNumber('method')->name('shipping.methods.destroy');
+                    Route::post('/shipping/carriers', [AdminShippingController::class, 'storeCarrier'])->name('shipping.carriers.store');
+                    Route::put('/shipping/carriers/{carrier}', [AdminShippingController::class, 'updateCarrier'])->whereNumber('carrier')->name('shipping.carriers.update');
+                    Route::delete('/shipping/carriers/{carrier}', [AdminShippingController::class, 'destroyCarrier'])->whereNumber('carrier')->name('shipping.carriers.destroy');
+                    Route::resource('coupons', AdminCouponController::class)->except(['show']);
+                    Route::get('/settings', [AdminStoreSettingsController::class, 'edit'])->name('settings');
+                });
+            });
+
             Route::middleware('can:'.Permission::RolesManage->value)->group(function () {
                 Route::put('/members/{member}/roles', [MemberController::class, 'roles'])->name('members.roles');
                 Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');

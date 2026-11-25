@@ -27,6 +27,19 @@ final class NotificationCatalog
         'security' => ['shield-alert', true, true, 'security', null],
         'new_login' => ['log-in', true, true, 'security', null],
         'welcome' => ['party-popper', true, false, 'account', null],
+        // Shop orders (App\Store\Orders\OrderNotifier): guests get the same emails without an account.
+        'order_placed' => ['shopping-bag', true, true, 'orders', null],
+        'order_paid' => ['badge-check', true, true, 'orders', null],
+        'order_shipped' => ['truck', true, true, 'orders', null],
+        'order_shipment' => ['package-search', true, true, 'orders', null],
+        'order_delivered' => ['package-check', true, true, 'orders', null],
+        'order_digital' => ['download', true, true, 'orders', null],
+        'order_cancelled' => ['circle-x', true, true, 'orders', null],
+        'order_refunded' => ['undo-2', true, true, 'orders', null],
+        'order_message' => ['message-square-text', true, true, 'orders', null],
+        'order_request_answered' => ['message-square-reply', true, true, 'orders', null],
+        'cart_reminder' => ['shopping-cart', true, true, 'orders', null],
+        'review_reply' => ['star', true, false, 'orders', null],
         'team_message' => ['mail', true, true, 'account', null],
         'plan_changed' => ['badge-dollar-sign', true, true, 'billing', null],
         'payment_received' => ['receipt', true, true, 'billing', null],
@@ -85,10 +98,16 @@ final class NotificationCatalog
         'staff_daily_report' => ['chart-column', true, false, 'staff', Permission::UsersLive],
         'staff_telegram_answered' => ['message-circle-question', true, false, 'staff', Permission::ForumsModerate],
         'staff_telegram_unanswered' => ['message-circle-question', true, false, 'staff', Permission::ForumsModerate],
+        'staff_new_order' => ['shopping-bag', true, true, 'staff', Permission::StoreView],
+        'staff_order_paid_late' => ['alarm-clock', true, true, 'staff', Permission::StoreView],
+        'staff_manual_delivery' => ['hand', true, true, 'staff', Permission::OrdersManage],
+        'staff_order_request' => ['undo-2', true, true, 'staff', Permission::OrdersManage],
+        'staff_low_stock' => ['package-minus', true, true, 'staff', Permission::ProductsManage],
+        'staff_product_review' => ['star', true, false, 'staff', Permission::ProductsManage],
     ];
 
     /** Groups in the order members see them (types of "account" are not shown: see ALWAYS_ON). */
-    public const GROUPS = ['security', 'billing', 'community', 'news', 'partners', 'account', 'staff'];
+    public const GROUPS = ['security', 'orders', 'billing', 'community', 'news', 'partners', 'account', 'staff'];
 
     /** Always on, on every channel, and not shown in the settings: the welcome and a review approved. */
     public const ALWAYS_ON = ['welcome', 'review_approved', 'team_message'];
@@ -100,7 +119,7 @@ final class NotificationCatalog
     public const ALWAYS_EMAIL = ['security'];
 
     /** Still emailed to members who get notifications on Telegram or WhatsApp: security, money and their plan. */
-    public const ESSENTIAL_EMAIL = ['security', 'new_login', 'payment_received', 'payment_rejected', 'pack_received', 'renewal_invoice', 'subscription_ending', 'plan_changed', 'cancellation_answered', 'partner_payout'];
+    public const ESSENTIAL_EMAIL = ['security', 'new_login', 'payment_received', 'payment_rejected', 'pack_received', 'renewal_invoice', 'subscription_ending', 'plan_changed', 'cancellation_answered', 'partner_payout', 'order_placed', 'order_paid', 'order_shipped', 'order_delivered', 'order_digital', 'order_cancelled', 'order_refunded', 'order_request_answered'];
 
     /**
      * Telegram or WhatsApp replaces email for this notification (Settings → General, on by

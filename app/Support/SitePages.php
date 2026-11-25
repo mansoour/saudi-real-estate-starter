@@ -33,6 +33,7 @@ class SitePages
      */
     public const PAGES = [
         'home' => ['home', 'public.home.', 'homepage', false, []],
+        'shop' => ['shop.index', 'store.shop.', 'text', true, ['shop.*', 'cart.*', 'store.checkout*', 'wishlist.*']],
         'about' => ['about', 'public.about.', 'replace', true, ['about', 'how-it-works']],
         'pricing' => ['pricing', 'public.pricing.', 'text', false, []],
         'chrome-extension' => ['extension', 'public.extension.', 'text', true, ['extension']],
@@ -84,7 +85,8 @@ class SitePages
     }
 
     /**
-     * Pages whose links leave the site: those hidden under Admin > Pages, the blog while it is
+     * Pages whose links leave the site: those hidden under Admin > Pages, the shop while it is
+     * switched off in Store > Settings, the blog while it is
      * switched off in Settings > Blog, and the community while it is switched off in Settings >
      * Community (its own middleware answers "not found" then, letting moderators in).
      *
@@ -93,6 +95,9 @@ class SitePages
     private function hiddenKeys(): array
     {
         $hidden = (array) $this->settings->get('pages.hidden');
+        if (! $this->settings->get('store.enabled')) {
+            $hidden[] = 'shop';
+        }
         if (! $this->settings->get('blog.enabled')) {
             $hidden[] = 'blog';
         }
