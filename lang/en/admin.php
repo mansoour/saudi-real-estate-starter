@@ -3517,6 +3517,7 @@ return [
             ],
             'store' => [
                 'product_created' => 'Product created',
+                'products_imported' => 'Products imported from a file',
                 'product_updated' => 'Product changed',
                 'product_deleted' => 'Product deleted',
                 'product_duplicated' => 'Product copied',

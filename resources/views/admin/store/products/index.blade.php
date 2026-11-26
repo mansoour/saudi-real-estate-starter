@@ -8,10 +8,13 @@
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('admin.store.products.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900" data-test="product-create">@svg('lucide-plus', 'h-4 w-4 text-accent', ['aria-hidden' => 'true']){{ __('store.admin.products.new_physical') }}</a>
                 <a href="{{ route('admin.store.products.create', ['type' => 'digital']) }}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">@svg('lucide-download', 'h-4 w-4', ['aria-hidden' => 'true']){{ __('store.admin.products.new_digital') }}</a>
+                <a href="{{ route('admin.store.products.import') }}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50" data-test="product-import">@svg('lucide-upload', 'h-4 w-4', ['aria-hidden' => 'true']){{ __('store.admin.import.title') }}</a>
             </div>
         @endcan
     </div>
-    @if (session('status'))<p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('store.admin.products.status.'.session('status')) }}</p>@endif
+    @if (session('status') === 'imported')
+        <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800" data-test="import-done">{{ __('store.admin.import.done', session('imported', ['created' => 0, 'updated' => 0])) }}</p>
+    @elseif (session('status'))<p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('store.admin.products.status.'.session('status')) }}</p>@endif
 
     <form method="GET" class="mt-4 flex flex-wrap items-end gap-3">
         <div><x-input-label for="q" :value="__('store.admin.products.search')" /><x-text-input id="q" name="q" :value="$filters['q'] ?? ''" class="mt-1 w-64" /></div>

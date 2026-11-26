@@ -59,6 +59,7 @@ use App\Http\Controllers\Admin\Store\InventoryController as AdminInventoryContro
 use App\Http\Controllers\Admin\Store\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\Store\OrderRequestController as AdminOrderRequestController;
 use App\Http\Controllers\Admin\Store\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\Store\ProductImportController as AdminProductImportController;
 use App\Http\Controllers\Admin\Store\ProductPartsController as AdminProductPartsController;
 use App\Http\Controllers\Admin\Store\ProductReviewController as AdminProductReviewController;
 use App\Http\Controllers\Admin\Store\SalesController as AdminSalesController;
@@ -526,6 +527,10 @@ Route::prefix('admin')
                 });
                 Route::middleware('can:'.Permission::ProductsManage->value)->group(function () {
                     Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
+                    Route::get('/products/import', [AdminProductImportController::class, 'show'])->name('products.import');
+                    Route::get('/products/import/template', [AdminProductImportController::class, 'template'])->name('products.import.template');
+                    Route::post('/products/import', [AdminProductImportController::class, 'preview'])->middleware('throttle:20,1')->name('products.import.preview');
+                    Route::post('/products/import/run', [AdminProductImportController::class, 'run'])->middleware('throttle:20,1')->name('products.import.run');
                     Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
                     Route::get('/products/{product}/edit', [AdminProductController::class, 'edit'])->whereNumber('product')->name('products.edit');
                     Route::put('/products/{product}', [AdminProductController::class, 'update'])->whereNumber('product')->name('products.update');

@@ -21,7 +21,13 @@ the docs still apply ([architecture.md](architecture.md)).
    (fixed price, price plus per kilogram, or free; free above an amount; delivery days; cash on
    delivery and its fee; pickup) and your carriers with their tracking address (`{number}` is
    replaced by the tracking number).
-4. **Catalog.** Categories (one level of sub-categories), brands, then products.
+4. **Catalog.** Categories (one level of sub-categories), brands, then products: by hand, or
+   many at once from a CSV file (Products → Import from CSV, `App\Store\Catalog\ProductImport`;
+   start from its template). The file is checked row by row before anything changes: a row
+   whose SKU is a product's changes only the cells it fills, any other row adds a draft (or an
+   active product when its status says so); categories and brands are found by address or name;
+   a stock change is counted in the stock history. Pictures and options are added on each
+   product's page.
 5. **Homepage.** The "Shop categories" and "Featured products" sections are on; plan pricing is
    off until you switch it on (subscriptions still work, for stores that sell memberships too).
 

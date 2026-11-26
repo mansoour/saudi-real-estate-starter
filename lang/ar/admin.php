@@ -3519,6 +3519,7 @@ return [
             ],
             'store' => [
                 'product_created' => 'إنشاء منتج',
+                'products_imported' => 'استيراد منتجات من ملف',
                 'product_updated' => 'تعديل منتج',
                 'product_deleted' => 'حذف منتج',
                 'product_duplicated' => 'نسخ منتج',
