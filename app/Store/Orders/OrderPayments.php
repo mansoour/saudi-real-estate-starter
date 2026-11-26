@@ -4,6 +4,7 @@ namespace App\Store\Orders;
 
 use App\Billing\Payments\Checkout;
 use App\Billing\Payments\CheckoutException;
+use App\Billing\Payments\InstalmentException;
 use App\Billing\Payments\PaymobClient;
 use App\Billing\Payments\PaymobException;
 use App\Billing\Payments\TuwaiqPayClient;
@@ -58,6 +59,17 @@ class OrderPayments
         $description = __('store.payments.item', ['number' => $order->number], 'en');
 
         return $provider === 'paymob' ? $this->paymob($order, $payment, $description, $only) : $this->tuwaiq($order, $payment, $description, $only);
+    }
+
+    /**
+     * The payment for an order paid on a provider's page (card online, Tabby or Tamara), with
+     * the page to send the customer to.
+     *
+     * @throws CheckoutException|InstalmentException when the provider is off or refuses
+     */
+    public function start(Order $order): Payment
+    {
+        return in_array($order->payment_method, Payment::INSTALMENTS, true) ? app(InstalmentPayments::class)->start($order) : $this->online($order);
     }
 
     /** A payment by bank transfer or wallet into $account, waiting for the receipt (an open one is reused). */

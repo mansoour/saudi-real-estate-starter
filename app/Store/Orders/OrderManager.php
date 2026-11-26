@@ -2,6 +2,7 @@
 
 namespace App\Store\Orders;
 
+use App\Billing\Payments\InstalmentException;
 use App\Billing\Payments\PaymobClient;
 use App\Billing\Payments\PaymobException;
 use App\Billing\Payments\Refunds;
@@ -207,6 +208,24 @@ class OrderManager
         $this->notifier->customer($order->refresh(), 'order_cancelled', ['reason' => (string) $reason]);
     }
 
+    /**
+     * An order whose payment could not start (Tabby or Tamara turned it down at checkout):
+     * cancelled without a word to the customer, who is still at checkout and chooses another
+     * way to pay. Its stock goes back and its coupon use is freed.
+     */
+    public function withdraw(Order $order, string $reason): void
+    {
+        if (! $order->awaitsPayment()) {
+            return;
+        }
+        DB::transaction(function () use ($order, $reason): void {
+            $this->inventory->release($order->load('items'));
+            $this->payments->closeOpen($order);
+            $order->update(['status' => Order::CANCELLED, 'cancelled_at' => now(), 'cancel_reason' => $reason, 'expires_at' => null]);
+            $this->history->record($order, 'cancelled', ['reason' => $reason, 'by' => 'system']);
+        });
+    }
+
     /** An unpaid order past its time: cancelled quietly (stock back), the customer told. */
     public function lapse(Order $order): void
     {
@@ -252,6 +271,14 @@ class OrderManager
                 $note = trim(__('admin.payments.refunded_through', ['provider' => __('billing.providers.paymob'), 'id' => (string) ($sent['id'] ?? '—'), 'amount' => $order->money($amount)])."\n".$note);
             } catch (PaymobException $exception) {
                 throw new StoreException('refund_failed', ['reason' => (string) __('admin.integrations.paymob.reasons.'.$exception->reason)]);
+            }
+        } elseif ($sendBack && $payment && in_array($payment->provider, Payment::INSTALMENTS, true)) {
+            try {
+                $refundId = app(InstalmentPayments::class)->refund($payment, $amount, $note);
+                app(AuditLogger::class)->record('payments.refund_sent', $payment, ['order' => $order->number, 'amount' => (string) $amount, 'provider' => $payment->provider, 'refund_transaction' => $refundId], actor: $staff);
+                $note = trim(__('admin.payments.refunded_through', ['provider' => __('billing.providers.'.$payment->provider), 'id' => $refundId ?: '—', 'amount' => $order->money($amount)])."\n".$note);
+            } catch (InstalmentException $exception) {
+                throw new StoreException('refund_failed', ['reason' => (string) __('admin.integrations.instalments.reasons.'.$exception->reason)]);
             }
         }
 

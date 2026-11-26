@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Billing\Payments\InstalmentException;
 use App\Billing\Payments\PaymobClient;
 use App\Billing\Payments\PaymobException;
+use App\Billing\Payments\TabbyClient;
+use App\Billing\Payments\TamaraClient;
 use App\Billing\Payments\TuwaiqPayClient;
 use App\Billing\Payments\TuwaiqPayException;
 use App\Http\Controllers\Controller;
@@ -52,6 +55,9 @@ class IntegrationsController extends Controller
         'paymob_public_key' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_\-]+$/'],
         'paymob_hmac_secret' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_\-]+$/'],
         'paymob_api_key' => ['required', 'string', 'max:2000', 'regex:/^[A-Za-z0-9_\-=.]+$/'],
+        'tabby_secret_key' => ['required', 'string', 'max:255', 'starts_with:sk_', 'regex:/^[A-Za-z0-9_\-]+$/'],
+        'tamara_api_token' => ['required', 'string', 'max:4000', 'regex:/^[A-Za-z0-9_\-=.]+$/'],
+        'tamara_notification_token' => ['required', 'string', 'max:1000', 'regex:/^[A-Za-z0-9_\-=.]+$/'],
         'google_client_id' => ['required', 'string', 'max:255', 'ends_with:.apps.googleusercontent.com'],
         'google_client_secret' => ['required', 'string', 'max:255'],
         'apple_client_id' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9.-]+$/'],
@@ -114,6 +120,25 @@ class IntegrationsController extends Controller
                         'paymob_callback' => route('webhooks.paymob'),
                     ],
                 ],
+                // Tabby and Tamara: instalments for shop orders, beside the card payment above.
+                'tabby' => [
+                    'configured' => app(TabbyClient::class)->configured(),
+                    'secrets' => ['tabby_secret_key'],
+                    'details' => [
+                        'tabby_status' => app(TabbyClient::class)->enabled() ? __('admin.integrations.on') : __('admin.integrations.off'),
+                        'tabby_mode' => filled($secrets->get('tabby_secret_key')) ? __('admin.integrations.instalments.modes.'.(app(TabbyClient::class)->testMode() ? 'test' : 'live')) : null,
+                        'tabby_webhook' => route('webhooks.tabby'),
+                    ],
+                ],
+                'tamara' => [
+                    'configured' => app(TamaraClient::class)->configured(),
+                    'secrets' => ['tamara_api_token', 'tamara_notification_token'],
+                    'details' => [
+                        'tamara_status' => app(TamaraClient::class)->enabled() ? __('admin.integrations.on') : __('admin.integrations.off'),
+                        'tamara_environment' => __('admin.integrations.instalments.environments.'.app(TamaraClient::class)->environment()),
+                        'tamara_webhook' => route('webhooks.tamara'),
+                    ],
+                ],
                 'payments' => [
                     'configured' => $tuwaiqPay->configured(),
                     'secrets' => ['tuwaiqpay_username', 'tuwaiqpay_password'],
@@ -164,6 +189,10 @@ class IntegrationsController extends Controller
                 'card' => (string) $settings->get('paymob.card_integration_id'),
                 'apple' => (string) $settings->get('paymob.applepay_integration_id'),
                 'apple_file' => filled($settings->get('paymob.apple_domain_file')),
+            ],
+            'instalments' => [
+                'tabby' => ['enabled' => (bool) $settings->get('tabby.enabled'), 'merchant_code' => (string) $settings->get('tabby.merchant_code')],
+                'tamara' => ['enabled' => (bool) $settings->get('tamara.enabled'), 'environment' => app(TamaraClient::class)->environment()],
             ],
             'payments' => [
                 'values' => array_combine(self::PAYMENT_SETTINGS, array_map(fn (string $key) => $settings->get($key), self::PAYMENT_SETTINGS)),
@@ -331,6 +360,34 @@ class IntegrationsController extends Controller
         ], $request->user());
 
         return back()->with('status', 'paymob-saved');
+    }
+
+    /** Tabby's or Tamara's options: on or off, and Tabby's merchant code or Tamara's environment. */
+    public function saveInstalments(Request $request, SettingsService $settings, string $provider): RedirectResponse
+    {
+        $data = $request->validateWithBag($provider, $provider === 'tabby'
+            ? ['enabled' => ['boolean'], 'merchant_code' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_\-]*$/']]
+            : ['enabled' => ['boolean'], 'environment' => ['required', 'in:sandbox,production']]);
+        $settings->update($provider === 'tabby'
+            ? ['tabby.enabled' => $request->boolean('enabled'), 'tabby.merchant_code' => trim((string) ($data['merchant_code'] ?? ''))]
+            : ['tamara.enabled' => $request->boolean('enabled'), 'tamara.environment' => $data['environment']], $request->user());
+
+        return back()->with('status', $provider.'-saved');
+    }
+
+    /** Tells Tabby or Tamara where to send payment updates (our webhook address). */
+    public function registerInstalmentsWebhook(AuditLogger $audit, string $provider): RedirectResponse
+    {
+        try {
+            $provider === 'tabby' ? app(TabbyClient::class)->registerWebhook(route('webhooks.tabby')) : app(TamaraClient::class)->registerWebhook(route('webhooks.tamara'));
+            $audit->record('integrations.'.$provider.'_webhook');
+
+            return back()->with('status', $provider.'-webhook-ok');
+        } catch (InstalmentException $exception) {
+            $audit->record('integrations.'.$provider.'_webhook', metadata: ['reason' => $exception->reason], result: 'failure');
+
+            return back()->with('status', $provider.'-webhook-failed')->with('instalments-reason', $exception->reason);
+        }
     }
 
     /** Signs in to Paymob with the API key (needed only for reading payments back). */

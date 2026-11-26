@@ -5,6 +5,7 @@ namespace App\Store\Checkout;
 use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\PaymentAccount;
 use App\Models\ShippingMethod;
 use App\Models\User;
@@ -122,7 +123,7 @@ class OrderPlacement
                 'has_digital' => $totals['has_digital'],
                 'customer_note' => filled($data['note'] ?? null) ? trim((string) $data['note']) : null,
                 'expires_at' => match ($paymentMethod) {
-                    'online' => now()->addHours((int) $this->settings->get('store.hold_hours')),
+                    'online', 'tabby', 'tamara' => now()->addHours((int) $this->settings->get('store.hold_hours')),
                     'transfer' => now()->addDays(max(1, (int) $this->settings->get('payments.transfer_days'))),
                     default => null,
                 },
@@ -159,7 +160,10 @@ class OrderPlacement
         if ($paymentMethod === 'transfer') {
             $this->payments->transfer($order, $account);
         }
-        $this->notifier->customer($order, 'order_placed', ['method' => __('store.payment_methods.'.$paymentMethod, [], $order->locale)]);
+        // Instalments: the customer goes straight to Tabby's or Tamara's page; they hear from us once it is paid.
+        if (! in_array($paymentMethod, Payment::INSTALMENTS, true)) {
+            $this->notifier->customer($order, 'order_placed', ['method' => __('store.payment_methods.'.$paymentMethod, [], $order->locale)]);
+        }
         if ($paymentMethod === 'cod') {
             $this->notifier->staff('staff_new_order', $order);
         }

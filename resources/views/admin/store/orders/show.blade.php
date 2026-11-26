@@ -199,7 +199,7 @@
                             </div>
                         </div>
                         <label class="flex items-center gap-2 text-sm"><input type="hidden" name="restock" value="0"><input type="checkbox" name="restock" value="1" checked class="rounded border-gray-300"> {{ __('store.admin.orders.restock') }}</label>
-                        @if ($order->payments->contains(fn ($payment) => $payment->isPaid() && $payment->provider === 'paymob'))
+                        @if ($order->payments->contains(fn ($payment) => $payment->isPaid() && in_array($payment->provider, ['paymob', ...\App\Models\Payment::INSTALMENTS], true)))
                             <label class="flex items-center gap-2 text-sm"><input type="hidden" name="send_back" value="0"><input type="checkbox" name="send_back" value="1" checked class="rounded border-gray-300"> {{ __('store.admin.orders.send_back') }}</label>
                         @endif
                         <x-danger-button onclick="return confirm(@js(__('store.admin.orders.refund_confirm')))">{{ __('store.admin.orders.refund') }}</x-danger-button>

@@ -10,7 +10,7 @@ return [
     ],
     'payment_statuses' => ['unpaid' => 'غير مدفوع', 'cod' => 'الدفع عند الاستلام', 'paid' => 'مدفوع', 'partially_refunded' => 'مسترد جزئيًا', 'refunded' => 'مسترد'],
     'fulfillment' => ['unfulfilled' => 'لم يُشحن', 'partial' => 'شُحن جزئيًا', 'fulfilled' => 'تم الشحن'],
-    'payment_methods' => ['online' => 'بطاقة أو مدى أو Apple Pay', 'transfer' => 'تحويل بنكي', 'cod' => 'الدفع عند الاستلام', 'free' => 'لا يوجد مبلغ للدفع'],
+    'payment_methods' => ['online' => 'بطاقة أو مدى أو Apple Pay', 'tabby' => 'تابي', 'tamara' => 'تمارا', 'transfer' => 'تحويل بنكي', 'cod' => 'الدفع عند الاستلام', 'free' => 'لا يوجد مبلغ للدفع'],
     'shipment_statuses' => ['shipped' => 'تم الشحن', 'in_transit' => 'في الطريق', 'out_for_delivery' => 'خرج للتوصيل', 'delivered' => 'تم التسليم', 'returned' => 'أُعيد إلينا'],
     'stock_reasons' => ['order' => 'طلب', 'released' => 'إلغاء طلب', 'returned' => 'إرجاع', 'restock' => 'استلام مخزون', 'correction' => 'جرد'],
 
@@ -23,6 +23,7 @@ return [
     ],
 
     'errors' => [
+        'instalments_declined' => 'تعذّر على :provider قبول هذا الطلب. سلتك كما كانت، فاختر طريقة دفع أخرى.',
         'closed' => 'المتجر لا يستقبل طلبات حاليًا.',
         'empty' => 'سلتك فارغة.',
         'unavailable' => ':product لم يعد معروضًا للبيع.',
@@ -186,6 +187,8 @@ return [
         ],
         'payment_hints' => [
             'online' => 'ادفع بأمان في الصفحة التالية.',
+            'tabby' => 'قسّمها على 4 دفعات بلا فوائد في صفحة تابي.',
+            'tamara' => 'قسّمها على أقساط في صفحة تمارا.',
             'transfer' => 'حوّل المبلغ وارفع الإيصال، ونجهّز الطلب عند وصوله.',
             'cod' => 'ادفع لمندوب التوصيل عند وصول طلبك.',
             'free' => 'خصمك يغطي الطلب كاملًا.',
@@ -248,6 +251,7 @@ return [
         'request_line' => 'طلب :type: :status',
         'keep_link' => 'احتفظ بالرابط في بريدك للعودة إلى هذا الطلب.',
         'unpaid_reason' => 'لم يُدفع في الوقت المحدد',
+        'declined_reason' => 'لم يقبل :provider الدفع',
         'my_orders' => 'الطلبات',
         'my_orders_intro' => 'كل ما طلبته مع حالته وفاتورته وتسليمه.',
         'none' => 'لم تطلب شيئًا بعد.',

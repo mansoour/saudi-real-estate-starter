@@ -4,6 +4,7 @@ namespace App\Store\Cart;
 
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -103,6 +104,27 @@ class CartService
     {
         abort_unless($item->cart_id === $cart->id, 404);
         $item->delete();
+    }
+
+    /**
+     * Puts an order's items back in the cart (its payment could not start), with its coupon;
+     * anything no longer available is left out, and the cart page says so.
+     */
+    public function restore(Cart $cart, Order $order): void
+    {
+        foreach ($order->items as $item) {
+            if ($item->product === null) {
+                continue;
+            }
+            try {
+                $this->add($cart, $item->product, $item->variant, (int) $item->quantity);
+            } catch (StoreException) {
+                // Sold out or off sale since: not put back.
+            }
+        }
+        if (filled($order->coupon_code)) {
+            $cart->update(['coupon_code' => $order->coupon_code]);
+        }
     }
 
     public function clear(Cart $cart): void

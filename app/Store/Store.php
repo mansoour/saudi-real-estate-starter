@@ -5,6 +5,7 @@ namespace App\Store;
 use App\Billing\Payments\Checkout;
 use App\Billing\PlanPresenter;
 use App\Settings\SettingsService;
+use App\Store\Orders\InstalmentPayments;
 
 /**
  * The store's settings in one place (Store → Settings): whether it is open, its currency,
@@ -63,8 +64,12 @@ class Store
     {
         $codMax = (int) $this->settings->get('store.cod_max');
 
+        $instalments = app(InstalmentPayments::class);
+
         return array_values(array_filter([
             $this->settings->get('store.pay_online') && $this->checkout->available() ? 'online' : null,
+            $this->settings->get('store.pay_tabby') && $instalments->available('tabby', $this->currency()) ? 'tabby' : null,
+            $this->settings->get('store.pay_tamara') && $instalments->available('tamara', $this->currency()) ? 'tamara' : null,
             $this->settings->get('store.pay_transfer') && $this->checkout->transferAvailable() ? 'transfer' : null,
             $this->settings->get('store.pay_cod') && $shipped && $codAllowed && ($codMax === 0 || $total <= $codMax) ? 'cod' : null,
         ]));

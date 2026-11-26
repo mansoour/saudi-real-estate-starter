@@ -31,7 +31,7 @@
                 @if ($order->expires_at)
                     <p class="mt-1 text-sm text-amber-900">{{ __('store.orders.pay_before', ['date' => $date($order->expires_at)]) }}</p>
                 @endif
-                @if ($order->payment_method === 'online')
+                @if ($order->paysOnProviderPage())
                     <form method="POST" action="{{ $withKey(route('orders.pay', $order)) }}" class="mt-3">
                         @csrf
                         <x-primary-button>{{ __('store.orders.pay_now', ['amount' => $order->money($order->total)]) }}</x-primary-button>

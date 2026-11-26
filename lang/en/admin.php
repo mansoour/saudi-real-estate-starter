@@ -2474,6 +2474,14 @@ return [
                 'label' => 'Cash on delivery',
                 'hint' => 'For shipping methods that allow it.',
             ],
+            'store_pay_tabby' => [
+                'label' => 'Tabby (split in 4)',
+                'hint' => 'Offered once Tabby is set up and switched on in Integrations.',
+            ],
+            'store_pay_tamara' => [
+                'label' => 'Tamara (instalments)',
+                'hint' => 'Offered once Tamara is set up and switched on in Integrations.',
+            ],
             'store_cod_max' => [
                 'label' => 'Largest cash on delivery order',
                 'hint' => '0: no limit.',
@@ -2544,6 +2552,8 @@ return [
             'social' => 'Social sign-in',
             'x' => 'X',
             'paymob' => 'Paymob',
+            'tabby' => 'Tabby',
+            'tamara' => 'Tamara',
         ],
         'social' => [
             'title' => 'Sign in with Google and Apple',
@@ -2787,6 +2797,18 @@ return [
                 'hint' => 'From Paymob\'s dashboard: Developers, then API Keys. Starts with sk_live (or sk_test for testing).',
                 'label' => 'Secret key',
             ],
+            'tabby_secret_key' => [
+                'label' => 'Secret key',
+                'hint' => 'From Tabby\'s merchant dashboard or your account manager. Starts with sk_ (sk_test_ for testing, on the same address).',
+            ],
+            'tamara_api_token' => [
+                'label' => 'API token',
+                'hint' => 'From Tamara\'s Partners Portal: Settings, then API configuration. Use the sandbox token with the sandbox environment.',
+            ],
+            'tamara_notification_token' => [
+                'label' => 'Notification token',
+                'hint' => 'From the same page. It proves an order event really comes from Tamara.',
+            ],
         ],
         'mail_test' => 'Send me a test email',
         'mail_test_sent' => 'Test email sent to your address.',
@@ -2814,6 +2836,12 @@ return [
             'payments_recurring' => 'Automatic renewal',
             'paymob_callback' => 'Callback address',
             'paymob_status' => 'Status',
+            'tabby_status' => 'Status',
+            'tabby_mode' => 'Keys',
+            'tabby_webhook' => 'Webhook address',
+            'tamara_status' => 'Status',
+            'tamara_environment' => 'Environment',
+            'tamara_webhook' => 'Webhook address',
         ],
         'x' => [
             'title' => 'X (Twitter)',
@@ -2886,6 +2914,43 @@ return [
             'apple_domain_saved' => 'Saved and served at the address above.',
             'apple_domain_remove' => 'Remove the file',
             'apple_domain_invalid' => 'This is not Apple\'s domain verification file (it should be plain text).',
+        ],
+        'tabby' => [
+            'title' => 'Instalments (Tabby)',
+            'description' => 'Customers split a shop order into 4 payments with no interest, on Tabby\'s page. A payment is checked with Tabby and captured before the order is paid.',
+            'enabled' => 'Offer Tabby at checkout',
+            'merchant_code' => 'Merchant code',
+            'merchant_code_hint' => 'Given by Tabby for your store (for example your branch code).',
+            'webhook_hint' => 'Register it once with the button below, after saving the key and merchant code (again when you change to live keys).',
+        ],
+        'tamara' => [
+            'title' => 'Instalments (Tamara)',
+            'description' => 'Customers split a shop order into instalments on Tamara\'s page. An approved order is authorised and captured with Tamara before it is paid.',
+            'enabled' => 'Offer Tamara at checkout',
+            'environment' => 'Environment',
+            'webhook_hint' => 'Register it with the button below, or add it in Tamara\'s Partners Portal: Settings, Webhooks, with the order events (Approved is required).',
+        ],
+        'instalments' => [
+            'webhook' => 'Webhook address',
+            'register' => 'Register the webhook',
+            'modes' => ['test' => 'Test keys', 'live' => 'Live keys'],
+            'environments' => ['sandbox' => 'Sandbox (testing)', 'production' => 'Live'],
+            'status' => [
+                'saved' => 'Settings saved.',
+                'webhook_ok' => 'The webhook is registered.',
+                'webhook_failed' => 'Could not register the webhook.',
+            ],
+            'reasons' => [
+                'not_configured' => 'Add the keys first.',
+                'unreachable' => 'The provider is not answering right now.',
+                'bad_request' => 'The provider refused the request.',
+                'auth_failed' => 'The key is not right.',
+                'not_found' => 'Not found at the provider.',
+                'conflict' => 'The payment is busy or disputed at the provider; try again shortly.',
+                'provider_error' => 'An error at the provider.',
+                'rejected' => 'The provider did not approve the order.',
+                'refund_declined' => 'The provider declined the refund.',
+            ],
         ],
     ],
     'health' => [
@@ -3247,6 +3312,8 @@ return [
                 'storage_places' => 'Storage places saved',
                 'storage_test' => 'Storage tested',
                 'paymob_test' => 'Paymob connection tested',
+                'tabby_webhook' => 'Tabby webhook registered',
+                'tamara_webhook' => 'Tamara webhook registered',
             ],
             'knowledge' => [
                 'tested_as_member' => 'Knowledge assistant tested as a member',

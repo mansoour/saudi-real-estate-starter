@@ -421,6 +421,8 @@ return [
     'providers' => [
         'tuwaiqpay' => 'طويق باي',
         'paymob' => 'Paymob',
+        'tabby' => 'تابي',
+        'tamara' => 'تمارا',
     ],
     'pixel' => [
         'card' => 'بيانات البطاقة',

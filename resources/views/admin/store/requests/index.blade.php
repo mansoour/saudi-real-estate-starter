@@ -40,7 +40,7 @@
                                     <x-input-label :for="'note-'.$orderRequest->id" :value="__('store.admin.requests.note')" />
                                     <x-text-input :id="'note-'.$orderRequest->id" name="note" maxlength="1000" class="mt-1 block w-full" />
                                 </div>
-                                @if ($orderRequest->type === 'cancel' && $order->payments->contains(fn ($payment) => $payment->isPaid() && $payment->provider === 'paymob'))
+                                @if ($orderRequest->type === 'cancel' && $order->payments->contains(fn ($payment) => $payment->isPaid() && in_array($payment->provider, ['paymob', ...\App\Models\Payment::INSTALMENTS], true)))
                                     <label class="flex items-center gap-2 text-sm"><input type="hidden" name="send_back" value="0"><input type="checkbox" name="send_back" value="1" checked class="rounded border-gray-300"> {{ __('store.admin.orders.send_back') }}</label>
                                 @endif
                                 <button type="submit" name="approve" value="1" class="rounded-lg bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800">{{ $orderRequest->type === 'cancel' ? __('store.admin.requests.approve_cancel') : __('store.admin.requests.approve_return') }}</button>

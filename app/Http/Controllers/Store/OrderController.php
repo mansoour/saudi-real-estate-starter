@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Store;
 
 use App\Billing\Payments\CheckoutException;
+use App\Billing\Payments\InstalmentException;
 use App\Billing\Payments\PaymentSync;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
@@ -56,7 +57,8 @@ class OrderController extends Controller
     public function paid(Request $request, Order $order, PaymentSync $sync): RedirectResponse
     {
         $this->authorizeOrder($request, $order);
-        $payment = $order->payments()->whereIn('provider', Payment::ONLINE)->first();
+        // The latest try (card online, Tabby or Tamara): a customer may have tried more than once.
+        $payment = $order->payments()->whereIn('provider', [...Payment::ONLINE, ...Payment::INSTALMENTS])->latest('id')->first();
         if ($payment && $payment->isPending()) {
             $sync->refresh($payment);
         }
@@ -64,15 +66,15 @@ class OrderController extends Controller
         return redirect()->to($this->link($request, $order))->with('order-status', $order->refresh()->isPaid() ? 'paid' : 'payment-waiting');
     }
 
-    /** Pay an unpaid order online (again): to the provider's page. */
+    /** Pay an unpaid order online or in instalments (again): to the provider's page. */
     public function pay(Request $request, Order $order, OrderPayments $payments): RedirectResponse
     {
         $this->authorizeOrder($request, $order);
-        abort_unless($order->awaitsPayment() && $order->payment_method === 'online', 404);
+        abort_unless($order->awaitsPayment() && $order->paysOnProviderPage(), 404);
 
         try {
-            return redirect()->away((string) $payments->online($order)->payment_link);
-        } catch (CheckoutException) {
+            return redirect()->away((string) $payments->start($order)->payment_link);
+        } catch (CheckoutException|InstalmentException) {
             return redirect()->to($this->link($request, $order))->with('order-status', 'payment-failed');
         }
     }

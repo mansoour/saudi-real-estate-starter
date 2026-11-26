@@ -112,6 +112,8 @@ use App\Http\Controllers\Store\OrderController;
 use App\Http\Controllers\Store\ProductReviewController;
 use App\Http\Controllers\Store\ShopController;
 use App\Http\Controllers\Store\WishlistController;
+use App\Http\Controllers\TabbyWebhookController;
+use App\Http\Controllers\TamaraWebhookController;
 use App\Http\Controllers\TelegramAccountController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\TuwaiqPayWebhookController;
@@ -266,6 +268,8 @@ Route::get('/.well-known/apple-developer-merchantid-domain-association', functio
     return response($file, 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'public, max-age=3600']);
 })->name('apple-pay.domain');
 Route::post('/webhooks/paymob', PaymobWebhookController::class)->middleware('throttle:120,1')->name('webhooks.paymob');
+Route::post('/webhooks/tabby', TabbyWebhookController::class)->middleware('throttle:120,1')->name('webhooks.tabby');
+Route::post('/webhooks/tamara', TamaraWebhookController::class)->middleware('throttle:120,1')->name('webhooks.tamara');
 Route::post('/webhooks/tuwaiqpay/{token}', TuwaiqPayWebhookController::class)->where('token', '[A-Za-z0-9]{32,128}')->middleware('throttle:120,1')->name('webhooks.tuwaiqpay');
 
 // Vue applicant app. Guests may browse (onboarding, finder); data endpoints enforce auth.
@@ -842,6 +846,8 @@ Route::prefix('admin')
                 Route::put('/integrations/payments', [IntegrationsController::class, 'savePayments'])->name('integrations.payments');
                 Route::put('/integrations/paymob', [IntegrationsController::class, 'savePaymob'])->name('integrations.paymob');
                 Route::post('/integrations/paymob-test', [IntegrationsController::class, 'testPaymob'])->middleware('throttle:5,1')->name('integrations.paymob-test');
+                Route::put('/integrations/instalments/{provider}', [IntegrationsController::class, 'saveInstalments'])->whereIn('provider', ['tabby', 'tamara'])->name('integrations.instalments');
+                Route::post('/integrations/instalments/{provider}/webhook', [IntegrationsController::class, 'registerInstalmentsWebhook'])->whereIn('provider', ['tabby', 'tamara'])->middleware('throttle:5,1')->name('integrations.instalments-webhook');
                 Route::post('/integrations/payments-test', [IntegrationsController::class, 'testPayments'])->middleware('throttle:5,1')->name('integrations.payments-test');
                 Route::post('/integrations/payments-webhook', [IntegrationsController::class, 'generateWebhook'])->middleware('password.confirm')->name('integrations.payments-webhook');
                 Route::post('/integrations/storage-test', [IntegrationsController::class, 'testStorage'])

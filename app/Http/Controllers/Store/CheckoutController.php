@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Store;
 
 use App\Billing\Payments\CheckoutException;
+use App\Billing\Payments\InstalmentException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\PlaceOrderRequest;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\PaymentAccount;
 use App\Models\ShippingMethod;
 use App\Store\Cart\CartLine;
@@ -13,6 +15,7 @@ use App\Store\Cart\CartService;
 use App\Store\Checkout\OrderPlacement;
 use App\Store\Checkout\Totals;
 use App\Store\Coupons;
+use App\Store\Orders\OrderManager;
 use App\Store\Orders\OrderPayments;
 use App\Store\Shipping\ShippingRates;
 use App\Store\Store;
@@ -84,7 +87,7 @@ class CheckoutController extends Controller
         ]))]);
     }
 
-    public function place(PlaceOrderRequest $request, OrderPlacement $placement, OrderPayments $payments): RedirectResponse
+    public function place(PlaceOrderRequest $request, OrderPlacement $placement, OrderPayments $payments, OrderManager $manager): RedirectResponse
     {
         $cart = $this->carts->current($request);
         if ($cart === null) {
@@ -100,6 +103,18 @@ class CheckoutController extends Controller
             return back()->withInput()->withErrors(['checkout' => $exception->text()]);
         }
 
+        if (in_array($order->payment_method, Payment::INSTALMENTS, true)) {
+            try {
+                return redirect()->away((string) $payments->start($order)->payment_link);
+            } catch (InstalmentException) {
+                // Turned down (or unreachable): the order is withdrawn and the cart filled again, to choose another way to pay.
+                $provider = __('store.payment_methods.'.$order->payment_method);
+                $manager->withdraw($order, __('store.orders.declined_reason', ['provider' => $provider], $order->locale));
+                $this->carts->restore($this->carts->current($request, create: true), $order->load('items.product', 'items.variant'));
+
+                return redirect()->route('store.checkout')->withInput()->withErrors(['checkout' => __('store.errors.instalments_declined', ['provider' => $provider])]);
+            }
+        }
         if ($order->payment_method === 'online') {
             try {
                 return redirect()->away((string) $payments->online($order)->payment_link);

@@ -12,6 +12,7 @@ use App\Models\UsageCredit;
 use App\Notifications\MemberNotification;
 use App\Notifications\StaffAlerts;
 use App\Services\Audit\AuditLogger;
+use App\Store\Orders\InstalmentPayments;
 use App\Store\Orders\OrderPayments;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -54,6 +55,10 @@ class PaymentSync
         $closedUnpaid = in_array($payment->status, [Payment::CANCELLED, Payment::EXPIRED], true);
         if ($payment->provider === 'paymob') {
             return $this->refreshPaymob($payment, $closedUnpaid);
+        }
+        // Tabby and Tamara (shop orders): asked through their own APIs.
+        if (in_array($payment->provider, Payment::INSTALMENTS, true)) {
+            return app(InstalmentPayments::class)->refresh($payment);
         }
         if ((! $payment->isPending() && ! $closedUnpaid) || ! $payment->transaction_id || $payment->isTransfer()) {
             return $payment;

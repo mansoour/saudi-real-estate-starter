@@ -55,8 +55,14 @@ class Order extends Model
 
     public const FULFILLMENT_STATUSES = ['unfulfilled', 'partial', 'fulfilled'];
 
-    /** How the customer pays: online (card, mada, Apple Pay), bank transfer or wallet, cash on delivery, or nothing to pay. */
-    public const PAYMENT_METHODS = ['online', 'transfer', 'cod', 'free'];
+    /**
+     * How the customer pays: online (card, mada, Apple Pay), in instalments with Tabby or Tamara,
+     * bank transfer or wallet, cash on delivery, or nothing to pay.
+     */
+    public const PAYMENT_METHODS = ['online', 'tabby', 'tamara', 'transfer', 'cod', 'free'];
+
+    /** The ways to pay done on a provider's page (the customer is sent there, and can go back to pay again). */
+    public const PROVIDER_METHODS = ['online', 'tabby', 'tamara'];
 
     /** Orders count up from here: the first is #1001. */
     private const FIRST_NUMBER = 1000;
@@ -165,6 +171,12 @@ class Order extends Model
     public function awaitsPayment(): bool
     {
         return $this->status === self::PENDING && $this->payment_status === 'unpaid';
+    }
+
+    /** Paid on a provider's page: by card online, or in instalments with Tabby or Tamara. */
+    public function paysOnProviderPage(): bool
+    {
+        return in_array($this->payment_method, self::PROVIDER_METHODS, true);
     }
 
     public function isClosed(): bool

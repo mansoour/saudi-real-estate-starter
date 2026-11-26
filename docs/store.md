@@ -12,9 +12,11 @@ the docs still apply ([architecture.md](architecture.md)).
    country, stock warnings, returns and download limits. A Saudi VAT number (15 digits, starting
    and ending with 3) makes invoices simplified tax invoices with ZATCA's phase 1 QR code
    (`App\Store\Invoices\ZatcaQr`); phase 2 (sending invoices to ZATCA) is not included.
-2. **Ways to pay.** Online payment: set up Paymob (or Tuwaiq Pay) in Admin → Integrations. Bank
-   transfer: list your accounts in Billing → Payment accounts. Cash on delivery: allow it on the
-   shipping methods that should offer it.
+2. **Ways to pay.** Online payment: set up Paymob (or Tuwaiq Pay) in Admin → Integrations.
+   Instalments: Tabby (secret key and merchant code) and Tamara (API and notification tokens,
+   sandbox or live) in Admin → Integrations, each switched on there, then register its webhook
+   with the button beside it. Bank transfer: list your accounts in Billing → Payment accounts.
+   Cash on delivery: allow it on the shipping methods that should offer it.
 3. **Store setup → Shipping.** Add a zone (countries, optionally only some cities), its methods
    (fixed price, price plus per kilogram, or free; free above an amount; delivery days; cash on
    delivery and its fee; pickup) and your carriers with their tracking address (`{number}` is
@@ -85,6 +87,18 @@ are kept on their own. Every step is in the order's history; public steps show t
 check), which hands it to `App\Store\Orders\OrderPayments::paid()`. A transfer receipt is checked
 in Billing → Payments like a plan's. An order paid after it lapsed opens again (staff are alerted
 to check its stock).
+
+**Tabby and Tamara** (`App\Store\Orders\InstalmentPayments`, shop orders only): the customer is
+sent to the provider's page; the payment is then read back from the provider's API (the return
+page, the webhook or the scheduled check) and counts as paid only once captured. Tabby's
+authorized payment is captured in full at once; Tamara's approved order is authorised, then
+captured. Tabby's webhooks are not signed, so they only name the payment to read back; Tamara's
+carry a token signed with the notification token. The amounts sent add up to the order's total:
+each line after its share of the coupon, plus shipping, plus VAT only when prices exclude it. An
+order the provider turns down at checkout is withdrawn quietly (stock back) and its items go back
+in the cart, to choose another way to pay. Refunds go back through the provider. Before going
+live, run a test order with each provider's test keys: their limits (minimum and maximum order)
+and what Tabby expects as the address of an all-digital order are set per merchant.
 
 **Staff, on the order's page:** mark paid (cash collected), ship in parcels with a carrier and
 tracking number, update a parcel (out for delivery, delivered, returned), deliver digital items

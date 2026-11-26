@@ -43,6 +43,9 @@ class Payment extends Model
     /** Online payment providers (a payment and the subscription it starts keep the one used). */
     public const ONLINE = ['paymob', 'tuwaiqpay'];
 
+    /** Instalment providers (shop orders only): paid on their page, brought up to date from their API. */
+    public const INSTALMENTS = ['tabby', 'tamara'];
+
     public const PAID = 'paid';
 
     public const FAILED = 'failed';

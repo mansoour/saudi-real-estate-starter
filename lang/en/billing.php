@@ -419,6 +419,8 @@ return [
     'providers' => [
         'tuwaiqpay' => 'Tuwaiq Pay',
         'paymob' => 'Paymob',
+        'tabby' => 'Tabby',
+        'tamara' => 'Tamara',
     ],
     'pixel' => [
         'card' => 'Card details',

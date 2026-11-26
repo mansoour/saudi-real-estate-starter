@@ -10,7 +10,7 @@ return [
     ],
     'payment_statuses' => ['unpaid' => 'Not paid', 'cod' => 'Pay on delivery', 'paid' => 'Paid', 'partially_refunded' => 'Partly refunded', 'refunded' => 'Refunded'],
     'fulfillment' => ['unfulfilled' => 'Not shipped', 'partial' => 'Partly shipped', 'fulfilled' => 'Shipped'],
-    'payment_methods' => ['online' => 'Card, mada or Apple Pay', 'transfer' => 'Bank transfer', 'cod' => 'Cash on delivery', 'free' => 'Nothing to pay'],
+    'payment_methods' => ['online' => 'Card, mada or Apple Pay', 'tabby' => 'Tabby', 'tamara' => 'Tamara', 'transfer' => 'Bank transfer', 'cod' => 'Cash on delivery', 'free' => 'Nothing to pay'],
     'shipment_statuses' => ['shipped' => 'Shipped', 'in_transit' => 'On the way', 'out_for_delivery' => 'Out for delivery', 'delivered' => 'Delivered', 'returned' => 'Returned to us'],
     'stock_reasons' => ['order' => 'Ordered', 'released' => 'Order cancelled', 'returned' => 'Returned', 'restock' => 'Stock received', 'correction' => 'Stock count'],
 
@@ -23,6 +23,7 @@ return [
     ],
 
     'errors' => [
+        'instalments_declined' => ':provider could not take this order. Your cart is as it was: choose another way to pay.',
         'closed' => 'The shop is not taking orders right now.',
         'empty' => 'Your cart is empty.',
         'unavailable' => ':product is no longer for sale.',
@@ -186,6 +187,8 @@ return [
         ],
         'payment_hints' => [
             'online' => 'Pay securely on the next page.',
+            'tabby' => 'Split into 4 payments with no interest, on Tabby\'s page.',
+            'tamara' => 'Split into instalments on Tamara\'s page.',
             'transfer' => 'Transfer the amount and upload the receipt; we prepare the order once it arrives.',
             'cod' => 'Pay the courier when your order arrives.',
             'free' => 'Your discount covers the whole order.',
@@ -248,6 +251,7 @@ return [
         'request_line' => ':type request: :status',
         'keep_link' => 'Keep the link from your email to come back to this order.',
         'unpaid_reason' => 'it was not paid in time',
+        'declined_reason' => ':provider did not take the payment',
         'my_orders' => 'Orders',
         'my_orders_intro' => 'Everything you ordered, with its status, invoice and delivery.',
         'none' => 'You have not ordered anything yet.',
