@@ -5,6 +5,9 @@
     $address = (array) $order->shipping_address;
     $rtl = app()->getLocale() === 'ar';
     $tz = config('saas.business_timezone');
+    $zatca = app(\App\Store\Invoices\ZatcaQr::class);
+    $qr = $slip ? null : $zatca->svg($order);
+    $issued = ($order->paid_at ?? $order->created_at)->timezone($tz)->locale(app()->getLocale());
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
@@ -26,6 +29,8 @@
         .totals { margin-inline-start: auto; width: 320px; max-width: 100%; margin-top: 16px; font-size: 14px; }
         .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
         .grand { font-weight: 700; font-size: 16px; border-top: 2px solid #111827; margin-top: 4px; padding-top: 8px !important; }
+        .qr { margin-top: 24px; width: 150px; }
+        .qr svg { display: block; width: 150px; height: 150px; }
         .actions { text-align: center; margin: 16px; }
         .actions button { padding: 8px 18px; border-radius: 8px; border: 0; background: #111827; color: #fff; font-weight: 600; cursor: pointer; }
         @media print { body { background: #fff; } .sheet { margin: 0; border-radius: 0; padding: 0; } .actions { display: none; } }
@@ -36,11 +41,11 @@
     <div class="sheet" data-test="{{ $slip ? 'packing-slip' : 'invoice' }}">
         <div class="row" style="margin-top:0">
             <div>
-                <h1>{{ $slip ? __('store.invoice.slip') : __('store.invoice.tax_invoice') }}</h1>
-                <p class="muted">{{ __('store.invoice.order', ['number' => $order->number]) }} · {{ ($order->paid_at ?? $order->created_at)->timezone($tz)->locale(app()->getLocale())->translatedFormat('j F Y') }}</p>
+                <h1>{{ $slip ? __('store.invoice.slip') : ($zatca->applies() ? __('store.invoice.simplified_tax_invoice') : __('store.invoice.tax_invoice')) }}</h1>
+                <p class="muted">{{ __('store.invoice.order', ['number' => $order->number]) }} · {{ __('store.invoice.issued', ['date' => $issued->translatedFormat('j F Y, H:i')]) }}</p>
             </div>
             <div style="text-align:end">
-                <strong>{{ $branding->name() }}</strong>
+                <strong>{{ $zatca->sellerName() }}</strong>
                 @if ($store->get('tax_number'))<p class="muted">{{ __('store.invoice.tax_number') }}: <span dir="ltr">{{ $store->get('tax_number') }}</span></p>@endif
                 @if (filled($contact = app(\App\Settings\SettingsService::class)->get('contact.address')))<p class="muted">{{ is_array($contact) ? ($contact[app()->getLocale()] ?? reset($contact)) : $contact }}</p>@endif
             </div>
@@ -88,6 +93,9 @@
                 @if ((float) $order->refunded_amount > 0)<div><span>{{ __('store.totals.refunded') }}</span><span>−{{ $order->money($order->refunded_amount) }}</span></div>@endif
                 <div class="muted"><span>{{ __('store.orders.payment') }}</span><span>{{ __('store.payment_methods.'.$order->payment_method) }} · {{ __('store.payment_statuses.'.$order->payment_status) }}</span></div>
             </div>
+            @if ($qr)
+                <div class="qr" role="img" aria-label="{{ __('store.invoice.qr_label') }}" data-test="zatca-qr">{!! $qr !!}</div>
+            @endif
         @else
             @if ($order->customer_note)<p class="muted" style="margin-top:24px">{{ __('store.checkout.fields.note') }}: {{ $order->customer_note }}</p>@endif
         @endunless

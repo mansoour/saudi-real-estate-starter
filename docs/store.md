@@ -7,9 +7,11 @@ the docs still apply ([architecture.md](architecture.md)).
 
 ## Setting up a new store
 
-1. **Store → Settings.** Tax (VAT percent, whether prices include it, the VAT number printed on
-   invoices), the ways to pay, guest checkout, the default country, stock warnings, returns and
-   download limits.
+1. **Store → Settings.** Tax (VAT percent, whether prices include it, the VAT number and
+   registered seller name printed on invoices), the ways to pay, guest checkout, the default
+   country, stock warnings, returns and download limits. A Saudi VAT number (15 digits, starting
+   and ending with 3) makes invoices simplified tax invoices with ZATCA's phase 1 QR code
+   (`App\Store\Invoices\ZatcaQr`); phase 2 (sending invoices to ZATCA) is not included.
 2. **Ways to pay.** Online payment: set up Paymob (or Tuwaiq Pay) in Admin → Integrations. Bank
    transfer: list your accounts in Billing → Payment accounts. Cash on delivery: allow it on the
    shipping methods that should offer it.

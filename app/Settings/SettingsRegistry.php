@@ -159,6 +159,7 @@ class SettingsRegistry
             new SettingDefinition('store.prices_include_tax', 'boolean', true, nullable: false, group: 'store'),
             new SettingDefinition('store.tax_shipping', 'boolean', true, nullable: false, group: 'store'),
             new SettingDefinition('store.tax_number', 'string', null, ['max:30'], group: 'store'),
+            new SettingDefinition('store.seller_name', 'string', null, ['max:150'], group: 'store'),
             new SettingDefinition('store.hold_hours', 'integer', 24, ['min:1', 'max:336'], nullable: false, group: 'store'),
             new SettingDefinition('store.low_stock', 'integer', 5, ['min:0', 'max:10000'], nullable: false, group: 'store'),
             new SettingDefinition('store.show_stock', 'boolean', true, nullable: false, group: 'store'),

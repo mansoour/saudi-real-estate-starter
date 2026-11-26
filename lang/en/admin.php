@@ -2492,7 +2492,11 @@ return [
             ],
             'store_tax_number' => [
                 'label' => 'VAT number',
-                'hint' => 'Printed on invoices.',
+                'hint' => 'Printed on invoices. A Saudi VAT number (15 digits, starting and ending with 3) also adds the ZATCA QR code and makes them simplified tax invoices.',
+            ],
+            'store_seller_name' => [
+                'label' => 'Registered seller name',
+                'hint' => 'The name on your VAT registration, printed on invoices and in the ZATCA QR code. Leave empty to use the site name.',
             ],
             'store_complete_after_days' => [
                 'label' => 'Complete delivered orders after (days)',
