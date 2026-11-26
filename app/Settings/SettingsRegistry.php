@@ -174,6 +174,11 @@ class SettingsRegistry
             new SettingDefinition('store.download_limit', 'integer', 5, ['min:0', 'max:1000'], nullable: false, group: 'store'),
             new SettingDefinition('store.download_days', 'integer', 30, ['min:0', 'max:3650'], nullable: false, group: 'store'),
             new SettingDefinition('store.cart_reminder_hours', 'integer', 0, ['min:0', 'max:336'], nullable: false, group: 'store'),
+            // Marketing tags (App\Support\Tracking): each on once its id is entered; they load only after "Accept all".
+            new SettingDefinition('tracking.ga4_id', 'string', '', ['max:20', 'regex:/^(G-[A-Z0-9]{4,16})?$/'], nullable: false, group: 'tracking'),
+            new SettingDefinition('tracking.meta_pixel_id', 'string', '', ['max:20', 'regex:/^\d{0,20}$/'], nullable: false, group: 'tracking'),
+            new SettingDefinition('tracking.tiktok_pixel_id', 'string', '', ['max:30', 'regex:/^[A-Z0-9]{0,30}$/'], nullable: false, group: 'tracking'),
+            new SettingDefinition('tracking.snap_pixel_id', 'string', '', ['max:36', 'regex:/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$/'], nullable: false, group: 'tracking'),
             // WhatsApp (App\Store\Orders\OrderWhatsApp): order updates to the customer's phone, and the cash on delivery confirmation.
             new SettingDefinition('store.whatsapp_updates', 'boolean', false, nullable: false, group: 'store'),
             new SettingDefinition('store.whatsapp_types', 'choices', OrderWhatsApp::DEFAULT_TYPES, nullable: false, group: 'store', options: OrderWhatsApp::TYPES),

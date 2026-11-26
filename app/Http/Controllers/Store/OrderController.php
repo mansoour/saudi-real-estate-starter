@@ -14,6 +14,7 @@ use App\Store\Orders\DigitalDelivery;
 use App\Store\Orders\OrderManager;
 use App\Store\Orders\OrderPayments;
 use App\Store\StoreException;
+use App\Support\Tracking;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,6 +42,10 @@ class OrderController extends Controller
         $payment = $order->payments->first();
         $returnDays = (int) app(SettingsService::class)->get('store.return_days');
         $since = $order->delivered_at ?? $order->completed_at;
+        // Just placed (or paid on the provider's page): a purchase for the marketing tags, once per order.
+        if (in_array(session('order-status'), ['placed', 'paid'], true)) {
+            app(Tracking::class)->purchase($request, $order);
+        }
 
         return view('store.orders.show', [
             'order' => $order,

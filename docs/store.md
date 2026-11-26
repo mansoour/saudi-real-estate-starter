@@ -149,6 +149,18 @@ Channels): updates `{{1}}: {{2}}`; confirmation `Hello {{1}}, please confirm you
 Staff alerts (Members → Staff alerts): new orders, orders paid late, items to deliver by hand,
 customer requests, low stock and new product reviews.
 
+## Marketing tags
+
+Settings → Tracking (`App\Support\Tracking`, `<x-tracking />`): Google Analytics 4 and the Meta,
+TikTok and Snap pixels, each on once its id is entered. They send page views and the shop's
+events in each one's own words: a product viewed, added to the cart (sent on the page that
+follows), checkout started, and the purchase (on the order page right after it is placed, or
+paid on the provider's page; once per order). Nothing loads before the visitor chooses "Accept
+all": as soon as one tag is set, the cookie notice asks (Accept all, Only necessary), also when
+it is switched off in Branding, and an earlier "OK" counts as not yet asked. Name the tags on
+your cookie policy page. Check each in its own tool (Google Analytics DebugView, Meta Pixel
+Helper, TikTok Pixel Helper, Snap Pixel Helper) before running ads.
+
 ## Roles
 
 | Permission | Lets staff |

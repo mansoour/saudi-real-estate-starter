@@ -11,6 +11,7 @@ use App\Models\StoreCategory;
 use App\Models\WishlistItem;
 use App\Store\Store;
 use App\Support\OptimizedImage;
+use App\Support\Tracking;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -52,6 +53,7 @@ class ShopController extends Controller
         $product = Product::query()->visible()->where('slug', $slug)
             ->with(['images', 'options.values', 'variants' => fn ($q) => $q->where('is_active', true), 'category.parent', 'brand'])->firstOrFail();
 
+        app(Tracking::class)->viewItem($product);
         $reviews = ProductReview::query()->where('product_id', $product->id)->where('status', 'approved')->with('user:id,name')->latest()->limit(20)->get();
         $user = $request->user();
         $mine = $user ? ProductReview::query()->where('product_id', $product->id)->where('user_id', $user->id)->first() : null;

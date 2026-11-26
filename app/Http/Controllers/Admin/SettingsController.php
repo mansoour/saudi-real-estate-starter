@@ -11,7 +11,7 @@ use Illuminate\Http\RedirectResponse;
 
 class SettingsController extends Controller
 {
-    private const ICONS = ['general' => 'sliders-horizontal', 'search' => 'search', 'contact' => 'contact', 'security' => 'shield', 'trials' => 'gift', 'follow_ups' => 'mail-check', 'community' => 'messages-square', 'blog' => 'newspaper', 'storage' => 'hard-drive', 'engagement' => 'radio', 'maintenance' => 'construction', 'appearance' => 'sun-moon', 'extension' => 'puzzle', 'live_cards' => 'sparkles', 'partners' => 'handshake', 'checkouts' => 'shopping-cart', 'telegram_posts' => 'timer', 'store' => 'store'];
+    private const ICONS = ['general' => 'sliders-horizontal', 'search' => 'search', 'contact' => 'contact', 'security' => 'shield', 'trials' => 'gift', 'follow_ups' => 'mail-check', 'community' => 'messages-square', 'blog' => 'newspaper', 'storage' => 'hard-drive', 'engagement' => 'radio', 'maintenance' => 'construction', 'appearance' => 'sun-moon', 'extension' => 'puzzle', 'live_cards' => 'sparkles', 'partners' => 'handshake', 'checkouts' => 'shopping-cart', 'telegram_posts' => 'timer', 'store' => 'store', 'tracking' => 'chart-line'];
 
     public function __construct(
         private readonly SettingsRegistry $registry,

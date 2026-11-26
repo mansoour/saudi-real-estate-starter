@@ -1893,6 +1893,10 @@ return [
                 'title' => 'Store',
                 'intro' => 'How the shop works: checkout, ways to pay, tax, stock, orders, returns and digital downloads.',
             ],
+            'tracking' => [
+                'title' => 'Tracking',
+                'intro' => 'Marketing tags for your ads: each is on once its id is entered, and sends page views and the shop\'s events (product viewed, added to cart, checkout started, purchase). They load only for visitors who choose "Accept all" in the cookie notice, which asks as soon as one tag is set. Update your cookie policy page to name them.',
+            ],
         ],
         'fields' => [
             'search_site_name' => [
@@ -2518,6 +2522,22 @@ return [
             'store_tax_shipping' => [
                 'label' => 'VAT on shipping',
                 'hint' => 'Shipping and the cash on delivery fee are taxed too.',
+            ],
+            'tracking_ga4_id' => [
+                'label' => 'Google Analytics 4 measurement ID',
+                'hint' => 'In Google Analytics: Admin, Data streams, your web stream. Starts with G-.',
+            ],
+            'tracking_meta_pixel_id' => [
+                'label' => 'Meta (Facebook and Instagram) pixel ID',
+                'hint' => 'In Meta Events Manager: Data sources, your pixel. Digits only.',
+            ],
+            'tracking_tiktok_pixel_id' => [
+                'label' => 'TikTok pixel ID',
+                'hint' => 'In TikTok Ads Manager: Tools, Events, Web events, your pixel. Capital letters and digits.',
+            ],
+            'tracking_snap_pixel_id' => [
+                'label' => 'Snap pixel ID',
+                'hint' => 'In Snapchat Ads Manager: Events Manager, your pixel. Looks like 1a2b3c4d-0000-0000-0000-000000000000.',
             ],
             'store_tax_number' => [
                 'label' => 'VAT number',

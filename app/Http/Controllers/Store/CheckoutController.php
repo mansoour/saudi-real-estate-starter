@@ -23,6 +23,7 @@ use App\Store\Shipping\ShippingRates;
 use App\Store\Store;
 use App\Store\StoreException;
 use App\Support\Countries;
+use App\Support\Tracking;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -55,6 +56,7 @@ class CheckoutController extends Controller
         if ($request->user() === null && ! $this->store->get('guest_checkout')) {
             return redirect()->guest(route('login'));
         }
+        app(Tracking::class)->beginCheckout($lines);
         $user = $request->user();
         $last = $user ? Order::query()->where('user_id', $user->id)->whereNotNull('shipping_address')->latest('id')->first() : null;
         $countries = $this->rates->countries();

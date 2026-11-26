@@ -11,6 +11,7 @@ use App\Store\Checkout\Totals;
 use App\Store\Coupons;
 use App\Store\Store;
 use App\Store\StoreException;
+use App\Support\Tracking;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -58,6 +59,7 @@ class CartController extends Controller
 
             return back()->withErrors(['cart' => $exception->text()]);
         }
+        app(Tracking::class)->addToCart($product, $variant, (int) ($data['quantity'] ?? 1));
         $count = $this->carts->count($this->carts->current($request));
         if ($request->expectsJson()) {
             return response()->json(['data' => ['count' => $count]]);

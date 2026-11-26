@@ -36,6 +36,7 @@
         <footer class="site-footer text-sm">
             @include('partials.footer-legal')
         </footer>
+        <x-tracking />
         <x-cookie-notice />
         <x-activity-cards />
         <x-whatsapp-button />
