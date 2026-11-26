@@ -12,6 +12,13 @@
         <p class="text-xs text-gray-500">{{ now()->timezone(config('saas.business_timezone'))->translatedFormat('l j F Y, H:i') }}</p>
     </div>
 
+    {{-- The store's day --}}
+    @if ($storeFigures !== [])
+        <x-admin.stats class="mt-6" data-test="dashboard-store" :items="collect($storeFigures)->map(fn ($data, $figure) => [
+            'label' => __('admin.dashboard.figures.'.$figure), 'value' => $data['value'], 'icon' => $data['icon'], 'tone' => $figure === 'to_prepare' ? 'accent' : 'brand',
+        ])->values()->all()" />
+    @endif
+
     {{-- Key figures --}}
     @if ($figures !== [])
         <x-admin.stats class="mt-6" data-test="dashboard-figures" :items="collect($figures)->map(fn ($data, $figure) => [
@@ -64,6 +71,29 @@
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        @if ($latestOrders->isNotEmpty())
+            <section class="rounded-xl border border-gray-200 bg-white p-5" aria-labelledby="latest-orders-title" data-test="dashboard-orders">
+                <div class="flex items-center justify-between">
+                    <h2 id="latest-orders-title" class="font-semibold">{{ __('admin.dashboard.latest_orders') }}</h2>
+                    <a href="{{ route('admin.store.orders.index') }}" class="text-sm text-brand-700 hover:underline">{{ __('admin.dashboard.see_all') }}</a>
+                </div>
+                <ul class="mt-3 divide-y divide-gray-100">
+                    @foreach ($latestOrders as $order)
+                        <li class="flex items-center justify-between gap-3 py-2 text-sm">
+                            <a href="{{ route('admin.store.orders.show', $order) }}" class="min-w-0 hover:underline">
+                                <span class="block truncate font-medium">{{ $order->label() }} · {{ $order->customer_name }}</span>
+                                <span class="block truncate text-xs text-gray-500">{{ trans_choice('store.orders.items_count', $order->items->sum('quantity'), ['count' => $order->items->sum('quantity')]) }} · {{ __('store.payment_methods.'.$order->payment_method) }}</span>
+                            </a>
+                            <span class="shrink-0 text-end">
+                                <span class="block font-medium tabular-nums">{{ $order->money($order->total) }}</span>
+                                @include('store.orders._status', ['order' => $order])
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         @if ($latestMembers->isNotEmpty())
             <section class="rounded-xl border border-gray-200 bg-white p-5" aria-labelledby="latest-members-title">
                 <div class="flex items-center justify-between">

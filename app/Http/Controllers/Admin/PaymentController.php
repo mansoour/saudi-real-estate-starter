@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\Plan;
 use App\Notifications\MemberNotification;
 use App\Services\Audit\AuditLogger;
+use App\Store\Orders\OrderNotifier;
 use App\Support\UploadStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -106,6 +107,12 @@ class PaymentController extends Controller
 
         $payment->update(['status' => Payment::FAILED, 'failure_reason' => 'receipt_rejected', 'review_note' => $note, 'reviewed_by' => $request->user()->id, 'reviewed_at' => now()]);
         $this->audit->record('payments.transfer_rejected', $payment, ['note' => $note]);
+        if ($payment->isOrder() && $payment->order) {
+            // An order's customer (member or guest) can upload the right receipt on the order's page.
+            app(OrderNotifier::class)->customer($payment->order, 'order_message', ['message' => __('store.orders.receipt_rejected', ['note' => $note], $payment->order->locale)]);
+
+            return back()->with('status', 'rejected');
+        }
         $payment->user?->notify(new MemberNotification('payment_rejected', ['reference' => $payment->reference(), 'note' => $note], route('billing.payment', $payment)));
 
         return back()->with('status', 'rejected');
@@ -115,6 +122,10 @@ class PaymentController extends Controller
     public function refund(Request $request, Payment $payment, Refunds $refunds): RedirectResponse
     {
         abort_unless($payment->isPaid(), 404);
+        // An order is refunded from its own page, where returned items and stock are handled too.
+        if ($payment->isOrder()) {
+            return redirect()->route('admin.store.orders.show', $payment->order);
+        }
         $data = $request->validate([
             'send_back' => ['boolean'],
             'refund_note' => ['nullable', 'required_unless:send_back,1', 'string', 'max:1000'],

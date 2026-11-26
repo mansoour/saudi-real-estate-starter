@@ -227,6 +227,7 @@ return [
             'news' => 'News',
             'security' => 'Security',
             'staff' => 'Staff alerts',
+            'store' => 'Orders',
         ],
         'names' => [
             'member_welcome' => [
@@ -1349,6 +1350,8 @@ return [
             'community' => 'Community',
             'faq' => 'FAQ',
             'final' => 'Closing',
+            'categories' => 'Categories',
+            'products' => 'Products',
         ],
         'banner_ar' => 'Arabic banner',
         'banner_en' => 'English banner',
@@ -1389,6 +1392,8 @@ return [
             'faq' => 'Common questions',
             'steps' => 'Tools and features',
             'final' => 'Closing call to action',
+            'categories' => 'Shop categories',
+            'products' => 'Featured products',
         ],
         'figures_hint' => 'Tick the figures to show. Each shows its live count from the database, a number you set, or its live count with your number added (for example what you achieved before this site).',
         'figure_mode' => 'Shows',
@@ -1404,6 +1409,10 @@ return [
         'final_background_remove' => 'Remove the picture',
         'final_overlay' => 'Darken the picture (%)',
         'final_overlay_hint' => 'The brand colour over the picture, so the words stay readable: 0 shows the picture as it is, 90 almost hides it. Suggested: 60.',
+        'store_hints' => [
+            'categories' => 'Up to eight top-level categories from Catalog, Categories, with their pictures.',
+            'products' => 'Up to eight products: featured ones first, then the best selling.',
+        ],
     ],
     'styling' => [
         'title' => 'Styling',
@@ -1503,6 +1512,9 @@ return [
         'extension_overview' => 'Overview',
         'insights' => 'Insights',
         'marketing' => 'Marketing',
+        'orders' => 'Orders',
+        'catalog' => 'Catalog',
+        'store_setup' => 'Store setup',
     ],
     'live_cards' => [
         'preview' => 'Preview',
@@ -1631,6 +1643,7 @@ return [
             'system' => 'System',
             'marketing' => 'Marketing',
             'website' => 'Website',
+            'store' => 'Store',
         ],
         'testimonials' => 'Reviews',
         'faqs' => 'Questions',
@@ -1681,6 +1694,10 @@ return [
             'blog_views' => 'Blog post views',
             'tasks' => 'Tasks',
             'tasks_done' => 'Completed tasks',
+            'sales_today' => 'Sales today',
+            'orders_today' => 'Orders today',
+            'sales_month' => 'Sales this month',
+            'to_prepare' => 'Orders to prepare',
         ],
         'signups' => 'Sign-ups, last 14 days',
         'signups_total' => ':count in total',
@@ -1692,6 +1709,11 @@ return [
             'emails' => 'Emails with problems (30 days)',
             'translations' => 'Missing translations',
             'health' => 'Failing health checks',
+            'orders' => 'Orders to prepare',
+            'order_requests' => 'Cancellation and return requests',
+            'receipts' => 'Transfer receipts to check',
+            'low_stock' => 'Products running low',
+            'product_reviews' => 'Product reviews to read',
         ],
         'all_clear' => 'Nothing needs attention.',
         'latest_members' => 'Newest accounts',
@@ -1702,6 +1724,7 @@ return [
         'locales' => 'Active languages',
         'missing_translations' => 'Missing translation keys',
         'latest_payments' => 'Latest payments',
+        'latest_orders' => 'Latest orders',
     ],
     'translations' => [
         'title' => 'Languages & translations',
@@ -1865,6 +1888,10 @@ return [
             'follow_ups' => [
                 'title' => 'Follow-ups',
                 'intro' => 'Emails that bring back people who started but did not finish, so no customer is lost. Each goes once per occasion, members can switch them off in their notification settings, and the texts are edited in Email templates. Reminders about a checkout left before paying are set in Billing > Abandoned checkouts. The suggested timings are filled in.',
+            ],
+            'store' => [
+                'title' => 'Store',
+                'intro' => 'How the shop works: checkout, ways to pay, tax, stock, orders, returns and digital downloads.',
             ],
         ],
         'fields' => [
@@ -2382,6 +2409,110 @@ return [
             'notifications_chat_first' => [
                 'label' => 'Telegram or WhatsApp instead of email for linked members',
                 'hint' => 'Members who get notifications on Telegram or WhatsApp get them there and on the site, not also by email. Security, payments, refunds and plan changes are still emailed. Off: they get both.',
+            ],
+            'store_enabled' => [
+                'label' => 'Shop open',
+                'hint' => 'Its pages and the menu link show.',
+            ],
+            'store_catalog_only' => [
+                'label' => 'Catalog only',
+                'hint' => 'Show products and prices without taking orders.',
+            ],
+            'store_show_stock' => [
+                'label' => 'Show "only a few left"',
+                'hint' => 'When stock is at or under the warning level.',
+            ],
+            'store_low_stock' => [
+                'label' => 'Low stock warning at',
+                'hint' => 'Staff are told when a product reaches this; a product can set its own.',
+            ],
+            'store_wishlist' => [
+                'label' => 'Wishlist',
+                'hint' => 'Members can save products for later.',
+            ],
+            'store_reviews' => [
+                'label' => 'Product reviews',
+                'hint' => 'Customers who bought a product can review it; staff approve each one.',
+            ],
+            'store_guest_checkout' => [
+                'label' => 'Guest checkout',
+                'hint' => 'Order without an account; off: customers sign in first.',
+            ],
+            'store_phone_required' => [
+                'label' => 'Mobile number required',
+                'hint' => 'For couriers and order updates.',
+            ],
+            'store_default_country' => [
+                'label' => 'Default country',
+                'hint' => 'Two-letter code chosen first at checkout, such as SA.',
+            ],
+            'store_min_order' => [
+                'label' => 'Smallest order',
+                'hint' => 'In the store\'s currency; 0: any amount.',
+            ],
+            'store_hold_hours' => [
+                'label' => 'Hours to pay online',
+                'hint' => 'An order not paid in this time is cancelled and its stock goes back.',
+            ],
+            'store_checkout_note' => [
+                'label' => 'Note at checkout',
+                'hint' => 'Shown above the order button, such as delivery times.',
+            ],
+            'store_cart_reminder_hours' => [
+                'label' => 'Remind members of their cart after (hours)',
+                'hint' => '0: no reminders. Once per cart.',
+            ],
+            'store_pay_online' => [
+                'label' => 'Online payment',
+                'hint' => 'Cards, mada and Apple Pay through the provider set in Integrations.',
+            ],
+            'store_pay_transfer' => [
+                'label' => 'Bank transfer',
+                'hint' => 'To the accounts under Billing, Payment accounts; staff check each receipt.',
+            ],
+            'store_pay_cod' => [
+                'label' => 'Cash on delivery',
+                'hint' => 'For shipping methods that allow it.',
+            ],
+            'store_cod_max' => [
+                'label' => 'Largest cash on delivery order',
+                'hint' => '0: no limit.',
+            ],
+            'store_tax_percent' => [
+                'label' => 'VAT percent',
+                'hint' => '0: no tax.',
+            ],
+            'store_prices_include_tax' => [
+                'label' => 'Prices include VAT',
+                'hint' => 'Off: VAT is added at checkout.',
+            ],
+            'store_tax_shipping' => [
+                'label' => 'VAT on shipping',
+                'hint' => 'Shipping and the cash on delivery fee are taxed too.',
+            ],
+            'store_tax_number' => [
+                'label' => 'VAT number',
+                'hint' => 'Printed on invoices.',
+            ],
+            'store_complete_after_days' => [
+                'label' => 'Complete delivered orders after (days)',
+                'hint' => '0: staff complete them.',
+            ],
+            'store_cancel_requests' => [
+                'label' => 'Customers can ask to cancel',
+                'hint' => 'Before anything is shipped; unpaid orders are cancelled at once.',
+            ],
+            'store_return_days' => [
+                'label' => 'Days to ask for a return',
+                'hint' => 'After delivery; 0: no returns.',
+            ],
+            'store_download_limit' => [
+                'label' => 'Downloads per item',
+                'hint' => 'For each unit bought; 0: no limit. A product can set its own.',
+            ],
+            'store_download_days' => [
+                'label' => 'Days download links work',
+                'hint' => '0: they never end. A product can set its own.',
             ],
         ],
     ],
@@ -3292,6 +3423,52 @@ return [
                 'account_linked' => 'WhatsApp linked',
                 'account_unlinked' => 'WhatsApp unlinked',
             ],
+            'store' => [
+                'product_created' => 'Product created',
+                'product_updated' => 'Product changed',
+                'product_deleted' => 'Product deleted',
+                'product_duplicated' => 'Product copied',
+                'product_options_saved' => 'Product options saved',
+                'product_file_added' => 'Product file added',
+                'product_file_removed' => 'Product file removed',
+                'keys_imported' => 'License keys added',
+                'category_created' => 'Category created',
+                'category_updated' => 'Category changed',
+                'category_deleted' => 'Category deleted',
+                'brand_created' => 'Brand created',
+                'brand_updated' => 'Brand changed',
+                'brand_deleted' => 'Brand deleted',
+                'coupon_created' => 'Coupon created',
+                'coupon_updated' => 'Coupon changed',
+                'coupon_deleted' => 'Coupon deleted',
+                'shipping_zone_created' => 'Shipping zone created',
+                'shipping_zone_updated' => 'Shipping zone changed',
+                'shipping_zone_deleted' => 'Shipping zone deleted',
+                'shipping_method_created' => 'Shipping method created',
+                'shipping_method_updated' => 'Shipping method changed',
+                'shipping_method_deleted' => 'Shipping method deleted',
+                'review_approved' => 'Product review shown',
+                'review_rejected' => 'Product review rejected',
+                'review_pending' => 'Product review back to waiting',
+            ],
+            'orders' => [
+                'placed' => 'Order placed',
+                'paid' => 'Order paid',
+                'shipped' => 'Order shipped',
+                'shipment_updated' => 'Shipment updated',
+                'delivered' => 'Order delivered',
+                'digital_delivered' => 'Digital items delivered',
+                'completed' => 'Order completed',
+                'cancelled' => 'Order cancelled',
+                'refunded' => 'Order refunded',
+                'message' => 'Message sent to a customer',
+                'note' => 'Order note added',
+                'request' => 'Customer request received',
+                'request_answered' => 'Customer request answered',
+                'email_resent' => 'Order email sent again',
+                'downloads_reset' => 'Downloads reset',
+                'details_changed' => 'Order details changed',
+            ],
         ],
         'counts' => [
             'today' => 'Today',
@@ -3381,6 +3558,11 @@ return [
         'knowledge_manage' => 'Manage the knowledge base',
         'forums_manage' => 'Manage forums',
         'forums_moderate' => 'Moderate forums',
+        'store_view' => 'View the store',
+        'store_orders' => 'Process orders',
+        'store_refunds' => 'Refund orders',
+        'store_products' => 'Manage products',
+        'store_setup' => 'Set up the store',
     ],
     'permission_groups' => [
         'general' => 'General',
@@ -3389,6 +3571,7 @@ return [
         'community' => 'Community',
         'messages' => 'Messages',
         'system' => 'System',
+        'store' => 'Store',
     ],
     'permission_hints' => [
         'admin_access' => 'Open administration and see the overview. Needed for every other permission.',
@@ -3426,6 +3609,11 @@ return [
         'knowledge_manage' => 'Review the questions people ask the chat assistants, verify or correct answers, write knowledge notes, test questions and set how answers work.',
         'forums_manage' => 'Create and change forum categories and sections.',
         'forums_moderate' => 'Handle reports, edit or remove posts and comments, pin, lock and move threads.',
+        'store_view' => 'Orders, products, stock and sales, without changing them.',
+        'store_orders' => 'Mark orders paid, ship them, deliver digital items, cancel and answer requests.',
+        'store_refunds' => 'Give money back for orders, in full or in part.',
+        'store_products' => 'Products, pictures, options, stock, categories, brands and reviews.',
+        'store_setup' => 'Shipping, coupons and the store\'s settings.',
     ],
     'plans' => [
         'counts' => [
@@ -3787,6 +3975,8 @@ return [
             'support' => 'Support',
             'billing' => 'Billing',
             'translator' => 'Translator',
+            'store_manager' => 'Store manager',
+            'fulfilment' => 'Order fulfilment',
         ],
         'status' => [
             'role-saved' => 'Role saved.',
@@ -4071,6 +4261,7 @@ return [
             'sign-in' => 'Sign in and sign up',
             'billing' => 'Plan and billing',
             'usage' => 'Usage',
+            'shop' => 'Shop',
         ],
         'built_in' => [
             'about' => 'About',

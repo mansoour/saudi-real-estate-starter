@@ -50,6 +50,9 @@ return [
         'usage' => 'الاستخدام',
         'notification_settings' => 'إعدادات الإشعارات',
         'community_profile' => 'الملف المجتمعي',
+        'orders' => 'الطلبات',
+        'downloads' => 'التنزيلات',
+        'wishlist' => 'المفضلة',
     ],
     'cookies' => [
         'close' => 'إغلاق',
@@ -97,6 +100,7 @@ return [
         'partners' => 'برنامج الشركاء',
         'cookies' => 'سياسة ملفات تعريف الارتباط',
         'open_app' => 'افتح التطبيق',
+        'shop' => 'المتجر',
     ],
     'locale' => [
         'label' => 'اللغة',

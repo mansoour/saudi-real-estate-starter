@@ -245,6 +245,78 @@ return [
             'title' => 'كل شيء كما تركته',
             'body' => 'مهامك وباقتك وإعداداتك بانتظارك. سجّل الدخول لتكمل من حيث توقفت.',
         ],
+        'order_placed' => [
+            'title' => 'تم استلام الطلب :number',
+            'body' => 'الإجمالي :total، والدفع: :method. سنبقيك على اطلاع.',
+        ],
+        'order_paid' => [
+            'title' => 'تم استلام دفع الطلب :number',
+            'body' => 'شكرًا لك. نجهّز طلبك الآن.',
+        ],
+        'order_shipped' => [
+            'title' => 'طلبك :number في الطريق',
+            'body' => 'شُحن مع :carrier. رقم التتبع: :tracking.',
+        ],
+        'order_shipment' => [
+            'title' => 'تحديث على الطلب :number',
+            'body' => 'شحنتك: :status.',
+        ],
+        'order_delivered' => [
+            'title' => 'تم تسليم الطلب :number',
+            'body' => 'نتمنى أن ينال إعجابك، وأخبرنا برأيك.',
+        ],
+        'order_digital' => [
+            'title' => 'منتجات طلبك :number جاهزة',
+            'body' => 'تجد التنزيلات أو الرموز أو بيانات الدخول أدناه وفي صفحة طلبك.',
+        ],
+        'order_cancelled' => [
+            'title' => 'أُلغي الطلب :number',
+            'body' => 'السبب: :reason',
+        ],
+        'order_refunded' => [
+            'title' => 'استرداد للطلب :number',
+            'body' => 'سيعود إليك مبلغ :amount.',
+        ],
+        'order_message' => [
+            'title' => 'رسالة بخصوص الطلب :number',
+            'body' => ':message',
+        ],
+        'order_request_answered' => [
+            'title' => 'طلب :type للطلب :number',
+            'body' => 'تم الرد على طلبك: :answer. :note',
+        ],
+        'cart_reminder' => [
+            'title' => 'تركت منتجات في سلتك',
+            'body' => ':count منتجات بانتظارك.',
+        ],
+        'review_reply' => [
+            'title' => 'رد المتجر على مراجعتك',
+            'body' => 'بخصوص :product.',
+        ],
+        'staff_new_order' => [
+            'title' => 'طلب جديد :number: :total',
+            'body' => 'من :name.',
+        ],
+        'staff_order_paid_late' => [
+            'title' => 'دُفع الطلب :number بعد انتهاء مهلته',
+            'body' => 'دفع :name مبلغ :total وأُعيد فتح الطلب، فتحقق من مخزونه.',
+        ],
+        'staff_manual_delivery' => [
+            'title' => 'الطلب :number يحتاج تسليمًا يدويًا',
+            'body' => ':items',
+        ],
+        'staff_order_request' => [
+            'title' => 'طلب على الطلب :number',
+            'body' => 'يطلب :name :type.',
+        ],
+        'staff_low_stock' => [
+            'title' => 'قارب على النفاد: :product',
+            'body' => 'بقي :count.',
+        ],
+        'staff_product_review' => [
+            'title' => 'مراجعة جديدة لـ :product',
+            'body' => 'قيّم :name بـ :rating من 5.',
+        ],
     ],
     'cancellation' => [
         'refunded' => [
@@ -341,6 +413,7 @@ return [
             'community' => 'المجتمع',
             'news' => 'الأخبار',
             'staff' => 'تنبيهات الفريق',
+            'orders' => 'الطلبات',
         ],
         'types' => [
             'new_login' => [
@@ -578,6 +651,78 @@ return [
             'follow_up_inactive' => [
                 'label' => 'أثناء غيابك',
                 'hint' => 'رسالة بعد مدة طويلة دون تسجيل الدخول.',
+            ],
+            'order_placed' => [
+                'label' => 'استلام الطلبات',
+                'hint' => 'استُلم طلبك.',
+            ],
+            'order_paid' => [
+                'label' => 'الدفع',
+                'hint' => 'تأكيد دفع طلبك.',
+            ],
+            'order_shipped' => [
+                'label' => 'الشحن',
+                'hint' => 'خروج طلبك من المتجر.',
+            ],
+            'order_shipment' => [
+                'label' => 'تحديثات الشحن',
+                'hint' => 'شحنتك خرجت للتوصيل أو عادت.',
+            ],
+            'order_delivered' => [
+                'label' => 'التسليم',
+                'hint' => 'تسليم طلبك.',
+            ],
+            'order_digital' => [
+                'label' => 'التسليم الرقمي',
+                'hint' => 'جاهزية مشترياتك الرقمية.',
+            ],
+            'order_cancelled' => [
+                'label' => 'الإلغاء',
+                'hint' => 'إلغاء أحد طلباتك.',
+            ],
+            'order_refunded' => [
+                'label' => 'الاسترداد',
+                'hint' => 'إعادة مبلغ من طلب.',
+            ],
+            'order_message' => [
+                'label' => 'رسائل الطلبات',
+                'hint' => 'يراسلك المتجر بخصوص طلب.',
+            ],
+            'order_request_answered' => [
+                'label' => 'الرد على الطلبات',
+                'hint' => 'رد المتجر على طلب الإلغاء أو الإرجاع.',
+            ],
+            'cart_reminder' => [
+                'label' => 'تذكير السلة',
+                'hint' => 'تركت منتجات في سلتك.',
+            ],
+            'review_reply' => [
+                'label' => 'الرد على المراجعات',
+                'hint' => 'رد المتجر على مراجعتك.',
+            ],
+            'staff_new_order' => [
+                'label' => 'الطلبات الجديدة',
+                'hint' => 'دفع طلب أو تقديمه بالدفع عند الاستلام.',
+            ],
+            'staff_order_paid_late' => [
+                'label' => 'طلبات دُفعت متأخرة',
+                'hint' => 'دفع طلب بعد إلغائه لعدم الدفع.',
+            ],
+            'staff_manual_delivery' => [
+                'label' => 'التسليم اليدوي',
+                'hint' => 'منتج رقمي مدفوع ينتظر الفريق (يدوي أو نفدت رموزه أو ملفاته).',
+            ],
+            'staff_order_request' => [
+                'label' => 'طلبات العملاء',
+                'hint' => 'عميل يطلب الإلغاء أو الإرجاع.',
+            ],
+            'staff_low_stock' => [
+                'label' => 'انخفاض المخزون',
+                'hint' => 'وصول منتج إلى حد التنبيه.',
+            ],
+            'staff_product_review' => [
+                'label' => 'مراجعات المنتجات',
+                'hint' => 'عميل يراجع منتجًا.',
             ],
         ],
     ],

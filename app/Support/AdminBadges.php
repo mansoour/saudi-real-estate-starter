@@ -7,6 +7,8 @@ use App\Extension\ExtensionPairingService;
 use App\Models\ChatContact;
 use App\Models\ChatMessage;
 use App\Models\KnowledgeQuestion;
+use App\Models\Order;
+use App\Models\OrderRequest;
 use App\Models\SupportConversation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,6 +41,9 @@ final class AdminBadges
                     ->where(fn (Builder $q) => $q->whereNull('chat_contacts.inbox_read_at')->orWhereColumn('chat_messages.created_at', '>', 'chat_contacts.inbox_read_at')))->count() : 0,
             'knowledge' => $user->can(Permission::KnowledgeManage->value)
                 ? KnowledgeQuestion::query()->whereIn('status', KnowledgeQuestion::NEEDS_REVIEW)->count() : 0,
+            // Paid (or cash on delivery) orders waiting to be prepared, and customers' open requests.
+            'orders' => $user->can(Permission::StoreView->value)
+                ? Order::query()->toFulfil()->count() + OrderRequest::query()->where('status', 'open')->count() : 0,
             // Members who newly linked the extension.
             'extension' => self::tabs($user)['admin.extension.index'] ?? 0,
         ]);

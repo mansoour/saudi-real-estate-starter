@@ -1,11 +1,12 @@
 <div align="center">
 
-<img src="screenshots/banner.png" alt="Subscription Laravel SaaS Starter: admin dashboard, plans, landing page and community in English and Arabic" width="100%">
+<img src="screenshots/banner.png" alt="Store Laravel Starter: admin dashboard, landing page and community in English and Arabic" width="100%">
 
-# Subscription Laravel SaaS Starter
+# Store Laravel Starter
 
-**A production-grade, bilingual (English and Arabic) subscription SaaS starter on Laravel 13.**<br>
-Rename it, set your colours and plans, replace the placeholder copy, and build your product on top.
+**A production-grade, bilingual (English and Arabic) online store starter on Laravel 13.**<br>
+Sell physical products with shipping and tracking, and digital products delivered by email the moment they are paid.<br>
+Built on the Subscription Laravel SaaS Starter, so memberships, a community, a blog and chat bots come with it.
 
 [![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
@@ -16,6 +17,7 @@ Rename it, set your colours and plans, replace the placeholder copy, and build y
 [![Languages](https://img.shields.io/badge/languages-English_%7C_Arabic-0EA5E9)](#localization)
 
 [Screenshots](#screenshots) ·
+[The store](#the-store) ·
 [Features](#whats-included) ·
 [Quick start](#quick-start) ·
 [Configuration](#configuration) ·
@@ -74,6 +76,22 @@ The product name in this repository is **Starter**. It is a placeholder: see [Re
 </table>
 
 ---
+
+## The store
+
+Everything an online store needs, in both languages, from the first product to the last refund.
+The full guide is [docs/store.md](docs/store.md).
+
+| Area | What you get |
+|---|---|
+| Catalog | Physical and digital products with names and descriptions per language, pictures, a "was" price, cost, SKU, VAT on or off, featured and scheduled products, categories with sub-categories, brands, and up to three options (size, colour…) whose combinations are variants with their own price, stock, weight and picture. |
+| Shop | Search in every language, filters (category, brand, type, price, in stock, on sale), sorting, product pages with a gallery, options, stock left, reviews from customers who bought it, related products and structured data; a wishlist; the homepage shows categories and featured products. |
+| Cart and checkout | Visitor and member carts that join on sign-in, coupons (percent, amount, free shipping, minimums, products or categories, dates, limits), guest checkout, an address only when something ships, shipping zones by country and city with flat, per-kilogram and free rates, VAT included or added, a minimum order. |
+| Payment | Online (Paymob or Tuwaiq Pay: cards, mada, Apple Pay), bank transfer with a receipt staff confirm, cash on delivery with its own fee and limit; nothing to pay when a coupon covers it. |
+| Digital delivery | Personal download links (limited in downloads and days), license keys from a pool (never given twice), an instant text such as an access link, or delivery by staff; all by email, on the order page and under Downloads. |
+| Orders | Stock taken when ordered and given back when an unpaid order lapses or is cancelled; parcels with carriers and tracking links; delivered and completed; cancel and return requests; full and partial refunds with restocking (sent back through Paymob when it took the money); a history the customer sees; tax invoices and packing slips; order lookup for guests. |
+| Admin | Orders (to prepare, waiting for payment, cash to collect…), requests, sales by day with best sellers, products, categories, brands, stock with every change and its reason, reviews, shipping, coupons and store settings; store figures on the dashboard; CSV exports; roles for a store manager and order fulfilment. |
+| Emails and alerts | Order placed, paid, shipped, delivered, digital items ready, cancelled, refunded and messages, to members on their channels and to guests by email, editable under Email templates; staff alerts for new orders, items to deliver by hand, requests, low stock and reviews. |
 
 ## What's included
 
@@ -479,6 +497,7 @@ Run `php artisan list saas` for every command.
 
 | Guide | Covers |
 |---|---|
+| [docs/store.md](docs/store.md) | The store: setting it up, products, delivery, checkout, orders, roles |
 | [docs/development.md](docs/development.md) | Local setup, demo data, checks before committing |
 | [docs/architecture.md](docs/architecture.md) | Surfaces, backend layout, API conventions, auth, plans, roles |
 | [docs/ai-and-plan-usage.md](docs/ai-and-plan-usage.md) | AI features, the knowledge base and plan allowances |

@@ -32,7 +32,8 @@ class CartService
     public function current(Request $request, bool $create = false): ?Cart
     {
         $user = $request->user();
-        $token = (string) $request->cookie(self::COOKIE);
+        // The cookie, else this visit's session (a browser that refuses the cookie keeps its cart for the visit).
+        $token = (string) ($request->cookie(self::COOKIE) ?: ($request->hasSession() ? $request->session()->get(self::COOKIE) : ''));
         $visitorCart = $token !== '' ? Cart::query()->where('token', $token)->first() : null;
 
         if ($user instanceof User) {
@@ -54,6 +55,9 @@ class CartService
         if ($visitorCart === null && $create) {
             $visitorCart = Cart::query()->create(['token' => Str::random(40)]);
             Cookie::queue(Cookie::make(self::COOKIE, $visitorCart->token, self::COOKIE_MINUTES, httpOnly: true, sameSite: 'lax'));
+            if ($request->hasSession()) {
+                $request->session()->put(self::COOKIE, $visitorCart->token);
+            }
         }
 
         return $visitorCart;

@@ -18,7 +18,7 @@ class Homepage
     /** @var array<string, mixed>|null */
     private ?array $values = null;
 
-    public const SECTIONS = ['hero', 'stats', 'features', 'steps', 'pricing', 'banner', 'testimonials', 'community', 'faq', 'final'];
+    public const SECTIONS = ['hero', 'categories', 'products', 'stats', 'features', 'steps', 'pricing', 'banner', 'testimonials', 'community', 'faq', 'final'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -47,6 +47,8 @@ class Homepage
     /** Each section's own starting values: real reviews only. */
     private const SECTION_DEFAULTS = [
         'testimonials' => ['show_samples' => false],
+        // A store sells products first: plans stay available but are not on the homepage until switched on.
+        'pricing' => ['enabled' => false],
     ];
 
     /** @return array{enabled: bool, texts: array<string, array<string, string>>, animate: bool, metrics: list<string>, show_cta: bool, show_samples: bool} */

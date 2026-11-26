@@ -38,6 +38,9 @@
                     @if ($section === 'hero')
                         <p class="text-sm text-gray-600">{{ __('admin.homepage.hero_hint') }}</p>
                     @endif
+                    @if (in_array($section, ['categories', 'products'], true))
+                        <p class="text-sm text-gray-600">{{ __('admin.homepage.store_hints.'.$section) }}</p>
+                    @endif
                     @if ($section === 'banner')
                         <p class="text-sm text-gray-600">{{ __('admin.homepage.banner_hint') }}</p>
                         <div class="grid gap-5 lg:grid-cols-2">

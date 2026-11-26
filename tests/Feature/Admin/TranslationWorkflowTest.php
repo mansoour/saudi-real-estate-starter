@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Branding\Homepage;
 use App\Localization\CatalogService;
 use App\Localization\LocaleRegistry;
 use App\Models\Locale;
@@ -36,6 +37,8 @@ class TranslationWorkflowTest extends TestCase
 
     public function test_drafts_are_not_live_until_published(): void
     {
+        // A store's homepage leaves plans out until staff switch the section on.
+        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
         $translator = $this->staff('translator');
         $owner = $this->staff('owner');
 
@@ -191,6 +194,8 @@ class TranslationWorkflowTest extends TestCase
 
     public function test_a_third_language_goes_from_hidden_to_translated_to_active_without_code_changes(): void
     {
+        // A store's homepage leaves plans out until staff switch the section on.
+        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
         $owner = $this->staff('owner');
         $translator = $this->staff('translator');
 

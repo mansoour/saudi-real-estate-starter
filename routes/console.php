@@ -43,6 +43,8 @@ Schedule::command('saas:telegram-tick')->everyFiveMinutes()->onOneServer()->with
 Schedule::command('saas:follow-ups')->hourlyAt(20)->onOneServer()->withoutOverlapping();
 Schedule::command('saas:checkout-reminders')->everyFifteenMinutes()->onOneServer()->withoutOverlapping();
 // Online payments (Tuwaiq Pay): re-check bills still waiting, in case a webhook was missed.
+// The store: unpaid orders lapse (stock back), delivered ones complete, members hear of carts left behind.
+Schedule::command('store:tick')->everyTenMinutes()->onOneServer()->withoutOverlapping();
 Schedule::command('saas:check-payments')->everyFiveMinutes()->onOneServer()->withoutOverlapping();
 // Plans ending soon: renewal reminders (or renewal bills with auto-renew).
 Schedule::command('saas:send-renewal-reminders')->dailyAt('09:30')->timezone(config('saas.business_timezone'))->onOneServer()->withoutOverlapping();

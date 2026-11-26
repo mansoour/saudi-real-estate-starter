@@ -1,4 +1,5 @@
-{{-- One group of settings: its title, intro and fields. Expects $group, $definitions, $icons and $values. --}}
+{{-- One group of settings: its title, intro and fields. Expects $group, $definitions, $icons and $values; $heading false leaves the title out (a page that sets its own). --}}
+@if ($heading ?? true)
 <div>
     <h2 class="flex items-center gap-2 font-semibold text-gray-900">
         @svg('lucide-'.$icons[$group], 'h-5 w-5 text-brand-600', ['aria-hidden' => 'true'])
@@ -6,6 +7,7 @@
     </h2>
     <p class="mt-1 text-sm text-gray-600">{{ __("admin.settings.groups.{$group}.intro") }}</p>
 </div>
+@endif
 
 @foreach ($definitions as $key => $definition)
     @php($field = $definition->field())

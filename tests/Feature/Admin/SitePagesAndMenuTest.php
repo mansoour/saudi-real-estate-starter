@@ -73,7 +73,7 @@ class SitePagesAndMenuTest extends TestCase
     public function test_staff_rename_reorder_and_add_menu_items_in_each_language(): void
     {
         $owner = $this->staff('owner');
-        $this->get('/')->assertSee(__('ui.nav.pricing'));
+        $this->get('/')->assertSee(__('ui.nav.shop'));
 
         $this->actingAsStaff($owner)->get(route('admin.pages.menu'))->assertOk()->assertSee('data-test="site-menu-form"', false);
         $this->actingAsStaff($owner)->put(route('admin.pages.menu.update'), ['items' => [

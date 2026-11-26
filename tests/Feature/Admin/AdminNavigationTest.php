@@ -20,6 +20,7 @@ class AdminNavigationTest extends TestCase
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.dashboard'))->assertOk()
             ->assertSeeInOrder([
                 __('admin.sections.insights'),
+                __('admin.nav.groups.store'), __('admin.sections.orders'), __('admin.sections.catalog'), __('admin.sections.store_setup'),
                 __('admin.nav.groups.members'), __('admin.nav.members'), __('admin.sections.billing'),
                 __('admin.nav.groups.marketing'), __('admin.sections.marketing'),
                 __('admin.nav.groups.website'), __('admin.homepage.title'), __('admin.nav.branding'),
@@ -44,7 +45,7 @@ class AdminNavigationTest extends TestCase
                 $this->assertContains($response->getStatusCode(), [200, 301, 302], "{$page} in {$locale}");
                 if ($response->getStatusCode() === 200) {
                     $text = strip_tags((string) preg_replace('/<script\b.*?<\/script>|<style\b.*?<\/style>|\s[\w:@.-]+="[^"]*"/s', ' ', $response->getContent()));
-                    preg_match_all('/(?<![\w\/.-])(admin|app|public|community|billing|knowledge|chats|telegram|studio|notifications)\.[a-z0-9_]+\.[a-z0-9_.]*[a-z0-9_](?![\w\/-])/', $text, $rawKeys);
+                    preg_match_all('/(?<![\w\/.-])(admin|app|public|community|billing|knowledge|chats|telegram|studio|notifications|store)\.[a-z0-9_]+\.[a-z0-9_.]*[a-z0-9_](?![\w\/-])/', $text, $rawKeys);
                     $this->assertSame([], $rawKeys[0], "raw key on {$page} in {$locale}");
                 }
             }

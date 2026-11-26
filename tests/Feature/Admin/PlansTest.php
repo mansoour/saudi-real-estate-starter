@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Billing\Entitlements;
+use App\Branding\Homepage;
 use App\Models\Feature;
 use App\Models\Plan;
 use App\Models\Subscription;
@@ -14,6 +15,13 @@ use Tests\TestCase;
 class PlansTest extends TestCase
 {
     use ActsAsStaff, RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // A store's homepage leaves plans out until staff switch the section on.
+        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
+    }
 
     public function test_billing_staff_define_a_plan_with_period_prices_features_and_allowances_shown_on_the_pricing_page(): void
     {

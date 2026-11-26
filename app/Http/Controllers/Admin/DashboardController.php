@@ -10,8 +10,12 @@ use App\Models\EmailLog;
 use App\Models\ForumPost;
 use App\Models\ForumReport;
 use App\Models\ForumThread;
+use App\Models\Order;
+use App\Models\OrderRequest;
 use App\Models\Payment;
 use App\Models\Post;
+use App\Models\Product;
+use App\Models\ProductReview;
 use App\Models\SitePresence;
 use App\Models\Subscription;
 use App\Models\SupportConversation;
@@ -19,6 +23,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Operations\HealthReport;
 use App\Services\Live\VisitCounter;
+use App\Store\Store;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -65,7 +70,25 @@ class DashboardController extends Controller
             'total' => (int) ($signups[$date->toDateString()] ?? 0),
         ])->all();
 
+        // The store's day first: money in and orders today, the month so far, and what waits to be prepared.
+        $store = app(Store::class);
+        $tz = config('saas.business_timezone');
+        $paid = fn ($from) => Order::query()->whereIn('payment_status', ['paid', 'partially_refunded'])->where('paid_at', '>=', $from);
+        $today = now($tz)->startOfDay()->utc();
+        $month = now($tz)->startOfMonth()->utc();
+        $storeFigures = $can(Permission::StoreView) ? [
+            'sales_today' => ['value' => $store->money((float) (clone $paid($today))->sum('total') - (float) (clone $paid($today))->sum('refunded_amount')), 'icon' => 'trending-up'],
+            'orders_today' => ['value' => Order::query()->where('created_at', '>=', $today)->count(), 'icon' => 'shopping-bag'],
+            'sales_month' => ['value' => $store->money((float) (clone $paid($month))->sum('total') - (float) (clone $paid($month))->sum('refunded_amount')), 'icon' => 'calendar-range'],
+            'to_prepare' => ['value' => Order::query()->toFulfil()->count(), 'icon' => 'package-open'],
+        ] : [];
+
         $attention = array_filter([
+            'orders' => $can(Permission::StoreView) ? ['count' => Order::query()->toFulfil()->count(), 'route' => route('admin.store.orders.index', ['tab' => 'to_fulfil']), 'icon' => 'package-open'] : null,
+            'order_requests' => $can(Permission::StoreView) ? ['count' => OrderRequest::query()->where('status', 'open')->count(), 'route' => route('admin.store.requests.index'), 'icon' => 'undo-2'] : null,
+            'receipts' => $can(Permission::BillingView) ? ['count' => Payment::query()->where('status', Payment::REVIEW)->count(), 'route' => route('admin.payments.index', ['status' => Payment::REVIEW]), 'icon' => 'file-search'] : null,
+            'low_stock' => $can(Permission::StoreView) ? ['count' => Product::query()->where('track_stock', true)->where('status', 'active')->whereDoesntHave('variants')->whereRaw('stock <= COALESCE(low_stock_threshold, ?)', [(int) $store->get('low_stock')])->count(), 'route' => route('admin.store.inventory.index'), 'icon' => 'package-minus'] : null,
+            'product_reviews' => $can(Permission::ProductsManage) ? ['count' => ProductReview::query()->where('status', 'pending')->count(), 'route' => route('admin.store.reviews.index'), 'icon' => 'star'] : null,
             'support' => $can(Permission::SupportAccess) ? ['count' => SupportConversation::query()->where('status', 'open')->where('is_spam', false)->count(), 'route' => route('admin.support.index'), 'icon' => 'life-buoy'] : null,
             'reports' => $can(Permission::ForumsModerate) ? ['count' => ForumReport::query()->whereNull('resolved_at')->distinct()->count('post_id'), 'route' => route('admin.forums.reports'), 'icon' => 'flag'] : null,
             'emails' => $can(Permission::EmailsView) ? ['count' => EmailLog::query()->whereIn('status', EmailLog::PROBLEMS)->where('sent_at', '>=', now()->subDays(30))->count(), 'route' => route('admin.emails.index', ['status' => 'problems']), 'icon' => 'mail-warning'] : null,
@@ -74,6 +97,8 @@ class DashboardController extends Controller
         ]);
 
         return view('admin.dashboard', [
+            'storeFigures' => $storeFigures,
+            'latestOrders' => $can(Permission::StoreView) ? Order::query()->with('items')->latest('id')->limit(6)->get() : collect(),
             'figures' => $can(Permission::UsersView) ? $figures : [],
             'chart' => $can(Permission::UsersView) ? $chart : [],
             'attention' => $attention,

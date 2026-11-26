@@ -79,12 +79,13 @@ class OrderManager
         }
 
         $order->refresh();
+        // Digital items first, so the payment email already carries their links, keys and texts.
+        $delivered = $order->has_digital ? $this->digital->deliver($order, notify: false) : 0;
         if ($changed !== 'cod') {
-            $this->notifier->customer($order, 'order_paid');
+            $this->notifier->customer($order->refresh(), 'order_paid');
             $this->notifier->staff($changed === 'reopened' ? 'staff_order_paid_late' : 'staff_new_order', $order);
-        }
-        if ($order->has_digital) {
-            $this->digital->deliver($order, notify: $changed === 'cod');
+        } elseif ($delivered > 0) {
+            $this->notifier->customer($order->refresh(), 'order_digital');
         }
         $this->digital->closeIfDone($order->refresh());
     }

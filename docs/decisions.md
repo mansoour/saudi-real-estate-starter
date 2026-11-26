@@ -3,6 +3,22 @@
 Architecture decision records: the *why* behind non-obvious choices. Newest first. Numbers
 are stable because code comments refer to them (for example `ADR-013`).
 
+## ADR-018: shop orders reuse the starter's payments; an order keeps a copy of what was bought
+
+**Decision:** an order's payment is an ordinary `Payment` with `order_id`, through the same
+providers, webhook, scheduled check and transfer review as plans; `PaymentSync::activate()`
+hands it to the store instead of starting a plan. Orders and their items copy names (in every
+language), prices, discounts, tax and the shipping method when placed, so later catalog edits
+never change an order or its invoice. Stock is taken when the order is placed (not when paid),
+inside the same transaction and under row locks, and given back when an unpaid order lapses.
+
+**Why:** one payment pipeline means one place to trust a provider's answer, and receipts,
+refunds through Paymob and invoices numbering work for orders without a second integration.
+Taking stock at placement is what stops two customers buying the last item; lapsing unpaid
+orders after a few hours keeps that stock from being held forever. Guests may order (most shop
+customers never make an account); their order link carries a random key, and their orders join
+an account once its email is verified.
+
 ## ADR-017: each address shows one language; the browser's language is only offered
 
 **Decision:** the address decides. A page's plain address shows the site's main language

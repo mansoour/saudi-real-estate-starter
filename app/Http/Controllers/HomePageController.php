@@ -7,8 +7,11 @@ use App\Branding\Homepage;
 use App\Models\ForumThread;
 use App\Models\Plan;
 use App\Models\Post;
+use App\Models\Product;
+use App\Models\StoreCategory;
 use App\Models\Testimonial;
 use App\Models\User;
+use App\Store\Store;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Cache;
 
@@ -29,6 +32,11 @@ class HomePageController extends Controller
             'hero' => $hero->forPage(app()->getLocale()),
             'heroLogo' => $hero->all()['logo'],
             'banner' => $homepage->enabled('banner') ? $homepage->banner(app()->getLocale()) : null,
+            // The shop's shelves and featured products, while the shop is open.
+            'storeCategories' => $homepage->enabled('categories') && app(Store::class)->enabled()
+                ? StoreCategory::query()->where('is_active', true)->whereNull('parent_id')->ordered()->limit(8)->get() : collect(),
+            'featuredProducts' => $homepage->enabled('products') && app(Store::class)->enabled()
+                ? Product::query()->visible()->with(['images', 'variants' => fn ($q) => $q->where('is_active', true)])->orderByDesc('is_featured')->orderByDesc('sold_count')->orderByDesc('id')->limit(8)->get() : collect(),
             'plans' => $homepage->enabled('pricing') ? Plan::query()->where('is_public', true)->ordered()->with('features')->get() : collect(),
             'testimonials' => $homepage->enabled('testimonials') ? Testimonial::query()->onHome()->with('user.memberProfile')->limit(Testimonial::HOME_LIMIT)->get() : collect(),
             'stats' => $homepage->enabled('stats') ? Cache::remember('saas.home.stats.v1', self::STATS_SECONDS, fn (): array => [

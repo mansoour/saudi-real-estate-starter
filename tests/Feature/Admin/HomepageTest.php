@@ -48,6 +48,8 @@ class HomepageTest extends TestCase
 
     public function test_localized_banners_and_links_follow_pricing_and_preserve_each_other_on_replacement(): void
     {
+        // A store's homepage leaves plans out until staff switch the section on.
+        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
         Storage::fake('media');
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'banner'), [
             'enabled' => '1', 'banner_ar' => UploadedFile::fake()->image('ar.png', 1200, 300),
@@ -106,6 +108,8 @@ class HomepageTest extends TestCase
 
     public function test_labeled_testimonial_samples_follow_pricing_and_are_editable_and_optional(): void
     {
+        // A store's homepage leaves plans out until staff switch the section on.
+        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
         // Real reviews only by default: with none yet, the section is hidden.
         $this->get('/')->assertDontSee('data-test="testimonials"', false);
         $this->assertDatabaseCount('testimonials', 0);
@@ -124,6 +128,8 @@ class HomepageTest extends TestCase
 
     public function test_public_plans_follow_journey_tools_and_the_pricing_copy_and_visibility_are_editable(): void
     {
+        // A store's homepage leaves plans out until staff switch the section on.
+        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
         $this->get('/')->assertSeeInOrder(['data-test="journey-tools"', 'data-test="home-pricing"'], false);
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'pricing'), [
             'enabled' => '1', 'texts' => ['public__home__pricing_title' => ['en' => 'Fixture pricing heading', 'ar' => 'Fixture Arabic pricing heading']],

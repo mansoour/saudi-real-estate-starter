@@ -27,7 +27,7 @@ class ShippingController extends Controller
         return view('admin.store.shipping', [
             'zones' => ShippingZone::query()->with('methods.carrier')->orderBy('sort_order')->orderBy('id')->get(),
             'carriers' => StoreCarrier::query()->orderBy('sort_order')->orderBy('id')->get(),
-            'countries' => Countries::options(),
+            'countries' => collect(Countries::options())->mapWithKeys(fn (array $country) => [$country['code'] => $country['name']])->all(),
         ]);
     }
 

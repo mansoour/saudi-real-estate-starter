@@ -118,7 +118,13 @@
                     </form>
                 </section>
             @endif
-            @if ($payment->isPaid())
+            @if ($payment->isOrder() && $payment->order)
+                <section class="self-start rounded-lg border border-gray-200 bg-white p-4" data-test="payment-order">
+                    <h2 class="font-semibold text-gray-900">{{ __('store.payments.item', ['number' => $payment->order->number]) }}</h2>
+                    <p class="mt-1 text-sm text-gray-600">{{ __('store.admin.orders.payment_hint') }}</p>
+                    <a href="{{ route('admin.store.orders.show', $payment->order) }}" class="mt-3 inline-flex text-sm font-medium text-brand-700 underline">{{ __('store.admin.orders.open_order') }}</a>
+                </section>
+            @elseif ($payment->isPaid())
                 <section class="self-start rounded-lg border border-gray-200 bg-white p-4" data-test="refund-form">
                     <h2 class="font-semibold text-gray-900">{{ __('admin.payments.refund') }}</h2>
                     <p class="mt-1 text-sm text-gray-600">{{ __('admin.payments.refund_hint') }}</p>

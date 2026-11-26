@@ -1,9 +1,10 @@
-# Laravel SaaS Starter — project instructions
+# Store Laravel Starter — project instructions
 
 What is included and how to rebrand: [README.md](README.md). Architecture:
 [docs/architecture.md](docs/architecture.md). Settled decisions:
 [docs/decisions.md](docs/decisions.md). Local commands: [docs/development.md](docs/development.md).
-Building on it: [docs/adding-a-feature.md](docs/adding-a-feature.md).
+Building on it: [docs/adding-a-feature.md](docs/adding-a-feature.md). The store:
+[docs/store.md](docs/store.md).
 
 ## Toolchain on this machine (adjust for yours)
 

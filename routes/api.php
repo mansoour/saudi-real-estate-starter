@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\LocaleController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OnboardingController;
+use App\Http\Controllers\Api\V1\StoreController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\VerificationEmailController;
 use App\Http\Controllers\DataExportController;
@@ -44,6 +45,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('/usage', [ExtensionController::class, 'usage'])->middleware('throttle:30,1')->name('usage');
     });
 
+    // The store's catalog, for anyone (docs/store.md); ordering happens on the website's checkout.
+    Route::prefix('store')->name('store.')->controller(StoreController::class)->middleware('throttle:120,1')->group(function () {
+        Route::get('/products', 'products')->name('products.index');
+        Route::get('/products/{slug}', 'product')->where('slug', '[a-z0-9-]+')->name('products.show');
+        Route::get('/categories', 'categories')->name('categories.index');
+    });
+
     Route::middleware(['auth:sanctum', 'token.app'])->group(function () {
         Route::get('/me', MeController::class)->name('me');
         Route::post('/me/verification-email', VerificationEmailController::class)->middleware('throttle:6,1')->name('me.verification-email');
@@ -64,6 +72,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
         Route::middleware('verified.api')->group(function () {
+            // The member's own orders.
+            Route::get('/store/orders', [StoreController::class, 'orders'])->name('store.orders.index');
+            Route::get('/store/orders/{number}', [StoreController::class, 'order'])->whereNumber('number')->name('store.orders.show');
+
             // The example feature (docs/adding-a-feature.md): a plan limits how many open tasks a member keeps.
             Route::middleware('feature:tasks')->controller(TaskController::class)->prefix('/tasks')->name('tasks.')->group(function () {
                 Route::get('/', 'index')->name('index');

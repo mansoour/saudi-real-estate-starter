@@ -49,6 +49,9 @@ return [
         'usage' => 'Usage',
         'notification_settings' => 'Notification settings',
         'community_profile' => 'Community profile',
+        'orders' => 'Orders',
+        'downloads' => 'Downloads',
+        'wishlist' => 'Wishlist',
     ],
     'cookies' => [
         'close' => 'Close',
@@ -96,6 +99,7 @@ return [
         'partners' => 'Partner program',
         'cookies' => 'Cookie policy',
         'open_app' => 'Open the app',
+        'shop' => 'Shop',
     ],
     'locale' => [
         'label' => 'Language',

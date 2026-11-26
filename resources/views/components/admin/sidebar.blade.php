@@ -6,6 +6,11 @@
             ['admin.dashboard', 'admin.dashboard', 'admin.nav.overview', null, 'layout-dashboard'],
             'insights',
         ],
+        'store' => [
+            'orders',
+            'catalog',
+            'store_setup',
+        ],
         'members' => [
             'members',
             'billing',
