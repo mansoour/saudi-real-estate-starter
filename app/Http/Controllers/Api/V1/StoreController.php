@@ -25,11 +25,11 @@ class StoreController extends Controller
         $this->open();
         $data = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'category' => ['nullable', 'string', 'max:120'], 'per_page' => ['nullable', 'integer', 'min:1', 'max:50']]);
         $category = isset($data['category']) ? StoreCategory::query()->where('slug', $data['category'])->where('is_active', true)->first() : null;
-        $search = mb_strtolower(trim((string) ($data['q'] ?? '')));
+        $search = trim((string) ($data['q'] ?? ''));
 
         return ProductResource::collection(Product::query()->visible()->with(['images', 'category', 'variants'])
             ->when($category, fn ($q) => $q->whereIn('category_id', $category->familyIds()))
-            ->when($search !== '', fn ($q) => $q->where('search_text', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%'))
+            ->when($search !== '', fn ($q) => $q->search($search))
             ->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('id')
             ->paginate((int) ($data['per_page'] ?? 24)));
     }

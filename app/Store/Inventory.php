@@ -9,6 +9,7 @@ use App\Models\ProductVariant;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Notifications\StaffAlerts;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -28,7 +29,7 @@ class Inventory
      */
     public function reserve(Order $order): void
     {
-        foreach ($order->items as $item) {
+        foreach ($this->inLockOrder($order) as $item) {
             $product = Product::query()->lockForUpdate()->find($item->product_id);
             if ($product === null || ! $this->counts($product)) {
                 continue;
@@ -50,7 +51,7 @@ class Inventory
             return;
         }
         DB::transaction(function () use ($order, $actor): void {
-            foreach ($order->items as $item) {
+            foreach ($this->inLockOrder($order) as $item) {
                 $back = $item->quantity - $item->shipped_quantity - $item->refunded_quantity;
                 $this->giveBack($item, $back, 'released', $order, $actor);
             }
@@ -91,6 +92,17 @@ class Inventory
             return;
         }
         $this->change($product, $variant, $quantity, $reason, $order, $actor);
+    }
+
+    /**
+     * The order's items by product and variant, so every order locks stock rows in the same
+     * order and two orders for the same products can't wait on each other (a deadlock).
+     *
+     * @return Collection<int, OrderItem>
+     */
+    private function inLockOrder(Order $order): Collection
+    {
+        return $order->items->sortBy([['product_id', 'asc'], ['product_variant_id', 'asc']])->values();
     }
 
     private function counts(Product $product): bool

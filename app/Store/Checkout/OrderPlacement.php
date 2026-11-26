@@ -92,6 +92,9 @@ class OrderPlacement
         }
 
         $order = DB::transaction(function () use ($cart, $lines, $data, $user, $email, $coupon, $address, $method, $paymentMethod, $totals): Order {
+            if ($coupon !== null) {
+                $this->claimCoupon($coupon, $lines, $email, $user);
+            }
             $order = Order::query()->create([
                 'user_id' => $user?->id,
                 'locale' => app()->getLocale(),
@@ -199,6 +202,24 @@ class OrderPlacement
         }
 
         return $coupon;
+    }
+
+    /**
+     * Checks the coupon again with its row locked, so checkouts using it wait for each other
+     * and two at once can't both take its last use. Call first inside the order's transaction
+     * (the uses are counted after the lock, from orders already placed).
+     *
+     * @param  Collection<int, CartLine>  $lines
+     *
+     * @throws StoreException when it can no longer be used
+     */
+    private function claimCoupon(Coupon $coupon, Collection $lines, string $email, ?User $user): void
+    {
+        $locked = Coupon::query()->lockForUpdate()->find($coupon->id);
+        $problem = $locked === null ? 'unknown' : $this->coupons->problem($locked, $lines, $email, $user?->id);
+        if ($problem !== null) {
+            throw new StoreException('coupon_'.$problem);
+        }
     }
 
     /**

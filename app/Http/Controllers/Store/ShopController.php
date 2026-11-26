@@ -136,10 +136,7 @@ class ShopController extends Controller
             ->when(isset($filters['max']), fn (Builder $q) => $q->where('price', '<=', (float) $filters['max']))
             ->when($filters['sale'] ?? false, fn (Builder $q) => $q->whereColumn('compare_at_price', '>', 'price'))
             ->when($filters['in_stock'] ?? false, fn (Builder $q) => $q->where(fn ($w) => $w->where('track_stock', false)->orWhere('allow_backorder', true)->orWhere('stock', '>', 0)->orWhereHas('variants', fn ($v) => $v->where('is_active', true)->where('stock', '>', 0))))
-            ->when($search !== '', function (Builder $q) use ($search): void {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search)).'%';
-                $q->where('search_text', 'like', $like);
-            })
+            ->when($search !== '', fn (Builder $q) => $q->search($search))
             ->tap(fn (Builder $q) => match ($sort) {
                 'newest' => $q->orderByDesc('published_at')->orderByDesc('id'),
                 'price_low' => $q->orderBy('price')->orderBy('id'),

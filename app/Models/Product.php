@@ -42,14 +42,47 @@ class Product extends Model
 
     public const DISK = 'media';
 
+    /**
+     * Arabic letters searched as one: the forms of alef, taa marbuta and haa, alef maqsura
+     * and yaa; Arabic and Persian digits as Western ones.
+     */
+    private const SEARCH_LETTERS = [
+        'أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ٱ' => 'ا', 'ة' => 'ه', 'ى' => 'ي',
+        '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+    ];
+
     protected static function booted(): void
     {
-        // Names, summaries and codes in every language as plain lower-case text, for the shop's search.
+        // Names, summaries and codes in every language as plain searchable text, for the shop's search.
         static::saving(function (Product $product): void {
-            $words = collect([...array_values((array) $product->name), ...array_values((array) $product->summary), $product->sku])
-                ->filter(fn ($value) => is_string($value) && trim($value) !== '')->implode(' ');
-            $product->search_text = mb_strtolower(mb_substr($words, 0, 5000));
+            $product->search_text = self::searchTextFrom((array) $product->name, (array) $product->summary, $product->sku);
         });
+    }
+
+    /**
+     * The text a product is found by: its names and summaries in every language and its SKU.
+     *
+     * @param  array<string, mixed>  $name
+     * @param  array<string, mixed>  $summary
+     */
+    public static function searchTextFrom(array $name, array $summary, ?string $sku): string
+    {
+        $words = collect([...array_values($name), ...array_values($summary), $sku])
+            ->filter(fn ($value) => is_string($value) && trim($value) !== '')->implode(' ');
+
+        return self::searchable(mb_substr($words, 0, 5000));
+    }
+
+    /**
+     * Text as it is compared in searches: lower case, without Arabic diacritics or tatweel,
+     * and with the letters people type interchangeably made one (so أحمر finds احمر).
+     */
+    public static function searchable(string $text): string
+    {
+        $text = preg_replace('/[\x{064B}-\x{065F}\x{0670}\x{0640}]/u', '', mb_strtolower($text)) ?? $text;
+
+        return strtr($text, self::SEARCH_LETTERS);
     }
 
     protected function casts(): array
@@ -141,6 +174,21 @@ class Product extends Model
     public function scopeVisible(Builder $query): void
     {
         $query->where('status', 'active')->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
+    }
+
+    /**
+     * Products whose names, summaries or SKU contain $search, in any language and however
+     * its Arabic is spelled.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeSearch(Builder $query, string $search): void
+    {
+        $term = self::searchable(trim($search));
+        if ($term === '') {
+            return;
+        }
+        $query->where('search_text', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%');
     }
 
     public function isVisible(): bool

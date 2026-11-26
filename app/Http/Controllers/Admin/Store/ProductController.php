@@ -200,10 +200,10 @@ class ProductController extends Controller
      */
     private function filtered(array $filters, int $threshold): Builder
     {
-        $search = mb_strtolower(trim((string) ($filters['q'] ?? '')));
+        $search = trim((string) ($filters['q'] ?? ''));
 
         return Product::query()
-            ->when($search !== '', fn (Builder $q) => $q->where('search_text', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%'))
+            ->when($search !== '', fn (Builder $q) => $q->search($search))
             ->when($filters['status'] ?? null, fn (Builder $q, $status) => $q->where('status', $status))
             ->when($filters['type'] ?? null, fn (Builder $q, $type) => $q->where('type', $type))
             ->when($filters['category'] ?? null, fn (Builder $q, $category) => $q->where('category_id', $category))

@@ -41,6 +41,16 @@ class StorefrontTest extends TestCase
         $this->get(route('shop.index', ['q' => 'nothing-like-this']))->assertOk()->assertSee('data-test="shop-empty"', false);
     }
 
+    public function test_arabic_searches_find_products_however_the_letters_are_spelled(): void
+    {
+        Product::factory()->create(['name' => ['en' => 'Red shirt', 'ar' => 'قميص أحمر']]);
+        Product::factory()->create(['name' => ['en' => 'Gift basket', 'ar' => 'سلّة هدايا']]);
+
+        $this->get(route('shop.index', ['q' => 'احمر']))->assertOk()->assertSee('Red shirt')->assertDontSee('Gift basket');
+        $this->get(route('shop.index', ['q' => 'سله']))->assertOk()->assertSee('Gift basket')->assertDontSee('Red shirt');
+        $this->get(route('shop.index', ['q' => 'سلة']))->assertOk()->assertSee('Gift basket');
+    }
+
     public function test_a_guest_orders_with_cash_on_delivery_and_opens_the_order_by_its_link_only(): void
     {
         $product = Product::factory()->create(['price' => 100, 'stock' => 3]);

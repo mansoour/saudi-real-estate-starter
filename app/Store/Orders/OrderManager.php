@@ -65,10 +65,9 @@ class OrderManager
                 'cancel_reason' => $reopened ? null : $locked->cancel_reason,
                 'expires_at' => null,
             ]);
-            if (! $wasCod) {
-                foreach ($locked->items as $item) {
-                    Product::query()->whereKey($item->product_id)->increment('sold_count', $item->quantity);
-                }
+            // Sold once paid: online, a confirmed transfer, or cash on delivery when it is collected.
+            foreach ($locked->items as $item) {
+                Product::query()->whereKey($item->product_id)->increment('sold_count', $item->quantity);
             }
             $this->history->record($locked, 'paid', ['method' => $payment?->payment_method ?? $locked->payment_method, 'reopened' => $reopened], $staff);
 
@@ -185,10 +184,17 @@ class OrderManager
         if (! $order->cancellable()) {
             throw new StoreException('not_cancellable');
         }
-        if ($order->isPaid()) {
+        $wasPaid = $order->isPaid();
+        if ($wasPaid) {
             $this->refund($order, (float) $order->total - (float) $order->refunded_amount, [], $reason ?: __('store.admin.orders.cancelled_refund'), $staff, $sendBack, restock: false, close: false);
         }
-        DB::transaction(function () use ($order, $reason, $staff): void {
+        DB::transaction(function () use ($order, $reason, $staff, $wasPaid): void {
+            if ($wasPaid) {
+                // Units refunded earlier already came off the count.
+                foreach ($order->items as $item) {
+                    $this->unsell($item, $item->quantity - $item->refunded_quantity);
+                }
+            }
             $this->inventory->release($order, $staff);
             $this->payments->closeOpen($order);
             foreach ($order->items as $item) {
@@ -253,6 +259,7 @@ class OrderManager
                     continue;
                 }
                 $item->increment('refunded_quantity', $quantity);
+                $this->unsell($item, $quantity);
                 if ($item->isDigital()) {
                     $this->digital->revoke($item);
                 } elseif ($restock && $item->shipped_quantity > 0) {
@@ -340,6 +347,16 @@ class OrderManager
             'answer' => __('store.requests.answers.'.($approve ? 'approved' : 'declined'), [], $order->locale),
             'note' => (string) $note,
         ]);
+    }
+
+    /** Takes refunded or cancelled units off the product's sold count, never below zero. */
+    private function unsell(OrderItem $item, int $quantity): void
+    {
+        if ($quantity < 1 || $item->product_id === null) {
+            return;
+        }
+        Product::query()->whereKey($item->product_id)
+            ->update(['sold_count' => DB::raw('CASE WHEN sold_count > '.$quantity.' THEN sold_count - '.$quantity.' ELSE 0 END')]);
     }
 
     /** Takes the stock even if it goes below zero (an order paid for after it lapsed). */
