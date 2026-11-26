@@ -52,6 +52,7 @@ return [
         'orders' => 'Orders',
         'downloads' => 'Downloads',
         'wishlist' => 'Wishlist',
+        'addresses' => 'Addresses',
     ],
     'cookies' => [
         'close' => 'Close',

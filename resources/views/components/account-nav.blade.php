@@ -4,6 +4,7 @@
         // Your orders first, then you, keeping the account safe and in touch, the plan, then your data.
         ['orders.index', 'orders.*', 'shopping-bag', 'ui.account_nav.orders'],
         ['downloads.index', 'downloads.index', 'download', 'ui.account_nav.downloads'],
+        ['addresses.index', 'addresses.*', 'map-pin', 'ui.account_nav.addresses'],
         ['wishlist.index', 'wishlist.index', 'heart', 'ui.account_nav.wishlist'],
         ['profile.edit', 'profile.edit', 'settings', 'ui.account_nav.account'],
         ['member-profile.edit', 'member-profile.edit', 'id-card', 'ui.account_nav.community_profile'],

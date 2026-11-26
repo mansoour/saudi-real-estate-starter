@@ -53,6 +53,7 @@ return [
         'orders' => 'الطلبات',
         'downloads' => 'التنزيلات',
         'wishlist' => 'المفضلة',
+        'addresses' => 'العناوين',
     ],
     'cookies' => [
         'close' => 'إغلاق',

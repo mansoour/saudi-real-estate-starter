@@ -3,6 +3,7 @@
 namespace App\Services\Account;
 
 use App\Models\ChatContact;
+use App\Models\CustomerAddress;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\ProductReview;
@@ -62,6 +63,8 @@ class DataExportService
                     'items' => $o->items->map(fn ($i) => ['name' => $i->displayName(), 'variant' => $i->variantLabel(), 'quantity' => $i->quantity, 'total' => (string) $i->total])->all(),
                     'placed_at' => $o->created_at?->toIso8601String(), 'paid_at' => $o->paid_at?->toIso8601String(),
                 ])->all(),
+            'addresses' => CustomerAddress::query()->where('user_id', $user->id)->orderBy('id')->get()
+                ->map(fn (CustomerAddress $a) => ['label' => $a->label, ...$a->toShipping(), 'default' => $a->is_default])->all(),
             'wishlist' => WishlistItem::query()->with('product')->where('user_id', $user->id)->get()->map(fn (WishlistItem $w) => $w->product?->localized('name'))->filter()->values()->all(),
             'product_reviews' => ProductReview::query()->with('product')->where('user_id', $user->id)->get()
                 ->map(fn (ProductReview $r) => ['product' => $r->product?->localized('name'), 'rating' => $r->rating, 'title' => $r->title, 'review' => $r->body, 'written_at' => $r->created_at?->toIso8601String()])->all(),

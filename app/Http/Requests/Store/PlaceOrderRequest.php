@@ -51,6 +51,7 @@ class PlaceOrderRequest extends FormRequest
             'payment_account_id' => ['nullable', 'integer'],
             'note' => ['nullable', 'string', 'max:1000'],
             'whatsapp_updates' => ['boolean'],
+            'save_address' => ['boolean'],
             'terms' => ['accepted'],
         ];
     }

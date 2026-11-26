@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentAccount;
 use App\Models\ShippingMethod;
+use App\Store\AddressBook;
 use App\Store\Cart\CartLine;
 use App\Store\Cart\CartService;
 use App\Store\Checkout\OrderPlacement;
@@ -57,6 +58,8 @@ class CheckoutController extends Controller
         $user = $request->user();
         $last = $user ? Order::query()->where('user_id', $user->id)->whereNotNull('shipping_address')->latest('id')->first() : null;
         $countries = $this->rates->countries();
+        // Saved addresses the store ships to; the default (or newest) is filled in first.
+        $saved = $user ? app(AddressBook::class)->for($user)->filter(fn ($address) => in_array($address->country, $countries, true))->values() : collect();
 
         return view('store.checkout', [
             'lines' => $lines,
@@ -66,9 +69,10 @@ class CheckoutController extends Controller
             'defaults' => [
                 'name' => $user?->name,
                 'email' => $user?->email,
-                'phone' => $last?->customer_phone,
-                'address' => $last?->shipping_address ?? ['country' => in_array($this->store->get('default_country'), $countries, true) ? $this->store->get('default_country') : ($countries[0] ?? null)],
+                'phone' => $last?->customer_phone ?? $saved->first()?->phone,
+                'address' => $saved->first()?->toShipping() ?? $last?->shipping_address ?? ['country' => in_array($this->store->get('default_country'), $countries, true) ? $this->store->get('default_country') : ($countries[0] ?? null)],
             ],
+            'savedAddresses' => $saved,
             'accounts' => PaymentAccount::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'note' => $this->store->get('checkout_note'),
             'whatsapp' => app(OrderWhatsApp::class)->offered(),

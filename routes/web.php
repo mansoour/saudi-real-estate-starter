@@ -105,6 +105,7 @@ use App\Http\Controllers\ResendWebhookController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ShareImageController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\Store\AddressController;
 use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Store\CheckoutController as StoreCheckoutController;
 use App\Http\Controllers\Store\DownloadController;
@@ -284,6 +285,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/account/downloads', [DownloadController::class, 'index'])->name('downloads.index');
     Route::get('/account/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::prefix('account/addresses')->name('addresses.')->controller(AddressController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+        Route::put('/{address}', 'update')->whereNumber('address')->name('update');
+        Route::post('/{address}/default', 'makeDefault')->whereNumber('address')->name('default');
+        Route::delete('/{address}', 'destroy')->whereNumber('address')->name('destroy');
+    });
     Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])->whereNumber('product')->middleware('throttle:60,1')->name('wishlist.toggle');
     Route::get('/account', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/account', [ProfileController::class, 'update'])->name('profile.update');

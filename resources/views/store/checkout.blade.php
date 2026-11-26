@@ -43,6 +43,21 @@
                         @if ($countries === [])
                             <p class="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ __('store.errors.no_shipping') }}</p>
                         @endif
+                        @if ($savedAddresses->isNotEmpty())
+                            {{-- The member's saved addresses: one picked fills in the fields below. --}}
+                            <fieldset class="space-y-2" data-test="saved-addresses">
+                                <legend class="text-sm font-medium text-gray-700">{{ __('store.addresses.choose') }}</legend>
+                                @foreach ($savedAddresses as $saved)
+                                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                                        <input type="radio" name="saved_address" value="{{ $saved->id }}" @checked($loop->first && ! old('address')) @change="useAddress(@js($saved->toShipping()))" class="mt-0.5">
+                                        <span>
+                                            <span class="font-medium">{{ $saved->label ?: $saved->name }}</span>@if ($saved->is_default) <span class="text-xs text-gray-500">({{ __('store.addresses.default') }})</span>@endif
+                                            <span class="block text-gray-600">{{ $saved->summary() }}</span>
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </fieldset>
+                        @endif
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
                                 <x-input-label for="country" :value="__('store.checkout.fields.country')" />
@@ -79,6 +94,14 @@
                                 <input id="address_notes" name="address[notes]" value="{{ $address['notes'] ?? '' }}" maxlength="300" class="{{ $field }}" placeholder="{{ __('store.checkout.notes_placeholder') }}">
                             </div>
                         </div>
+                        @auth
+                            {{-- Kept in Account → Addresses for next time (an address saved already is not added twice). --}}
+                            <label class="flex items-center gap-2 text-sm" data-test="save-address">
+                                <input type="hidden" name="save_address" value="0">
+                                <input type="checkbox" name="save_address" value="1" class="rounded border-gray-300" @checked(old('save_address', '1') === '1')>
+                                {{ __('store.addresses.save_at_checkout') }}
+                            </label>
+                        @endauth
                     </section>
 
                     <section class="space-y-3 rounded-2xl border border-gray-200 bg-white p-5" aria-labelledby="shipping-title">
@@ -187,6 +210,16 @@
                     } finally {
                         this.busy = false;
                     }
+                },
+                // A saved address picked: its fields filled in, and shipping worked out again for it.
+                useAddress(address) {
+                    for (const [name, value] of Object.entries(address)) {
+                        const input = document.querySelector('[name="address[' + name + ']"]');
+                        if (input && name !== 'country' && name !== 'city') { input.value = value ?? ''; }
+                    }
+                    this.country = address.country ?? this.country;
+                    this.city = address.city ?? '';
+                    this.refresh();
                 },
             };
         }

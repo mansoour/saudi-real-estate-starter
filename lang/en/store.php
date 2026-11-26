@@ -298,6 +298,29 @@ return [
         'ask' => 'Write to us with order #:number and we will help.',
     ],
 
+    'addresses' => [
+        'title' => 'Addresses',
+        'intro' => 'Where we deliver your orders. The default one is filled in at checkout.',
+        'none' => 'No saved addresses yet. Add one below, or keep the one you use at checkout.',
+        'untitled' => 'Address',
+        'default' => 'Default',
+        'use_as_default' => 'Make default',
+        'make_default' => 'Use this address first at checkout',
+        'edit' => 'Edit',
+        'delete' => 'Delete',
+        'delete_confirm' => 'Delete this address?',
+        'add' => 'Add an address',
+        'label_placeholder' => 'Home, work…',
+        'full' => 'You can keep up to :count addresses. Delete one to add another.',
+        'choose' => 'Your saved addresses',
+        'save_at_checkout' => 'Save this address to my account',
+        'fields' => [
+            'label' => 'Name for this address', 'name' => 'Recipient', 'phone' => 'Recipient\'s mobile', 'country' => 'Country', 'city' => 'City',
+            'district' => 'District', 'street' => 'Street', 'building' => 'Building or flat', 'postal_code' => 'Postal code', 'notes' => 'Delivery notes',
+        ],
+        'status' => ['address-saved' => 'Address saved.', 'address-default' => 'Default address changed.', 'address-deleted' => 'Address deleted.'],
+    ],
+
     'wishlist' => [
         'title' => 'Wishlist',
         'intro' => 'Products you saved for later.',

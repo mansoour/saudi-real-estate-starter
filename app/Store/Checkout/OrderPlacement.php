@@ -10,6 +10,7 @@ use App\Models\PaymentAccount;
 use App\Models\ShippingMethod;
 use App\Models\User;
 use App\Settings\SettingsService;
+use App\Store\AddressBook;
 use App\Store\Cart\CartLine;
 use App\Store\Cart\CartService;
 use App\Store\Coupons;
@@ -52,7 +53,7 @@ class OrderPlacement
 
     /**
      * @param  array{name: string, email: string, phone?: string|null, address?: array<string, string|null>|null, shipping_method_id?: int|null,
-     *               payment_method: string, payment_account_id?: int|null, note?: string|null, whatsapp_updates?: bool|null}  $data
+     *               payment_method: string, payment_account_id?: int|null, note?: string|null, whatsapp_updates?: bool|null, save_address?: bool|null}  $data
      *
      * @throws StoreException
      */
@@ -161,6 +162,10 @@ class OrderPlacement
 
         if ($paymentMethod === 'transfer') {
             $this->payments->transfer($order, $account);
+        }
+        // The address kept in the member's address book for next time, when they left the box ticked.
+        if ($user !== null && $address !== null && (bool) ($data['save_address'] ?? false)) {
+            app(AddressBook::class)->remember($user, $address);
         }
         // Instalments: the customer goes straight to Tabby's or Tamara's page; they hear from us once it is paid.
         if (! in_array($paymentMethod, Payment::INSTALMENTS, true)) {
