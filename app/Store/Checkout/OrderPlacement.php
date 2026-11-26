@@ -18,6 +18,7 @@ use App\Store\Orders\OrderHistory;
 use App\Store\Orders\OrderManager;
 use App\Store\Orders\OrderNotifier;
 use App\Store\Orders\OrderPayments;
+use App\Store\Orders\OrderWhatsApp;
 use App\Store\Shipping\ShippingRates;
 use App\Store\Store;
 use App\Store\StoreException;
@@ -51,7 +52,7 @@ class OrderPlacement
 
     /**
      * @param  array{name: string, email: string, phone?: string|null, address?: array<string, string|null>|null, shipping_method_id?: int|null,
-     *               payment_method: string, payment_account_id?: int|null, note?: string|null}  $data
+     *               payment_method: string, payment_account_id?: int|null, note?: string|null, whatsapp_updates?: bool|null}  $data
      *
      * @throws StoreException
      */
@@ -105,6 +106,7 @@ class OrderPlacement
                 'customer_name' => trim($data['name']),
                 'customer_email' => $email,
                 'customer_phone' => $data['phone'] ?? null,
+                'whatsapp_updates' => filled($data['phone'] ?? null) && (bool) ($data['whatsapp_updates'] ?? false),
                 'shipping_address' => $address,
                 'shipping_method_id' => $method?->id,
                 'shipping_method_name' => $method?->name,
@@ -166,6 +168,7 @@ class OrderPlacement
         }
         if ($paymentMethod === 'cod') {
             $this->notifier->staff('staff_new_order', $order);
+            app(OrderWhatsApp::class)->askToConfirm($order);
         }
         if ($paymentMethod === 'free') {
             app(OrderManager::class)->markPaid($order);

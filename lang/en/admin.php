@@ -2474,6 +2474,27 @@ return [
                 'label' => 'Cash on delivery',
                 'hint' => 'For shipping methods that allow it.',
             ],
+            'store_whatsapp_updates' => [
+                'label' => 'Send order updates on WhatsApp',
+                'hint' => 'To customers who tick the box at checkout, as the template set in Chats, Channels (its two values: the title, and the text with the order link). Members who get notifications on WhatsApp already are left to those.',
+            ],
+            'store_whatsapp_types' => [
+                'label' => 'Which updates',
+                'hint' => 'Each message is a paid WhatsApp template.',
+                'options' => [
+                    'order_placed' => 'Order placed', 'order_paid' => 'Payment received', 'order_shipped' => 'Shipped', 'order_shipment' => 'Out for delivery or returned',
+                    'order_delivered' => 'Delivered', 'order_digital' => 'Digital items ready', 'order_cancelled' => 'Cancelled', 'order_refunded' => 'Refunded',
+                    'order_message' => 'Messages from the store', 'order_request_answered' => 'Answers to requests',
+                ],
+            ],
+            'store_cod_confirm' => [
+                'label' => 'Confirm cash on delivery orders on WhatsApp',
+                'hint' => 'Right after the order, the customer gets the template below with Confirm and Cancel buttons. Cancel cancels the order. Orders not confirmed show under Orders, Not confirmed.',
+            ],
+            'store_cod_confirm_template' => [
+                'label' => 'Confirmation template name',
+                'hint' => 'An approved WhatsApp template whose text has three values (the customer\'s first name, the order number, the total) and two quick reply buttons: Confirm first, then Cancel. Its language is the one set in Chats, Channels.',
+            ],
             'store_pay_tabby' => [
                 'label' => 'Tabby (split in 4)',
                 'hint' => 'Offered once Tabby is set up and switched on in Integrations.',
@@ -3539,6 +3560,11 @@ return [
                 'email_resent' => 'Order email sent again',
                 'downloads_reset' => 'Downloads reset',
                 'details_changed' => 'Order details changed',
+                'whatsapp_sent' => 'Order update sent on WhatsApp',
+                'whatsapp_failed' => 'Order WhatsApp message refused',
+                'cod_confirmation_sent' => 'Cash on delivery confirmation asked',
+                'cod_confirmed' => 'Cash on delivery order confirmed',
+                'cod_declined' => 'Cash on delivery order cancelled on WhatsApp',
             ],
         ],
         'counts' => [

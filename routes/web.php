@@ -499,6 +499,7 @@ Route::prefix('admin')
                 });
                 Route::middleware('can:'.Permission::OrdersManage->value)->prefix('orders/{order}')->name('orders.')->group(function () {
                     Route::post('/paid', [AdminOrderController::class, 'markPaid'])->whereNumber('order')->name('paid');
+                    Route::post('/cod-confirm', [AdminOrderController::class, 'confirmCod'])->whereNumber('order')->name('cod-confirm');
                     Route::post('/shipments', [AdminOrderController::class, 'ship'])->whereNumber('order')->name('ship');
                     Route::patch('/shipments/{shipment}', [AdminOrderController::class, 'updateShipment'])->whereNumber('order')->whereNumber('shipment')->name('shipments.update');
                     Route::post('/items/{item}/deliver', [AdminOrderController::class, 'deliver'])->whereNumber('order')->whereNumber('item')->name('deliver');

@@ -5,7 +5,8 @@
         'checkout' => ['shopping-cart', ['store.guest_checkout', 'store.phone_required', 'store.default_country', 'store.min_order', 'store.hold_hours', 'store.checkout_note', 'store.cart_reminder_hours']],
         'payments' => ['credit-card', ['store.pay_online', 'store.pay_tabby', 'store.pay_tamara', 'store.pay_transfer', 'store.pay_cod', 'store.cod_max']],
         'tax' => ['receipt', ['store.tax_percent', 'store.prices_include_tax', 'store.tax_shipping', 'store.tax_number', 'store.seller_name']],
-        'orders' => ['package-check', ['store.complete_after_days', 'store.cancel_requests', 'store.return_days', 'store.download_limit', 'store.download_days']],
+        'whatsapp' => ['message-circle', ['store.whatsapp_updates', 'store.whatsapp_types', 'store.cod_confirm', 'store.cod_confirm_template']],
+        'orders' => ['package-check',['store.complete_after_days', 'store.cancel_requests', 'store.return_days', 'store.download_limit', 'store.download_days']],
     ];
     $tabs = collect($parts)->map(fn ($part, $key) => ['label' => __('store.admin.settings.tabs.'.$key), 'icon' => $part[0]])->all();
 @endphp

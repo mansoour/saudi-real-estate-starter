@@ -30,6 +30,8 @@ class OrderNotifier
         ];
         $user = $order->user;
         $email = in_array($type, self::ALWAYS_EMAIL, true);
+        // On WhatsApp too, when the customer asked for it at checkout.
+        app(OrderWhatsApp::class)->update($order, $type, $params);
 
         if ($user !== null) {
             $user->notify(new MemberNotification($type, $params, route('orders.show', $order), forceEmail: $email));

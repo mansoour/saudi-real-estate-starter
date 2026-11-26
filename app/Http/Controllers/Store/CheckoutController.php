@@ -17,6 +17,7 @@ use App\Store\Checkout\Totals;
 use App\Store\Coupons;
 use App\Store\Orders\OrderManager;
 use App\Store\Orders\OrderPayments;
+use App\Store\Orders\OrderWhatsApp;
 use App\Store\Shipping\ShippingRates;
 use App\Store\Store;
 use App\Store\StoreException;
@@ -70,6 +71,7 @@ class CheckoutController extends Controller
             ],
             'accounts' => PaymentAccount::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'note' => $this->store->get('checkout_note'),
+            'whatsapp' => app(OrderWhatsApp::class)->offered(),
         ]);
     }
 

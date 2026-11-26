@@ -121,6 +121,25 @@ refunded, messages from the store, answers to requests, and cart reminders (opti
 receive them on their chosen channels; guests by email in the language they ordered in. The
 wording of each is in Admin → Email templates (group "Orders").
 
+**On WhatsApp** (`App\Store\Orders\OrderWhatsApp`, Store → Settings → WhatsApp), for customers who
+tick checkout's box (WhatsApp only allows business messages people agreed to, and only as
+approved templates, each paid):
+
+- **Order updates** (the types chosen) go to the order's phone as the template set in Admin →
+  Chats → Channels, with two values: the update's title, and its text with the order link. A
+  member who gets notifications on WhatsApp already is left to those.
+- **Cash on delivery confirmation**: right after the order, the customer gets the confirmation
+  template, whose text has three values (first name, order number, total) and two quick reply
+  buttons, Confirm then Cancel. Each button carries a code signed for that order, accepted only
+  from the order's number: Confirm marks it confirmed, Cancel cancels it (stock back). Orders
+  not confirmed, or whose message WhatsApp refused, are under Orders → Not confirmed, where staff
+  can mark one confirmed after a call.
+
+Messages go out in the background (`SendOrderWhatsApp`); a refused one is noted in the order's
+history. Example templates to submit in YCloud (category Utility, in the language set in
+Channels): updates `{{1}}: {{2}}`; confirmation `Hello {{1}}, please confirm your order {{2}} of
+{{3}}, paid in cash on delivery.` with the buttons "Confirm" and "Cancel".
+
 Staff alerts (Members → Staff alerts): new orders, orders paid late, items to deliver by hand,
 customer requests, low stock and new product reviews.
 

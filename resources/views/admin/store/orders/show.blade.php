@@ -15,6 +15,20 @@
         <div>
             <h1 class="flex flex-wrap items-center gap-3 text-2xl font-bold text-gray-900">{{ $order->label() }} @include('store.orders._status', ['order' => $order])</h1>
             <p class="mt-1 text-sm text-gray-600">{{ $date($order->created_at) }} · {{ __('store.payment_methods.'.$order->payment_method) }} · {{ __('store.payment_statuses.'.$order->payment_status) }} · {{ __('store.fulfillment.'.$order->fulfillment_status) }}</p>
+            @if ($order->payment_method === 'cod' && $order->cod_confirmation !== null)
+                {{-- Cash on delivery: whether the customer confirmed on WhatsApp before it is prepared. --}}
+                <p class="mt-2 flex flex-wrap items-center gap-2 text-sm" data-test="cod-confirmation">
+                    <span @class([
+                        'rounded-full px-2 py-0.5 text-xs font-medium',
+                        'bg-green-100 text-green-800' => $order->cod_confirmation === 'confirmed',
+                        'bg-amber-100 text-amber-800' => in_array($order->cod_confirmation, ['sent', 'failed'], true),
+                        'bg-red-100 text-red-800' => $order->cod_confirmation === 'declined',
+                    ])>{{ __('store.admin.orders.cod_confirmation.'.$order->cod_confirmation) }}</span>
+                    @if ($canManage && in_array($order->cod_confirmation, ['sent', 'failed'], true) && $order->payment_status === 'cod' && $order->status !== 'cancelled')
+                        <form method="POST" action="{{ route('admin.store.orders.cod-confirm', $order) }}">@csrf<button type="submit" class="text-xs font-medium text-brand-700 underline">{{ __('store.admin.orders.cod_confirm') }}</button></form>
+                    @endif
+                </p>
+            @endif
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.store.orders.invoice', $order) }}" target="_blank" class="rounded-lg px-3 py-1.5 text-sm font-medium text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('store.orders.invoice') }}</a>

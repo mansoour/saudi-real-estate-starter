@@ -66,15 +66,24 @@ class YCloudClient
      * An approved template (the only kind of message WhatsApp allows outside the 24 hours after
      * the person last wrote), with its body's values in order.
      *
+     * The template's quick reply buttons, in their order, can carry what comes back when one is
+     * pressed ($buttonPayloads).
+     *
      * @param  list<string>  $values
+     * @param  list<string>  $buttonPayloads
      * @return array<string, mixed>
      */
-    public function sendTemplate(string $to, string $name, string $language, array $values): array
+    public function sendTemplate(string $to, string $name, string $language, array $values, array $buttonPayloads = []): array
     {
+        $components = [['type' => 'body', 'parameters' => array_map(fn (string $value) => ['type' => 'text', 'text' => mb_substr($value, 0, 1000)], $values)]];
+        foreach (array_values($buttonPayloads) as $index => $payload) {
+            $components[] = ['type' => 'button', 'sub_type' => 'quick_reply', 'index' => (string) $index, 'parameters' => [['type' => 'payload', 'payload' => mb_substr($payload, 0, 128)]]];
+        }
+
         return $this->send($to, ['type' => 'template', 'template' => [
             'name' => $name,
             'language' => ['code' => $language],
-            'components' => [['type' => 'body', 'parameters' => array_map(fn (string $value) => ['type' => 'text', 'text' => mb_substr($value, 0, 1000)], $values)]],
+            'components' => $components,
         ]]);
     }
 

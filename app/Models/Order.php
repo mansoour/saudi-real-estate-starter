@@ -24,7 +24,7 @@ use Illuminate\Support\Str;
  */
 #[Fillable([
     'number', 'access_token', 'user_id', 'locale', 'status', 'payment_status', 'fulfillment_status', 'payment_method',
-    'customer_name', 'customer_email', 'customer_phone', 'shipping_address', 'shipping_method_id', 'shipping_method_name',
+    'customer_name', 'customer_email', 'customer_phone', 'whatsapp_updates', 'cod_confirmation', 'cod_confirmed_at', 'shipping_address', 'shipping_method_id', 'shipping_method_name',
     'subtotal', 'discount_amount', 'coupon_id', 'coupon_code', 'shipping_amount', 'cod_fee', 'tax_percent', 'prices_include_tax', 'tax_amount',
     'total', 'refunded_amount', 'currency', 'requires_shipping', 'has_digital', 'stock_reserved', 'customer_note', 'staff_note', 'cancel_reason',
     'expires_at', 'paid_at', 'shipped_at', 'delivered_at', 'completed_at', 'cancelled_at',
@@ -49,6 +49,9 @@ class Order extends Model
     public const REFUNDED = 'refunded';
 
     public const STATUSES = [self::PENDING, self::PROCESSING, self::SHIPPED, self::DELIVERED, self::COMPLETED, self::CANCELLED, self::REFUNDED];
+
+    /** A cash on delivery order's confirmation on WhatsApp: sent, confirmed (by the customer or staff), declined, failed. */
+    public const COD_CONFIRMATIONS = ['sent', 'confirmed', 'declined', 'failed'];
 
     /** Payment: unpaid (waiting), cod (to collect on delivery), paid, partially_refunded, refunded. */
     public const PAYMENT_STATUSES = ['unpaid', 'cod', 'paid', 'partially_refunded', 'refunded'];
@@ -94,6 +97,8 @@ class Order extends Model
             'requires_shipping' => 'boolean',
             'has_digital' => 'boolean',
             'stock_reserved' => 'boolean',
+            'whatsapp_updates' => 'boolean',
+            'cod_confirmed_at' => 'datetime',
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',
             'shipped_at' => 'datetime',

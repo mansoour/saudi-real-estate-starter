@@ -50,6 +50,7 @@ class PlaceOrderRequest extends FormRequest
             'payment_method' => ['required', Rule::in(Order::PAYMENT_METHODS)],
             'payment_account_id' => ['nullable', 'integer'],
             'note' => ['nullable', 'string', 'max:1000'],
+            'whatsapp_updates' => ['boolean'],
             'terms' => ['accepted'],
         ];
     }

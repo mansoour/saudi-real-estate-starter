@@ -128,6 +128,14 @@
                     @if (filled($note[app()->getLocale()] ?? null))
                         <p class="text-sm text-gray-600">{{ $note[app()->getLocale()] }}</p>
                     @endif
+                    @if ($whatsapp)
+                        {{-- WhatsApp sends business messages only to people who agreed to them. --}}
+                        <label class="flex items-start gap-2 text-sm" data-test="whatsapp-updates">
+                            <input type="hidden" name="whatsapp_updates" value="0">
+                            <input type="checkbox" name="whatsapp_updates" value="1" class="mt-0.5 rounded border-gray-300" @checked(old('whatsapp_updates', '1') === '1')>
+                            <span>{{ __('store.checkout.whatsapp_updates') }}<span class="block text-xs text-gray-500">{{ __('store.checkout.whatsapp_updates_hint') }}</span></span>
+                        </label>
+                    @endif
                     <label class="flex items-start gap-2 text-sm">
                         <input type="checkbox" name="terms" value="1" required class="mt-0.5 rounded border-gray-300" @checked(old('terms'))>
                         <span>{!! __('store.checkout.terms', ['terms' => '<a href="'.e(route('terms')).'" class="text-brand-700 underline" target="_blank">'.e(__('ui.nav.terms')).'</a>', 'refunds' => '<a href="'.e(route('refunds')).'" class="text-brand-700 underline" target="_blank">'.e(__('ui.nav.refunds')).'</a>']) !!}</span>

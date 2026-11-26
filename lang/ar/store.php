@@ -20,6 +20,8 @@ return [
         'refunded' => 'تم الاسترداد', 'message' => 'رسالة من المتجر', 'note' => 'ملاحظة للفريق', 'request' => 'طلب من العميل',
         'request_answered' => 'تم الرد على الطلب', 'email_resent' => 'أُعيد إرسال بريد الطلب', 'downloads_reset' => 'إعادة ضبط التنزيلات',
         'details_changed' => 'تعديل بيانات العميل',
+        'whatsapp_sent' => 'أُرسل عبر واتساب', 'whatsapp_failed' => 'رفض واتساب الرسالة', 'cod_confirmation_sent' => 'طُلب التأكيد عبر واتساب',
+        'cod_confirmed' => 'تم تأكيد الطلب', 'cod_declined' => 'ألغاه العميل عبر واتساب',
     ],
 
     'errors' => [
@@ -56,6 +58,15 @@ return [
     ],
 
     'payments' => ['item' => 'الطلب رقم :number'],
+
+    // Replies on WhatsApp when the customer presses Confirm or Cancel on a cash on delivery order.
+    'whatsapp' => [
+        'confirmed' => 'شكرًا لك. تم تأكيد الطلب رقم :number ونعمل على تجهيزه.',
+        'cancelled' => 'تم إلغاء الطلب رقم :number. نتطلع لخدمتك قريبًا.',
+        'already_cancelled' => 'الطلب رقم :number ملغى من قبل.',
+        'cannot_cancel' => 'الطلب رقم :number في طريقه إليك، فلا يمكن إلغاؤه من هنا. يمكنك طلب ذلك من صفحة طلبك: :url',
+        'cancel_reason' => 'ألغاه العميل عبر واتساب',
+    ],
 
     'totals' => [
         'subtotal' => 'المجموع الفرعي', 'discount' => 'الخصم', 'shipping' => 'الشحن', 'cod_fee' => 'رسوم الدفع عند الاستلام',
@@ -180,6 +191,8 @@ return [
         'days' => 'من :min إلى :max أيام',
         'notes_placeholder' => 'معلم قريب أو رمز البوابة أو أوقات التوصيل',
         'terms' => 'أوافق على :terms و:refunds.',
+        'whatsapp_updates' => 'أرسلوا تحديثات طلبي عبر واتساب',
+        'whatsapp_updates_hint' => 'إلى رقم الجوال أعلاه. وفي الدفع عند الاستلام تؤكد الطلب هناك بضغطة واحدة.',
         'fields' => [
             'name' => 'الاسم الكامل', 'email' => 'البريد الإلكتروني', 'phone' => 'رقم الجوال', 'country' => 'الدولة', 'city' => 'المدينة',
             'district' => 'الحي', 'street' => 'الشارع والرقم', 'building' => 'المبنى أو الشقة', 'postal_code' => 'الرمز البريدي',
@@ -322,7 +335,7 @@ return [
         ],
         'orders' => [
             'filter' => 'عرض الطلبات',
-            'tabs' => ['all' => 'الكل', 'to_fulfil' => 'للتجهيز', 'unpaid' => 'بانتظار الدفع', 'cod' => 'مبالغ للتحصيل', 'shipped' => 'تم شحنها', 'completed' => 'مكتملة', 'cancelled' => 'ملغاة'],
+            'tabs' => ['all' => 'الكل', 'to_fulfil' => 'للتجهيز', 'unpaid' => 'بانتظار الدفع', 'cod' => 'مبالغ للتحصيل', 'unconfirmed' => 'غير مؤكدة', 'shipped' => 'تم شحنها', 'completed' => 'مكتملة', 'cancelled' => 'ملغاة'],
             'search' => 'البحث',
             'search_placeholder' => 'الرقم أو الاسم أو البريد أو الجوال',
             'from' => 'من',
@@ -340,7 +353,10 @@ return [
                 'paid' => 'تم تأكيد الدفع.', 'shipped' => 'أُضيفت الشحنة.', 'shipment-updated' => 'حُدّثت الشحنة.', 'delivered' => 'سُلّم للعميل.',
                 'downloads-reset' => 'أُعيد ضبط التنزيلات.', 'resent' => 'أُعيد إرسال البريد.', 'completed' => 'اكتمل الطلب.', 'cancelled' => 'أُلغي الطلب.',
                 'refunded' => 'سُجّل الاسترداد.', 'noted' => 'أُضيفت الملاحظة.', 'message-sent' => 'أُرسلت الرسالة إلى العميل.', 'saved' => 'تم الحفظ.',
+                'cod-confirmed' => 'اعتُمد الطلب مؤكدًا.',
             ],
+            'cod_confirmation' => ['sent' => 'بانتظار تأكيد العميل عبر واتساب', 'confirmed' => 'أكّده العميل', 'declined' => 'ألغاه العميل', 'failed' => 'لم تُرسل رسالة التأكيد عبر واتساب: اتصل بالعميل'],
+            'cod_confirm' => 'اعتماده مؤكدًا (بعد الاتصال)',
             'resend' => 'أعد إرسال البريد',
             'mark_paid' => 'تأكيد الدفع',
             'mark_paid_confirm' => 'تأكيد دفع هذا الطلب؟ استخدمه عند تحصيل المبلغ نقدًا أو وصوله بطريقة أخرى.',
@@ -607,7 +623,7 @@ return [
             'delete_confirm' => 'حذف هذه القسيمة؟ تُوقف القسيمة المستخدمة بدل حذفها.',
         ],
         'settings' => [
-            'tabs' => ['shop' => 'المتجر', 'checkout' => 'إتمام الطلب', 'payments' => 'الدفع', 'tax' => 'الضريبة', 'orders' => 'الطلبات والتسليم'],
+            'tabs' => ['shop' => 'المتجر', 'checkout' => 'إتمام الطلب', 'payments' => 'الدفع', 'tax' => 'الضريبة', 'whatsapp' => 'واتساب', 'orders' => 'الطلبات والتسليم'],
             'online_not_ready' => 'لم يُضبط الدفع الإلكتروني بعد.',
             'transfer_not_ready' => 'لا يوجد حساب بنكي للتحويلات.',
         ],

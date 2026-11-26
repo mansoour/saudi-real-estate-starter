@@ -4,6 +4,7 @@ namespace App\Settings;
 
 use App\Branding\Footer;
 use App\Services\Live\LiveActivity;
+use App\Store\Orders\OrderWhatsApp;
 use App\Support\CloudStorage;
 use App\Support\SitePages;
 use InvalidArgumentException;
@@ -173,6 +174,11 @@ class SettingsRegistry
             new SettingDefinition('store.download_limit', 'integer', 5, ['min:0', 'max:1000'], nullable: false, group: 'store'),
             new SettingDefinition('store.download_days', 'integer', 30, ['min:0', 'max:3650'], nullable: false, group: 'store'),
             new SettingDefinition('store.cart_reminder_hours', 'integer', 0, ['min:0', 'max:336'], nullable: false, group: 'store'),
+            // WhatsApp (App\Store\Orders\OrderWhatsApp): order updates to the customer's phone, and the cash on delivery confirmation.
+            new SettingDefinition('store.whatsapp_updates', 'boolean', false, nullable: false, group: 'store'),
+            new SettingDefinition('store.whatsapp_types', 'choices', OrderWhatsApp::DEFAULT_TYPES, nullable: false, group: 'store', options: OrderWhatsApp::TYPES),
+            new SettingDefinition('store.cod_confirm', 'boolean', false, nullable: false, group: 'store'),
+            new SettingDefinition('store.cod_confirm_template', 'string', '', ['max:100', 'regex:/^[a-z0-9_]*$/'], nullable: false, group: 'store'),
             new SettingDefinition('store.checkout_note', 'localized', null, ['max:500'], group: 'store'),
 
             // Minutes between two posts in the same Telegram channel or group (0: each at once), on Telegram → Posts.

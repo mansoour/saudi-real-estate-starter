@@ -20,6 +20,8 @@ return [
         'refunded' => 'Refund made', 'message' => 'Message from the store', 'note' => 'Staff note', 'request' => 'Request from the customer',
         'request_answered' => 'Request answered', 'email_resent' => 'Order email sent again', 'downloads_reset' => 'Downloads reset',
         'details_changed' => 'Customer details changed',
+        'whatsapp_sent' => 'Sent on WhatsApp', 'whatsapp_failed' => 'WhatsApp refused the message', 'cod_confirmation_sent' => 'Confirmation asked on WhatsApp',
+        'cod_confirmed' => 'Order confirmed', 'cod_declined' => 'Cancelled by the customer on WhatsApp',
     ],
 
     'errors' => [
@@ -56,6 +58,15 @@ return [
     ],
 
     'payments' => ['item' => 'Order #:number'],
+
+    // Replies on WhatsApp when the customer presses Confirm or Cancel on a cash on delivery order.
+    'whatsapp' => [
+        'confirmed' => 'Thank you. Order #:number is confirmed and we are preparing it.',
+        'cancelled' => 'Order #:number is cancelled. We hope to see you again soon.',
+        'already_cancelled' => 'Order #:number was already cancelled.',
+        'cannot_cancel' => 'Order #:number is already on its way, so it can no longer be cancelled here. You can ask us from your order page: :url',
+        'cancel_reason' => 'cancelled by the customer on WhatsApp',
+    ],
 
     'totals' => [
         'subtotal' => 'Subtotal', 'discount' => 'Discount', 'shipping' => 'Shipping', 'cod_fee' => 'Cash on delivery fee',
@@ -180,6 +191,8 @@ return [
         'days' => ':min to :max days',
         'notes_placeholder' => 'Landmark, gate code or delivery times',
         'terms' => 'I agree to the :terms and the :refunds.',
+        'whatsapp_updates' => 'Send my order updates on WhatsApp',
+        'whatsapp_updates_hint' => 'To the mobile number above. For cash on delivery, you confirm the order there with one tap.',
         'fields' => [
             'name' => 'Full name', 'email' => 'Email', 'phone' => 'Mobile number', 'country' => 'Country', 'city' => 'City',
             'district' => 'District', 'street' => 'Street and number', 'building' => 'Building or flat', 'postal_code' => 'Postal code',
@@ -322,7 +335,7 @@ return [
         ],
         'orders' => [
             'filter' => 'Show orders',
-            'tabs' => ['all' => 'All', 'to_fulfil' => 'To prepare', 'unpaid' => 'Waiting for payment', 'cod' => 'Cash to collect', 'shipped' => 'Shipped', 'completed' => 'Completed', 'cancelled' => 'Cancelled'],
+            'tabs' => ['all' => 'All', 'to_fulfil' => 'To prepare', 'unpaid' => 'Waiting for payment', 'cod' => 'Cash to collect', 'unconfirmed' => 'Not confirmed', 'shipped' => 'Shipped', 'completed' => 'Completed', 'cancelled' => 'Cancelled'],
             'search' => 'Search',
             'search_placeholder' => 'Number, name, email or phone',
             'from' => 'From',
@@ -340,7 +353,10 @@ return [
                 'paid' => 'Marked paid.', 'shipped' => 'Shipment added.', 'shipment-updated' => 'Shipment updated.', 'delivered' => 'Delivered to the customer.',
                 'downloads-reset' => 'Downloads start again.', 'resent' => 'Email sent again.', 'completed' => 'Order completed.', 'cancelled' => 'Order cancelled.',
                 'refunded' => 'Refund recorded.', 'noted' => 'Note added.', 'message-sent' => 'Message sent to the customer.', 'saved' => 'Saved.',
+                'cod-confirmed' => 'Order marked as confirmed.',
             ],
+            'cod_confirmation' => ['sent' => 'Waiting for the customer to confirm on WhatsApp', 'confirmed' => 'Confirmed by the customer', 'declined' => 'Cancelled by the customer', 'failed' => 'WhatsApp confirmation not sent: call the customer'],
+            'cod_confirm' => 'Mark as confirmed (after a call)',
             'resend' => 'Send email again',
             'mark_paid' => 'Mark paid',
             'mark_paid_confirm' => 'Mark this order as paid? Use this when cash was collected or the money arrived another way.',
@@ -607,7 +623,7 @@ return [
             'delete_confirm' => 'Delete this coupon? A used one is switched off instead.',
         ],
         'settings' => [
-            'tabs' => ['shop' => 'Shop', 'checkout' => 'Checkout', 'payments' => 'Payments', 'tax' => 'Tax', 'orders' => 'Orders and delivery'],
+            'tabs' => ['shop' => 'Shop', 'checkout' => 'Checkout', 'payments' => 'Payments', 'tax' => 'Tax', 'whatsapp' => 'WhatsApp', 'orders' => 'Orders and delivery'],
             'online_not_ready' => 'Online payment is not set up yet.',
             'transfer_not_ready' => 'No bank account is listed for transfers.',
         ],

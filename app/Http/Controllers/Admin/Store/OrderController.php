@@ -11,6 +11,7 @@ use App\Store\Orders\DigitalDelivery;
 use App\Store\Orders\OrderHistory;
 use App\Store\Orders\OrderManager;
 use App\Store\Orders\OrderNotifier;
+use App\Store\Orders\OrderWhatsApp;
 use App\Store\StoreException;
 use App\Support\CsvCell;
 use Illuminate\Contracts\View\View;
@@ -28,7 +29,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class OrderController extends Controller
 {
-    public const TABS = ['all', 'to_fulfil', 'unpaid', 'cod', 'shipped', 'completed', 'cancelled'];
+    public const TABS = ['all', 'to_fulfil', 'unpaid', 'cod', 'unconfirmed', 'shipped', 'completed', 'cancelled'];
 
     public function __construct(private readonly OrderManager $orders) {}
 
@@ -45,6 +46,7 @@ class OrderController extends Controller
                 'to_fulfil' => Order::query()->toFulfil()->count(),
                 'unpaid' => Order::query()->where('status', Order::PENDING)->count(),
                 'cod' => Order::query()->where('payment_status', 'cod')->whereNotIn('status', [Order::CANCELLED])->count(),
+                'unconfirmed' => Order::query()->where('payment_status', 'cod')->where('status', Order::PROCESSING)->whereIn('cod_confirmation', ['sent', 'failed'])->count(),
             ],
         ]);
     }
@@ -99,6 +101,15 @@ class OrderController extends Controller
         $this->orders->markPaid($order, null, $request->user());
 
         return back()->with('status', 'paid');
+    }
+
+    /** Staff confirmed a cash on delivery order with the customer themselves (it was not answered on WhatsApp). */
+    public function confirmCod(Request $request, Order $order, OrderWhatsApp $whatsapp): RedirectResponse
+    {
+        abort_unless($order->payment_status === 'cod' && $order->status !== Order::CANCELLED, 404);
+        $whatsapp->confirmByStaff($order, $request->user());
+
+        return back()->with('status', 'cod-confirmed');
     }
 
     public function ship(Request $request, Order $order): RedirectResponse
@@ -247,6 +258,8 @@ class OrderController extends Controller
             ->when($tab === 'to_fulfil', fn (Builder $q) => $q->toFulfil())
             ->when($tab === 'unpaid', fn (Builder $q) => $q->where('status', Order::PENDING))
             ->when($tab === 'cod', fn (Builder $q) => $q->where('payment_status', 'cod')->where('status', '!=', Order::CANCELLED))
+            // Cash on delivery not confirmed on WhatsApp yet (or the message was refused): call before preparing.
+            ->when($tab === 'unconfirmed', fn (Builder $q) => $q->where('payment_status', 'cod')->where('status', Order::PROCESSING)->whereIn('cod_confirmation', ['sent', 'failed']))
             ->when($tab === 'shipped', fn (Builder $q) => $q->whereIn('status', [Order::SHIPPED, Order::DELIVERED]))
             ->when($tab === 'completed', fn (Builder $q) => $q->where('status', Order::COMPLETED))
             ->when($tab === 'cancelled', fn (Builder $q) => $q->whereIn('status', [Order::CANCELLED, Order::REFUNDED]))
