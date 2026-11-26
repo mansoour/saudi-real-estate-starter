@@ -56,19 +56,22 @@ class Product extends Model
     {
         // Names, summaries and codes in every language as plain searchable text, for the shop's search.
         static::saving(function (Product $product): void {
-            $product->search_text = self::searchTextFrom((array) $product->name, (array) $product->summary, $product->sku);
+            $variantSkus = $product->exists ? $product->variants()->pluck('sku')->all() : [];
+            $product->search_text = self::searchTextFrom((array) $product->name, (array) $product->summary, $product->sku, $variantSkus);
         });
     }
 
     /**
-     * The text a product is found by: its names and summaries in every language and its SKU.
+     * The text a product is found by: its names and summaries in every language, its SKU and
+     * its variants' SKUs.
      *
      * @param  array<string, mixed>  $name
      * @param  array<string, mixed>  $summary
+     * @param  list<string|null>  $variantSkus
      */
-    public static function searchTextFrom(array $name, array $summary, ?string $sku): string
+    public static function searchTextFrom(array $name, array $summary, ?string $sku, array $variantSkus = []): string
     {
-        $words = collect([...array_values($name), ...array_values($summary), $sku])
+        $words = collect([...array_values($name), ...array_values($summary), $sku, ...$variantSkus])
             ->filter(fn ($value) => is_string($value) && trim($value) !== '')->implode(' ');
 
         return self::searchable(mb_substr($words, 0, 5000));
@@ -189,6 +192,45 @@ class Product extends Model
             return;
         }
         $query->where('search_text', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%');
+    }
+
+    /** Rebuilds the search text without touching the product (a variant's SKU changed). */
+    public function refreshSearchText(): void
+    {
+        $text = self::searchTextFrom((array) $this->name, (array) $this->summary, $this->sku, $this->variants()->pluck('sku')->all());
+        static::query()->whereKey($this->id)->toBase()->update(['search_text' => $text]);
+        $this->setRawAttributes(['search_text' => $text] + $this->getAttributes(), true);
+    }
+
+    /**
+     * Products that can be bought for a price between $min and $max: their own price, or,
+     * for products with options, the price of any active variant (its own, else the product's).
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopePricedBetween(Builder $query, ?float $min, ?float $max): void
+    {
+        if ($min === null && $max === null) {
+            return;
+        }
+        // Cast, so the price compares as a number on every database (SQLite gives COALESCE no type).
+        $inRange = function ($q, string $price) use ($min, $max): void {
+            if ($min !== null) {
+                $q->whereRaw('CAST('.$price.' AS DECIMAL(10,2)) >= ?', [$min]);
+            }
+            if ($max !== null) {
+                $q->whereRaw('CAST('.$price.' AS DECIMAL(10,2)) <= ?', [$max]);
+            }
+        };
+        $query->where(fn ($any) => $any
+            ->where(function ($plain) use ($inRange): void {
+                $plain->whereDoesntHave('variants', fn ($v) => $v->where('is_active', true));
+                $inRange($plain, 'products.price');
+            })
+            ->orWhereHas('variants', function ($variant) use ($inRange): void {
+                $variant->where('is_active', true);
+                $inRange($variant, 'COALESCE(product_variants.price, products.price)');
+            }));
     }
 
     public function isVisible(): bool

@@ -155,7 +155,7 @@ class SettingsRegistry
             new SettingDefinition('store.pay_transfer', 'boolean', true, nullable: false, group: 'store'),
             new SettingDefinition('store.pay_cod', 'boolean', true, nullable: false, group: 'store'),
             new SettingDefinition('store.cod_max', 'integer', 0, ['min:0', 'max:1000000'], nullable: false, group: 'store'),
-            new SettingDefinition('store.tax_percent', 'integer', 15, ['min:0', 'max:50'], nullable: false, group: 'store'),
+            new SettingDefinition('store.tax_percent', 'decimal', 15.0, ['min:0', 'max:50'], nullable: false, group: 'store'),
             new SettingDefinition('store.prices_include_tax', 'boolean', true, nullable: false, group: 'store'),
             new SettingDefinition('store.tax_shipping', 'boolean', true, nullable: false, group: 'store'),
             new SettingDefinition('store.tax_number', 'string', null, ['max:30'], group: 'store'),

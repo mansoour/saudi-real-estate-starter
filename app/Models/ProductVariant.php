@@ -14,6 +14,17 @@ use Illuminate\Support\Collection;
 #[Fillable(['product_id', 'option_value_ids', 'sku', 'price', 'compare_at_price', 'stock', 'weight_grams', 'product_image_id', 'is_active', 'sort_order'])]
 class ProductVariant extends Model
 {
+    protected static function booted(): void
+    {
+        // A variant's SKU finds its product in searches.
+        static::saved(function (ProductVariant $variant): void {
+            if ($variant->wasRecentlyCreated || $variant->wasChanged('sku')) {
+                $variant->product?->refreshSearchText();
+            }
+        });
+        static::deleted(fn (ProductVariant $variant) => $variant->product?->refreshSearchText());
+    }
+
     protected function casts(): array
     {
         return [

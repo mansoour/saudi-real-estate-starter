@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\Shipment;
 use App\Models\StoreCarrier;
 use App\Models\User;
+use App\Services\Audit\AuditLogger;
 use App\Settings\SettingsService;
 use App\Store\Inventory;
 use App\Store\StoreException;
@@ -246,6 +247,8 @@ class OrderManager
         if ($sendBack && $payment && $refunds->canSendBack($payment)) {
             try {
                 $sent = app(PaymobClient::class)->refund((string) $payment->transaction_id, (int) round($amount * 100));
+                // Kept before the order changes: if saving the refund below fails, the money has still gone back.
+                app(AuditLogger::class)->record('payments.refund_sent', $payment, ['order' => $order->number, 'amount' => (string) $amount, 'provider' => 'paymob', 'refund_transaction' => (string) ($sent['id'] ?? '')], actor: $staff);
                 $note = trim(__('admin.payments.refunded_through', ['provider' => __('billing.providers.paymob'), 'id' => (string) ($sent['id'] ?? '—'), 'amount' => $order->money($amount)])."\n".$note);
             } catch (PaymobException $exception) {
                 throw new StoreException('refund_failed', ['reason' => (string) __('admin.integrations.paymob.reasons.'.$exception->reason)]);

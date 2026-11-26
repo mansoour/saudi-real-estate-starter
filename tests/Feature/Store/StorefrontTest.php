@@ -51,6 +51,19 @@ class StorefrontTest extends TestCase
         $this->get(route('shop.index', ['q' => 'سلة']))->assertOk()->assertSee('Gift basket');
     }
 
+    public function test_the_price_filter_and_search_see_the_variants(): void
+    {
+        Product::factory()->create(['name' => ['en' => 'Plain mug'], 'price' => 100]);
+        $shirt = Product::factory()->create(['name' => ['en' => 'Linen shirt'], 'price' => 100]);
+        $size = $shirt->options()->create(['name' => ['en' => 'Size']]);
+        $large = $size->values()->create(['value' => ['en' => 'Large']]);
+        $shirt->variants()->create(['option_value_ids' => [$large->id], 'sku' => 'LIN-SHIRT-L', 'price' => 250, 'stock' => 3, 'is_active' => true]);
+
+        $this->get(route('shop.index', ['min' => 200]))->assertOk()->assertSee('Linen shirt')->assertDontSee('Plain mug');
+        $this->get(route('shop.index', ['max' => 150]))->assertOk()->assertSee('Plain mug')->assertDontSee('Linen shirt');
+        $this->get(route('shop.index', ['q' => 'lin-shirt-l']))->assertOk()->assertSee('Linen shirt')->assertDontSee('Plain mug');
+    }
+
     public function test_a_guest_orders_with_cash_on_delivery_and_opens_the_order_by_its_link_only(): void
     {
         $product = Product::factory()->create(['price' => 100, 'stock' => 3]);

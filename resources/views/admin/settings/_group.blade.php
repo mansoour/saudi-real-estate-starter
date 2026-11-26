@@ -55,8 +55,8 @@
             <p class="mt-1 text-xs text-gray-500">{{ __($definition->hintKey()) }}</p>
         @else
             <x-input-label :for="$field" :value="__($definition->labelKey())" />
-            <x-text-input :id="$field" :name="'settings['.$field.']'" :type="match ($definition->type) { 'integer' => 'number', 'email' => 'email', default => 'text' }"
-                          :value="old('settings.'.$field, $values[$key])" dir="ltr" class="mt-1 block w-full" />
+            <x-text-input :id="$field" :name="'settings['.$field.']'" :type="match ($definition->type) { 'integer', 'decimal' => 'number', 'email' => 'email', default => 'text' }"
+                          :step="$definition->type === 'decimal' ? '0.01' : null" :value="old('settings.'.$field, $values[$key])" dir="ltr" class="mt-1 block w-full" />
             <p class="mt-1 text-xs text-gray-500">{{ __($definition->hintKey()) }}</p>
         @endif
         <x-input-error :messages="$errors->get('settings.'.$field)" class="mt-2" />

@@ -4,18 +4,22 @@ namespace Tests\Feature;
 
 use App\Billing\Payments\PaymentMethods;
 use App\Billing\Payments\PaymobClient;
+use App\Models\AuditLog;
 use App\Models\CancellationRequest;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\MemberNotification;
 use App\Settings\SettingsService;
+use App\Store\Orders\OrderManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use RuntimeException;
 use Tests\Concerns\ActsAsStaff;
 use Tests\TestCase;
 
@@ -222,6 +226,26 @@ class PaymobTest extends TestCase
 
         $this->assertSame([CancellationRequest::REFUNDED, 'refunded'], [$request->fresh()->status, $payment->fresh()->status]);
         $this->assertStringContainsString('777001', (string) $payment->fresh()->refund_note);
+    }
+
+    public function test_an_order_refund_paymob_sent_back_stays_on_record_when_saving_the_order_fails(): void
+    {
+        $owner = $this->staff('owner');
+        $order = Order::factory()->create(['total' => 39, 'subtotal' => 39]);
+        $payment = $this->paid(User::factory()->create());
+        $payment->update(['order_id' => $order->id]);
+        Http::fake([self::API.'/api/acceptance/void_refund/refund' => Http::response(['id' => 888001, 'success' => true, 'is_refund' => true])]);
+        Order::updating(fn () => throw new RuntimeException('The database went away.'));
+
+        try {
+            app(OrderManager::class)->refund($order, 39, [], 'Fixture refund', $owner, sendBack: true);
+            $this->fail('Saving the order should have failed.');
+        } catch (RuntimeException) {
+        }
+
+        $this->assertSame('0.00', $order->fresh()->refunded_amount);
+        $entry = AuditLog::query()->where('action', 'payments.refund_sent')->sole();
+        $this->assertSame(['888001', $order->number], [$entry->metadata['refund_transaction'], $entry->metadata['order']]);
     }
 
     public function test_apple_pay_goes_with_every_payment_and_its_domain_file_is_served_once_uploaded(): void

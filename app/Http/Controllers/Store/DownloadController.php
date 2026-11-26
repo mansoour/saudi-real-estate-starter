@@ -7,6 +7,7 @@ use App\Models\DownloadGrant;
 use App\Support\UploadStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -20,12 +21,19 @@ class DownloadController extends Controller
         $grant = DownloadGrant::query()->where('token', $token)->with(['file', 'orderItem.order'])->firstOrFail();
         $order = $grant->orderItem?->order;
         abort_if($grant->file === null || $order === null, 404);
-        if (($problem = $grant->problem()) !== null || ! $order->isPaid()) {
-            return response()->view('store.download-unavailable', ['problem' => $problem ?? 'revoked', 'order' => $order], 410);
-        }
+        // Checked and counted under a lock, so clicks at the same moment can't pass the limit together.
+        $problem = DB::transaction(function () use ($grant, $order): ?string {
+            $locked = DownloadGrant::query()->lockForUpdate()->findOrFail($grant->id);
+            $problem = $locked->problem() ?? ($order->isPaid() ? null : 'revoked');
+            if ($problem === null) {
+                $locked->forceFill(['downloads' => $locked->downloads + 1, 'last_downloaded_at' => now()])->save();
+            }
 
-        $grant->increment('downloads');
-        $grant->forceFill(['last_downloaded_at' => now()])->save();
+            return $problem;
+        });
+        if ($problem !== null) {
+            return response()->view('store.download-unavailable', ['problem' => $problem, 'order' => $order], 410);
+        }
         $response = $storage->response($grant->file->path, (string) ($grant->file->mime ?: 'application/octet-stream'));
         if (! $response->isRedirection()) {
             $response->headers->set('Content-Disposition', $response->headers->makeDisposition('attachment', $grant->file->name, preg_replace('/[^\x20-\x7E]/', '_', $grant->file->name) ?: 'download'));

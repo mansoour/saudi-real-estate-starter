@@ -5,8 +5,9 @@ namespace App\Settings;
 final readonly class SettingDefinition
 {
     /**
-     * @param  'string'|'email'|'integer'|'boolean'|'choice'|'localized'|'locale'  $type  `localized`
-     *                                                                                    holds one text per active language.
+     * @param  'string'|'email'|'integer'|'decimal'|'boolean'|'choice'|'localized'|'locale'  $type  `localized`
+     *                                                                                              holds one text per active language;
+     *                                                                                              `decimal` a number with up to two decimals.
      * @param  list<string>  $rules  Validation rules for the value (besides type); for
      *                               `localized`, the rules of each language's text.
      * @param  list<string>  $options  Allowed values of a `choice`.
@@ -44,6 +45,7 @@ final readonly class SettingDefinition
         $typeRule = match ($this->type) {
             'email' => 'email:rfc',
             'integer' => 'integer',
+            'decimal' => 'decimal:0,2',
             'boolean' => 'boolean',
             'localized' => 'array',
             'locale' => 'string',
@@ -75,6 +77,7 @@ final readonly class SettingDefinition
 
         return match ($this->type) {
             'integer' => (int) $value,
+            'decimal' => round((float) $value, 2),
             'boolean' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
             default => (string) $value,
         };

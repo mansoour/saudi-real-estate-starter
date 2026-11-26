@@ -196,6 +196,19 @@ class OrderLifecycleTest extends TestCase
         $this->assertSame('425.50', $order->total);
     }
 
+    public function test_a_vat_rate_with_decimals_is_charged_exactly(): void
+    {
+        app(SettingsService::class)->update(['store.tax_percent' => '7.5', 'store.prices_include_tax' => false], User::factory()->create());
+        $cart = $this->cartWith(Product::factory()->create(['price' => 100]), 1);
+
+        $order = $this->place($cart, 'cod');
+
+        // 7.5% of 100 of items + 20 shipping.
+        $this->assertSame('7.50', $order->tax_percent);
+        $this->assertSame('9.00', $order->tax_amount);
+        $this->assertSame('129.00', $order->total);
+    }
+
     public function test_a_free_shipping_coupon_takes_the_shipping_off(): void
     {
         Coupon::query()->create(['code' => 'SHIPFREE', 'type' => 'free_shipping']);
