@@ -31,6 +31,7 @@ export interface MemberRequest {
     summary: string | null;
     preferred_date: string | null;
     property: { title: string; url: string | null } | null;
+    payment: { status: 'pending' | 'paid' | 'waived'; label: string; amount: string; url: string | null } | null;
     created_at: string | null;
 }
 

@@ -156,3 +156,26 @@ notifies staff by email and WhatsApp.
   properties" button; it is clear over the home page's opening until the page scrolls.
 - **Footer:** dark green, with quick links, services, property types, the newsletter and the
   policies.
+
+## Update round 2 (2026-12-22)
+
+- **Types, cities, districts** are managed in Admin > Properties (Property types; Cities and
+  districts) and read everywhere through `App\Support\RealEstateCatalog`. Something in use
+  cannot be deleted, only switched off. Starting lists: `database/data/real_estate_places.php`.
+- **Menu:** Home, About, Buy, Rent, Request a property, List a property, Valuation, Contact.
+- **FAL licence:** Admin > Settings > Contact; shown in the footer, About, Contact and on every
+  property (a property can carry another broker's licence).
+- **Figures band** on the home page (years, deals, properties, cities), each counted from the
+  site, set by staff, or counted plus a number (Admin > Home page > Statistics).
+- **Property editor:** texts in one tab per language (one language is enough); connected
+  services, use, condition, streets it faces, the advertising licence's end date. REGA offers no
+  public service to read licences, so end dates are entered by hand; listings whose licence ends
+  within 14 days are flagged and the "Advertising licences" staff alert goes out each morning.
+- **Cities:** `/cities`, `/cities/{city}` and `/cities/{city}/{district}` with photos.
+- **Home search:** Buy / Rent / All tabs and fields to type in or pick from (Arabic or English).
+- **Member area (`/app`):** Favourites (the heart on properties) and My requests; request forms
+  are filled in from the account. Tasks, the questionnaire and the app's AI page are gone.
+- **Request forms** (Admin > Properties > Request forms): each form shown or not (hidden from
+  every page when off), sign-in required or not, a payment (deposit or full price) and staff's
+  own questions. Until a payment gateway is connected, the payment page shows the amount and
+  staff mark requests paid by hand.

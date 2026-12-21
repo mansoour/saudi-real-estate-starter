@@ -84,6 +84,8 @@ class PropertyRequestController extends Controller
             'status' => ['required', Rule::in(config('real_estate.request_statuses'))],
             'assigned_to' => ['nullable', 'integer', Rule::exists('users', 'id')],
             'staff_note' => ['nullable', 'string', 'max:5000'],
+            // Only for a request that costs something: staff record a payment taken by hand, or waive it.
+            'payment_status' => [Rule::excludeIf($request->payment_status === null), 'nullable', Rule::in(['pending', 'paid', 'waived'])],
         ]);
         $closed = in_array($data['status'], ['completed', 'cancelled'], true);
         $request->fill([

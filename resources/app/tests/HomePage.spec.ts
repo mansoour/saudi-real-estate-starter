@@ -24,7 +24,7 @@ const bootstrap: AppBootstrap = {
 
 const dashboard: Dashboard = {
     favorites: { count: 2, latest: [{ id: 7, reference: 'P-00007', title: 'Fixture villa', url: '/properties/fixture-villa-7', image: null, price: 'SAR 1,000,000', location: 'Al Malqa, Riyadh', purpose: 'sale', purpose_label: 'For sale', type_label: 'Villa', status: 'available', status_label: 'Available', listed: true, bedrooms: 4, bathrooms: 3, area: '300 m²' }] },
-    requests: { count: 3, open: 1, latest: [{ id: 12, reference: 'R-00012', kind: 'viewing', kind_label: 'طلب معاينة', status: 'in_progress', status_label: 'قيد المتابعة', summary: null, preferred_date: null, property: { title: 'Fixture villa', url: '/properties/fixture-villa-7' }, created_at: '2026-12-20T10:00:00+00:00' }] },
+    requests: { count: 3, open: 1, latest: [{ id: 12, reference: 'R-00012', kind: 'viewing', kind_label: 'طلب معاينة', status: 'in_progress', status_label: 'قيد المتابعة', summary: null, preferred_date: null, property: { title: 'Fixture villa', url: '/properties/fixture-villa-7' }, payment: null, created_at: '2026-12-20T10:00:00+00:00' }] },
 };
 
 const user: CurrentUser = { id: 1, name: 'سارة اختبار', email: 'sara@example.test', email_verified: true, locale: 'ar', preferred_locale: 'ar', capabilities: { access_admin: false } };

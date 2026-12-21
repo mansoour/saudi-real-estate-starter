@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Page;
+use App\Models\RequestForm;
 use App\Settings\SettingsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -92,6 +93,12 @@ class SitePages
         }
         if (! $this->settings->get('blog.enabled')) {
             $hidden[] = 'blog';
+        }
+        // Request forms switched off in Admin > Properties > Request forms.
+        foreach (['wanted', 'listing', 'valuation'] as $form) {
+            if (! RequestForm::for($form)['enabled']) {
+                $hidden[] = $form;
+            }
         }
 
         return array_values(array_unique($hidden));

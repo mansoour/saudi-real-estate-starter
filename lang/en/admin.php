@@ -1292,6 +1292,7 @@ return [
         'requests' => 'Requests',
         'property_types' => 'Property types',
         'cities' => 'Cities and districts',
+        'request_forms' => 'Request forms',
     ],
     'dashboard' => [
         'title' => 'Overview',
@@ -2733,6 +2734,7 @@ return [
             'requests' => 'Requests',
             'property_types' => 'Property types',
             'cities' => 'Cities',
+            'request_forms' => 'Request forms',
         ],
         'actions' => [
             'account' => [
@@ -3048,6 +3050,9 @@ return [
                 'created' => 'City added',
                 'updated' => 'City or district changed',
                 'deleted' => 'City deleted',
+            ],
+            'request_forms' => [
+                'updated' => 'Request form changed',
             ],
         ],
         'counts' => [

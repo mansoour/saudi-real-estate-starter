@@ -1294,6 +1294,7 @@ return [
         'requests' => 'الطلبات',
         'property_types' => 'أنواع العقارات',
         'cities' => 'المدن والأحياء',
+        'request_forms' => 'نماذج الطلبات',
     ],
     'dashboard' => [
         'title' => 'نظرة عامة',
@@ -2735,6 +2736,7 @@ return [
             'requests' => 'الطلبات',
             'property_types' => 'أنواع العقارات',
             'cities' => 'المدن',
+            'request_forms' => 'نماذج الطلبات',
         ],
         'actions' => [
             'account' => [
@@ -3050,6 +3052,9 @@ return [
                 'created' => 'إضافة مدينة',
                 'updated' => 'تعديل مدينة أو حي',
                 'deleted' => 'حذف مدينة',
+            ],
+            'request_forms' => [
+                'updated' => 'تعديل نموذج طلب',
             ],
         ],
         'counts' => [

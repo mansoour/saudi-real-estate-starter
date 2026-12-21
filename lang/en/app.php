@@ -298,6 +298,7 @@ return [
         'intro' => 'Viewings, interest, properties wanted or offered, and valuations you sent while signed in.',
         'empty' => 'You have not sent any request yet.',
         'sent_on' => 'Sent :date',
+        'payment' => 'Pay',
     ],
     'more' => 'Show more',
 ];

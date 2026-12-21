@@ -6,6 +6,7 @@ use App\Billing\Payments\Checkout;
 use App\Mail\PropertyRequestReceivedMail;
 use App\Models\Property;
 use App\Models\PropertyRequest;
+use App\Models\RequestForm;
 use App\Models\User;
 use App\Notifications\StaffAlerts;
 use App\Security\Recaptcha;
@@ -74,7 +75,7 @@ final class PropertyRequests
             'district' => ['nullable', 'string', 'max:40'],
         ];
 
-        return $rules + match ($kind) {
+        return $rules + $this->questionRules($kind) + match ($kind) {
             'viewing' => [
                 'preferred_date' => ['nullable', 'date', 'after_or_equal:today', 'before:'.now()->addDays(90)->toDateString()],
                 'preferred_time' => ['nullable', 'string', Rule::in($config['viewing_times'])],
@@ -113,6 +114,56 @@ final class PropertyRequests
         };
     }
 
+    /**
+     * Staff's own questions on the form (Admin > Properties > Request forms), under answers.{key}.
+     *
+     * @return array<string, mixed>
+     */
+    public function questionRules(string $kind): array
+    {
+        $rules = [];
+        foreach (RequestForm::for(RequestForm::keyFor($kind))['fields'] as $field) {
+            $key = 'answers.'.$field['key'];
+            $presence = $field['required'] ? 'required' : 'nullable';
+            $rules[$key] = match ($field['type']) {
+                'number' => [$presence, 'numeric', 'min:0', 'max:999999999'],
+                'date' => [$presence, 'date'],
+                'select' => [$presence, 'string', Rule::in(array_map('strval', array_keys($field['options'] ?? [])))],
+                'checkbox' => [$field['required'] ? 'accepted' : 'nullable', 'boolean'],
+                'textarea' => [$presence, 'string', 'max:2000'],
+                default => [$presence, 'string', 'max:500'],
+            };
+        }
+
+        return $rules;
+    }
+
+    /**
+     * The answers to staff's questions, each with its wording at the time, so later edits to the
+     * form never change what a request says.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<array{label: array<string, string>, value: string}>
+     */
+    private function answers(string $kind, array $data): array
+    {
+        $answers = [];
+        foreach (RequestForm::for(RequestForm::keyFor($kind))['fields'] as $field) {
+            $value = $data['answers'][$field['key']] ?? null;
+            if ($value === null || $value === '' || ($field['type'] === 'checkbox' && ! filter_var($value, FILTER_VALIDATE_BOOLEAN))) {
+                continue;
+            }
+            $value = match ($field['type']) {
+                'select' => $field['options'][(int) $value] ?? ['en' => (string) $value],
+                'checkbox' => ['en' => 'Yes', 'ar' => 'نعم'],
+                default => (string) $value,
+            };
+            $answers[] = ['label' => (array) $field['label'], 'value' => $value];
+        }
+
+        return $answers;
+    }
+
     /** The district must be one of the chosen city's, and a budget's top no lower than its bottom. */
     public function checkDetails(Validator $validator): void
     {
@@ -148,7 +199,16 @@ final class PropertyRequests
             }
         }
 
+        $form = RequestForm::for(RequestForm::keyFor($kind));
+        $charges = RequestForm::charges(RequestForm::keyFor($kind));
+        if (($answers = $this->answers($kind, $data)) !== []) {
+            $details['answers'] = $answers;
+        }
+
         $request = PropertyRequest::query()->create([
+            'payment_status' => $charges ? 'pending' : null,
+            'payment_mode' => $charges ? $form['payment_mode'] : null,
+            'payment_amount' => $charges ? $form['payment_amount'] : null,
             'kind' => $kind,
             'status' => 'new',
             'property_id' => $property?->id,

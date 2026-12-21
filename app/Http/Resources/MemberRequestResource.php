@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Billing\Money;
 use App\Models\PropertyRequest;
 use App\Support\RealEstateCatalog;
 use Illuminate\Http\Request;
@@ -35,6 +36,12 @@ class MemberRequestResource extends JsonResource
             'summary' => implode(__('properties.location_separator'), $summary) ?: null,
             'preferred_date' => $this->preferred_date?->toDateString(),
             'property' => $this->property ? ['title' => (string) $this->property->localized('title'), 'url' => $this->property->isPublic() ? $this->property->url() : null] : null,
+            'payment' => $this->payment_status ? [
+                'status' => $this->payment_status,
+                'label' => __('requests.payment.statuses.'.$this->payment_status),
+                'amount' => Money::amount((float) $this->payment_amount, (string) config('saas.currency', 'SAR')),
+                'url' => $this->paymentUrl(),
+            ] : null,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

@@ -26,6 +26,9 @@
         <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
             <div class="public-surface-card rounded-3xl border border-gray-200 p-6 sm:p-8">
                 @include('requests._sent')
+                @include('requests._gate', ['form' => $form])
+                @php $blocked = $form['requires_login'] && ! auth()->check(); @endphp
+                @unless ($blocked)
 
                 <form method="POST" action="{{ route('requests.'.$kind.'.store') }}" @if ($kind === 'listing') enctype="multipart/form-data" @endif novalidate
                       class="space-y-8 {{ session('status') === 'request-sent' ? 'mt-6' : '' }}"
@@ -144,10 +147,18 @@
                         @include('requests._contact', ['idPrefix' => 'r', 'messageLabel' => __('requests.'.$kind.'.message')])
                     </fieldset>
 
+                    @if ($form['fields'] !== [])
+                        <fieldset class="space-y-4 border-t border-gray-100 pt-6">
+                            <legend class="flex items-center gap-2 font-display text-lg font-bold text-gray-900">@svg('lucide-list-checks', 'h-5 w-5 shrink-0 text-brand-600', ['aria-hidden' => 'true']){{ __('requests.more_questions') }}</legend>
+                            @include('requests._questions', ['questions' => $form['fields']])
+                        </fieldset>
+                    @endif
+
                     <div class="flex justify-end">
                         <x-primary-button>{{ __('requests.'.$kind.'.submit') }}</x-primary-button>
                     </div>
                 </form>
+                @endunless
             </div>
 
             <aside class="blog-side-card rounded-3xl p-6" aria-labelledby="steps-title">

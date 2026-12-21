@@ -76,6 +76,14 @@
                 @if ($lat !== null && $lng !== null)
                     <a href="https://www.google.com/maps/search/?api=1&query={{ $lat }},{{ $lng }}" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 underline">@svg('lucide-map', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('requests.admin.open_map') }}</a>
                 @endif
+                @if ($answers = $item->detail('answers'))
+                    <dl class="mt-4 grid gap-3 border-t border-gray-100 pt-4 text-sm sm:grid-cols-2" data-test="request-answers">
+                        @foreach ($answers as $answer)
+                            @php($pick = fn ($value) => is_array($value) ? ($value[app()->getLocale()] ?? $value['en'] ?? reset($value)) : $value)
+                            <div><dt class="text-gray-500">{{ $pick($answer['label']) }}</dt><dd class="whitespace-pre-line font-medium text-gray-900">{{ $pick($answer['value']) }}</dd></div>
+                        @endforeach
+                    </dl>
+                @endif
                 @if ($item->message)
                     <div class="mt-4 border-t border-gray-100 pt-4">
                         <p class="text-sm text-gray-500">{{ __('requests.fields.message') }}</p>
@@ -131,6 +139,16 @@
                         </select>
                         <x-input-error :messages="$errors->get('status')" class="mt-1" />
                     </div>
+                    @if ($item->payment_status)
+                        <div data-test="request-payment-admin">
+                            <x-input-label for="payment_status" :value="__('requests.payment.status').' · '.__('requests.payment.modes.'.$item->payment_mode).' · '.\App\Billing\Money::amount((float) $item->payment_amount, (string) config('saas.currency', 'SAR'))" />
+                            <select id="payment_status" name="payment_status" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                                @foreach (['pending', 'paid', 'waived'] as $option)
+                                    <option value="{{ $option }}" @selected(old('payment_status', $item->payment_status) === $option)>{{ __('requests.payment.statuses.'.$option) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                     <div>
                         <x-input-label for="assigned_to" :value="__('requests.admin.assigned_to')" />
                         <select id="assigned_to" name="assigned_to" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">

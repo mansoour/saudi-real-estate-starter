@@ -156,7 +156,9 @@
                     </dl>
                 </section>
 
-                {{-- Book a viewing or register interest: goes to Admin > Requests. Sold and rented properties take no requests. --}}
+                {{-- Book a viewing or register interest: goes to Admin > Requests. Sold and rented properties take no requests; the form can be switched off (Admin > Properties > Request forms). --}}
+                @php $requestForm = \App\Models\RequestForm::for('property'); @endphp
+                @if ($requestForm['enabled'] || ! $property->isListed())
                 <section id="request" class="scroll-mt-24 rounded-2xl bg-brand-800 p-5 text-white" aria-labelledby="interested-title" data-test="property-interest">
                     <h2 id="interested-title" class="font-display text-lg font-bold">{{ __('properties.show.interested') }}</h2>
                     @if ($property->isListed())
@@ -165,6 +167,9 @@
                             <div class="mt-4">@include('requests._sent')</div>
                         @endif
                         @php $requestKind = old('kind', 'viewing'); @endphp
+                        @include('requests._gate', ['form' => $requestForm, 'dark' => true])
+                        @php $blocked = $requestForm['requires_login'] && ! auth()->check(); @endphp
+                        @unless ($blocked)
                         <form method="POST" action="{{ route('properties.requests.store', $property) }}" class="mt-4 space-y-4" novalidate x-data="{ kind: @js($requestKind) }">
                             @csrf
                             <div class="grid grid-cols-2 gap-1 rounded-xl bg-white/10 p-1" role="radiogroup" aria-label="{{ __('requests.property.choose') }}">
@@ -192,15 +197,18 @@
                                 </div>
                             </div>
                             @include('requests._contact', ['idPrefix' => 'pr', 'dark' => true])
+                            @include('requests._questions', ['questions' => $requestForm['fields'], 'dark' => true])
                             <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-brand-900 hover:bg-accent/90">
                                 <span x-text="kind === 'viewing' ? @js(__('requests.property.submit_viewing')) : @js(__('requests.property.submit_interest'))">{{ __('requests.property.submit_'.$requestKind) }}</span>
                             </button>
                         </form>
+                        @endunless
                     @else
                         <p class="mt-1 text-sm text-white/85">{{ __('requests.property.closed') }}</p>
                         <a href="{{ route('requests.wanted') }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-brand-900 hover:bg-accent/90">{{ __('requests.property.find_similar') }}</a>
                     @endif
                 </section>
+                @endif
 
                 @can('properties.manage')
                     <a href="{{ route('admin.properties.edit', $property) }}" class="block text-center text-sm font-medium text-brand-700 underline">{{ __('admin.common.edit') }}</a>

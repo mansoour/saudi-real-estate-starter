@@ -46,6 +46,7 @@ use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Admin\PropertyRequestController as AdminPropertyRequestController;
 use App\Http\Controllers\Admin\PropertyTypeController as AdminPropertyTypeController;
 use App\Http\Controllers\Admin\ReferralStatsController;
+use App\Http\Controllers\Admin\RequestFormController as AdminRequestFormController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SiteMenuController;
@@ -165,6 +166,7 @@ Route::get('/cities/{city}', [CityPageController::class, 'show'])->where('city',
 Route::get('/cities/{city}/{district}', [CityPageController::class, 'district'])->where(['city' => '[a-z][a-z0-9_]*', 'district' => '[a-z][a-z0-9_]*'])->name('cities.district');
 Route::get('/media/cities/{city}', [CityController::class, 'image'])->whereNumber('city')->name('media.city');
 Route::post('/properties/{property:slug}/favorite', [FavoriteController::class, 'toggle'])->where('property', '[a-z0-9-]+')->middleware(['auth', 'throttle:60,1'])->name('properties.favorite');
+Route::get('/requests/{request}/payment', [PropertyRequestController::class, 'payment'])->whereNumber('request')->middleware('signed')->name('requests.payment');
 Route::post('/properties/{property:slug}/requests', [PropertyRequestController::class, 'storeForProperty'])->where('property', '[a-z0-9-]+')->middleware('throttle:requests')->name('properties.requests.store');
 // Requests from visitors (App\Services\Properties\PropertyRequests), each to Admin > Requests.
 foreach (['wanted' => '/request-property', 'listing' => '/list-your-property', 'valuation' => '/valuation-request'] as $requestKind => $requestPath) {
@@ -712,6 +714,11 @@ Route::prefix('admin')
                 Route::post('/cities/{city}/districts', [AdminCityController::class, 'storeDistrict'])->name('cities.districts.store');
                 Route::put('/districts/{district}', [AdminCityController::class, 'updateDistrict'])->name('districts.update');
                 Route::delete('/districts/{district}', [AdminCityController::class, 'destroyDistrict'])->name('districts.destroy');
+            });
+            Route::middleware('can:'.Permission::RequestsManage->value)->prefix('request-forms')->name('request-forms.')->controller(AdminRequestFormController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{form:key}/edit', 'edit')->name('edit');
+                Route::put('/{form:key}', 'update')->name('update');
             });
             Route::middleware('can:'.Permission::RequestsManage->value)->prefix('requests')->name('requests.')->controller(AdminPropertyRequestController::class)->group(function () {
                 Route::get('/', 'index')->name('index');

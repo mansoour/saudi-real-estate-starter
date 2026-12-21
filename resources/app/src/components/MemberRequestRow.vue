@@ -25,6 +25,10 @@ const sent = computed(() => (props.request.created_at ? new Date(props.request.c
                 <span v-else-if="request.summary">{{ request.summary }}</span>
             </p>
             <p class="mt-0.5 text-xs text-gray-500">{{ t('app.requests.sent_on', { date: sent }) }}</p>
+            <p v-if="request.payment" class="mt-1 text-xs text-gray-600" data-test="member-request-payment">
+                {{ request.payment.amount }} · {{ request.payment.label }}
+                <a v-if="request.payment.status === 'pending' && request.payment.url" :href="request.payment.url" class="ms-1 font-semibold text-brand-700 hover:underline">{{ t('app.requests.payment') }}</a>
+            </p>
         </div>
         <span :class="['rounded-full px-2.5 py-1 text-xs font-semibold', tone[request.status]]">{{ request.status_label }}</span>
     </li>

@@ -1,5 +1,5 @@
 {
-    "version": "d6b956ae95ce",
+    "version": "a24743fb8b2c",
     "messages": {
         "app": {
             "brand": "Teezaar",
@@ -296,7 +296,8 @@
             "requests": {
                 "intro": "Viewings, interest, properties wanted or offered, and valuations you sent while signed in.",
                 "empty": "You have not sent any request yet.",
-                "sent_on": "Sent {date}"
+                "sent_on": "Sent {date}",
+                "payment": "Pay"
             },
             "more": "Show more"
         },

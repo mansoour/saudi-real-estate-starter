@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\URL;
 
 /**
  * A request from a visitor, followed up by staff (Admin > Requests): a viewing of or interest in
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * with pictures), or a valuation. What it is about is in `details`, by kind.
  */
 #[Fillable([
-    'kind', 'status', 'property_id', 'user_id', 'name', 'phone', 'email', 'preferred_date', 'preferred_time',
+    'kind', 'status', 'payment_status', 'payment_mode', 'payment_amount', 'property_id', 'user_id', 'name', 'phone', 'email', 'preferred_date', 'preferred_time',
     'message', 'details', 'locale', 'assigned_to', 'staff_note', 'handled_at', 'listed_property_id',
 ])]
 class PropertyRequest extends Model
@@ -26,7 +27,7 @@ class PropertyRequest extends Model
 
     protected function casts(): array
     {
-        return ['details' => 'array', 'preferred_date' => 'date', 'handled_at' => 'datetime'];
+        return ['details' => 'array', 'preferred_date' => 'date', 'handled_at' => 'datetime', 'payment_amount' => 'decimal:2'];
     }
 
     /** @return BelongsTo<Property, $this> */
@@ -67,6 +68,12 @@ class PropertyRequest extends Model
     public function scopeOpen(Builder $query): void
     {
         $query->whereIn('status', ['new', 'in_progress']);
+    }
+
+    /** Its payment page (a signed address, so a visitor without an account can open it). */
+    public function paymentUrl(): ?string
+    {
+        return $this->payment_status ? URL::signedRoute('requests.payment', $this) : null;
     }
 
     /** A number to quote: R-00012. */
