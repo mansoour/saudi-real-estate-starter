@@ -28,8 +28,7 @@ the docs still apply ([architecture.md](architecture.md)).
    active product when its status says so); categories and brands are found by address or name;
    a stock change is counted in the stock history. Pictures and options are added on each
    product's page.
-5. **Homepage.** The "Shop categories" and "Featured products" sections are on; plan pricing is
-   off until you switch it on (subscriptions still work, for stores that sell memberships too).
+5. **Homepage.** The "Shop categories" and "Featured products" sections are on.
 
 ## Products
 
@@ -91,7 +90,7 @@ are kept on their own. Every step is in the order's history; public steps show t
 **Payments** use the starter's providers and transfer review: an order's payment is an ordinary
 `Payment` with `order_id`, confirmed by `PaymentSync` (webhook, the return page or the scheduled
 check), which hands it to `App\Store\Orders\OrderPayments::paid()`. A transfer receipt is checked
-in Billing → Payments like a plan's. An order paid after it lapsed opens again (staff are alerted
+in Billing → Payments. An order paid after it lapsed opens again (staff are alerted
 to check its stock).
 
 **Tabby and Tamara** (`App\Store\Orders\InstalmentPayments`, shop orders only): the customer is

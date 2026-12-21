@@ -15,8 +15,8 @@ return [
 
     // The product's name in each language (Admin -> Branding overrides it).
     'name' => [
-        'en' => env('SAAS_NAME_EN', env('APP_NAME', 'Starter')),
-        'ar' => env('SAAS_NAME_AR', env('SAAS_NAME_EN', env('APP_NAME', 'Starter'))),
+        'en' => env('SAAS_NAME_EN', env('APP_NAME', 'Real Estate')),
+        'ar' => env('SAAS_NAME_AR', 'عقارات'),
     ],
 
     // The public host, used in copy that shows the address (short links, social images).
@@ -25,7 +25,7 @@ return [
     // The default address for support and contact (Admin -> Settings overrides it).
     'support_email' => env('SAAS_SUPPORT_EMAIL', 'support@example.com'),
 
-    // The currency new plans and extra-use packs are priced in (Tuwaiq Pay accepts SAR).
+    // The currency prices are shown and paid in (the payment providers accept SAR).
     'currency' => env('SAAS_CURRENCY', 'SAR'),
 
     // Default colours for the website (Admin -> Branding -> Colours overrides them). Six-digit hex.
@@ -35,7 +35,7 @@ return [
     ],
 
     // Instants are stored in UTC; staff-facing times, schedules and daily allowances use this zone.
-    'business_timezone' => env('SAAS_BUSINESS_TIMEZONE', 'UTC'),
+    'business_timezone' => env('SAAS_BUSINESS_TIMEZONE', 'Asia/Riyadh'),
 
     // The site's language until staff choose one (Admin -> Settings -> Appearance).
     'default_locale' => env('SAAS_DEFAULT_LOCALE', 'en'),

@@ -62,7 +62,7 @@ encrypted with `APP_KEY` (ADR-013). Keep `APP_KEY` away from where database back
    php artisan db:seed --class=ProductionSeeder --force
    ```
 
-   `ProductionSeeder` adds the languages, roles and permissions, features, plans, settings and
+   `ProductionSeeder` adds the languages, roles and permissions, features, settings and
    starter content, and is safe to run again. Never run the demo seeder in production (it refuses).
 
 3. **Storage and caches**
@@ -81,10 +81,7 @@ encrypted with `APP_KEY` (ADR-013). Keep `APP_KEY` away from where database back
 
 5. **Integrations and branding**: in Admin > Integrations enter the email, AI and payment keys
    and the backup archive password; in Admin > Branding set the name, logos and colours; in
-   Admin > Plans review the plans and prices; in Admin > Pages replace the placeholder legal pages.
+   Admin > Pages replace the placeholder legal pages.
 
 6. **Processes**: add the scheduler cron line and the queue worker ([operations.md](operations.md)).
 
-7. **Chrome extension** (optional): build it against the live address with
-   `SAAS_ORIGIN=https://example.com npm run extension:release`, upload `extension/dist` (zipped) to
-   the Chrome Web Store, then set the store address and versions in Admin > Chrome extension.

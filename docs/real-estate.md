@@ -56,8 +56,8 @@ notifies staff by email and WhatsApp.
 
 ## Build plan
 
-1. **Clean up:** remove plans, community and extension; rebrand to real estate; fix the
-   tests that expect the starter's name.
+1. **Clean up (done 2026-12-21):** plans, community and extension removed; brand set to
+   "Real Estate" / "عقارات" (placeholders, change in Admin > Branding); docs updated.
 2. **Properties:** property model (sale or rent, type, city and district, price, area,
    rooms, photos, location), admin screens to add and edit them, the list with filters
    and the map view, sale and rent pages, the property page.

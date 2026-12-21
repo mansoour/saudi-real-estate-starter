@@ -24,7 +24,7 @@ class BlogIdeasTest extends TestCase
                 ['heading' => '', 'body' => 'مقدمة المقال.'],
                 ['heading' => 'الشروط', 'body' => '- شرط أول'],
                 ['heading' => 'طريقة التقديم', 'body' => 'التقديم عبر منصة قبول.'],
-                ['heading' => 'خطّط مع Starter', 'body' => 'خطّط لأسبوعك مع Starter.'],
+                ['heading' => 'خطّط مع Real Estate', 'body' => 'خطّط لأسبوعك مع Real Estate.'],
             ],
             'faq' => [['question' => 'متى يُغلق؟', 'answer' => 'في الموعد المذكور.']],
         ];

@@ -1,7 +1,7 @@
 # Adding a feature
 
 The starter's **Tasks** feature is the worked example: a member-owned record, an API, a Vue page,
-a plan limit, translations, a Telegram section and tests. Copy its shape for your own feature.
+an allowance, translations, a Telegram section and tests. Copy its shape for your own feature.
 
 | Part | Tasks example |
 |---|---|
@@ -12,7 +12,7 @@ a plan limit, translations, a Telegram section and tests. Copy its shape for you
 | Controller | `app/Http/Controllers/Api/V1/TaskController.php` |
 | API Resource | `app/Http/Resources/TaskResource.php` |
 | Route | `routes/api.php`, under `verified.api` and `feature:tasks` |
-| Plan limit | `app/Billing/FeatureCatalog.php` (`FEATURES`, `COUNTED`) and the seeded allowances |
+| Allowance | `app/Billing/FeatureCatalog.php` (`FEATURES`, `COUNTED`) and the seeded allowance |
 | Vue page | `resources/app/src/api/tasks.ts`, `resources/app/src/pages/TasksPage.vue`, the router and the app menu (`App.vue`) |
 | Translations | `lang/en/app.php` and `lang/ar/app.php` under `app.tasks.*` |
 | Telegram | `app/Services/Telegram/App/Sections/TasksSection.php` |
@@ -32,11 +32,11 @@ a plan limit, translations, a Telegram section and tests. Copy its shape for you
    Expected failures throw `App\Exceptions\ApiException` with a stable code; add the code's text to
    `lang/*/errors.php`.
 
-4. **Plan limit (optional).** Add the code to `FeatureCatalog::FEATURES` with its group and meter:
+4. **Allowance (optional).** Add the code to `FeatureCatalog::FEATURES` with its group and meter:
    `count` (what exists now; add the model to `COUNTED`), `monthly`, `daily`, or `null` for on/off.
    Add `->middleware('feature:projects')` to the routes, check `FeatureUsage::canUse()` before
-   creating, and `record()` after a metered use. Seed the feature and its allowances in
-   `ProductionSeeder::features()` and `plans()`, or set them in Admin > Plans. Add its name under
+   creating, and `record()` after a metered use. Seed the feature and its allowance in
+   `ProductionSeeder::features()`; staff change it in Admin > Features. Add its name under
    `app.features.*` in both languages.
 
 5. **Screens.** For the member app: an API module in `resources/app/src/api/`, a page in
@@ -57,5 +57,5 @@ a plan limit, translations, a Telegram section and tests. Copy its shape for you
    `$user->notify(new MemberNotification('type', $params, $url))`.
 
 8. **Tests.** A feature test for the API (happy path, validation codes, another member's record,
-   the plan limit) and a Vitest spec for the page when it has logic. Run Pint and the test suites
+   the allowance) and a Vitest spec for the page when it has logic. Run Pint and the test suites
    before committing ([development.md](development.md)).

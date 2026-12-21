@@ -25,7 +25,7 @@ See [deployment.md](deployment.md) for a first deploy. For each update:
    `php artisan migrate --force`, `php artisan optimize:clear && php artisan optimize`,
    `php artisan queue:restart`, `php artisan up`.
 
-Never copy a local database over the live one. Pages, settings, plans, blog posts and keys are
+Never copy a local database over the live one. Pages, settings, blog posts and keys are
 edited in the live administration; blog posts written locally can be moved with Admin > Blog >
 Transfer.
 
@@ -53,8 +53,7 @@ Email receiving).
 
 Online card payments use Tuwaiq Pay (keys and webhook secret in Admin > Integrations; webhook at
 `/webhooks/tuwaiq-pay`). Bank transfer and e-wallet payments use the accounts listed in Admin >
-Billing > Payment accounts; members upload a receipt and billing staff confirm it. Plans do not
-renew automatically; members are reminded before a plan ends. To use another provider, add a client
+Billing > Payment accounts; members upload a receipt and billing staff confirm it. To use another provider, add a client
 next to `App\Billing\Payments\TuwaiqPayClient` and switch `PaymentMethods`.
 
 ## Search engines (IndexNow)
@@ -111,7 +110,6 @@ sent directly (not queued). Staff can also receive these as staff alerts (Admin 
 | What | Kept |
 |---|---|
 | Resolved contact messages | 180 days after resolving (`model:prune`) |
-| Extension pairing requests | 1 day after expiry |
 | Expired API tokens | 24 hours (`sanctum:prune-expired`) |
 | Password reset tokens | until expired (`auth:clear-resets`) |
 | Failed jobs | 30 days (`queue:prune-failed`) |

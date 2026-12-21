@@ -10,11 +10,10 @@ Decisions behind the choices below: [decisions.md](decisions.md). Local commands
 | Public site | Blade + Alpine + Tailwind 3 | `/` | none |
 | Sign-in and account | Breeze Blade | `/login`, `/register`, `/account` | session |
 | Member app | Vue 3 + TypeScript + vue-i18n + Pinia | `/app/*` | session cookie via Sanctum |
-| Community | Blade | `/community` | optional session |
 | Blog | Blade | `/blog` | none |
 | Administration | Blade + Alpine | `/admin` | session + `admin.access` + two-factor |
-| API | Laravel, versioned | `/api/v1` | Sanctum: cookie (browser) or token (extension) |
-| Chrome extension | Manifest V3, TypeScript, no framework | `extension/` | paired extension token |
+| Shop | Blade + Alpine | `/shop`, `/cart` | optional session |
+| API | Laravel, versioned | `/api/v1` | Sanctum session cookie |
 | Telegram and WhatsApp bots | webhooks | `/webhooks/*` | signed webhooks, linked accounts |
 
 Alpine and Vue never share a page: the Vue shell (`resources/views/app-shell.blade.php`) loads only
@@ -24,16 +23,15 @@ Alpine and Vue never share a page: the Vue shell (`resources/views/app-shell.bla
 
 ```
 app/
-  Billing/              plans, entitlements, FeatureCatalog, FeatureUsage, payments (Tuwaiq Pay, transfers), invoices
+  Billing/              features and allowances (FeatureCatalog, Entitlements, FeatureUsage), payments (Paymob, Tuwaiq Pay, transfers), Money
   Branding/             name, logo, colours (Styling), homepage, hero, footer, site menu
-  Console/Commands/     saas:* commands (grant-role, remove-sample-data, seed-community-guides, ...)
+  Console/Commands/     saas:* commands (grant-role, remove-sample-data, ...)
   Enums/Permission.php  stable permission names (authorize by permission, never by role name)
   Exceptions/ApiException.php   expected API failures with stable codes
-  Extension/            Chrome extension pairing
   Http/
     ApiErrorRenderer.php        JSON error envelope for /api/*
-    Controllers/{Api/V1,Admin,Auth,Community}/
-    Middleware/                 locale, feature switches, extension tokens, security headers
+    Controllers/{Api/V1,Admin,Auth,Store}/
+    Middleware/                 locale, feature switches, security headers
     Requests/                   Form Requests
     Resources/                  explicit API field selection
   Localization/         locale registry, translator (:brand), catalog export and checks
@@ -42,10 +40,10 @@ app/
   Onboarding/           OnboardingSteps, OnboardingService, GettingStarted
   Operations/           health report, backups, cache clearing
   Policies/             ownership rules (TaskPolicy, ...)
-  Services/             Ai, Analytics, Audit, Blog, Chats, Community, Knowledge, Studio, Telegram, WhatsApp, ...
+  Services/             Ai, Analytics, Audit, Blog, Chats, Knowledge, Studio, Telegram, WhatsApp, ...
+  Store/                the shop: catalog, cart, orders, order payments, shipping
   Settings/             SettingsRegistry (every non-secret setting), SecretStore (encrypted keys)
 resources/app/src/      Vue member app (api/, components/, pages/, stores/, router/, i18n/)
-extension/              Chrome extension (popup, background service worker, tests)
 ```
 
 Controllers authorize, validate (Form Request), call a service and return a resource or view.
@@ -58,7 +56,7 @@ Services own the logic; policies own record access.
 - Failure (every `/api/*` error, via `ApiErrorRenderer`):
 
   ```json
-  {"error": {"code": "plan_limit_reached", "message": "<request language>", "params": {"limit": 20},
+  {"error": {"code": "limit_reached", "message": "<request language>", "params": {"limit": 20},
              "fields": {"title": [{"code": "max", "params": ["200"], "message": "..."}]}}}
   ```
 
@@ -75,23 +73,18 @@ Services own the logic; policies own record access.
 - **Browser:** Breeze Blade pages create the session; Sanctum's stateful API accepts that cookie
   for `/api/v1` from the first-party origin (`SANCTUM_STATEFUL_DOMAINS`). No tokens in browser
   storage. Optional Google and Apple sign-in (keys in Admin > Integrations).
-- **Chrome extension:** device-code pairing (ADR-011). Its token works only on
-  `/api/v1/extension/*`; every other route refuses it (`403 token_scope`), and browser sessions
-  cannot use extension endpoints. Revocation: Connected devices, extension sign-out, or account
-  deletion.
 - Email must be verified for member data (`verified.api` gives `email_unverified`).
 
-## Plans, features and usage limits
+## Features and allowances
 
 - `App\Billing\FeatureCatalog::FEATURES` lists every feature the code checks, with its group and
-  meter: `count` (what the member keeps now, e.g. tasks), `monthly` (per plan month), `daily`, or
-  none (on/off). `COUNTED` maps count meters to their model.
-- Plans (Admin > Plans) give each feature an allowance (`null` is unlimited; a feature left out is
-  not in the plan). `Entitlements` says what a member's plan allows; `FeatureUsage` counts, limits
-  and records uses, and sells extra-use packs for metered features.
+  meter: `count` (what the member keeps now, e.g. tasks), `monthly` (per calendar month), `daily`,
+  or none (on/off). `COUNTED` maps count meters to their model.
+- Admin > Features switches each feature on or off for everyone and sets one allowance per member
+  (`null` is unlimited). `Entitlements` reads them; `FeatureUsage` counts, limits and records uses.
 - Routes use the `feature:{code}` middleware; services call `FeatureUsage::canUse()` /
-  `record()`, which throw `plan_limit_reached` or `feature_unavailable` with stable params.
-- See [ai-and-plan-usage.md](ai-and-plan-usage.md) and [adding-a-feature.md](adding-a-feature.md).
+  `record()`, which throw `limit_reached` or `feature_unavailable` with stable params.
+- See [ai-and-features.md](ai-and-features.md) and [adding-a-feature.md](adding-a-feature.md).
 
 ## Roles and permissions
 
@@ -111,8 +104,8 @@ action, target, result, IP). Metadata keys that look like secrets are dropped.
 Every `/admin` page requires sign-in, a verified email, the `admin.access` permission and, when
 `SAAS_ADMIN_TWO_FACTOR` or Settings > Security asks for it, two-factor sign-in (ADR-012). Locked out? `php artisan saas:reset-two-factor {email}`.
 
-Main areas: overview, members and roles, plans and features, payments and subscriptions, promo
-codes and partners, blog (posts, ideas, covers), Studio (social posts), community moderation,
+Main areas: overview, the shop (orders, catalog, setup), members and roles, features, payments
+and partners, blog (posts, ideas, covers), Studio (social posts),
 FAQs, pages and the site menu, homepage and hero, branding and styling, translations, support
 inbox, chats (Telegram, WhatsApp, knowledge base), visits and live visitors, notifications and
 staff alerts, settings, integrations, site health and the audit log.
@@ -136,20 +129,20 @@ start-up by `SecretStore`; shown masked only (ADR-013).
 - Local fonts in `public/fonts/` (Inter, Inter Tight, IBM Plex Sans Arabic, OFL licences
   included). Staff may choose Google Fonts families listed in `Styling::GOOGLE_FONTS`.
 - Any translation can name the product with `:brand`; the translator fills it in on the server and
-  `catalog:export` writes it into the Vue and extension catalogs.
+  `catalog:export` writes it into the Vue catalogs.
 
 ## Homepage
 
 `App\Branding\Homepage` stores section visibility and localized text overrides under `homepage` in
-the settings table: hero, stats, features, tools, pricing, banner, testimonials, community, FAQ and
-the final call to action. The animated hero (`App\Branding\Hero`) has its own editor with three
+the settings table: hero, shop categories and products, stats, features, tools, banner,
+testimonials, FAQ and the final call to action. The animated hero (`App\Branding\Hero`) has its own editor with three
 scenes of neutral artwork in `public/hero/web/`.
 
 ## Notifications
 
 `App\Notifications\NotificationCatalog::TYPES` lists every notification type with its icon, default
 channels, group and, for staff alerts, the permission that sees them. Members choose channels per
-type (in-app, email, Telegram, WhatsApp, the Chrome extension); security email always stays on.
+type (in-app, email, Telegram, WhatsApp); security email always stays on.
 Texts live in `lang/*/notifications.php`; email templates can be edited in Admin > Email templates.
 
 ## Localization

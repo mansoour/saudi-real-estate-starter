@@ -3,10 +3,23 @@
 Architecture decision records: the *why* behind non-obvious choices. Newest first. Numbers
 are stable because code comments refer to them (for example `ADR-013`).
 
+## ADR-019: the real estate site drops plans, the community and the Chrome extension
+
+**Decision:** subscription plans (pricing, checkout, subscriptions, trials, extra-use packs,
+promo codes, renewals and refund requests), the community forum and the Chrome extension are
+removed. Payments now cover shop orders only. Features stay switchable, each with one allowance
+for every member, set in Admin > Features. Partners keep a share-link code instead of promo
+codes; their commissions are recorded by staff. ADR-010, ADR-011 and ADR-014 describe removed
+parts and are kept for history.
+
+**Why:** a real estate website sells no memberships and has no forum or browser extension;
+keeping that code would cost maintenance and confuse the administration (decided with the
+owner on 2026-12-21, see [real-estate.md](real-estate.md)).
+
 ## ADR-018: shop orders reuse the starter's payments; an order keeps a copy of what was bought
 
 **Decision:** an order's payment is an ordinary `Payment` with `order_id`, through the same
-providers, webhook, scheduled check and transfer review as plans; `PaymentSync::activate()`
+providers, webhook, scheduled check and transfer review as plans had; `PaymentSync::activate()`
 hands it to the store instead of starting a plan. Orders and their items copy names (in every
 language), prices, discounts, tax and the shipping method when placed, so later catalog edits
 never change an order or its invoice. Stock is taken when the order is placed (not when paid),

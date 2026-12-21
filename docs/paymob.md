@@ -21,23 +21,19 @@ Admin > Integrations without a deploy.
 
 ## How a payment goes
 
-1. Checkout: the member picks a plan or extra-use pack and a method (mada, Visa, Mastercard,
+1. Checkout: the customer places a shop order and picks a method (mada, Visa, Mastercard,
    Apple Pay).
-2. `Checkout::openOnline()` creates a pending payment with `provider = 'paymob'` and
-   `openPaymob()` creates a payment intention (`POST {base}/v1/intention/`, header
+2. `OrderPayments::online()` creates a pending payment with `provider = 'paymob'` and a payment
+   intention (`POST {base}/v1/intention/`, header
    `Authorization: Token <secret key>`, amount in halalas, every configured integration ID). Paymob's
    order id is kept in `bill_id` and the Unified Checkout address in `payment_link`.
-3. The member lands on our payment page. For an hour after the intention, Paymob's card form
-   (Pixel, `paymob-pixel@1.2.8`, pinned) shows inside the page in its language; "Or pay on the payment
-   provider's page" opens Unified Checkout. After the hour only that button shows.
+3. The customer is sent to Paymob's Unified Checkout, and back to the order's page when done.
 4. Paymob posts the transaction to `POST /webhooks/paymob?hmac=…`. `PaymobWebhookController` refuses
    unsigned calls (403), finds the payment by `obj.order.merchant_order_id` or `obj.order.id`, and
    `PaymentSync::applyPaymob()` marks it paid only when `success` is true, `pending`, `is_voided` and
    `is_refunded` are false, and reference, `amount_cents` and `currency` match (otherwise the payment
-   fails with `mismatch_<field>`, logged and audited). Then the shared `activate()` starts the plan
-   (subscription `source = 'paymob'`) or adds the pack's uses, and the member gets the payment
-   confirmation by email with the invoice.
-5. The payment page checks every few seconds and shows "paid".
+   fails with `mismatch_<field>`, logged and audited). Then `activate()` marks the order paid
+   (once) and the customer is told.
 
 **HMAC:** join these 20 `obj` values in order with no separator (booleans as `true`/`false`, missing
 values empty): `amount_cents, created_at, currency, error_occured, has_parent_transaction, id,
@@ -81,7 +77,7 @@ ID/Name does not exist".
    through Paymob" and choose Paymob as the provider in use.
 2. Tick mada, Visa, Mastercard and Apple Pay in Admin > Payment accounts > Payment methods.
 3. Make one small real payment: the page turns paid, Admin > Payments shows `paymob` with a
-   transaction ID, the plan starts and the confirmation email arrives. Void it the same day in Paymob's
+   transaction ID, the order is paid and the confirmation email arrives. Void it the same day in Paymob's
    dashboard (and record it with the box unticked), or refund it through Paymob once it has settled.
 
 To sell outside Saudi Arabia, set `PAYMOB_BASE_URL` to that region (for example

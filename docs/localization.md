@@ -17,7 +17,6 @@ emails, or enums.
 | `lang/{locale}/app.php` | **Vue app** (exported) |
 | `lang/{locale}/errors.php` | **API error codes** (exported) |
 | `lang/{locale}/validation.php` | Validation (exported; base from laravel-lang) |
-| `lang/{locale}/extension.php` | **Chrome extension popup** (exported with `errors` to `extension/src/i18n/catalogs`) |
 | `lang/ar.json` | laravel-lang strings for framework notifications (e.g. password reset) |
 
 Keys look like `area.item.detail` (`app.home.signed_in_as`).
@@ -119,7 +118,7 @@ Both run in CI and in `tests/Feature/TranslationConsistencyTest.php`.
 
 - The product's name: write `:brand` in any translation. The server fills it in from Admin >
   Branding (or `SAAS_NAME_EN` / `SAAS_NAME_AR`), and `catalog:export` writes it into the Vue and
-  extension catalogs, so renaming the product needs no translation edits. Arabic prefixes attach
+  catalogs, so renaming the product needs no translation edits. Arabic prefixes attach
   with a tatweel (`بـ:brand`, `لـ:brand`).
 - Use logical Tailwind utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`);
   never `ml-` / `mr-` / `left-` / `right-`.

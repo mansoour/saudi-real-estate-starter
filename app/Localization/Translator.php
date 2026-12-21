@@ -15,6 +15,9 @@ class Translator extends BaseTranslator
 {
     private ?MissingTranslationRecorder $recorder = null;
 
+    /** The language of the text being looked up, so `:brand` names the site in that language. */
+    private ?string $lookupLocale = null;
+
     public function setMissingTranslationRecorder(?MissingTranslationRecorder $recorder): void
     {
         $this->recorder = $recorder;
@@ -22,7 +25,13 @@ class Translator extends BaseTranslator
 
     public function get($key, array $replace = [], $locale = null, $fallback = true)
     {
-        $line = parent::get($key, $replace, $locale, $fallback);
+        $previous = $this->lookupLocale;
+        $this->lookupLocale = $locale ?: null;
+        try {
+            $line = parent::get($key, $replace, $locale, $fallback);
+        } finally {
+            $this->lookupLocale = $previous;
+        }
 
         $locale = $locale ?: $this->locale;
 
@@ -56,11 +65,12 @@ class Translator extends BaseTranslator
 
     private function brandName(): string
     {
+        $locale = $this->lookupLocale ?? $this->locale;
         try {
-            return app(Branding::class)->name($this->locale);
+            return app(Branding::class)->name($locale);
         } catch (Throwable) {
             // Before the database is ready (installing, migrating): the configured name.
-            return (string) (Branding::configuredName($this->locale) ?? Branding::configuredName('en') ?? config('app.name'));
+            return (string) (Branding::configuredName($locale) ?? Branding::configuredName('en') ?? config('app.name'));
         }
     }
 }

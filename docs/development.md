@@ -8,22 +8,22 @@ Composer 2, Node 22 (see `.nvmrc`) and MariaDB 10.4+ (or MySQL 8). Tests use SQL
 ```bash
 # 1. Database (choose your own local password)
 mysql -u root -e "
-  CREATE DATABASE IF NOT EXISTS saas_starter CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-  CREATE DATABASE IF NOT EXISTS saas_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-  CREATE USER IF NOT EXISTS 'saas_app'@'localhost' IDENTIFIED BY 'change-me';
-  GRANT ALL PRIVILEGES ON saas_starter.* TO 'saas_app'@'localhost';
-  GRANT ALL PRIVILEGES ON saas_testing.* TO 'saas_app'@'localhost';
+  CREATE DATABASE IF NOT EXISTS real_estate CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+  CREATE DATABASE IF NOT EXISTS real_estate_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+  CREATE USER IF NOT EXISTS 'real_estate'@'localhost' IDENTIFIED BY 'change-me';
+  GRANT ALL PRIVILEGES ON real_estate.* TO 'real_estate'@'localhost';
+  GRANT ALL PRIVILEGES ON real_estate_testing.* TO 'real_estate'@'localhost';
   FLUSH PRIVILEGES;"
 
 # 2. Dependencies and environment
 composer install
 cp .env.example .env          # then set DB_PASSWORD and the SAAS_* values
 php artisan key:generate
-php artisan migrate --seed    # roles, plans, settings, FAQs, categories + demo data (not in production)
+php artisan migrate --seed    # roles, features, settings, FAQs, categories + demo data (not in production)
 npm ci
 
 # 3. Run
-PHP_CLI_SERVER_WORKERS=4 php artisan serve --port=8010   # http://localhost:8010
+PHP_CLI_SERVER_WORKERS=4 php artisan serve --port=8040   # http://localhost:8040
 npm run dev                     # second terminal: Vite dev server
 php artisan queue:work          # third terminal: queued mail, AI indexing, Telegram
 ```
@@ -36,14 +36,13 @@ server can stall them.
 `php artisan migrate --seed` runs `DatabaseSeeder`:
 
 - `ProductionSeeder` (always, and safe to run again): languages, roles and permissions, features,
-  the Free / Pro / Team plans in `SAAS_CURRENCY`, extra-use packs, blog and forum categories,
-  starter FAQs, extension removal reasons and staff alert defaults.
+  the features and their allowances, blog categories, starter FAQs and staff alert defaults.
 - `DemoSeeder` (local and staging only, never in production): fictional accounts on
   `demo.example.test` with the password `password`:
   - `admin@demo.example.test`: owner
-  - `member@demo.example.test`: free plan, with tasks
-  - `customer@demo.example.test`: Pro plan
-  plus sample blog posts, forum threads, testimonials and an announcement, all labelled as
+  - `member@demo.example.test`: a member, with tasks
+  - `customer@demo.example.test`: another member
+  plus sample blog posts, testimonials, a small shop and an announcement, all labelled as
   sample data. Remove them with `php artisan saas:remove-sample-data`.
 
 For a production database run `php artisan db:seed --class=ProductionSeeder` only, then give
@@ -62,28 +61,15 @@ backups, publishing).
 ```bash
 vendor/bin/pint --dirty
 php artisan test                               # SQLite in memory
-DB_CONNECTION=mariadb DB_DATABASE=saas_testing php artisan test   # MariaDB behaviour
+DB_CONNECTION=mariadb DB_DATABASE=real_estate_testing php artisan test   # MariaDB behaviour
 php artisan translations:check                 # Arabic complete, placeholders and plurals match
 php artisan catalog:export --check             # bundled client catalogs match lang/ files
 npm run typecheck && npm test && npm run build
-npm run extension:typecheck && npm run extension:test   # when extension/ changed
 ```
 
-After changing any `lang/*/app.php`, `errors.php`, `validation.php`, `notifications.php` or
-`extension.php`, run `php artisan catalog:export` and commit the regenerated
-`resources/app/src/i18n/catalogs/*.json` and `extension/src/i18n/catalogs/*.json`.
-
-## Chrome extension
-
-```bash
-npm run extension:build          # extension/dist, talks to http://localhost:8010
-SAAS_ORIGIN=https://example.com npm run extension:release   # a live site must be https
-```
-
-Load it: Chrome > `chrome://extensions` > Developer mode > *Load unpacked* > `extension/dist`.
-Open the popup > *Connect* > type the code at `/app/devices` while signed in. `extension/dist` and
-packaged archives are never committed. The extension's name and description shown in Chrome are in
-`extension/public/_locales/*/messages.json`.
+After changing any `lang/*/app.php`, `errors.php`, `validation.php` or `notifications.php`, run
+`php artisan catalog:export` and commit the regenerated
+`resources/app/src/i18n/catalogs/*.json`.
 
 ## URLs
 
@@ -93,7 +79,7 @@ packaged archives are never committed. The extension's name and description show
 | `/login`, `/register`, ... | Sign-in pages |
 | `/app/*` | Vue member app (`/app/start` works without an account) |
 | `/account` | Account settings |
-| `/community`, `/blog` | Forums and blog |
+| `/blog` | Blog |
 | `/admin` | Administration (needs `admin.access`) |
 | `/api/v1/*` | JSON API |
 

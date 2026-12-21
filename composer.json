@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "mansoour/subscription-laravel-saas-starter",
+    "name": "mansoour/real-estate",
     "type": "project",
-    "description": "A bilingual (English and Arabic) Laravel SaaS starter: plans and billing, usage limits, an AI assistant, a community, notifications and a Chrome extension.",
+    "description": "A bilingual (English and Arabic) real estate website on Laravel.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
