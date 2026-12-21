@@ -299,13 +299,21 @@ header nav a:lang(en), header nav button:lang(en) { text-transform: capitalize; 
 .home-faq-summary:focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: -2px; }
 .home-faq-row[open] .home-faq-toggle { background: rgb(var(--text)); border-color: rgb(var(--text)); color: rgb(var(--surface)); }
 @media (prefers-reduced-motion: reduce) { .home-faq-row { transition: none; } }
-.site-footer { background: rgb(var(--cream)); }
+/* The public footer sits on the brand's darkest green; its bottom row is shared with the account pages, which keep it light. */
 .footer-lower { background: #fff; }
+.site-footer { position: relative; overflow: hidden; background: rgb(var(--brand-fill-900)); color: rgb(255 255 255 / .72); }
+.site-footer::before { content: ""; position: absolute; inset-inline-end: -8rem; top: -8rem; width: 22rem; height: 22rem; border-radius: 999px; background: rgb(var(--accent) / .08); pointer-events: none; }
+.site-footer .footer-lower { position: relative; background: transparent; border-color: rgb(255 255 255 / .1); }
+.site-footer .footer-lower .text-gray-500, .site-footer .footer-lower .text-gray-600 { color: rgb(255 255 255 / .6); }
+.site-footer .footer-lower .text-gray-900 { color: rgb(255 255 255 / .85); }
+.site-footer .footer-lower .border-gray-200 { border-color: rgb(255 255 255 / .12); }
+.footer-link { color: rgb(255 255 255 / .72); transition: color 150ms ease; }
+.footer-link:hover, .footer-link[aria-current="page"] { color: #fff; }
 .site-footer [data-test="footer-logo"] img { max-width: 100%; object-fit: contain; }
-.footer-socials { display: flex; flex-wrap: nowrap; gap: 6px; max-width: 100%; overflow-x: auto; padding: 4px; margin-inline: -4px; }
+.footer-socials { display: flex; flex-wrap: nowrap; gap: 10px; max-width: 100%; overflow-x: auto; padding: 4px; margin-inline: -4px; }
 .footer-socials > li { flex: 0 0 auto; }
-.footer-social-link { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: #151515; color: #fff; transition: background 180ms ease; }
-.footer-social-link:hover { background: rgb(var(--primary)); }
+.footer-social-link { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; background: rgb(255 255 255 / .08); color: #fff; transition: background 180ms ease, color 180ms ease; }
+.footer-social-link:hover { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
 .footer-store-link { display: flex; align-items: center; justify-content: center; width: 140px; height: 44px; max-width: 100%; border-radius: 6px; }
 .footer-store-link img { display: block; width: 120px; height: auto; max-width: 100%; }
 /* Google includes transparent clear space in its official artwork. */
@@ -329,7 +337,7 @@ iframe.sbc-seal-frame { transition: opacity .25s ease, transform .25s ease, visi
 body[data-seal-open]::after { content: ""; position: fixed; inset: 0; z-index: 2147482999; background: rgb(15 23 42 / .35); backdrop-filter: blur(2px); pointer-events: none; animation: seal-dim .18s ease-out; }
 @keyframes seal-dim { from { opacity: 0; } }
 .sbc-seal-frame[data-saas-seal-state="collapsed"] { filter: hue-rotate(-65deg) saturate(.65) brightness(1.4); clip-path: inset(1px 2px 2px round 999px); box-shadow: none; }
-.site-footer a:focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 4px; }
+.site-footer a:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 4px; }
 @media (max-width: 639px) {
     .site-footer { text-align: center; }
     .footer-upper > .grid > .space-y-5 { display: flex; flex-direction: column; align-items: center; }
@@ -494,51 +502,51 @@ body[data-seal-open]::after { content: ""; position: fixed; inset: 0; z-index: 2
     /* Runtime Styling tokens override these offline fallbacks in the shared head. */
     :root {
         --font-body: 'Site Inter', 'Site IBM Plex Sans Arabic', sans-serif;
-        --font-heading: 'Site Inter Tight', 'Site IBM Plex Sans Arabic', sans-serif;
+        --font-heading: 'Site Playfair Display', 'Site IBM Plex Sans Arabic', sans-serif;
         --font-arabic: 'Site IBM Plex Sans Arabic', sans-serif;
-        --primary: 79 70 229;
-        --cream: 248 250 252;
-        --accent: 14 165 233;
-        --sage: 224 231 255;
-        --text: 15 23 42;
-        --muted: 71 85 105;
+        --primary: 47 93 69;
+        --cream: 247 243 236;
+        --accent: 201 166 107;
+        --sage: 239 230 216;
+        --text: 26 31 28;
+        --muted: 92 98 94;
         --surface: 255 255 255;
-        --border: 226 232 240;
+        --border: 232 224 211;
         --on-primary: 255 255 255;
         --on-accent: 0 0 0;
-        --brand-50: 248 250 252;
-        --brand-100: 224 231 255;
-        --brand-200: 226 232 240;
-        --brand-300: 185 181 245;
-        --brand-400: 141 135 238;
-        --brand-500: 105 98 233;
-        --brand-600: 79 70 229;
-        --brand-700: 67 60 195;
-        --brand-800: 55 49 160;
-        --brand-900: 43 39 126;
-        --brand-950: 32 28 92;
-        --brand-fill-50: 248 250 252;
-        --brand-fill-100: 224 231 255;
-        --brand-fill-200: 226 232 240;
-        --brand-fill-300: 185 181 245;
-        --brand-fill-400: 141 135 238;
-        --brand-fill-500: 105 98 233;
-        --brand-fill-600: 79 70 229;
-        --brand-fill-700: 67 60 195;
-        --brand-fill-800: 55 49 160;
-        --brand-fill-900: 43 39 126;
-        --brand-fill-950: 32 28 92;
-        --gray-50: 248 250 252;
-        --gray-100: 224 231 255;
-        --gray-200: 226 232 240;
-        --gray-300: 226 232 240;
-        --gray-400: 71 85 105;
-        --gray-500: 71 85 105;
-        --gray-600: 71 85 105;
-        --gray-700: 15 23 42;
-        --gray-800: 15 23 42;
-        --gray-900: 15 23 42;
-        --gray-950: 15 23 42;
+        --brand-50: 247 243 236;
+        --brand-100: 239 230 216;
+        --brand-200: 232 224 211;
+        --brand-300: 172 190 181;
+        --brand-400: 120 150 134;
+        --brand-500: 78 117 97;
+        --brand-600: 47 93 69;
+        --brand-700: 40 79 59;
+        --brand-800: 33 65 48;
+        --brand-900: 26 51 38;
+        --brand-950: 19 37 28;
+        --brand-fill-50: 247 243 236;
+        --brand-fill-100: 239 230 216;
+        --brand-fill-200: 232 224 211;
+        --brand-fill-300: 172 190 181;
+        --brand-fill-400: 120 150 134;
+        --brand-fill-500: 78 117 97;
+        --brand-fill-600: 47 93 69;
+        --brand-fill-700: 40 79 59;
+        --brand-fill-800: 33 65 48;
+        --brand-fill-900: 26 51 38;
+        --brand-fill-950: 19 37 28;
+        --gray-50: 247 243 236;
+        --gray-100: 239 230 216;
+        --gray-200: 232 224 211;
+        --gray-300: 232 224 211;
+        --gray-400: 92 98 94;
+        --gray-500: 92 98 94;
+        --gray-600: 92 98 94;
+        --gray-700: 26 31 28;
+        --gray-800: 26 31 28;
+        --gray-900: 26 31 28;
+        --gray-950: 26 31 28;
     }
 
     .dark { color-scheme: dark; }
@@ -1465,3 +1473,43 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
     .side-layout-main > * ~ * { order: 2; }
     .side-layout-side { order: 1; }
 }
+
+/* Site header: cream and blurred; on the home page clear over the opening picture until the page scrolls. */
+.site-header { border-color: rgb(var(--border) / .7); background: rgb(var(--cream) / .9); backdrop-filter: blur(10px); }
+.site-header--overlay { border-color: transparent; background: transparent; backdrop-filter: none; }
+.site-header--overlay.is-solid { border-color: rgb(var(--border) / .7); background: rgb(var(--cream) / .92); backdrop-filter: blur(10px); }
+
+/* Home page (Teezaar design): sand pills, dark green buttons, the opening's fade over its picture, the search card, the about frame and the property row. */
+.home-pill { display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; background: rgb(var(--sage)); padding: .35rem .9rem; font-size: .75rem; font-weight: 500; color: rgb(var(--text)); }
+.home-pill::before { content: ""; width: .5rem; height: .5rem; border-radius: 999px; background: rgb(var(--accent)); }
+.home-btn { display: inline-flex; align-items: center; gap: .6rem; border-radius: 999px; background: rgb(var(--brand-fill-800)); padding: .85rem 1.6rem; font-size: .875rem; font-weight: 500; color: #fff; box-shadow: 0 10px 24px -14px rgb(var(--brand-fill-900)); transition: background-color 150ms ease, transform 150ms ease; }
+.home-btn:hover { background: rgb(var(--brand-fill-900)); transform: translateY(-1px); }
+.home-btn:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }
+.home-arrow { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 1px solid rgb(var(--border)); background: rgb(var(--surface)); color: rgb(var(--text)); transition: background-color 150ms ease, color 150ms ease; }
+.home-arrow:hover { background: rgb(var(--brand-fill-800)); border-color: rgb(var(--brand-fill-800)); color: #fff; }
+
+.home-hero { overflow: hidden; min-height: 40rem; }
+.home-hero-media { position: absolute; inset: 0; }
+.home-hero-illustration { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(var(--sage)) 0%, rgb(var(--cream)) 75%); }
+.home-hero-illustration svg { position: absolute; inset-block: 8% 0; inset-inline-end: 0; width: min(62%, 58rem); height: 92%; }
+.home-hero-fade { position: absolute; inset: 0; background:
+    linear-gradient(90deg, rgb(var(--cream)) 0%, rgb(var(--cream) / .9) 30%, rgb(var(--cream) / .35) 55%, transparent 75%),
+    linear-gradient(0deg, rgb(var(--cream)) 0%, transparent 22%); }
+[dir="rtl"] .home-hero-fade { background:
+    linear-gradient(270deg, rgb(var(--cream)) 0%, rgb(var(--cream) / .9) 30%, rgb(var(--cream) / .35) 55%, transparent 75%),
+    linear-gradient(0deg, rgb(var(--cream)) 0%, transparent 22%); }
+@media (max-width: 767px) {
+    .home-hero-fade, [dir="rtl"] .home-hero-fade { background: linear-gradient(0deg, rgb(var(--cream)) 0%, rgb(var(--cream) / .85) 45%, rgb(var(--cream) / .55) 100%); }
+    .home-hero-illustration svg { width: 100%; opacity: .55; }
+}
+.home-hero-arc { position: absolute; inset-inline-start: -14rem; top: 6rem; width: 26rem; height: 26rem; border-radius: 999px; border: 1px solid rgb(var(--accent) / .45); pointer-events: none; }
+
+.home-search-field { display: flex; align-items: center; gap: .85rem; padding: .7rem 1rem; cursor: pointer; }
+.home-search-field select { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); background-position: right 0 center; background-repeat: no-repeat; background-size: 1.1em; }
+[dir="rtl"] .home-search-field select { background-position: left 0 center; }
+.home-search-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgb(var(--sage)); color: rgb(var(--brand-800)); }
+
+.home-about-frame { overflow: hidden; aspect-ratio: 5 / 4; border-radius: 2rem; border-start-start-radius: 1rem; border-end-end-radius: 5rem; border-start-end-radius: 5rem; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .35); }
+
+.home-track { scrollbar-width: none; }
+.home-track::-webkit-scrollbar { display: none; }

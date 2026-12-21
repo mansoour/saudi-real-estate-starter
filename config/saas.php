@@ -15,8 +15,8 @@ return [
 
     // The product's name in each language (Admin -> Branding overrides it).
     'name' => [
-        'en' => env('SAAS_NAME_EN', env('APP_NAME', 'Real Estate')),
-        'ar' => env('SAAS_NAME_AR', 'عقارات'),
+        'en' => env('SAAS_NAME_EN', env('APP_NAME', 'Teezaar')),
+        'ar' => env('SAAS_NAME_AR', 'تيزار'),
     ],
 
     // The public host, used in copy that shows the address (short links, social images).
@@ -30,8 +30,8 @@ return [
 
     // Default colours for the website (Admin -> Branding -> Colours overrides them). Six-digit hex.
     'colors' => [
-        'primary' => env('SAAS_COLOR_PRIMARY', '#4f46e5'),
-        'accent' => env('SAAS_COLOR_ACCENT', '#0ea5e9'),
+        'primary' => env('SAAS_COLOR_PRIMARY', '#2f5d45'),
+        'accent' => env('SAAS_COLOR_ACCENT', '#c9a66b'),
     ],
 
     // Instants are stored in UTC; staff-facing times, schedules and daily allowances use this zone.

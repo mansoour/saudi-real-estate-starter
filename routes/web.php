@@ -211,6 +211,8 @@ Route::get('/live/activity', [LiveController::class, 'activity'])->middleware(['
 Route::get('/media/testimonials/{testimonial}', [TestimonialController::class, 'photo'])->name('media.testimonial');
 Route::get('/media/footer/{file}', [FooterController::class, 'image'])->where('file', '[a-z0-9]{24}\.(png|jpg|webp|svg)')->name('media.footer');
 Route::get('/media/homepage-final/{file}', [AdminHomepageController::class, 'finalBackground'])->where('file', '[a-z0-9]{24}\.(png|jpg|webp)')->name('media.homepage-final');
+Route::get('/media/homepage/{section}/{file}', [AdminHomepageController::class, 'image'])
+    ->whereIn('section', Homepage::IMAGE_SECTIONS)->where('file', '[a-z0-9]{24}\.(png|jpg|webp)')->name('media.homepage-image');
 Route::get('/media/homepage-banner/{locale}/{file}', [AdminHomepageController::class, 'banner'])
     ->whereIn('locale', ['ar', 'en'])->where('file', '[a-z0-9]{24}\.(png|jpg|webp)')->name('media.homepage-banner');
 Route::get('/media/hero/{file}', HeroImageController::class)->where('file', '[a-z0-9]{16}\.(png|webp|jpg)')->name('media.hero');

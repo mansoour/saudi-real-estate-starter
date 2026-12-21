@@ -14,25 +14,25 @@ class Styling
 
     /** Light theme defaults; primary and accent come from config('saas.colors') when set. */
     public const COLORS = [
-        'primary' => '#4F46E5', 'cream' => '#F8FAFC', 'accent' => '#0EA5E9',
-        'text' => '#0F172A', 'sage' => '#E0E7FF', 'muted' => '#475569',
-        'border' => '#E2E8F0', 'surface' => '#FFFFFF',
+        'primary' => '#2F5D45', 'cream' => '#F7F3EC', 'accent' => '#C9A66B',
+        'text' => '#1A1F1C', 'sage' => '#EFE6D8', 'muted' => '#5C625E',
+        'border' => '#E8E0D3', 'surface' => '#FFFFFF',
     ];
 
     public const DARK_COLORS = [
-        'primary' => '#4F46E5', 'cream' => '#0B1120', 'accent' => '#0EA5E9',
-        'text' => '#F1F5F9', 'sage' => '#1E293B', 'muted' => '#94A3B8',
-        'border' => '#334155', 'surface' => '#111827',
+        'primary' => '#2F5D45', 'cream' => '#0F1712', 'accent' => '#C9A66B',
+        'text' => '#F2EEE6', 'sage' => '#1F2C25', 'muted' => '#A7B0A9',
+        'border' => '#2E3D34', 'surface' => '#16211B',
     ];
 
-    public const LOCAL_FONTS = ['body' => 'Inter', 'heading' => 'Inter Tight', 'arabic' => 'IBM Plex Sans Arabic'];
+    public const LOCAL_FONTS = ['body' => 'Inter', 'heading' => 'Playfair Display', 'arabic' => 'IBM Plex Sans Arabic'];
 
     /** Static families do not offer every intermediate weight. */
     public const GOOGLE_WEIGHTS = ['Lato' => '400;700', 'Tajawal' => '400;500;700'];
 
     public const GOOGLE_FONTS = [
         'body' => ['Inter', 'Inter Tight', 'DM Sans', 'Lato', 'Montserrat', 'Nunito Sans', 'Open Sans', 'Roboto'],
-        'heading' => ['Inter Tight', 'Inter', 'DM Sans', 'Lato', 'Montserrat', 'Nunito Sans', 'Open Sans', 'Roboto'],
+        'heading' => ['Playfair Display', 'Inter Tight', 'Inter', 'DM Sans', 'Lato', 'Montserrat', 'Nunito Sans', 'Open Sans', 'Roboto'],
         'arabic' => ['IBM Plex Sans Arabic', 'Alexandria', 'Cairo', 'Noto Sans Arabic', 'Tajawal'],
     ];
 

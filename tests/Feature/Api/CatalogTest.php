@@ -56,6 +56,6 @@ class CatalogTest extends TestCase
 
         // The site immediately offers it; untranslated keys fall back to English.
         $this->post('/locale', ['locale' => 'fr']);
-        $this->get('/')->assertSee('<html lang="fr" dir="ltr">', false)->assertSee(__('public.hero.scenes.workspace.title', [], 'en'));
+        $this->get('/')->assertSee('<html lang="fr" dir="ltr">', false)->assertSee(__('public.home.eyebrow', [], 'en'));
     }
 }

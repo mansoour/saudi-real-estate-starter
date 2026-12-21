@@ -79,6 +79,9 @@ return [
     // Pictures an owner may send with a property to list.
     'listing_photos' => 10,
 
+    // The price ranges offered by the home page search, in SAR: [from, up to] (null: no limit).
+    'price_ranges' => [[null, 500000], [500000, 1000000], [1000000, 2000000], [2000000, 5000000], [5000000, null]],
+
     // Where the map opens when a property has no pin yet (Riyadh).
     'map_center' => ['lat' => 24.7136, 'lng' => 46.6753],
 

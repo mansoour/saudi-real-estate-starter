@@ -3,20 +3,25 @@
 namespace Tests\Feature;
 
 use App\Branding\Branding;
+use App\Branding\Homepage;
 use App\Localization\MissingTranslationRecorder;
 use App\Models\Page;
 use App\Models\Property;
+use App\Models\Testimonial;
 use App\Models\User;
 use App\Notifications\MemberNotification;
 use App\Settings\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\ActsAsStaff;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
 {
-    use RefreshDatabase;
+    use ActsAsStaff, RefreshDatabase;
 
     /**
      * @return array<string, array{string}>
@@ -47,28 +52,62 @@ class PublicPagesTest extends TestCase
         $this->assertDatabaseCount('missing_translations', 0);
     }
 
-    public function test_the_home_page_opens_with_the_property_search_and_shows_listings_services_and_cities(): void
+    public function test_the_home_page_follows_the_design_and_the_other_sections_wait_to_be_switched_on(): void
     {
         Property::factory()->create(['title' => ['en' => 'Fixture featured villa'], 'is_featured' => true]);
         Property::factory()->create(['title' => ['en' => 'Fixture Jeddah flat'], 'city' => 'jeddah', 'district' => 'al_shati']);
         Property::factory()->draft()->create(['title' => ['en' => 'Fixture draft house']]);
+        Testimonial::query()->create(['author_name' => 'Fixture Buyer', 'author_title' => ['en' => 'Bought in Riyadh'], 'quote' => ['en' => 'Fixture review of the office.'], 'rating' => 5,
+            'status' => 'approved', 'is_published' => true, 'consent_confirmed' => true, 'on_home' => true]);
 
+        // The opening with the search, about, featured properties, reviews: in that order.
         $page = $this->get('/')->assertOk()
             ->assertDontSee('data-test="hero"', false)
             ->assertSee('data-test="home-search"', false)->assertSee('action="'.route('properties.index').'"', false)
-            ->assertSee('data-test="home-properties"', false)->assertSee('Fixture featured villa')->assertSee('Fixture Jeddah flat')->assertDontSee('Fixture draft house')
-            ->assertSee('data-test="home-service-listing"', false)->assertSee(route('requests.valuation'), false)
-            ->assertSee('data-test="home-cities"', false)->assertSee(route('properties.index', ['city' => 'jeddah']), false)
-            ->assertSee('data-test="home-stats"', false)->assertSee(__('public.home.stats.properties'))
+            ->assertSee('name="min_price"', false)->assertSee(__('public.home.search.price_over', ['min' => '5,000,000']))
+            ->assertSee('Fixture featured villa')->assertSee('Fixture Jeddah flat')->assertDontSee('Fixture draft house')
+            ->assertDontSee('data-test="home-services"', false)->assertDontSee('data-test="home-cities"', false)->assertDontSee('data-test="home-stats"', false)
+            ->assertSeeInOrder(['data-test="home-intro"', 'data-test="home-about"', 'data-test="home-properties"', 'data-test="testimonials"'], false)
             ->getContent();
         $this->assertLessThan(strpos($page, 'Fixture Jeddah flat'), strpos($page, 'Fixture featured villa'), 'featured first');
 
-        // A hidden page leaves the services; with no listings the property sections are not shown.
-        app(SettingsService::class)->update(['pages.hidden' => ['valuation']], User::factory()->create());
+        // Staff switch the other sections on; a hidden page still leaves the services.
+        $staff = $this->staff();
+        foreach (['services', 'cities', 'stats'] as $section) {
+            $this->actingAsStaff($staff)->put(route('admin.homepage.sections.update', $section), ['enabled' => '1', 'animate' => '1', 'metrics' => ['properties', 'cities']])->assertSessionHasNoErrors();
+        }
+        app(SettingsService::class)->update(['pages.hidden' => ['valuation']], $staff);
+        Cache::flush();
+        $this->get('/')->assertSee('data-test="home-service-listing"', false)->assertDontSee(route('requests.valuation'), false)
+            ->assertSee(route('properties.index', ['city' => 'jeddah']), false)->assertSee(__('public.home.stats.properties'));
+
+        // With no listings the property sections are not shown.
         Property::query()->delete();
         Cache::flush();
-        $this->get('/')->assertDontSee(route('requests.valuation'), false)->assertSee('data-test="home-service-wanted"', false)
-            ->assertDontSee('data-test="home-properties"', false)->assertDontSee('data-test="home-cities"', false);
+        $this->get('/')->assertDontSee('data-test="home-properties"', false)->assertDontSee('data-test="home-cities"', false);
+    }
+
+    public function test_staff_set_the_opening_and_about_pictures_and_a_tour_video(): void
+    {
+        Storage::fake('media');
+        $staff = $this->staff();
+        $this->get('/')->assertSee('home-hero-illustration', false)->assertDontSee('data-test="home-tour"', false);
+
+        $this->actingAsStaff($staff)->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '1', 'video_url' => 'not a video'])->assertSessionHasErrors('video_url');
+        $this->put(route('admin.homepage.sections.update', 'hero'), [
+            'enabled' => '1', 'image' => UploadedFile::fake()->image('villa.jpg', 1600, 900), 'video_url' => 'https://youtu.be/dQw4w9WgXcQ',
+        ])->assertSessionHasNoErrors();
+        $this->put(route('admin.homepage.sections.update', 'about'), ['enabled' => '1', 'image' => UploadedFile::fake()->image('room.jpg', 1200, 900)])->assertSessionHasNoErrors();
+
+        $hero = app(Homepage::class)->image('hero');
+        $this->get('/')->assertSee('data-test="home-hero-image"', false)->assertSee($hero['url'], false)
+            ->assertSee('data-test="home-about-image"', false)->assertSee('data-hero-video="dQw4w9WgXcQ"', false);
+        $this->get($hero['url'])->assertOk();
+
+        $this->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '1', 'remove_image' => '1'])->assertSessionHasNoErrors();
+        $this->assertNull(app(Homepage::class)->image('hero'));
+        Storage::disk('media')->assertMissing('homepage/hero/'.$hero['file']);
+        $this->get('/')->assertSee('home-hero-illustration', false);
     }
 
     public function test_legal_pages_show_every_section_and_a_draft_notice_only_when_marked_as_drafts(): void

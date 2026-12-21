@@ -17,6 +17,8 @@ class FaqManagementTest extends TestCase
         $this->assertSame(4, Faq::query()->where('on_home', true)->count());
 
         $this->get(route('help'))->assertOk()->assertSee('How do I book a viewing?');
+        // The home page's questions start switched off; staff switch them on.
+        $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'faq'), ['enabled' => '1'])->assertSessionHasNoErrors();
         $home = $this->get('/')->assertSee('data-test="faq"', false)->assertSee('Are the listings checked?')->assertDontSee('How do I book a viewing?')
             ->assertSee(route('help'), false)->assertSee(__('public.home.faq_more'))->assertSee(__('public.home.faq_help'));
         $this->assertSame(0, preg_match_all('/<details[^>]*data-test="faq"[^>]*\sopen\s*>/', $home->getContent()));
@@ -34,6 +36,7 @@ class FaqManagementTest extends TestCase
         ])->assertRedirect(route('admin.faqs.index'));
 
         $faq = Faq::query()->latest('id')->first();
+        $this->put(route('admin.homepage.sections.update', 'faq'), ['enabled' => '1'])->assertSessionHasNoErrors();
         $this->get('/')->assertSee('Fixture question?');
         $this->withSession(['locale' => 'ar'])->get(route('help'))->assertSee('سؤال تجريبي؟');
 

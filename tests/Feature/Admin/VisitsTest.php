@@ -48,7 +48,7 @@ class VisitsTest extends TestCase
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.visits.index'))->assertOk()
             ->assertSee('data-test="ai-reads"', false)
             ->assertSeeInOrder([__('admin.visits.ai_reads.assistants.chatgpt'), '2'])
-            ->assertSee(__('public.about.title', ['brand' => 'Real Estate']));
+            ->assertSee(__('public.about.title', ['brand' => 'Teezaar']));
     }
 
     public function test_only_a_web_address_is_kept_as_where_a_visit_came_from(): void
@@ -253,7 +253,7 @@ class VisitsTest extends TestCase
         $this->open('/about');
 
         $html = $this->actingAsStaff($this->staff('owner'))->get(route('admin.visits.index'))->assertOk()
-            ->assertSee(__('public.about.title', ['brand' => 'Real Estate']))
+            ->assertSee(__('public.about.title', ['brand' => 'Teezaar']))
             ->assertSee('href="'.url('/about').'"', false)
             ->assertSee(app(PageTitles::class)->for('/about'))
             ->getContent();

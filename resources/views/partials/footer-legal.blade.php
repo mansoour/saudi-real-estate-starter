@@ -5,9 +5,22 @@
 {{-- Rights, registration numbers, payments, contact, verification and payment logos: on every kind of page. --}}
 <div class="footer-lower border-t border-gray-200">
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div class="space-y-1 text-center text-xs leading-relaxed text-gray-600" data-test="footer-rights">
-            <p>{{ __('ui.footer.disclaimer') }}</p>
-            <p>{{ __('ui.footer.rights', ['year' => now()->year]) }}</p>
+        {{-- The rights on one side, the policies on the other (public footer only). --}}
+        <div class="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
+            <div class="space-y-1 text-center text-xs leading-relaxed text-gray-600 sm:text-start" data-test="footer-rights">
+                <p>{{ __('ui.footer.rights', ['year' => now()->year]) }}</p>
+                <p>{{ __('ui.footer.disclaimer') }}</p>
+            </div>
+            @if (! empty($legalLinks) || ($legalPages ?? collect())->isNotEmpty())
+                <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs" data-test="footer-legal-links">
+                    @foreach ($legalLinks ?? [] as [$route, $label])
+                        <li><a href="{{ route($route) }}" class="footer-link" @if (request()->routeIs($route)) aria-current="page" @endif>{{ \App\Support\TitleCase::english(__($label)) }}</a></li>
+                    @endforeach
+                    @foreach ($legalPages ?? [] as $footerPage)
+                        <li><a href="{{ $footerPage->url() }}" class="footer-link" data-test="footer-page">{{ \App\Support\TitleCase::english($footerPage->localized('title')) }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
         <div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div class="me-auto max-w-3xl space-y-1 text-start text-[11px] leading-snug text-gray-500">

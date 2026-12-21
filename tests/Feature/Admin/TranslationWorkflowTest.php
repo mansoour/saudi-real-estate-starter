@@ -39,9 +39,9 @@ class TranslationWorkflowTest extends TestCase
         $translator = $this->staff('translator');
         $owner = $this->staff('owner');
 
-        $this->saveDraft($translator, 'ar', 'public', 'home.faq_title', 'ابدأ رحلتك الآن')->assertSessionHas('status', 'drafts-saved');
-        $this->assertDatabaseHas('translation_drafts', ['locale' => 'ar', 'group' => 'public', 'key' => 'home.faq_title']);
-        $this->assertNotSame('ابدأ رحلتك الآن', $this->freshTranslation('public.home.faq_title', 'ar'));
+        $this->saveDraft($translator, 'ar', 'public', 'home.eyebrow', 'ابدأ رحلتك الآن')->assertSessionHas('status', 'drafts-saved');
+        $this->assertDatabaseHas('translation_drafts', ['locale' => 'ar', 'group' => 'public', 'key' => 'home.eyebrow']);
+        $this->assertNotSame('ابدأ رحلتك الآن', $this->freshTranslation('public.home.eyebrow', 'ar'));
 
         $this->actingAsStaff($owner)->post(route('admin.translations.publish', 'ar'))->assertSessionHas('status', 'published');
 
@@ -201,7 +201,7 @@ class TranslationWorkflowTest extends TestCase
         $this->assertFalse(app(LocaleRegistry::class)->isActive('fr'));
         $this->post('/locale', ['locale' => 'fr'])->assertSessionHasErrors('locale'); // hidden from visitors
 
-        $this->saveDraft($translator, 'fr', 'public', 'home.faq_title', 'Ce que vous pouvez faire aujourd’hui');
+        $this->saveDraft($translator, 'fr', 'public', 'home.eyebrow', 'Ce que vous pouvez faire aujourd’hui');
         $this->actingAsStaff($owner)->post(route('admin.translations.publish', 'fr'));
         $this->actingAsStaff($owner)->patch(route('admin.locales.update', 'fr'), ['active' => 1])->assertSessionHas('status', 'locale-activated');
 
@@ -210,7 +210,7 @@ class TranslationWorkflowTest extends TestCase
         $this->get('/')
             ->assertSee('<html lang="fr" dir="ltr">', false)
             ->assertSee('Ce que vous pouvez faire aujourd’hui')
-            ->assertSee(__('public.home.features_title', [], 'en')); // untranslated keys fall back to English
+            ->assertSee(__('public.home.about_title', [], 'en')); // untranslated keys fall back to English
     }
 
     public function test_translation_staff_can_preview_a_hidden_language(): void

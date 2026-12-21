@@ -31,9 +31,9 @@
         <!-- Tests use the labelled sample universities; never depend on a machine's .env for them. -->
         <env name="SAAS_DEFAULT_LOCALE" value="en"/>
         <!-- The brand and time zone tests are written for, whatever a machine's .env says. -->
-        <env name="APP_NAME" value="Real Estate"/>
-        <env name="SAAS_NAME_EN" value="Real Estate"/>
-        <env name="SAAS_NAME_AR" value="عقارات"/>
+        <env name="APP_NAME" value="Teezaar"/>
+        <env name="SAAS_NAME_EN" value="Teezaar"/>
+        <env name="SAAS_NAME_AR" value="تيزار"/>
         <env name="SAAS_BUSINESS_TIMEZONE" value="UTC"/>
         <env name="SAAS_ADMIN_TWO_FACTOR" value="true"/>
         <env name="DB_URL" value=""/>

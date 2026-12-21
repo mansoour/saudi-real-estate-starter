@@ -18,7 +18,10 @@ class Homepage
     /** @var array<string, mixed>|null */
     private ?array $values = null;
 
-    public const SECTIONS = ['hero', 'properties', 'services', 'cities', 'categories', 'products', 'stats', 'features', 'steps', 'banner', 'testimonials', 'faq', 'final'];
+    public const SECTIONS = ['hero', 'about', 'properties', 'testimonials', 'services', 'cities', 'categories', 'products', 'stats', 'features', 'steps', 'banner', 'faq', 'final'];
+
+    /** Sections with a picture staff upload (the opening picture, the about picture). */
+    public const IMAGE_SECTIONS = ['hero', 'about'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -50,7 +53,15 @@ class Homepage
         // The shop stays for staff to fill later; its sections stay off the home page until they switch them on.
         'categories' => ['enabled' => false],
         'products' => ['enabled' => false],
-        'stats' => ['metrics' => ['properties', 'cities', 'posts']],
+        'stats' => ['metrics' => ['properties', 'cities', 'posts'], 'enabled' => false],
+        // The home page follows the design: opening, about, featured properties, reviews. The
+        // other sections stay available in Admin > Home page, switched off.
+        'services' => ['enabled' => false],
+        'cities' => ['enabled' => false],
+        'features' => ['enabled' => false],
+        'steps' => ['enabled' => false],
+        'faq' => ['enabled' => false],
+        'final' => ['enabled' => false],
     ];
 
     /** @return array{enabled: bool, texts: array<string, array<string, string>>, animate: bool, metrics: list<string>, show_cta: bool, show_samples: bool} */
@@ -61,6 +72,7 @@ class Homepage
             'metrics' => self::METRICS, 'figures' => [],
             'show_cta' => true, 'show_samples' => true,
             'background' => null, 'overlay' => self::FINAL_OVERLAY,
+            'image' => null, 'video_url' => null,
         ], self::SECTION_DEFAULTS[$section] ?? [], $this->all()[$section] ?? []);
     }
 
@@ -142,6 +154,49 @@ class Homepage
         }
     }
 
+    /** A section's picture (the opening or the about picture), if one is set. @return array{url: string, file: string, width: int, height: int}|null */
+    public function image(string $section): ?array
+    {
+        $image = in_array($section, self::IMAGE_SECTIONS, true) ? $this->section($section)['image'] : null;
+        if (! is_array($image) || ! preg_match('/^[a-z0-9]{24}\.(png|jpg|webp)$/D', (string) ($image['file'] ?? ''))
+            || ! Storage::disk('media')->exists('homepage/'.$section.'/'.$image['file'])) {
+            return null;
+        }
+
+        return [...$image, 'url' => route('media.homepage-image', [$section, $image['file']])];
+    }
+
+    /**
+     * Saves a section with a picture: its texts and switch, its picture (a new one, kept or
+     * removed) and, for the opening, the tour video's address.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public function saveWithImage(string $section, array $values, User $actor): void
+    {
+        $image = $this->section($section)['image'];
+        $obsolete = null;
+        $upload = $values['image'] ?? null;
+        if ($upload || ($values['remove_image'] ?? false)) {
+            $obsolete = is_array($image) ? 'homepage/'.$section.'/'.$image['file'] : null;
+            $image = null;
+        }
+        if ($upload) {
+            $extension = $upload->guessExtension() === 'jpeg' ? 'jpg' : $upload->guessExtension();
+            $file = Str::lower(Str::random(24)).'.'.$extension;
+            Storage::disk('media')->put('homepage/'.$section.'/'.$file, $upload->getContent());
+            [$width, $height] = getimagesize($upload->getRealPath());
+            $image = ['file' => $file, 'width' => $width, 'height' => $height];
+        }
+        $this->saveSection($section, [
+            'enabled' => (bool) $values['enabled'], 'texts' => $values['texts'] ?? [], 'image' => $image,
+            'video_url' => $section === 'hero' ? (($values['video_url'] ?? null) ?: null) : null,
+        ], $actor);
+        if ($obsolete) {
+            Storage::disk('media')->delete($obsolete);
+        }
+    }
+
     /** @return array{url: string, file: string, width: int, height: int, link: ?string}|null */
     public function banner(string $locale): ?array
     {
@@ -192,6 +247,7 @@ class Homepage
             return match ($section) {
                 'stats' => str_starts_with($key, 'stats.'),
                 'properties' => str_starts_with($key, 'properties_'),
+                'about' => str_starts_with($key, 'about_'),
                 'services' => str_starts_with($key, 'services'),
                 'cities' => str_starts_with($key, 'cities_'),
                 'features' => str_starts_with($key, 'features'),
@@ -199,7 +255,7 @@ class Homepage
                 'testimonials' => str_starts_with($key, 'testimonials_'),
                 'faq' => str_starts_with($key, 'faq_'),
                 'final' => str_starts_with($key, 'final_') || $key === 'notice',
-                'hero' => in_array($key, ['eyebrow', 'headline', 'intro']),
+                'hero' => in_array($key, ['eyebrow', 'headline', 'intro', 'cta_browse', 'cta_tour']),
                 default => false,
             };
         });

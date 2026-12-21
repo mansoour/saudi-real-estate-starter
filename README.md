@@ -1,4 +1,4 @@
-# Real Estate
+# Teezaar (تيزار)
 
 A bilingual (English and Arabic) real estate website for Saudi Arabia, built on Laravel 13 from
 the Store Laravel Starter.

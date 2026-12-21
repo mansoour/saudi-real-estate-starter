@@ -67,7 +67,7 @@ class DemoSeeder extends Seeder
             $this->keep(Testimonial::query()->create([
                 'user_id' => $user->id, 'status' => 'approved', 'author_name' => $name, 'author_title' => $title,
                 'quote' => ['en' => $quote, 'ar' => 'مراجعة تجريبية خيالية لعرض قسم المراجعات. استبدلها بمراجعات حقيقية.'],
-                'rating' => $rating, 'consent_confirmed' => true, 'is_published' => true, 'on_home' => true, 'sort_order' => $index + 1, 'locale' => 'en',
+                'rating' => $rating, 'consent_confirmed' => true, 'is_published' => true, 'on_home' => true, 'sort_order' => $index + 1, 'locale' => null,
             ]));
         }
 

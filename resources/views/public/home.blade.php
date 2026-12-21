@@ -23,8 +23,16 @@
 
     @endif
 
+    @if ($homepage->enabled('about'))
+        @include('public._home-about')
+    @endif
+
     @if ($featuredProperties->isNotEmpty())
         @include('public._home-properties')
+    @endif
+
+    @if ($homepage->enabled('testimonials'))
+        @include('public._testimonials')
     @endif
 
     @if ($homepage->enabled('services'))
@@ -106,10 +114,6 @@
             @if ($banner['link'])</a>@endif
         </div>
         </div>
-    @endif
-    @if ($homepage->enabled('testimonials'))
-    @include('public._testimonials')
-
     @endif
 
 

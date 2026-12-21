@@ -41,7 +41,7 @@ class SiteMenu
     public function defaults(): array
     {
         return array_map(fn (string $target) => ['target' => $target, 'url' => '', 'label' => ['ar' => '', 'en' => ''], 'enabled' => true],
-            ['page:home', 'page:sale', 'page:rent', 'page:about', 'page:blog', 'page:contact']);
+            ['page:home', 'page:properties', 'page:about', 'page:reviews', 'page:blog', 'page:contact']);
     }
 
     /** @return list<array{target: string, url: string, label: array<string, string>, enabled: bool}> */

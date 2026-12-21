@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Branding\Hero;
 use App\Branding\Homepage;
 use App\Enums\Permission;
 use App\Localization\LocaleRegistry;
@@ -42,6 +43,17 @@ class UpdateHomepageSectionRequest extends FormRequest
             $rules['background'] = ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120', 'dimensions:min_width=640,max_width=6000,max_height=4000'];
             $rules['remove_background'] = ['sometimes', 'boolean'];
             $rules['overlay'] = ['sometimes', 'integer', 'min:0', 'max:90'];
+        }
+        if (in_array($section, Homepage::IMAGE_SECTIONS, true)) {
+            $rules['image'] = ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:8192', 'dimensions:min_width=800,max_width=6000,max_height=4000'];
+            $rules['remove_image'] = ['sometimes', 'boolean'];
+        }
+        if ($section === 'hero') {
+            $rules['video_url'] = ['nullable', 'string', 'max:300', function (string $attribute, mixed $value, Closure $fail) {
+                if (filled($value) && Hero::youtubeId((string) $value) === null) {
+                    $fail(__('admin.homepage.video_invalid'));
+                }
+            }];
         }
         if ($section === 'testimonials') {
             $rules['show_samples'] = ['sometimes', 'required', 'boolean'];

@@ -16,7 +16,7 @@ class LocalizationTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('<html lang="en" dir="ltr">', false)
-            ->assertSee(__('public.hero.scenes.workspace.title', [], 'en'));
+            ->assertSee(__('public.home.eyebrow', [], 'en'));
     }
 
     public function test_an_address_shows_its_own_language_and_another_browser_language_is_only_offered(): void
@@ -60,7 +60,7 @@ class LocalizationTest extends TestCase
 
         $this->get('/')
             ->assertSee('<html lang="ar" dir="rtl">', false)
-            ->assertSee(__('public.hero.scenes.workspace.title', [], 'ar'))
+            ->assertSee(__('public.home.eyebrow', [], 'ar'))
             ->assertDontSee(__('ui.locale.suggestion', [], 'ar'));
     }
 

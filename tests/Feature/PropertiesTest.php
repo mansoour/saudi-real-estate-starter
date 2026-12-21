@@ -203,8 +203,10 @@ class PropertiesTest extends TestCase
         $this->get(route('admin.integrations.index'))->assertSee('data-test="integration-maps"', false)->assertDontSee('AIzaFixtureMapsKey_0001');
     }
 
-    public function test_the_menu_leads_to_sale_and_rent(): void
+    public function test_the_menu_and_the_header_button_lead_to_the_property_list(): void
     {
-        $this->get('/')->assertOk()->assertSee(route('properties.sale'), false)->assertSee(route('properties.rent'), false);
+        $page = $this->get('/')->assertOk()->assertSee('data-test="header-browse"', false)->getContent();
+        $menu = substr($page, strpos($page, 'data-test="site-menu"'), 2000);
+        $this->assertStringContainsString('href="'.route('properties.index').'"', $menu);
     }
 }

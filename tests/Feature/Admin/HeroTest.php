@@ -97,6 +97,8 @@ class HeroTest extends TestCase
         unset($settings['logo']);
 
         $this->actingAsStaff($staff)->put(route('admin.homepage.hero.update'), $settings)->assertSessionHasNoErrors();
+        // The logo moves into the "why us" section, which starts switched off.
+        $this->put(route('admin.homepage.sections.update', 'features'), ['enabled' => '1'])->assertSessionHasNoErrors();
 
         $this->get('/')->assertSee('data-logo-source', false)->assertSee('data-logo-target', false)->assertSee('data-trigger="80"', false);
         $this->assertSame(180, app(Hero::class)->all()['logo']['width']);

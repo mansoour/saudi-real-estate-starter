@@ -16,7 +16,7 @@ class ReviewsTest extends TestCase
 
     private function review(array $overrides = []): array
     {
-        return ['rating' => 5, 'quote' => 'Fixture review: Real Estate kept every deadline in one place.', 'show_name' => '1', 'consent' => '1', ...$overrides];
+        return ['rating' => 5, 'quote' => 'Fixture review: Teezaar kept every deadline in one place.', 'show_name' => '1', 'consent' => '1', ...$overrides];
     }
 
     public function test_a_member_review_waits_for_approval_then_shows_and_the_member_is_told(): void
@@ -37,9 +37,9 @@ class ReviewsTest extends TestCase
         Notification::assertSentTo($member, MemberNotification::class, fn ($n) => $n->type === 'review_approved');
 
         $this->app['auth']->forgetGuards();
-        $this->get(route('reviews.index'))->assertSee('data-test="review-card"', false)->assertSee('Fixture review: Real Estate kept')->assertSee('Fixture Student');
+        $this->get(route('reviews.index'))->assertSee('data-test="review-card"', false)->assertSee('Fixture review: Teezaar kept')->assertSee('Fixture Student');
         // Approved is not the home page: staff pick it for that.
-        $this->get('/')->assertDontSee('Fixture review: Real Estate kept');
+        $this->get('/')->assertDontSee('Fixture review: Teezaar kept');
         $this->actingAsStaff($staff)->post(route('admin.testimonials.visibility', $review), ['on_home' => '1'])->assertRedirect();
         $this->assertTrue($review->fresh()->on_home);
     }

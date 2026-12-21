@@ -65,24 +65,24 @@ class SeoTest extends TestCase
     {
         $this->get('/')->assertOk()
             // The placeholder wording by default, with the configured name.
-            ->assertSee('<title>'.e(__('public.home.title')).' · Real Estate</title>', false)
+            ->assertSee('<title>'.e(__('public.home.title')).' · Teezaar</title>', false)
             ->assertSee('<meta name="description" content="'.e(__('public.home.meta_description')).'">', false)
-            ->assertSee('"@type":"WebSite","name":"Real Estate"', false)
+            ->assertSee('"@type":"WebSite","name":"Teezaar"', false)
             ->assertSee('"logo":"'.asset('icons/icon-512.png').'"', false)
             ->assertSee('<link rel="icon" type="image/png" sizes="48x48" href="'.asset('icons/icon-48.png').'">', false);
 
         // Staff choose the wording (Admin → Settings → Search engines).
         app(SettingsService::class)->update([
-            'search.site_name' => ['en' => 'Real Estate Workspace'],
+            'search.site_name' => ['en' => 'Teezaar Workspace'],
             'search.home_title' => ['en' => 'Plan your week'],
             'search.home_description' => ['en' => 'Fixture description of the site for search results, long enough to be a real description of it.'],
         ], User::factory()->create());
 
         $this->get('/')->assertOk()
-            ->assertSee('<title>Plan your week · Real Estate</title>', false)
+            ->assertSee('<title>Plan your week · Teezaar</title>', false)
             ->assertSee('content="Fixture description of the site for search results, long enough to be a real description of it."', false)
-            ->assertSee('"name":"Real Estate Workspace"', false)
-            ->assertSee('<meta property="og:site_name" content="Real Estate Workspace">', false);
+            ->assertSee('"name":"Teezaar Workspace"', false)
+            ->assertSee('<meta property="og:site_name" content="Teezaar Workspace">', false);
         $this->assertGreaterThan(0, filesize(public_path('favicon.ico')), 'the default favicon is not empty');
     }
 

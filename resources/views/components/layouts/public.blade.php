@@ -4,9 +4,10 @@
     // [route name, label key]; pages hidden under Admin → Pages are left out.
     $sitePages = app(\App\Support\SitePages::class);
     $footerNav = [
-        'ui.footer.product' => [['properties.sale', 'ui.nav.sale'], ['properties.rent', 'ui.nav.rent'], ['requests.wanted', 'ui.nav.wanted'], ['requests.listing', 'ui.nav.listing'], ['requests.valuation', 'ui.nav.valuation'], ['about', 'ui.nav.about'], ['reviews.index', 'ui.nav.reviews']],
-        'ui.footer.support' => [['help', 'ui.nav.help'], ['blog.index', 'ui.nav.blog'], ['newsletter.show', 'ui.nav.newsletter'], ['contact', 'ui.nav.contact']],
-        'ui.footer.legal' => [['privacy', 'ui.nav.privacy'], ['terms', 'ui.nav.terms'], ['refunds', 'ui.nav.refunds']],
+        'ui.footer.product' => [['home', 'ui.nav.home'], ['properties.index', 'ui.nav.properties'], ['about', 'ui.nav.about'], ['reviews.index', 'ui.nav.reviews'], ['blog.index', 'ui.nav.blog'], ['contact', 'ui.nav.contact']],
+        'ui.footer.support' => [['requests.wanted', 'ui.nav.wanted'], ['requests.listing', 'ui.nav.listing'], ['requests.valuation', 'ui.nav.valuation'], ['help', 'ui.nav.help']],
+        // Shown in the footer's bottom row.
+        'ui.footer.legal' => [['privacy', 'ui.nav.privacy'], ['terms', 'ui.nav.terms'], ['refunds', 'ui.nav.refunds'], ['cookies', 'ui.nav.cookies']],
     ];
     $footerNav = array_map(fn (array $links) => array_values(array_filter($links, fn (array $link) => ! $sitePages->routeIsHidden($link[0]))), $footerNav);
     $navLink = 'text-sm font-medium text-gray-700 hover:text-gray-900';
@@ -22,7 +23,7 @@
         @include('partials.head', ['title' => $title])
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="flex min-h-screen flex-col bg-white font-sans text-gray-900 antialiased">
+    <body class="flex min-h-screen flex-col bg-cream font-sans text-gray-900 antialiased">
         <x-logo-preloader />
         <x-skip-link />
         <x-maintenance-banner />

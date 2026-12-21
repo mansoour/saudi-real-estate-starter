@@ -46,7 +46,7 @@ class HomepageTest extends TestCase
         DB::table('settings')->insert(['key' => 'hero', 'value' => json_encode(['enabled' => true]), 'created_at' => now(), 'updated_at' => now()]);
         Cache::forget('saas.hero.v1');
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '0'])->assertSessionHasNoErrors();
-        $this->get('/')->assertDontSee('data-hero', false)->assertSee('data-test="home-stats"', false);
+        $this->get('/')->assertDontSee('data-hero', false)->assertDontSee('data-test="home-intro"', false)->assertSee('data-test="home-about"', false);
         $this->assertTrue(app(Hero::class)->all()['enabled']);
     }
 
@@ -128,8 +128,8 @@ class HomepageTest extends TestCase
 
     public function test_journey_tools_replace_steps_and_their_new_copy_and_visibility_are_editable(): void
     {
-        $this->get('/')->assertSee('data-test="journey-tools"', false)
-            ->assertSeeInOrder(['journey-tool-tasks', 'journey-tool-assistant', 'journey-tool-notifications', 'journey-tool-languages', 'journey-tool-security'], false);
+        // Off by default (the home page follows the design); staff switch it on.
+        $this->get('/')->assertDontSee('data-test="journey-tools"', false);
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'steps'), [
             'enabled' => '1', 'texts' => [
                 'public__home__steps_tools_title' => ['en' => 'Fixture tools heading', 'ar' => 'Fixture Arabic tools heading'],
@@ -138,7 +138,8 @@ class HomepageTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->assertSame('Fixture assistant description', app(Homepage::class)->section('steps')['texts']['public__home__steps_tools__assistant__body']['en']);
-        $this->get('/')->assertSee('Fixture tools heading')->assertSee('Fixture assistant description');
+        $this->get('/')->assertSee('Fixture tools heading')->assertSee('Fixture assistant description')
+            ->assertSeeInOrder(['journey-tool-tasks', 'journey-tool-assistant', 'journey-tool-notifications', 'journey-tool-languages', 'journey-tool-security'], false);
         $this->withSession(['locale' => 'ar'])->get('/')->assertSee('Fixture Arabic tools heading');
         $this->put(route('admin.homepage.sections.update', 'steps'), ['enabled' => '0'])->assertSessionHasNoErrors();
         $this->get('/')->assertDontSee('data-test="journey-tools"', false);

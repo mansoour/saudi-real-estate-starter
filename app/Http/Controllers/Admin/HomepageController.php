@@ -44,6 +44,8 @@ class HomepageController extends Controller
         }
         if ($section === 'banner') {
             $homepage->saveBanner($values, $request->user());
+        } elseif (in_array($section, Homepage::IMAGE_SECTIONS, true)) {
+            $homepage->saveWithImage($section, [...$values, 'remove_image' => $request->boolean('remove_image')], $request->user());
         } elseif ($section === 'final') {
             $homepage->saveFinal([...$values, 'remove_background' => $request->boolean('remove_background')], $request->user());
         } else {
@@ -60,6 +62,19 @@ class HomepageController extends Controller
         abort_unless($background && $background['file'] === $file, 404);
 
         return app(OptimizedImage::class)->response(Storage::disk('media'), 'homepage/final/'.$file, [
+            'Content-Type' => ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'][pathinfo($file, PATHINFO_EXTENSION)],
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /** The opening or the about picture. */
+    public function image(Homepage $homepage, string $section, string $file): Response
+    {
+        $image = $homepage->image($section);
+        abort_unless($image && $image['file'] === $file, 404);
+
+        return app(OptimizedImage::class)->response(Storage::disk('media'), 'homepage/'.$section.'/'.$file, [
             'Content-Type' => ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'][pathinfo($file, PATHINFO_EXTENSION)],
             'Cache-Control' => 'public, max-age=31536000, immutable',
             'X-Content-Type-Options' => 'nosniff',

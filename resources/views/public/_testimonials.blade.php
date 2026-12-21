@@ -1,4 +1,4 @@
-{{-- Published, consented reviews take precedence over explicitly labeled illustrative copy. --}}
+{{-- Reviews: the heading and a link to every review beside up to three cards. Published, consented reviews take precedence over labelled illustrative copy. --}}
 @php
     $isSample = $testimonials->isEmpty();
     $reviews = $testimonials->map(fn ($review) => [
@@ -15,37 +15,33 @@
     }
 @endphp
 @if (app(\App\Settings\SettingsService::class)->get('engagement.testimonials') && $reviews->isNotEmpty())
-    <section class="home-testimonials-section" aria-labelledby="testimonials-title" data-test="testimonials">
-        <div class="home-section-inner mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div data-reveal class="max-w-3xl">
-                <h2 id="testimonials-title" class="font-display text-2xl font-bold text-gray-900 sm:text-3xl">{{ $homepage->text('public.home.testimonials_title') }}</h2>
-                <p class="mt-3 leading-relaxed text-gray-600">{{ $homepage->text('public.home.testimonials_intro') }}</p>
+    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8" aria-labelledby="testimonials-title" data-test="testimonials">
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] lg:items-center">
+            <div data-reveal>
+                <p class="home-pill">{{ $homepage->text('public.home.testimonials_kicker') }}</p>
+                <h2 id="testimonials-title" class="mt-5 font-display text-4xl font-medium leading-tight text-gray-900">{{ $homepage->text('public.home.testimonials_title') }}</h2>
+                <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.testimonials_intro') }}</p>
                 @if ($isSample)
-                    <p class="mt-4 rounded-xl border border-gray-200 bg-brand-50 px-4 py-3 text-sm leading-relaxed text-gray-600" data-test="testimonial-sample-notice">{{ $homepage->text('public.home.testimonials_sample_notice') }}</p>
+                    <p class="mt-4 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm leading-relaxed text-gray-600" data-test="testimonial-sample-notice">{{ $homepage->text('public.home.testimonials_sample_notice') }}</p>
+                @endif
+                @if (app(\App\Support\SitePages::class)->url('reviews'))
+                    <a href="{{ route('reviews.index') }}" class="home-btn mt-8">{{ $homepage->text('public.home.testimonials_more') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</a>
                 @endif
             </div>
-            <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($reviews as $review)
-                    <li data-reveal class="min-w-0" style="--reveal-delay: {{ ($loop->index % 3) * 100 }}ms">
-                        <figure class="home-testimonial-card flex h-full flex-col rounded-3xl border border-gray-200 bg-white p-7">
-                            <div class="flex items-center justify-between gap-3">
-                                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/25 text-primary" aria-hidden="true">@svg('lucide-quote', 'h-5 w-5', ['aria-hidden' => 'true'])</span>
-                                @if ($isSample)
-                                    <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">{{ $homepage->text('public.home.testimonials_sample_label') }}</span>
-                                @elseif ($review['rating'])
-                                    <span class="flex gap-0.5 text-brand-700" role="img" aria-label="{{ __('public.home.rating', ['stars' => $review['rating']]) }}">
-                                        @foreach (range(1, 5) as $star)
-                                            @svg('lucide-star', ['class' => 'h-4 w-4 '.($star <= $review['rating'] ? 'fill-current' : 'text-gray-300'), 'aria-hidden' => 'true'])
-                                        @endforeach
-                                    </span>
-                                @endif
-                            </div>
-                            <blockquote class="mt-5 flex-1 text-base leading-loose text-gray-700">“{{ $review['quote'] }}”</blockquote>
-                            <figcaption class="mt-6 flex items-center gap-3 border-t border-gray-100 pt-5">
+            <ul @class(['grid gap-5', 'md:grid-cols-3' => $reviews->count() >= 3, 'md:grid-cols-2' => $reviews->count() === 2, 'max-w-md' => $reviews->count() === 1])>
+                @foreach ($reviews->take(3) as $review)
+                    <li data-reveal class="min-w-0" style="--reveal-delay: {{ $loop->index * 100 }}ms">
+                        <figure class="flex h-full flex-col rounded-3xl bg-white p-6 shadow-[0_10px_30px_-18px_rgb(0_0_0/.25)] ring-1 ring-gray-200/70">
+                            <span class="font-display text-5xl leading-none text-brand-800" aria-hidden="true">&ldquo;</span>
+                            <blockquote class="mt-2 flex-1 text-sm leading-relaxed text-gray-700">{{ $review['quote'] }}</blockquote>
+                            @if ($isSample)
+                                <span class="mt-4 self-start rounded-full bg-sage px-3 py-1 text-xs font-medium text-brand-800">{{ $homepage->text('public.home.testimonials_sample_label') }}</span>
+                            @endif
+                            <figcaption class="mt-6 flex items-center gap-3">
                                 @if ($review['photo'])
                                     <img src="{{ $review['photo'] }}" alt="{{ $review['author'] }}" width="44" height="44" loading="lazy" decoding="async" class="h-11 w-11 shrink-0 rounded-full object-cover">
                                 @else
-                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700" aria-hidden="true">
+                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage font-semibold text-brand-800" aria-hidden="true">
                                         @if ($isSample)
                                             @svg('lucide-user-round', 'h-5 w-5', ['aria-hidden' => 'true'])
                                         @else
@@ -53,10 +49,17 @@
                                         @endif
                                     </span>
                                 @endif
-                                <span class="min-w-0">
-                                    <span class="block font-semibold text-gray-900">{{ $review['author'] }}</span>
-                                    @if ($review['title'])<span class="mt-1 block text-sm text-gray-500">{{ $review['title'] }}</span>@endif
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-sm font-semibold text-gray-900">{{ $review['author'] }}</span>
+                                    @if ($review['title'])<span class="block text-xs text-gray-500">{{ $review['title'] }}</span>@endif
                                 </span>
+                                @if ($review['rating'])
+                                    <span class="flex shrink-0 gap-0.5 text-accent" role="img" aria-label="{{ __('public.home.rating', ['stars' => $review['rating']]) }}">
+                                        @foreach (range(1, 5) as $star)
+                                            @svg('lucide-star', ['class' => 'h-3.5 w-3.5 '.($star <= $review['rating'] ? 'fill-current' : 'text-gray-300'), 'aria-hidden' => 'true'])
+                                        @endforeach
+                                    </span>
+                                @endif
                             </figcaption>
                         </figure>
                     </li>

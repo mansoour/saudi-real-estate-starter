@@ -132,3 +132,22 @@ notifies staff by email and WhatsApp.
   placeholders and show a draft notice until `LEGAL_DRAFT=false` is set after a legal review.
 - **Demo data:** fictional properties, three articles (one in Arabic) and two reviews, removed
   with `php artisan saas:remove-sample-data --force`.
+
+## Brand and design (2026-12-21)
+
+- **Name:** Teezaar / تيزار (`SAAS_NAME_EN`, `SAAS_NAME_AR`; Admin > Branding overrides it). The
+  logo is still the placeholder house mark until the real one is uploaded in Admin > Branding.
+- **Theme:** dark forest green (primary `#2F5D45`, buttons and footer use its darker shades),
+  warm sand accent `#C9A66B`, a cream page `#F7F3EC` with white cards, Playfair Display for
+  headings (shipped in `public/fonts`, OFL) and Inter for text. Admin > Branding > Styling can
+  change colours and fonts; "Reset" returns to these.
+- **Home page** follows the design reference: the opening (picture, headline, browse and tour
+  buttons) with the search card (location, type, price range), About with three promises,
+  featured properties in a scrolling row, and client reviews. The opening and About pictures
+  and the tour video are set in Admin > Home page; until then a drawing of a villa and a green
+  panel stand in. The other sections (services, cities, counts, why us, how it works,
+  questions, closing call, shop) are off and can be switched on there.
+- **Header:** the menu (Home, Properties, About, Reviews, Blog, Contact) and a "Browse
+  properties" button; it is clear over the home page's opening until the page scrolls.
+- **Footer:** dark green, with quick links, services, property types, the newsletter and the
+  policies.

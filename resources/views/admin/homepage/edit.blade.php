@@ -38,7 +38,32 @@
                     @if ($section === 'hero')
                         <p class="text-sm text-gray-600">{{ __('admin.homepage.hero_hint') }}</p>
                     @endif
-                    @if (in_array($section, ['properties', 'services', 'cities'], true))
+                    @if (in_array($section, \App\Branding\Homepage::IMAGE_SECTIONS, true))
+                        @php($sectionImage = $homepage->image($section))
+                        <fieldset class="space-y-3 rounded-lg border border-gray-200 p-4" data-test="homepage-image-{{ $section }}">
+                            <legend class="px-1 text-sm font-semibold">{{ __('admin.homepage.image.'.$section) }}</legend>
+                            <p class="text-xs text-gray-500">{{ __('admin.homepage.image.hint_'.$section) }}</p>
+                            @if ($sectionImage)
+                                <img src="{{ $sectionImage['url'] }}" alt="" class="h-32 rounded-lg object-cover">
+                                <label class="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" name="remove_image" value="1" class="rounded border-gray-300">
+                                    {{ __('admin.homepage.image.remove') }}
+                                </label>
+                            @endif
+                            <label class="block text-sm" for="image-{{ $section }}">{{ __('admin.homepage.image.upload') }}</label>
+                            <input id="image-{{ $section }}" type="file" name="image" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm">
+                            <x-input-error :messages="$errors->get('image')" />
+                        </fieldset>
+                        @if ($section === 'hero')
+                            <div>
+                                <x-input-label for="hero-video" :value="__('admin.homepage.video_url')" />
+                                <input id="hero-video" type="url" name="video_url" maxlength="300" dir="ltr" value="{{ old('video_url', $settings['video_url']) }}" placeholder="https://youtu.be/..." class="mt-1 w-full rounded-md border-gray-300 text-sm">
+                                <p class="mt-1 text-xs text-gray-500">{{ __('admin.homepage.video_hint') }}</p>
+                                <x-input-error :messages="$errors->get('video_url')" class="mt-1" />
+                            </div>
+                        @endif
+                    @endif
+                    @if (in_array($section, ['about', 'properties', 'services', 'cities'], true))
                         <p class="text-sm text-gray-600">{{ __('admin.homepage.section_hints.'.$section) }}</p>
                     @endif
                     @if (in_array($section, ['categories', 'products'], true))
