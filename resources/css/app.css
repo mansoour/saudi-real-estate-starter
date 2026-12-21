@@ -1550,10 +1550,3 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 @media (prefers-reduced-motion: reduce) { .auth-spinner { animation-duration: 1.6s; } }
 .password-code-option { display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; border-radius: 1rem; border: 1px solid rgb(var(--text) / .12); background: #fff; transition: border-color .15s ease, background .15s ease; }
 .password-code-option:hover { border-color: rgb(var(--primary)); background: rgb(var(--cream)); }
-
-/* Curved edges, as in the design: the footer starts with rounded top corners over the cream page.
-   Logical corners, so Arabic pages mirror them. */
-.site-footer { border-start-start-radius: 9rem 4.5rem; border-start-end-radius: 3rem 2rem; }
-@media (max-width: 767px) {
-    .site-footer { border-start-start-radius: 4rem 2rem; border-start-end-radius: 1.5rem 1rem; }
-}
