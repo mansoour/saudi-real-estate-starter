@@ -67,8 +67,9 @@ class PublicPagesTest extends TestCase
             ->assertSee('name="min_price"', false)->assertSee(__('public.home.search.price_over', ['min' => '5,000,000']))
             ->assertSee('Fixture featured villa')->assertSee('Fixture Jeddah flat')->assertDontSee('Fixture draft house')
             ->assertDontSee('data-test="home-services"', false)->assertDontSee('data-test="home-cities"', false)
-            // The figures: years and deals as staff set them, counting up.
-            ->assertSee('data-test="home-stat-years"', false)->assertSee('data-count="12"', false)->assertSee('data-count="480"', false)->assertSee(__('public.home.stats.cities'))
+            // The figures beside About: years and deals as staff set them, counting up; no licence number until one is set.
+            ->assertSee('data-test="home-stat-years"', false)->assertSee('data-count="12"', false)->assertSee('data-count="480"', false)->assertSee(__('public.home.stats.properties'))
+            ->assertDontSee('data-test="home-stat-cities"', false)->assertDontSee('data-test="home-stat-fal"', false)
             ->assertSeeInOrder(['data-test="home-intro"', 'data-test="home-about"', 'data-test="home-stats"', 'data-test="home-properties"', 'data-test="testimonials"'], false)
             ->getContent();
         $this->assertLessThan(strpos($page, 'Fixture Jeddah flat'), strpos($page, 'Fixture featured villa'), 'featured first');
@@ -102,7 +103,7 @@ class PublicPagesTest extends TestCase
         foreach (['/', route('about'), route('contact')] as $url) {
             $this->get($url)->assertSee('1200012345');
         }
-        $this->get('/')->assertSee('data-test="fal-licence"', false);
+        $this->get('/')->assertSee('data-test="fal-licence"', false)->assertSee('data-test="home-stat-fal"', false)->assertSee(__('public.home.about_fal'));
         $this->get($property->url())->assertSee('data-test="property-fal-licence"', false)->assertSee('1200012345');
     }
 

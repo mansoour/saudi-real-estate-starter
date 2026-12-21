@@ -5,7 +5,7 @@
 /* Apply English title casing across Blade and Vue, including dynamically loaded headings. */
 :is(h1, h2, h3, h4, h5, h6, legend, caption, [role="heading"]):lang(en) { text-transform: capitalize; }
 :is(button, [role="button"], input[type="submit"], input[type="button"], input[type="reset"], .public-heading-button, .hero-button, a[class*="bg-"]):lang(en) { text-transform: capitalize; }
-[data-test="home-stats"] dt:lang(en), .public-canvas dt:lang(en) { text-transform: capitalize; }
+.public-canvas dt:lang(en) { text-transform: capitalize; }
 /* Header links read in title case on every page, whether or not they carry a background class. */
 header nav a:lang(en), header nav button:lang(en) { text-transform: capitalize; }
 
@@ -1514,10 +1514,6 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 .home-track::-webkit-scrollbar { display: none; }
 
 /* Home statistics: a dark green band, its figures divided by thin lines. */
-.home-stats { background: rgb(var(--brand-fill-800)); background-image: radial-gradient(60% 120% at 100% 0%, rgb(var(--accent) / .18), transparent 60%); box-shadow: 0 30px 60px -35px rgb(var(--brand-fill-900)); }
-.home-stat { border-color: rgb(255 255 255 / .1); }
-.home-stat + .home-stat { border-inline-start-width: 1px; }
-@media (max-width: 1023px) { .home-stat:nth-child(3) { border-inline-start-width: 0; } .home-stat:nth-child(n+3) { border-top-width: 1px; } }
 
 /* Home search: buy / rent tabs on top of the card. */
 .home-search-tab { cursor: pointer; border-start-start-radius: 1rem; border-start-end-radius: 1rem; background: rgb(255 255 255 / .55); padding: .55rem 1.25rem; font-size: .875rem; font-weight: 500; color: rgb(var(--muted)); backdrop-filter: blur(6px); transition: background-color 150ms ease, color 150ms ease; }

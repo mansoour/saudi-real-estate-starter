@@ -32,7 +32,7 @@ class UpdateHomepageSectionRequest extends FormRequest
             }
         }
         if ($section === 'stats') {
-            $rules += ['animate' => ['required', 'boolean'], 'metrics' => ['sometimes', 'array', 'max:4'], 'metrics.*' => ['string', 'distinct', Rule::in(Homepage::METRICS)]];
+            $rules += ['animate' => ['required', 'boolean'], 'metrics' => ['sometimes', 'array', 'max:3'], 'metrics.*' => ['string', 'distinct', Rule::in(Homepage::METRICS)]];
             $rules['figures'] = ['sometimes', 'array:'.implode(',', Homepage::METRICS)];
             foreach (Homepage::METRICS as $metric) {
                 $rules["figures.{$metric}.mode"] = ['sometimes', Rule::in(Homepage::STAT_MODES)];

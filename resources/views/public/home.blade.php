@@ -27,10 +27,6 @@
         @include('public._home-about')
     @endif
 
-    @if ($homepage->enabled('stats'))
-        @include('public._home-stats')
-    @endif
-
     @if ($featuredProperties->isNotEmpty())
         @include('public._home-properties')
     @endif

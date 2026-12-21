@@ -1123,7 +1123,7 @@ return [
         'video_url' => 'Tour video (YouTube link)',
         'video_hint' => 'Shows a "Watch tour" button that plays the video over the page. Leave empty to hide it.',
         'video_invalid' => 'Enter a YouTube video link.',
-        'stats_hint' => 'Up to four figures on a green band below About, counting up as visitors scroll to them. Years of experience is a number you set; the others can be counted from the site (deals: properties sold or rented).',
+        'stats_hint' => 'Up to three figures beside About, after the FAL licence number (Admin, Settings, Contact), counting up as visitors scroll to them. Years of experience is a number you set; the others can be counted from the site (deals: properties sold or rented).',
     ],
     'styling' => [
         'title' => 'Styling',

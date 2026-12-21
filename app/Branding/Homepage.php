@@ -66,7 +66,7 @@ class Homepage
         'categories' => ['enabled' => false],
         'products' => ['enabled' => false],
         // Placeholder figures for staff to confirm in Homepage > Statistics.
-        'stats' => ['metrics' => ['years', 'deals', 'properties', 'cities'], 'figures' => [
+        'stats' => ['metrics' => ['years', 'deals', 'properties'], 'figures' => [
             'years' => ['mode' => 'fixed', 'value' => 12], 'deals' => ['mode' => 'fixed', 'value' => 480], 'properties' => ['mode' => 'fixed', 'value' => 15],
         ]],
         // The home page follows the design: opening, about, featured properties, reviews. The

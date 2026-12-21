@@ -165,6 +165,7 @@ class HomepageTest extends TestCase
             'bad sample visibility' => ['testimonials', ['enabled' => 1, 'show_samples' => 'yes'], 'show_samples'],
             'unknown copy key' => ['faq', ['enabled' => 1, 'texts' => ['unlisted' => ['en' => 'bad']]], 'texts'],
             'unknown metric' => ['stats', ['enabled' => 1, 'animate' => 1, 'metrics' => ['invented']], 'metrics.0'],
+            'more than three metrics' => ['stats', ['enabled' => 1, 'animate' => 1, 'metrics' => ['years', 'deals', 'properties', 'cities']], 'metrics'],
         ];
     }
 
