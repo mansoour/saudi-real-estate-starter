@@ -1,4 +1,13 @@
-# Store Laravel Starter — project instructions
+# Real Estate website — project instructions
+
+A bilingual (English and Arabic) real estate website built on the Store Laravel Starter.
+The product brief and feature list live in [docs/real-estate.md](docs/real-estate.md).
+
+- Repository: `origin` = github.com/mansoour/real-estate (push every update here).
+  `upstream` = github.com/mansoour/store-laravel-starter (pull starter fixes from it;
+  never push to it).
+- Local database: `real_estate` (tests on MariaDB: `real_estate_testing`), user
+  `real_estate`; the password is in the local `.env` only.
 
 What is included and how to rebrand: [README.md](README.md). Architecture:
 [docs/architecture.md](docs/architecture.md). Settled decisions:
