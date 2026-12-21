@@ -17,6 +17,7 @@ import { enhanceFileInputs, watchFileInputs } from './file-inputs';
 import { enhanceScrollRows } from './scroll-row';
 import { keepTabOnSubmit } from './keep-tab';
 import { locationPicker, propertyLocation, propertyMap } from './property-map';
+import { comboField } from './combo-field';
 
 window.Alpine = Alpine;
 
@@ -27,6 +28,7 @@ Alpine.data('footerEditor', footerEditor);
 Alpine.data('propertyMap', propertyMap);
 Alpine.data('propertyLocation', propertyLocation);
 Alpine.data('locationPicker', locationPicker);
+Alpine.data('comboField', comboField);
 
 Alpine.start();
 bindThemeButtons();

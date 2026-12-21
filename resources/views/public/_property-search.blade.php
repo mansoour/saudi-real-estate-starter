@@ -6,15 +6,6 @@
     $split = mb_strrpos($headline, ' ');
     [$headlineStart, $headlineEnd] = $split === false ? ['', $headline] : [mb_substr($headline, 0, $split + 1), mb_substr($headline, $split + 1)];
     $number = fn (int $value) => \Illuminate\Support\Number::format($value, locale: app()->getLocale());
-    $priceRanges = collect(config('real_estate.price_ranges'))->map(fn (array $range) => [
-        'value' => ($range[0] ?? '').'-'.($range[1] ?? ''),
-        'label' => match (true) {
-            $range[0] === null => __('public.home.search.price_upto', ['max' => $number($range[1])]),
-            $range[1] === null => __('public.home.search.price_over', ['min' => $number($range[0])]),
-            default => __('public.home.search.price_between', ['min' => $number($range[0]), 'max' => $number($range[1])]),
-        },
-    ]);
-    $searchSelect = 'mt-0.5 block w-full cursor-pointer appearance-none border-0 bg-transparent p-0 pe-6 text-sm text-gray-600 focus:ring-0';
 @endphp
 <section class="home-hero relative -mt-[65px] pt-[65px]" data-logo-hero data-floating-after data-test="home-intro">
     <div class="home-hero-media" aria-hidden="true">
@@ -48,51 +39,50 @@
     </div>
 </section>
 
-{{-- The search card, over the opening's lower edge. Price ranges set both limits of the list. --}}
-<div class="relative z-10 mx-auto -mt-24 max-w-6xl px-4 sm:px-6 lg:px-8">
-    <form method="GET" action="{{ route('properties.index') }}" role="search" aria-label="{{ __('public.home.search.label') }}"
-          class="home-search hero-enter hero-enter-late grid gap-1 rounded-[1.75rem] bg-white p-3 shadow-[0_20px_50px_-20px_rgb(0_0_0/.25)] md:grid-cols-[1fr_1fr_1fr_auto] md:items-center md:rounded-full md:p-2.5 md:ps-6"
-          data-test="home-search" x-data="{ price: '' }">
-        <label class="home-search-field">
-            <span class="home-search-icon" aria-hidden="true">@svg('lucide-map-pin', 'h-4 w-4')</span>
-            <span class="min-w-0 flex-1">
-                <span class="block text-xs font-semibold text-gray-900">{{ __('public.home.search.location') }}</span>
-                <select name="city" class="{{ $searchSelect }}">
-                    <option value="">{{ __('public.home.search.any_location') }}</option>
-                    @foreach ($realEstate->cityCodes() as $city)
-                        <option value="{{ $city }}">{{ $realEstate->cityName($city) }}</option>
-                    @endforeach
-                </select>
-            </span>
-        </label>
-        <label class="home-search-field md:border-s md:border-gray-200">
-            <span class="home-search-icon" aria-hidden="true">@svg('lucide-house', 'h-4 w-4')</span>
-            <span class="min-w-0 flex-1">
-                <span class="block text-xs font-semibold text-gray-900">{{ __('public.home.search.type') }}</span>
-                <select name="type" class="{{ $searchSelect }}">
-                    <option value="">{{ __('public.home.search.any_type') }}</option>
-                    @foreach (array_keys($realEstate->types()) as $type)
-                        <option value="{{ $type }}">{{ $realEstate->typeName($type) }}</option>
-                    @endforeach
-                </select>
-            </span>
-        </label>
-        <label class="home-search-field md:border-s md:border-gray-200">
-            <span class="home-search-icon" aria-hidden="true">@svg('lucide-tag', 'h-4 w-4')</span>
-            <span class="min-w-0 flex-1">
-                <span class="block text-xs font-semibold text-gray-900">{{ __('public.home.search.price') }}</span>
-                <select x-model="price" class="{{ $searchSelect }}">
-                    <option value="">{{ __('public.home.search.any_price') }}</option>
-                    @foreach ($priceRanges as $range)
-                        <option value="{{ $range['value'] }}">{{ $range['label'] }}</option>
-                    @endforeach
-                </select>
-            </span>
-            <input type="hidden" name="min_price" :value="price.split('-')[0]" :disabled="! price.split('-')[0]" disabled>
-            <input type="hidden" name="max_price" :value="price.split('-')[1]" :disabled="! price.split('-')[1]" disabled>
-        </label>
-        <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-brand-800 px-10 py-3.5 text-sm font-medium text-white transition hover:bg-brand-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 md:mt-0">
-            @svg('lucide-search', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('public.home.search_submit') }}
-        </button>
+{{-- The search card, over the opening's lower edge: buy, rent or both, then fields visitors type in or pick from (a district sets its city; a price range sets both limits). --}}
+@php
+    $cityCounts = \App\Support\SiteStats::byCity();
+    $locationItems = [['label' => __('public.home.search.any_location'), 'fields' => ['city' => '', 'district' => ''], 'search' => '']];
+    foreach ($realEstate->cities() as $city => $cityName) {
+        $locationItems[] = ['label' => $cityName, 'hint' => trans_choice('public.home.cities_count', $cityCounts[$city] ?? 0, ['count' => $number($cityCounts[$city] ?? 0)]), 'group' => __('public.home.search.city'),
+            'fields' => ['city' => $city, 'district' => ''], 'search' => $realEstate->searchWords('city', $city)];
+    }
+    foreach ($realEstate->cities() as $city => $cityName) {
+        foreach ($realEstate->districts($city) as $district => $districtName) {
+            $locationItems[] = ['label' => $districtName, 'hint' => $cityName, 'group' => __('public.home.search.district'),
+                'fields' => ['city' => $city, 'district' => $district], 'search' => $realEstate->searchWords('district', $district, $city).' '.$realEstate->searchWords('city', $city)];
+        }
+    }
+    $typeItems = [['label' => __('public.home.search.any_type'), 'fields' => ['type' => ''], 'search' => '']];
+    foreach ($realEstate->types() as $type => $typeName) {
+        $typeItems[] = ['label' => $typeName, 'fields' => ['type' => $type], 'search' => $realEstate->searchWords('type', $type)];
+    }
+    $priceItems = [['label' => __('public.home.search.any_price'), 'fields' => ['min_price' => '', 'max_price' => ''], 'search' => '']];
+    foreach (config('real_estate.price_ranges') as $range) {
+        $priceItems[] = ['label' => match (true) {
+            $range[0] === null => __('public.home.search.price_upto', ['max' => $number($range[1])]),
+            $range[1] === null => __('public.home.search.price_over', ['min' => $number($range[0])]),
+            default => __('public.home.search.price_between', ['min' => $number($range[0]), 'max' => $number($range[1])]),
+        }, 'fields' => ['min_price' => (string) ($range[0] ?? ''), 'max_price' => (string) ($range[1] ?? '')], 'search' => implode(' ', array_filter($range))];
+    }
+@endphp
+<div class="relative z-20 mx-auto -mt-24 max-w-6xl px-4 sm:px-6 lg:px-8">
+    <form method="GET" action="{{ route('properties.index') }}" role="search" aria-label="{{ __('public.home.search.label') }}" class="hero-enter hero-enter-late" data-test="home-search" x-data="{ purpose: '' }">
+        <div class="flex gap-1 ps-4 sm:ps-8" role="radiogroup" aria-label="{{ __('properties.filters.purpose') }}">
+            @foreach (['' => 'public.home.search.all', 'sale' => 'ui.nav.sale', 'rent' => 'ui.nav.rent'] as $value => $label)
+                <label class="home-search-tab" :class="purpose === @js($value) && 'is-active'" data-test="search-purpose-{{ $value ?: 'all' }}">
+                    <input type="radio" name="purpose" value="{{ $value }}" class="sr-only" x-model="purpose" :disabled="purpose === '' && @js($value) === ''" @checked($value === '')>
+                    {{ __($label) }}
+                </label>
+            @endforeach
+        </div>
+        <div class="home-search grid gap-1 rounded-[1.75rem] bg-white p-3 shadow-[0_20px_50px_-20px_rgb(0_0_0/.25)] md:grid-cols-[1.3fr_1fr_1fr_auto] md:items-center md:rounded-full md:p-2.5 md:ps-6">
+            <x-combo-field id="location" icon="map-pin" :label="__('public.home.search.location')" :placeholder="__('public.home.search.location_placeholder')" :empty="__('public.home.search.nothing')" :items="$locationItems" :fields="['city', 'district']" />
+            <x-combo-field id="type" icon="house" class="md:border-s md:border-gray-200" :label="__('public.home.search.type')" :placeholder="__('public.home.search.any_type')" :empty="__('public.home.search.nothing')" :items="$typeItems" :fields="['type']" />
+            <x-combo-field id="price" icon="tag" :label="__('public.home.search.price')" :placeholder="__('public.home.search.any_price')" :empty="__('public.home.search.nothing')" :items="$priceItems" :fields="['min_price', 'max_price']" />
+            <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-brand-800 px-10 py-3.5 text-sm font-medium text-white transition hover:bg-brand-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 md:mt-0">
+                @svg('lucide-search', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('public.home.search_submit') }}
+            </button>
+        </div>
     </form>
 </div>

@@ -40,7 +40,10 @@ final class RealEstateCatalog
             $cities = [];
             foreach (City::query()->orderBy('sort_order')->orderBy('id')->get() as $city) {
                 $cities[$city->code] = [
-                    'name' => (array) $city->name, 'active' => $city->is_active, 'image' => $city->image_path,
+                    'name' => (array) $city->name, 'description' => (array) ($city->description ?? []), 'active' => $city->is_active, 'id' => $city->id,
+                    // The picture staff uploaded, else the one shipped with the site (public/images/cities), else none.
+                    'image' => $city->image_path ? 'upload:'.substr(md5($city->image_path), 0, 8)
+                        : (is_file(public_path('images/cities/'.$city->code.'.webp')) ? 'default' : null),
                     'lat' => $city->latitude, 'lng' => $city->longitude,
                     'districts' => collect($districts->get($city->id, []))->mapWithKeys(fn (District $d) => [$d->code => ['name' => (array) $d->name, 'active' => $d->is_active]])->all(),
                 ];
@@ -56,6 +59,18 @@ final class RealEstateCatalog
         $names = array_filter($names, fn ($v) => is_string($v) && trim($v) !== '');
 
         return $names[app()->getLocale()] ?? $names[config('app.fallback_locale', 'en')] ?? (reset($names) ?: $fallback);
+    }
+
+    /** Every language's name of a type, a city or a city's district, as one string to search in. */
+    public function searchWords(string $kind, string $code, ?string $city = null): string
+    {
+        $names = match ($kind) {
+            'type' => $this->data()['types'][$code]['name'] ?? [],
+            'city' => $this->data()['cities'][$code]['name'] ?? [],
+            default => $this->data()['cities'][$city]['districts'][$code]['name'] ?? [],
+        };
+
+        return implode(' ', array_filter($names, 'is_string'));
     }
 
     /** @return list<string> Every type's code (switched-off ones too, for checking stored values). */
@@ -115,12 +130,25 @@ final class RealEstateCatalog
         return $code === null ? '' : $this->pick($this->data()['cities'][$code]['name'] ?? [], $code);
     }
 
-    /** @return array{image: ?string, lat: ?float, lng: ?float}|null */
+    /** @return array{name: string, description: ?string, image: ?string, lat: ?float, lng: ?float, active: bool}|null */
     public function city(string $code): ?array
     {
         $city = $this->data()['cities'][$code] ?? null;
 
-        return $city ? ['image' => $city['image'], 'lat' => $city['lat'], 'lng' => $city['lng'], 'active' => $city['active']] : null;
+        return $city ? [
+            'name' => $this->pick($city['name'], $code), 'description' => $this->pick($city['description'] ?? [], '') ?: null,
+            'image' => match (true) {
+                $city['image'] === 'default' => asset('images/cities/'.$code.'.webp'),
+                is_string($city['image']) && str_starts_with($city['image'], 'upload:') => route('media.city', $city['id']).'?v='.substr($city['image'], 7),
+                default => null,
+            },
+            'lat' => $city['lat'], 'lng' => $city['lng'], 'active' => $city['active'],
+        ] : null;
+    }
+
+    public function districtIsOffered(string $city, string $district): bool
+    {
+        return (bool) ($this->data()['cities'][$city]['districts'][$district]['active'] ?? false);
     }
 
     /** @return list<string> Every district code of a city (switched-off ones too). */

@@ -45,4 +45,17 @@ return [
             'in-use' => 'It is used by properties or requests, so it was not deleted. Switch it off instead.',
         ],
     ],
+    'public' => [
+        'title' => 'Cities',
+        'intro' => 'Find properties in the city and district you want.',
+        'city_title' => 'Properties in :city',
+        'district_title' => ':district, :city',
+        'meta' => 'Properties for sale and rent in :place.',
+        'breadcrumb' => 'Where you are',
+        'districts' => 'Districts of :city',
+        'on_map' => 'Show on the map',
+        'empty' => 'No properties here at the moment. Tell us what you are looking for and we will find it.',
+        'request' => 'Request a property',
+        'available' => 'Available properties',
+    ],
 ];

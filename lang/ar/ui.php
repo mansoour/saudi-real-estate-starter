@@ -102,6 +102,7 @@ return [
         'wanted' => 'طلب عقار',
         'listing' => 'عرض عقار',
         'valuation' => 'طلب تقييم',
+        'cities' => 'المدن',
     ],
     'locale' => [
         'label' => 'اللغة',

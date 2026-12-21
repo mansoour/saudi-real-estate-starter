@@ -11,6 +11,7 @@ use App\Models\Property;
 use App\Models\StoreBrand;
 use App\Models\StoreCategory;
 use App\Services\Seo\IndexNow;
+use App\Support\RealEstateCatalog;
 use App\Support\SitePages;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
@@ -125,6 +126,20 @@ class SitemapController extends Controller
         Property::query()->listed()->get(['slug', 'updated_at'])->each(function (Property $property) use (&$pages): void {
             $pages[] = [$property->url(), $property->updated_at];
         });
+        // The city pages and the pages of districts with properties.
+        if (! app(SitePages::class)->isHidden('cities')) {
+            $catalog = app(RealEstateCatalog::class);
+            $pages[] = [route('cities.index'), $latest];
+            $withListings = Property::query()->listed()->select('city', 'district')->distinct()->get();
+            foreach ($catalog->cityCodes() as $city) {
+                $pages[] = [route('cities.show', $city), $latest];
+                foreach ($withListings->where('city', $city)->pluck('district')->filter() as $district) {
+                    if ($catalog->districtIsOffered($city, $district)) {
+                        $pages[] = [route('cities.district', [$city, $district]), $latest];
+                    }
+                }
+            }
+        }
 
         // The shop, its categories and brands, and every product on sale (hidden with the shop when it is off).
         if (Product::query()->visible()->exists()) {

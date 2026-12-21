@@ -101,6 +101,7 @@ return [
         'wanted' => 'Request a property',
         'listing' => 'List a property',
         'valuation' => 'Valuation',
+        'cities' => 'Cities',
     ],
     'locale' => [
         'label' => 'Language',

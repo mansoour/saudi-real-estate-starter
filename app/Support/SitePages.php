@@ -36,6 +36,7 @@ class SitePages
         'sale' => ['properties.sale', 'properties.sale.', 'text', true, ['properties.sale']],
         'rent' => ['properties.rent', 'properties.rent.', 'text', true, ['properties.rent']],
         'properties' => ['properties.index', 'properties.all.', 'text', true, ['properties.index']],
+        'cities' => ['cities.index', 'places.public.', 'text', true, ['cities.*']],
         'wanted' => ['requests.wanted', 'requests.wanted.', 'text', true, ['requests.wanted', 'requests.wanted.store']],
         'listing' => ['requests.listing', 'requests.listing.', 'text', true, ['requests.listing', 'requests.listing.store']],
         'valuation' => ['requests.valuation', 'requests.valuation.', 'text', true, ['requests.valuation', 'requests.valuation.store']],

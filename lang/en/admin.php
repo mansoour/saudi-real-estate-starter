@@ -3635,6 +3635,7 @@ return [
             'wanted' => 'Request a property',
             'listing' => 'List your property',
             'valuation' => 'Valuation request',
+            'cities' => 'Cities',
         ],
         'built_in' => [
             'about' => 'About',

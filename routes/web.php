@@ -78,6 +78,7 @@ use App\Http\Controllers\AppShellController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BrandingMediaController;
+use App\Http\Controllers\CityPageController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\HeroImageController;
@@ -158,6 +159,9 @@ Route::get('/for-sale', [PropertyController::class, 'sale'])->name('properties.s
 Route::get('/for-rent', [PropertyController::class, 'rent'])->name('properties.rent');
 Route::get('/properties/{property:slug}', [PropertyController::class, 'show'])->where('property', '[a-z0-9-]+')->name('properties.show');
 Route::get('/media/properties/{image}/{file}', [PropertyController::class, 'image'])->whereNumber('image')->name('media.property-image');
+Route::get('/cities', [CityPageController::class, 'index'])->name('cities.index');
+Route::get('/cities/{city}', [CityPageController::class, 'show'])->where('city', '[a-z][a-z0-9_]*')->name('cities.show');
+Route::get('/cities/{city}/{district}', [CityPageController::class, 'district'])->where(['city' => '[a-z][a-z0-9_]*', 'district' => '[a-z][a-z0-9_]*'])->name('cities.district');
 Route::get('/media/cities/{city}', [CityController::class, 'image'])->whereNumber('city')->name('media.city');
 Route::post('/properties/{property:slug}/requests', [PropertyRequestController::class, 'storeForProperty'])->where('property', '[a-z0-9-]+')->middleware('throttle:requests')->name('properties.requests.store');
 // Requests from visitors (App\Services\Properties\PropertyRequests), each to Admin > Requests.

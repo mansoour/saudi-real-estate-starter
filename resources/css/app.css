@@ -1518,3 +1518,14 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 .home-stat { border-color: rgb(255 255 255 / .1); }
 .home-stat + .home-stat { border-inline-start-width: 1px; }
 @media (max-width: 1023px) { .home-stat:nth-child(3) { border-inline-start-width: 0; } .home-stat:nth-child(n+3) { border-top-width: 1px; } }
+
+/* Home search: buy / rent tabs on top of the card. */
+.home-search-tab { cursor: pointer; border-start-start-radius: 1rem; border-start-end-radius: 1rem; background: rgb(255 255 255 / .55); padding: .55rem 1.25rem; font-size: .875rem; font-weight: 500; color: rgb(var(--muted)); backdrop-filter: blur(6px); transition: background-color 150ms ease, color 150ms ease; }
+.home-search-tab:hover { color: rgb(var(--text)); }
+.home-search-tab.is-active { background: #fff; color: rgb(var(--brand-800)); font-weight: 600; }
+.home-search-tab:has(:focus-visible) { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+@media (max-width: 767px) { .combo-panel { position: absolute; inset-inline: -0.5rem; } }
+
+/* Cities: tall photo cards with the name over a dark fade. */
+.city-card { position: relative; display: flex; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 1.75rem; background: rgb(var(--brand-fill-800)); box-shadow: 0 20px 40px -28px rgb(0 0 0 / .55); }
+.city-card:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }

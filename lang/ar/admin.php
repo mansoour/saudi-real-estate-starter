@@ -3637,6 +3637,7 @@ return [
             'wanted' => 'اطلب عقار',
             'listing' => 'اعرض عقارك',
             'valuation' => 'طلب تقييم عقار',
+            'cities' => 'المدن',
         ],
         'built_in' => [
             'about' => 'من نحن',
