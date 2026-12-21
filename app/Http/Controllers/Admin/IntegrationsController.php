@@ -58,6 +58,7 @@ class IntegrationsController extends Controller
         'tabby_secret_key' => ['required', 'string', 'max:255', 'starts_with:sk_', 'regex:/^[A-Za-z0-9_\-]+$/'],
         'tamara_api_token' => ['required', 'string', 'max:4000', 'regex:/^[A-Za-z0-9_\-=.]+$/'],
         'tamara_notification_token' => ['required', 'string', 'max:1000', 'regex:/^[A-Za-z0-9_\-=.]+$/'],
+        'google_maps_key' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]+$/'],
         'google_client_id' => ['required', 'string', 'max:255', 'ends_with:.apps.googleusercontent.com'],
         'google_client_secret' => ['required', 'string', 'max:255'],
         'apple_client_id' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9.-]+$/'],
@@ -170,6 +171,11 @@ class IntegrationsController extends Controller
                         'whatsapp_webhook' => route('webhooks.ycloud'),
                         'whatsapp_number' => app(ChatChannels::class)->value('whatsapp', 'number') ?: null,
                     ],
+                ],
+                'maps' => [
+                    'configured' => filled($secrets->get('google_maps_key')),
+                    'secrets' => ['google_maps_key'],
+                    'details' => [],
                 ],
                 'recaptcha' => [
                     'configured' => filled($secrets->get('recaptcha_site_key')) && filled($secrets->get('recaptcha_secret_key')),

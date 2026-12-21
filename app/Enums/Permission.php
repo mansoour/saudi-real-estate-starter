@@ -39,6 +39,7 @@ enum Permission: string
     case ChatsInbox = 'chats.inbox';
     case ChatsManage = 'chats.manage';
     case KnowledgeManage = 'knowledge.manage';
+    case PropertiesManage = 'properties.manage';
     case StoreView = 'store.view';
     case OrdersManage = 'store.orders';
     case RefundsManage = 'store.refunds';
@@ -46,12 +47,13 @@ enum Permission: string
     case StoreSetup = 'store.setup';
 
     /** Groups in the order the roles page shows them. */
-    public const GROUPS = ['general', 'store', 'members', 'content', 'messages', 'system'];
+    public const GROUPS = ['general', 'properties', 'store', 'members', 'content', 'messages', 'system'];
 
     public function group(): string
     {
         return match ($this) {
             self::AdminAccess => 'general',
+            self::PropertiesManage => 'properties',
             self::StoreView, self::OrdersManage, self::RefundsManage, self::ProductsManage, self::StoreSetup => 'store',
             self::UsersView, self::UsersManage, self::UsersLive, self::UsersActivity, self::AiCostsView, self::RolesManage,
             self::BillingView, self::BillingManage, self::FeaturesManage => 'members',

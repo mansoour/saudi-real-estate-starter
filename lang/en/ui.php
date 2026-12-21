@@ -94,6 +94,9 @@ return [
         'cookies' => 'Cookie policy',
         'open_app' => 'Open the app',
         'shop' => 'Shop',
+        'sale' => 'For sale',
+        'rent' => 'For rent',
+        'properties' => 'Properties',
     ],
     'locale' => [
         'label' => 'Language',

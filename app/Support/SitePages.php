@@ -33,6 +33,9 @@ class SitePages
      */
     public const PAGES = [
         'home' => ['home', 'public.home.', 'homepage', false, []],
+        'sale' => ['properties.sale', 'properties.sale.', 'text', true, ['properties.sale']],
+        'rent' => ['properties.rent', 'properties.rent.', 'text', true, ['properties.rent']],
+        'properties' => ['properties.index', 'properties.all.', 'text', true, ['properties.index']],
         'shop' => ['shop.index', 'store.shop.', 'text', true, ['shop.*', 'cart.*', 'store.checkout*', 'wishlist.*']],
         'about' => ['about', 'public.about.', 'replace', true, ['about', 'how-it-works']],
         'reviews' => ['reviews.index', 'public.reviews.', 'text', true, ['reviews.*']],

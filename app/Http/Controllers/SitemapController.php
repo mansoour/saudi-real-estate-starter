@@ -7,11 +7,13 @@ use App\Models\BlogCategory;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\Property;
 use App\Models\StoreBrand;
 use App\Models\StoreCategory;
 use App\Services\Seo\IndexNow;
 use App\Support\SitePages;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -115,9 +117,18 @@ class SitemapController extends Controller
                 $pages[] = [route('pages.show', $page->slug), $page->updated_at];
             });
 
+        // The property lists and every listed property.
+        $latest = ($max = Property::query()->listed()->max('updated_at')) ? Carbon::parse($max) : null;
+        foreach (['properties.index', 'properties.sale', 'properties.rent'] as $name) {
+            $pages[] = [route($name), $latest];
+        }
+        Property::query()->listed()->get(['slug', 'updated_at'])->each(function (Property $property) use (&$pages): void {
+            $pages[] = [$property->url(), $property->updated_at];
+        });
+
         // The shop, its categories and brands, and every product on sale (hidden with the shop when it is off).
         if (Product::query()->visible()->exists()) {
-            $pages[] = [route('shop.index'), Product::query()->visible()->max('updated_at')];
+            $pages[] = [route('shop.index'), Carbon::parse((string) Product::query()->visible()->max('updated_at'))];
             StoreCategory::query()->where('is_active', true)->whereHas('products', fn ($query) => $query->visible())->get(['slug', 'updated_at'])
                 ->each(function (StoreCategory $category) use (&$pages): void {
                     $pages[] = [route('shop.category', $category->slug), $category->updated_at];

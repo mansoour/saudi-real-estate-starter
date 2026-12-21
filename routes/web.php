@@ -40,6 +40,7 @@ use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Admin\PaymentAccountController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Admin\ReferralStatsController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -85,6 +86,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PartnerProgramController;
 use App\Http\Controllers\PaymobWebhookController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\ResendWebhookController;
 use App\Http\Controllers\ReviewController;
@@ -145,6 +147,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // The shop (Store → Settings switches it off; its pages are then hidden like any other).
+// Properties: all, for sale, for rent (as cards or on a map), and each property's page.
+Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
+Route::get('/for-sale', [PropertyController::class, 'sale'])->name('properties.sale');
+Route::get('/for-rent', [PropertyController::class, 'rent'])->name('properties.rent');
+Route::get('/properties/{property:slug}', [PropertyController::class, 'show'])->where('property', '[a-z0-9-]+')->name('properties.show');
+Route::get('/media/properties/{image}/{file}', [PropertyController::class, 'image'])->whereNumber('image')->name('media.property-image');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/category/{slug}', [ShopController::class, 'category'])->where('slug', '[a-z0-9-]+')->name('shop.category');
 Route::get('/shop/brand/{slug}', [ShopController::class, 'brand'])->where('slug', '[a-z0-9-]+')->name('shop.brand');
@@ -659,6 +667,17 @@ Route::prefix('admin')
                 Route::delete('/blog/{post}', [BlogPostController::class, 'destroy'])->name('blog.destroy');
             });
 
+            Route::middleware('can:'.Permission::PropertiesManage->value)->prefix('properties')->name('properties.')->controller(AdminPropertyController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{property}/edit', 'edit')->name('edit');
+                Route::put('/{property}', 'update')->name('update');
+                Route::delete('/{property}', 'destroy')->name('destroy');
+                Route::post('/{property}/images', 'uploadImages')->name('images.store');
+                Route::patch('/{property}/images', 'sortImages')->name('images.sort');
+                Route::delete('/{property}/images/{image}', 'deleteImage')->name('images.destroy');
+            });
             Route::get('/features', [FeatureController::class, 'index'])->middleware('can:'.Permission::FeaturesManage->value)->name('features.index');
             Route::put('/features/{feature}', [FeatureController::class, 'update'])->middleware('can:'.Permission::FeaturesManage->value)->name('features.update');
 

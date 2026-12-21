@@ -61,6 +61,11 @@ return [
         'redirect' => null,
     ],
 
+    // Google Maps JavaScript API (a browser key, limited to the site's address in Google Cloud).
+    'google_maps' => [
+        'key' => null,
+    ],
+
     'apple' => [
         'client_id' => null,
         'client_secret' => null,

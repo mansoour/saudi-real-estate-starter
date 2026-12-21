@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Branding\Branding;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Property;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Router;
@@ -48,6 +49,7 @@ class PageTitles
         return match ($name) {
             'login' => __('auth.login.title'),
             'register' => __('auth.register.title'),
+            'properties.show' => ($route->parameter('property') instanceof Property ? $route->parameter('property') : Property::query()->where('slug', (string) $route->parameter('property'))->first())?->localized('title'),
             'blog.show' => Post::query()->where('slug', urldecode((string) $route->parameter('slug')))->value('title'),
             'pages.show' => Page::query()->where('slug', $route->parameter('slug'))->first()?->localized('title'),
             'dashboard' => $this->appPage((string) $route->parameter('path')),

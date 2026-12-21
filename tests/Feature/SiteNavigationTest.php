@@ -13,7 +13,7 @@ class SiteNavigationTest extends TestCase
     /** The site header's sections, in order. */
     private function sections(): array
     {
-        return [__('ui.nav.shop'), __('ui.nav.about'), __('ui.nav.blog'), __('ui.nav.help')];
+        return [__('ui.nav.sale'), __('ui.nav.rent'), __('ui.nav.about'), __('ui.nav.blog')];
     }
 
     public function test_public_sign_in_and_account_pages_share_one_menu(): void

@@ -29,6 +29,7 @@ class ProductionSeeder extends Seeder
         'support' => ['admin.access', 'chats.inbox', 'support.access', 'users.activity', 'users.live', 'users.view'],
         'billing' => ['admin.access', 'billing.manage', 'billing.view', 'features.manage'],
         'translator' => ['admin.access', 'translations.edit'],
+        'property_manager' => ['admin.access', 'properties.manage'],
         'store_manager' => ['admin.access', 'store.view', 'store.orders', 'store.refunds', 'store.products', 'store.setup', 'billing.view'],
         'fulfilment' => ['admin.access', 'store.view', 'store.orders'],
     ];

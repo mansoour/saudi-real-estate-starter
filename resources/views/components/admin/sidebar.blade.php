@@ -6,6 +6,9 @@
             ['admin.dashboard', 'admin.dashboard', 'admin.nav.overview', null, 'layout-dashboard'],
             'insights',
         ],
+        'properties' => [
+            ['admin.properties.index', 'admin.properties.*', 'admin.nav.properties', $P::PropertiesManage, 'building-2'],
+        ],
         'store' => [
             'orders',
             'catalog',

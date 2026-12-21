@@ -1,0 +1,163 @@
+@php
+    $title = (string) $property->localized('title');
+    $images = $property->images;
+    $description = $property->localized('description');
+    app(\App\Support\PageMeta::class)->describe($description ? \Illuminate\Support\Str::limit(strip_tags($description), 160) : $property->locationLabel());
+    $tz = config('saas.business_timezone');
+    $number = fn ($value) => \Illuminate\Support\Number::format((float) $value);
+    // The figures shown in the details grid: [label key, value, icon]; empty ones are left out.
+    $details = array_filter([
+        ['purpose', __('properties.purposes.'.$property->purpose), 'tag'],
+        ['type', __('properties.types.'.$property->type), 'home'],
+        ['area', $property->area ? __('properties.area_value', ['area' => $number($property->area)]) : null, 'ruler'],
+        ['bedrooms', $property->hasRooms() && $property->bedrooms !== null ? $number($property->bedrooms) : null, 'bed-double'],
+        ['bathrooms', $property->bathrooms !== null ? $number($property->bathrooms) : null, 'bath'],
+        ['living_rooms', $property->hasRooms() && $property->living_rooms !== null ? $number($property->living_rooms) : null, 'sofa'],
+        ['floor', $property->hasRooms() && $property->floor !== null ? ($property->floor === 0 ? __('properties.show.floor_ground') : $number($property->floor)) : null, 'layers'],
+        ['age_years', $property->age_years !== null ? trans_choice('properties.show.age_value', $property->age_years, ['count' => $property->age_years]) : null, 'calendar'],
+        ['street_width', $property->street_width ? __('properties.show.street_value', ['width' => $property->street_width]) : null, 'signpost'],
+        ['facing', $property->facing ? __('properties.facings.'.$property->facing) : null, 'compass'],
+        ['furnishing', $property->furnishing ? __('properties.furnishing.'.$property->furnishing) : null, 'sofa'],
+        ['rent_period', $property->forRent() && $property->rent_period ? __('properties.rent_periods.'.$property->rent_period) : null, 'calendar-days'],
+    ], fn (array $row) => $row[1] !== null);
+    $listing = array_filter([
+        '@context' => 'https://schema.org', '@type' => 'RealEstateListing', 'name' => $title, 'url' => $property->url(),
+        'description' => $description ? \Illuminate\Support\Str::limit(strip_tags($description), 300) : null,
+        'image' => $images->map(fn ($image) => $image->url(800))->all() ?: null,
+        'datePosted' => $property->published_at?->toDateString(),
+        'offers' => ['@type' => 'Offer', 'price' => number_format((float) $property->price, 2, '.', ''), 'priceCurrency' => config('saas.currency', 'SAR'),
+            'availability' => $property->isListed() ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut'],
+    ], fn ($value) => $value !== null);
+@endphp
+<x-layouts.public :title="$title">
+    <x-structured-data :items="[$listing]" />
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" data-test="property-page">
+        <nav aria-label="{{ __('properties.show.breadcrumb') }}" class="text-sm text-gray-600">
+            <a href="{{ route('properties.index') }}" class="hover:underline">{{ __('properties.all.title') }}</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route($property->forRent() ? 'properties.rent' : 'properties.sale') }}" class="hover:underline">{{ __('properties.purposes.'.$property->purpose) }}</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route($property->forRent() ? 'properties.rent' : 'properties.sale', ['city' => $property->city]) }}" class="hover:underline">{{ __('properties.cities.'.$property->city) }}</a>
+        </nav>
+
+        @if ($property->status !== 'available')
+            <p role="status" @class(['mt-4 rounded-md px-3 py-2 text-sm', 'bg-amber-50 text-amber-900' => $property->status === 'reserved', 'bg-gray-100 text-gray-800' => $property->status !== 'reserved']) data-test="property-status-notice">
+                {{ __('properties.show.status_notice.'.$property->status) }}
+            </p>
+        @endif
+
+        <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div class="min-w-0 space-y-8">
+                {{-- Pictures: the chosen one large, the others to pick from. --}}
+                <section aria-label="{{ __('properties.show.pictures') }}" x-data="{ image: @js($images->first()?->url(800)) }">
+                    <div class="aspect-[16/10] overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
+                        @if ($images->isNotEmpty())
+                            <img :src="image" src="{{ $images->first()->url(800) }}" alt="{{ $title }}" class="h-full w-full object-cover">
+                        @else
+                            <span class="flex h-full w-full items-center justify-center text-gray-300">@svg('lucide-building-2', 'h-16 w-16', ['aria-hidden' => 'true'])</span>
+                        @endif
+                    </div>
+                    @if ($images->count() > 1)
+                        <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
+                            @foreach ($images as $picture)
+                                <button type="button" class="h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-gray-200 focus:ring-2 focus:ring-brand-500" @click="image = @js($picture->url(800))" aria-label="{{ __('properties.show.show_picture', ['number' => $loop->iteration]) }}">
+                                    <img src="{{ $picture->url(480) }}" alt="" loading="lazy" class="h-full w-full object-cover">
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+
+                <section aria-labelledby="details-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
+                    <h2 id="details-title" class="font-display text-lg font-bold text-gray-900">{{ __('properties.show.details') }}</h2>
+                    <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-test="property-details">
+                        @foreach ($details as [$key, $value, $icon])
+                            <div class="rounded-xl border border-gray-100 bg-gray-50 p-3">
+                                <dt class="flex items-center gap-2 text-xs text-gray-500">@svg('lucide-'.$icon, 'h-4 w-4 shrink-0 text-brand-700', ['aria-hidden' => 'true']) {{ __('properties.show.fields.'.$key) }}</dt>
+                                <dd class="mt-1 text-sm font-semibold text-gray-900">{{ $value }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+
+                @if ($description)
+                    <section aria-labelledby="description-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
+                        <h2 id="description-title" class="font-display text-lg font-bold text-gray-900">{{ __('properties.show.description') }}</h2>
+                        <p class="mt-3 whitespace-pre-line leading-relaxed text-gray-700" dir="auto">{{ $description }}</p>
+                    </section>
+                @endif
+
+                @if (! empty($property->amenities))
+                    <section aria-labelledby="amenities-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
+                        <h2 id="amenities-title" class="font-display text-lg font-bold text-gray-900">{{ __('properties.show.amenities') }}</h2>
+                        <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" data-test="property-amenities">
+                            @foreach ($property->amenities as $amenity)
+                                <li class="flex items-center gap-2 text-sm text-gray-700">@svg('lucide-check', 'h-4 w-4 shrink-0 text-brand-700', ['aria-hidden' => 'true']) {{ __('properties.amenities.'.$amenity) }}</li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
+                <section aria-labelledby="location-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
+                    <h2 id="location-title" class="font-display text-lg font-bold text-gray-900">{{ __('properties.show.location') }}</h2>
+                    <p class="mt-2 flex items-center gap-2 text-sm text-gray-700">@svg('lucide-map-pin', 'h-4 w-4 shrink-0 text-brand-700', ['aria-hidden' => 'true']) {{ $property->locationLabel() }}@if ($address = $property->localized('address')){{ __('properties.location_separator') }}{{ $address }}@endif</p>
+                    @if ($property->hasLocation())
+                        @if ($mapsKey)
+                            <div class="mt-4" x-data="propertyLocation(@js(['key' => $mapsKey, 'lat' => (float) $property->latitude, 'lng' => (float) $property->longitude]))">
+                                <div x-ref="canvas" class="h-72 w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-100" role="region" aria-label="{{ __('properties.show.location') }}" data-test="property-location-map"></div>
+                            </div>
+                        @endif
+                        <a href="{{ $property->mapLink() }}" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 underline" data-test="property-map-link">@svg('lucide-map', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('properties.show.open_map') }}</a>
+                    @else
+                        <p class="mt-2 text-sm text-gray-500">{{ __('properties.show.no_location') }}</p>
+                    @endif
+                </section>
+            </div>
+
+            {{-- The price and how to ask about it, kept in view on large screens. --}}
+            <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
+                <section aria-labelledby="property-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
+                    <p class="flex flex-wrap gap-1.5">
+                        <span @class(['rounded-full px-2.5 py-0.5 text-xs font-semibold', 'bg-brand-700 text-white' => $property->purpose === 'sale', 'bg-accent text-brand-900' => $property->purpose === 'rent'])>{{ __('properties.purposes.'.$property->purpose) }}</span>
+                        @if ($property->status !== 'available')<span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-800">{{ __('properties.statuses.'.$property->status) }}</span>@endif
+                    </p>
+                    <h1 id="property-title" class="mt-3 font-display text-2xl font-bold text-gray-900">{{ $title }}</h1>
+                    <p class="mt-1 text-sm text-gray-600">{{ $property->locationLabel() }}</p>
+                    <p class="mt-4 font-display text-3xl font-bold text-brand-800" data-test="property-price">{{ $property->priceLabel() }}</p>
+                    @if ($property->negotiable)<p class="mt-1 text-xs font-medium text-gray-600">{{ __('properties.card.negotiable') }}</p>@endif
+                    <dl class="mt-4 space-y-1.5 border-t border-gray-100 pt-4 text-sm">
+                        <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('properties.show.reference') }}</dt><dd class="font-mono font-semibold" dir="ltr">{{ $property->reference() }}</dd></div>
+                        @if ($property->ad_license)
+                            <div class="flex justify-between gap-3" data-test="property-ad-license"><dt class="text-gray-500">{{ __('properties.show.ad_license') }}</dt><dd class="font-mono" dir="ltr">{{ $property->ad_license }}</dd></div>
+                        @endif
+                        @if ($property->published_at)
+                            <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('properties.show.published') }}</dt><dd>{{ $property->published_at->timezone($tz)->translatedFormat('j F Y') }}</dd></div>
+                        @endif
+                        <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('properties.admin.columns.views') }}</dt><dd>{{ trans_choice('properties.show.views', $property->views, ['count' => $number($property->views)]) }}</dd></div>
+                    </dl>
+                </section>
+
+                <section class="rounded-2xl bg-brand-800 p-5 text-white" aria-labelledby="interested-title" data-test="property-interest">
+                    <h2 id="interested-title" class="font-display text-lg font-bold">{{ __('properties.show.interested') }}</h2>
+                    <p class="mt-1 text-sm text-white/85">{{ __('properties.show.interested_body') }}</p>
+                    <a href="{{ route('contact') }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-brand-900 hover:bg-accent/90">{{ __('properties.show.contact') }}</a>
+                </section>
+
+                @can('properties.manage')
+                    <a href="{{ route('admin.properties.edit', $property) }}" class="block text-center text-sm font-medium text-brand-700 underline">{{ __('admin.common.edit') }}</a>
+                @endcan
+            </aside>
+        </div>
+
+        @if ($similar->isNotEmpty())
+            <section class="mt-12" aria-labelledby="similar-title">
+                <h2 id="similar-title" class="font-display text-xl font-bold text-gray-900">{{ __('properties.show.similar') }}</h2>
+                <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($similar as $item)
+                        @include('properties._card', ['property' => $item])
+                    @endforeach
+                </div>
+            </section>
+        @endif
+    </div>
+</x-layouts.public>

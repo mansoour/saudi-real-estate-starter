@@ -42,6 +42,7 @@ class SecretStore
         'tabby_secret_key' => 'services.tabby.secret_key',
         'tamara_api_token' => 'services.tamara.api_token',
         'tamara_notification_token' => 'services.tamara.notification_token',
+        'google_maps_key' => 'services.google_maps.key',
         'google_client_id' => 'services.google.client_id',
         'google_client_secret' => 'services.google.client_secret',
         'apple_client_id' => 'services.apple.client_id',

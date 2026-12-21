@@ -58,9 +58,9 @@ notifies staff by email and WhatsApp.
 
 1. **Clean up (done 2026-12-21):** plans, community and extension removed; brand set to
    "Real Estate" / "عقارات" (placeholders, change in Admin > Branding); docs updated.
-2. **Properties:** property model (sale or rent, type, city and district, price, area,
-   rooms, photos, location), admin screens to add and edit them, the list with filters
-   and the map view, sale and rent pages, the property page.
+2. **Properties (done 2026-12-21):** property model (sale or rent, type, city and district,
+   price, area, rooms, photos, location), admin screens to add and edit them, the list with
+   filters and the map view, sale and rent pages, the property page.
 3. **Requests:** viewing and interest on the property page, request a property, list your
    property (with staff review into a listing), valuation request, all in one admin inbox
    with email and WhatsApp alerts.
@@ -68,3 +68,22 @@ notifies staff by email and WhatsApp.
    commissions, and the marketer portal.
 5. **Pages:** new home page, about, help, the policies and reviews with real estate
    content, in English and Arabic.
+
+## How properties work (step 2)
+
+- **Pages:** `/properties` (all), `/for-sale`, `/for-rent`, each as cards or `?view=map`, and
+  `/properties/{address}` for one property. Admin → Properties adds and edits them.
+- **Statuses:** Draft (staff only), Available and Reserved (listed), Sold and Rented (out of
+  the lists, page kept with a badge), Archived (gone from the site).
+- **Lists to choose from** (types, cities and districts, amenities, facings, furnishing, rent
+  periods) are codes in `config/real_estate.php`; their names in English and Arabic are in
+  `lang/*/properties.php`. To add a district, add its code under its city and a name in both
+  files. The defaults cover 16 Saudi cities and their best-known districts.
+- **Google Maps:** paste a browser key in Admin → Integrations → Maps to turn on the map view,
+  the map on each property page and the pin picker in the admin form. Without a key, lists work
+  and each property links to Google Maps from its coordinates.
+- **Licence:** each property has a field for its REGA advertising licence number, shown on its
+  page, as Saudi rules require.
+- **Roles:** the "Property manager" role can manage properties and nothing else.
+- **Demo data:** eight fictional properties in Riyadh and Jeddah (no photos), removed with
+  `php artisan saas:remove-sample-data`.

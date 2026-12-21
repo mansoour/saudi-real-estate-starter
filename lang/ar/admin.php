@@ -1236,6 +1236,7 @@ return [
             'marketing' => 'التسويق',
             'website' => 'الموقع',
             'store' => 'المتجر',
+            'properties' => 'العقار',
         ],
         'testimonials' => 'الآراء',
         'faqs' => 'الأسئلة',
@@ -1262,6 +1263,7 @@ return [
         'newsletter' => 'النشرة البريدية',
         'live' => 'المتصلون الآن',
         'features' => 'الميزات',
+        'properties' => 'العقارات',
     ],
     'dashboard' => [
         'title' => 'نظرة عامة',
@@ -2042,6 +2044,7 @@ return [
             'paymob' => 'Paymob',
             'tabby' => 'تابي',
             'tamara' => 'تمارا',
+            'maps' => 'الخرائط',
         ],
         'social' => [
             'title' => 'تسجيل الدخول بحسابات Google وApple',
@@ -2293,6 +2296,10 @@ return [
                 'label' => 'رمز الإشعارات (Notification token)',
                 'hint' => 'من الصفحة نفسها، ويثبت أن إشعار الطلب مرسل من تمارا فعلًا.',
             ],
+            'google_maps_key' => [
+                'label' => 'مفتاح Maps JavaScript API',
+                'hint' => 'مفتاح متصفح من Google Cloud مع تفعيل Maps JavaScript API. قيّده بعنوان هذا الموقع هناك، لأن متصفحات الزوار تستخدمه.',
+            ],
         ],
         'mail_test' => 'أرسل لي بريدًا تجريبيًا',
         'mail_test_sent' => 'تم إرسال البريد التجريبي إلى عنوانك.',
@@ -2435,6 +2442,10 @@ return [
                 'rejected' => 'لم يوافق مزوّد الخدمة على الطلب.',
                 'refund_declined' => 'رفض مزوّد الخدمة الاسترداد.',
             ],
+        ],
+        'maps' => [
+            'title' => 'خرائط Google',
+            'description' => 'تعرض العقارات على الخريطة وتتيح للفريق تحديد موقع العقار. بدون مفتاح تعمل القوائم كالمعتاد، ويُربط كل عقار بخرائط Google.',
         ],
     ],
     'health' => [
@@ -2684,6 +2695,7 @@ return [
             'testimonials' => 'الآراء',
             'translations' => 'الترجمات',
             'whatsapp' => 'واتساب',
+            'properties' => 'العقارات',
         ],
         'actions' => [
             'account' => [
@@ -2981,6 +2993,11 @@ return [
             'features' => [
                 'updated' => 'تعديل ميزة',
             ],
+            'properties' => [
+                'created' => 'إضافة عقار',
+                'updated' => 'تعديل عقار',
+                'deleted' => 'حذف عقار',
+            ],
         ],
         'counts' => [
             'today' => 'اليوم',
@@ -3073,6 +3090,7 @@ return [
         'store_products' => 'إدارة المنتجات',
         'store_setup' => 'إعداد المتجر',
         'features_manage' => 'الميزات',
+        'properties_manage' => 'العقارات',
     ],
     'permission_groups' => [
         'general' => 'عام',
@@ -3081,6 +3099,7 @@ return [
         'messages' => 'الرسائل',
         'system' => 'النظام',
         'store' => 'المتجر',
+        'properties' => 'العقار',
     ],
     'permission_hints' => [
         'admin_access' => 'فتح الإدارة ورؤية النظرة العامة. مطلوبة لكل صلاحية أخرى.',
@@ -3121,6 +3140,7 @@ return [
         'store_products' => 'المنتجات وصورها وخياراتها ومخزونها والتصنيفات والعلامات التجارية والمراجعات.',
         'store_setup' => 'الشحن والقسائم وإعدادات المتجر.',
         'features_manage' => 'تشغيل الميزات أو إيقافها وتحديد حدودها.',
+        'properties_manage' => 'إضافة العقارات وتعديلها ونشرها وحذفها مع صورها.',
     ],
     'payments' => [
         'title' => 'المدفوعات',
@@ -3279,6 +3299,7 @@ return [
             'translator' => 'المترجم',
             'store_manager' => 'مدير المتجر',
             'fulfilment' => 'تجهيز الطلبات',
+            'property_manager' => 'مدير العقارات',
         ],
         'status' => [
             'role-saved' => 'حُفظ الدور.',
@@ -3557,6 +3578,9 @@ return [
             'blog' => 'المدونة',
             'sign-in' => 'تسجيل الدخول وإنشاء الحساب',
             'shop' => 'المتجر',
+            'sale' => 'للبيع',
+            'rent' => 'للإيجار',
+            'properties' => 'كل العقارات',
         ],
         'built_in' => [
             'about' => 'من نحن',

@@ -4,7 +4,7 @@
     // [route name, label key]; pages hidden under Admin → Pages are left out.
     $sitePages = app(\App\Support\SitePages::class);
     $footerNav = [
-        'ui.footer.product' => [['about', 'ui.nav.about'], ['reviews.index', 'ui.nav.reviews']],
+        'ui.footer.product' => [['properties.sale', 'ui.nav.sale'], ['properties.rent', 'ui.nav.rent'], ['about', 'ui.nav.about'], ['reviews.index', 'ui.nav.reviews']],
         'ui.footer.support' => [['help', 'ui.nav.help'], ['blog.index', 'ui.nav.blog'], ['newsletter.show', 'ui.nav.newsletter'], ['contact', 'ui.nav.contact']],
         'ui.footer.legal' => [['privacy', 'ui.nav.privacy'], ['terms', 'ui.nav.terms'], ['refunds', 'ui.nav.refunds']],
     ];

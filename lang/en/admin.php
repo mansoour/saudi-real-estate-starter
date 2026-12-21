@@ -1234,6 +1234,7 @@ return [
             'marketing' => 'Marketing',
             'website' => 'Website',
             'store' => 'Store',
+            'properties' => 'Real estate',
         ],
         'testimonials' => 'Reviews',
         'faqs' => 'Questions',
@@ -1260,6 +1261,7 @@ return [
         'newsletter' => 'Newsletter',
         'live' => 'Live now',
         'features' => 'Features',
+        'properties' => 'Properties',
     ],
     'dashboard' => [
         'title' => 'Overview',
@@ -2040,6 +2042,7 @@ return [
             'paymob' => 'Paymob',
             'tabby' => 'Tabby',
             'tamara' => 'Tamara',
+            'maps' => 'Maps',
         ],
         'social' => [
             'title' => 'Sign in with Google and Apple',
@@ -2291,6 +2294,10 @@ return [
                 'label' => 'Notification token',
                 'hint' => 'From the same page. It proves an order event really comes from Tamara.',
             ],
+            'google_maps_key' => [
+                'label' => 'Maps JavaScript API key',
+                'hint' => 'A browser key from Google Cloud with the Maps JavaScript API on. Limit it to this site\'s address there, since visitors\' browsers use it.',
+            ],
         ],
         'mail_test' => 'Send me a test email',
         'mail_test_sent' => 'Test email sent to your address.',
@@ -2433,6 +2440,10 @@ return [
                 'rejected' => 'The provider did not approve the order.',
                 'refund_declined' => 'The provider declined the refund.',
             ],
+        ],
+        'maps' => [
+            'title' => 'Google Maps',
+            'description' => 'Shows properties on a map and lets staff place a property\'s pin. Without a key, lists still work and each property links to Google Maps.',
         ],
     ],
     'health' => [
@@ -2682,6 +2693,7 @@ return [
             'testimonials' => 'Reviews',
             'translations' => 'Translations',
             'whatsapp' => 'WhatsApp',
+            'properties' => 'Properties',
         ],
         'actions' => [
             'account' => [
@@ -2979,6 +2991,11 @@ return [
             'features' => [
                 'updated' => 'Feature changed',
             ],
+            'properties' => [
+                'created' => 'Property added',
+                'updated' => 'Property changed',
+                'deleted' => 'Property deleted',
+            ],
         ],
         'counts' => [
             'today' => 'Today',
@@ -3071,6 +3088,7 @@ return [
         'store_products' => 'Manage products',
         'store_setup' => 'Set up the store',
         'features_manage' => 'Features',
+        'properties_manage' => 'Properties',
     ],
     'permission_groups' => [
         'general' => 'General',
@@ -3079,6 +3097,7 @@ return [
         'messages' => 'Messages',
         'system' => 'System',
         'store' => 'Store',
+        'properties' => 'Real estate',
     ],
     'permission_hints' => [
         'admin_access' => 'Open administration and see the overview. Needed for every other permission.',
@@ -3119,6 +3138,7 @@ return [
         'store_products' => 'Products, pictures, options, stock, categories, brands and reviews.',
         'store_setup' => 'Shipping, coupons and the store\'s settings.',
         'features_manage' => 'Switch features on or off and set their limits.',
+        'properties_manage' => 'Add, edit, publish and remove properties and their pictures.',
     ],
     'payments' => [
         'title' => 'Payments',
@@ -3277,6 +3297,7 @@ return [
             'translator' => 'Translator',
             'store_manager' => 'Store manager',
             'fulfilment' => 'Order fulfilment',
+            'property_manager' => 'Property manager',
         ],
         'status' => [
             'role-saved' => 'Role saved.',
@@ -3555,6 +3576,9 @@ return [
             'blog' => 'Blog',
             'sign-in' => 'Sign in and sign up',
             'shop' => 'Shop',
+            'sale' => 'For sale',
+            'rent' => 'For rent',
+            'properties' => 'All properties',
         ],
         'built_in' => [
             'about' => 'About',

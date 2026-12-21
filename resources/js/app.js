@@ -5,7 +5,6 @@ import { footerEditor } from './footer-editor';
 import { startFooterSeal } from './footer-seal';
 import { startFloatingActions } from './floating-actions';
 import { startPageLoader } from './page-loader';
-import { startCheckoutTracker } from './checkout-tracker';
 import { markdownEditor } from './markdown-editor';
 import { startMotion } from './motion';
 import { startHomepage } from './homepage';
@@ -17,6 +16,7 @@ import { enhancePasswordFields } from './password-toggle';
 import { enhanceFileInputs, watchFileInputs } from './file-inputs';
 import { enhanceScrollRows } from './scroll-row';
 import { keepTabOnSubmit } from './keep-tab';
+import { locationPicker, propertyLocation, propertyMap } from './property-map';
 
 window.Alpine = Alpine;
 
@@ -24,6 +24,9 @@ Alpine.data('markdownEditor', markdownEditor);
 Alpine.data('stylingEditor', stylingEditor);
 Alpine.data('heroEditor', heroEditor);
 Alpine.data('footerEditor', footerEditor);
+Alpine.data('propertyMap', propertyMap);
+Alpine.data('propertyLocation', propertyLocation);
+Alpine.data('locationPicker', locationPicker);
 
 Alpine.start();
 bindThemeButtons();
@@ -39,5 +42,4 @@ startHero();
 startFooterSeal();
 startFloatingActions();
 startPageLoader();
-startCheckoutTracker();
 void startHeroLogo();
