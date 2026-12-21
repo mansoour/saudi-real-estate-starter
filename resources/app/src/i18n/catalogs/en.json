@@ -1,5 +1,5 @@
 {
-    "version": "a24743fb8b2c",
+    "version": "1773aaa26f8c",
     "messages": {
         "app": {
             "brand": "Teezaar",
@@ -782,6 +782,14 @@
                 "changed": {
                     "title": "Your account security changed",
                     "body": "Review your Account settings."
+                },
+                "email_changed": {
+                    "title": "Your account email changed",
+                    "body": "Your account email is now {email}. If this was not you, contact us right away."
+                },
+                "phone_changed": {
+                    "title": "Your account phone changed",
+                    "body": "Your phone number is now {phone} and is the one you sign in with. If this was not you, contact us right away."
                 }
             },
             "mail": {

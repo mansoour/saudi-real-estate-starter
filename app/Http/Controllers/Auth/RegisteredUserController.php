@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Security\Recaptcha;
+use App\Services\Auth\LoginCodes;
 use App\Settings\SettingsService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
@@ -44,9 +45,13 @@ class RegisteredUserController extends Controller
                 : redirect()->route('login')->with('status', __('auth.register.closed'));
         }
 
+        // The mobile in the one form accounts keep it (+9665…): the country code chosen, the number typed.
+        $request->merge(['phone' => self::mobile((string) $request->input('phone_dial', '+966'), (string) $request->input('phone'))]);
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'phone_dial' => ['nullable', Rule::in(LoginCodes::DIALS)],
+            'phone' => ['required', 'string', 'regex:/^\+[1-9]\d{7,14}$/'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'terms' => ['accepted'],
             'marketing' => ['nullable', 'boolean'],
@@ -58,11 +63,13 @@ class RegisteredUserController extends Controller
                     $fail(__('ui.recaptcha.failed'));
                 }
             }],
-        ], ['recaptcha_token.required' => __('ui.recaptcha.failed'), 'terms.accepted' => __('auth.register.terms_required')]);
+        ], ['recaptcha_token.required' => __('ui.recaptcha.failed'), 'terms.accepted' => __('auth.register.terms_required'), 'phone.regex' => __('auth.code_login.invalid_phone')]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            // A contact number; signing in by phone needs it proven by a code.
+            'phone' => $request->phone,
             'password' => Hash::make($request->password),
             'password_set_at' => now(),
             // The language they signed up in: every email after this one comes in it too.
@@ -113,5 +120,17 @@ class RegisteredUserController extends Controller
         $settings = app(SettingsService::class);
 
         return $settings->get('security.referral_question') ? (array) $settings->get('security.referral_options') : [];
+    }
+
+    /** The number with its country code: typed with a + (or 00) as it is, else the chosen code before it. */
+    private static function mobile(string $dial, string $number): string
+    {
+        $typed = preg_replace('/[^\d+]/', '', $number) ?? '';
+        if ($typed === '') {
+            return '';
+        }
+        $full = str_starts_with($typed, '+') || str_starts_with($typed, '00') ? $typed : $dial.ltrim($typed, '0');
+
+        return LoginCodes::normalize('phone', $full) ?? $full;
     }
 }

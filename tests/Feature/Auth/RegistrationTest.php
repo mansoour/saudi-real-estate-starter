@@ -25,6 +25,8 @@ class RegistrationTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'phone_dial' => '+966',
+            'phone' => '050 000 0000',
             'password' => 'Fixture-Pass-123!',
             'password_confirmation' => 'Fixture-Pass-123!',
             'terms' => 1,
@@ -34,14 +36,30 @@ class RegistrationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
         $user = User::query()->where('email', 'test@example.com')->sole();
         $this->assertNotNull($user->terms_accepted_at);
+        // The mobile is kept with its country code, as a contact number (not one to sign in with).
+        $this->assertSame('+966500000000', $user->phone);
+        $this->assertNull($user->login_phone);
         // News and offers only when chosen.
         $this->assertFalse($user->marketing_opt_in);
         $this->assertNull($user->marketing_opt_in_at);
     }
 
-    public function test_how_did_you_hear_about_us_follows_the_setting_and_its_choices(): void
+    public function test_the_mobile_is_required_and_takes_the_chosen_country_code(): void
     {
         $details = ['name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1];
+
+        $this->get('/register')->assertSee('data-test="register-phone"', false)->assertSee('name="phone_dial"', false);
+        $this->post('/register', $details)->assertSessionHasErrors('phone');
+        $this->post('/register', [...$details, 'phone' => '12'])->assertSessionHasErrors('phone');
+        $this->assertGuest();
+
+        $this->post('/register', [...$details, 'phone_dial' => '+971', 'phone' => '050 123 4567'])->assertRedirect();
+        $this->assertSame('+971501234567', User::query()->where('email', 'fixture@example.test')->value('phone'));
+    }
+
+    public function test_how_did_you_hear_about_us_follows_the_setting_and_its_choices(): void
+    {
+        $details = ['name' => 'Fixture', 'email' => 'fixture@example.test', 'phone' => '0500000000', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1];
         app(SettingsService::class)->update(['security.referral_question' => false], User::factory()->create());
         $this->get('/register')->assertDontSee('data-test="referral"', false);
 
@@ -55,7 +73,7 @@ class RegistrationTest extends TestCase
 
     public function test_the_terms_must_be_accepted_and_news_is_opt_in(): void
     {
-        $details = ['name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!'];
+        $details = ['name' => 'Fixture', 'email' => 'fixture@example.test', 'phone' => '0500000000', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!'];
 
         $this->get('/register')->assertSee('name="terms"', false)->assertSee('data-test="marketing-consent"', false);
         $this->post('/register', $details)->assertSessionHasErrors('terms');
@@ -94,12 +112,12 @@ class RegistrationTest extends TestCase
 
     public function test_the_onboarding_form_signs_up_without_leaving_the_page(): void
     {
-        $this->postJson('/register', ['name' => 'Fixture', 'email' => 'json@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1])
+        $this->postJson('/register', ['phone' => '0500000000', 'name' => 'Fixture', 'email' => 'json@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1])
             ->assertCreated()->assertJsonPath('data.signed_in', true);
         $this->assertAuthenticated();
 
         auth()->logout();
-        $this->postJson('/register', ['name' => 'Fixture', 'email' => 'json2@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!'])
+        $this->postJson('/register', ['phone' => '0500000000', 'name' => 'Fixture', 'email' => 'json2@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!'])
             ->assertUnprocessable()->assertJsonValidationErrors('terms');
     }
 
@@ -119,7 +137,7 @@ class RegistrationTest extends TestCase
     public function test_someone_who_signs_up_in_arabic_gets_every_email_in_arabic(): void
     {
         $this->get('/register?lang=ar')->assertOk();
-        $this->post('/register', ['name' => 'Fixture Arabic', 'email' => 'ar@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture Arabic', 'email' => 'ar@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
         $user = User::query()->where('email', 'ar@example.test')->sole();
         $this->assertSame('ar', $user->locale);
 

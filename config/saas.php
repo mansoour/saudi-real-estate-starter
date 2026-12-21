@@ -59,6 +59,17 @@ return [
         'email_log_retention_days' => 180,
     ],
 
+    // Signing in with a code (the sign-in window): how long a code lasts, how many tries it allows, and
+    // how phone codes are sent: "tawked" by SMS through Tawked Verify, "whatsapp" with the template below
+    // through YCloud (keys in Admin -> Integrations). Until that key is saved, phone codes go to the log
+    // on a development machine and phone sign-in is not offered anywhere else.
+    'login_codes' => [
+        'minutes' => 10,
+        'attempts' => 5,
+        'phone_driver' => env('LOGIN_CODES_PHONE_DRIVER', 'tawked'),
+        'whatsapp_template' => env('LOGIN_CODES_WHATSAPP_TEMPLATE', 'login_code'),
+    ],
+
     'legal' => [
         // The date shown on the privacy, terms, cookie and refund pages.
         'updated_on' => env('LEGAL_UPDATED_ON', '2026-12-21'),

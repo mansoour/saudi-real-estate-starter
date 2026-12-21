@@ -226,6 +226,14 @@ AI: :ai_calls tasks, $:ai_cost',
             'title' => 'Your account security changed',
             'body' => 'Review your Account settings.',
         ],
+        'email_changed' => [
+            'title' => 'Your account email changed',
+            'body' => 'Your account email is now :email. If this was not you, contact us right away.',
+        ],
+        'phone_changed' => [
+            'title' => 'Your account phone changed',
+            'body' => 'Your phone number is now :phone and is the one you sign in with. If this was not you, contact us right away.',
+        ],
     ],
     'mail' => [
         'greeting' => 'Hello :name,',

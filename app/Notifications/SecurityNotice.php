@@ -10,7 +10,7 @@ use App\Models\User;
  */
 final class SecurityNotice
 {
-    public const EVENTS = ['password_changed', 'two_factor_enabled', 'two_factor_disabled', 'account_locked'];
+    public const EVENTS = ['password_changed', 'two_factor_enabled', 'two_factor_disabled', 'account_locked', 'email_changed', 'phone_changed'];
 
     /**
      * @param  array<string, scalar|null>  $params

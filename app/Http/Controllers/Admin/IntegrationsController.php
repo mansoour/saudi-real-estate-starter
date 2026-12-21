@@ -14,7 +14,9 @@ use App\Jobs\TransferMediaJob;
 use App\Mail\IntegrationTestMail;
 use App\Services\Ai\GeminiClient;
 use App\Services\Audit\AuditLogger;
+use App\Services\Auth\LoginCodes;
 use App\Services\Auth\SocialProviders;
+use App\Services\Auth\TawkedVerify;
 use App\Services\Chats\ChatChannels;
 use App\Settings\SecretStore;
 use App\Settings\SettingsRegistry;
@@ -66,6 +68,7 @@ class IntegrationsController extends Controller
         'apple_key_id' => ['required', 'string', 'size:10', 'alpha_num'],
         'apple_private_key' => ['required', 'string', 'max:4000', 'regex:/BEGIN PRIVATE KEY/'],
         'ycloud_api_key' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
+        'tawked_api_key' => ['required', 'string', 'max:255', 'regex:/^tk_(live|test)_[A-Za-z0-9_-]+$/'],
         'ycloud_webhook_secret' => ['required', 'string', 'max:255'],
         'x_api_key' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
         'x_api_secret' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
@@ -157,6 +160,15 @@ class IntegrationsController extends Controller
                         'social_google_redirect' => route('social.callback', 'google'),
                         'social_apple' => $socialProviders->configured('apple') ? __('admin.integrations.on') : __('admin.integrations.off'),
                         'social_apple_redirect' => route('social.callback', 'apple'),
+                    ],
+                ],
+                // Tawked: the SMS codes for signing in with a phone (the sign-in window).
+                'tawked' => [
+                    'configured' => app(TawkedVerify::class)->configured(),
+                    'secrets' => ['tawked_api_key'],
+                    'details' => [
+                        'tawked_status' => app(LoginCodes::class)->phoneSender() === 'tawked' ? __('admin.integrations.on') : __('admin.integrations.off'),
+                        'tawked_mode' => app(TawkedVerify::class)->configured() ? __('admin.integrations.tawked.modes.'.(app(TawkedVerify::class)->testMode() ? 'test' : 'live')) : null,
                     ],
                 ],
                 'x' => [

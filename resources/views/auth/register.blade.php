@@ -20,6 +20,21 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        {{-- The mobile, as in the sign-in window: the country code (Saudi Arabia first) and the number. --}}
+        <div data-test="register-phone">
+            <x-input-label for="phone" :value="__('auth.fields.phone')" />
+            <div class="mt-1.5 flex gap-2" dir="ltr">
+                <label for="phone_dial" class="sr-only">{{ __('auth.code_login.country_code') }}</label>
+                <select id="phone_dial" name="phone_dial" class="w-28 shrink-0 rounded-xl border-gray-300 py-2.5 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500">
+                    @foreach (\App\Services\Auth\LoginCodes::DIALS as $country => $dial)
+                        <option value="{{ $dial }}" @selected(old('phone_dial', '+966') === $dial)>{{ $dial }} {{ $country }}</option>
+                    @endforeach
+                </select>
+                <x-text-input id="phone" class="block w-full rounded-xl border-gray-300 py-2.5 shadow-sm tabular-nums focus:border-brand-500 focus:ring-brand-500" type="tel" inputmode="tel" name="phone" :value="old('phone')" required autocomplete="tel-national" placeholder="5X XXX XXXX" />
+            </div>
+            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+        </div>
+
         <div class="grid gap-5 sm:grid-cols-2">
         <div>
             <x-input-label for="password" :value="__('auth.fields.password')" />

@@ -66,6 +66,11 @@ return [
         'key' => null,
     ],
 
+    // Tawked Verify: phone sign-in codes by SMS (key entered in Admin -> Integrations).
+    'tawked' => [
+        'key' => null,
+    ],
+
     'apple' => [
         'client_id' => null,
         'client_secret' => null,

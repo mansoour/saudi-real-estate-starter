@@ -13,7 +13,7 @@
         </button>
     </form>
 @else
-    <a href="{{ route('login') }}" {{ $attributes->merge(['class' => 'favorite-button relative z-10 '.$size]) }} data-test="favorite-sign-in">
+    <a href="{{ route('login') }}" data-auth-open {{ $attributes->merge(['class' => 'favorite-button relative z-10 '.$size]) }} data-test="favorite-sign-in">
         <span class="sr-only">{{ __('ui.favorites.sign_in') }}</span>
         @svg('lucide-heart', 'h-5 w-5', ['aria-hidden' => 'true'])
     </a>

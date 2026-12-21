@@ -2080,6 +2080,7 @@ return [
             'tabby' => 'Tabby',
             'tamara' => 'Tamara',
             'maps' => 'Maps',
+            'tawked' => 'Tawked (SMS)',
         ],
         'social' => [
             'title' => 'Sign in with Google and Apple',
@@ -2335,6 +2336,10 @@ return [
                 'label' => 'Maps JavaScript API key',
                 'hint' => 'A browser key from Google Cloud with the Maps JavaScript API on. Limit it to this site\'s address there, since visitors\' browsers use it.',
             ],
+            'tawked_api_key' => [
+                'label' => 'Tawked API key',
+                'hint' => 'Starts with tk_live_ (or tk_test_ for the sandbox). Create it in the Tawked console > your application > API keys.',
+            ],
         ],
         'mail_test' => 'Send me a test email',
         'mail_test_sent' => 'Test email sent to your address.',
@@ -2368,6 +2373,8 @@ return [
             'tamara_status' => 'Status',
             'tamara_environment' => 'Environment',
             'tamara_webhook' => 'Webhook address',
+            'tawked_status' => 'Phone sign-in',
+            'tawked_mode' => 'Key',
         ],
         'x' => [
             'title' => 'X (Twitter)',
@@ -2481,6 +2488,14 @@ return [
         'maps' => [
             'title' => 'Google Maps',
             'description' => 'Shows properties on a map and lets staff place a property\'s pin. Without a key, lists still work and each property links to Google Maps.',
+        ],
+        'tawked' => [
+            'title' => 'Sign-in codes by SMS (Tawked)',
+            'description' => 'Visitors who sign in or sign up with their phone get a code by text message. Tawked sends to Saudi, Kuwaiti, Qatari and Omani mobiles; the message names the application approved in the Tawked console. Code length, lifetime and tries are set in Tawked > Verify > Settings.',
+            'modes' => [
+                'test' => 'Sandbox (codes reach only your own verified phone)',
+                'live' => 'Live',
+            ],
         ],
     ],
     'health' => [

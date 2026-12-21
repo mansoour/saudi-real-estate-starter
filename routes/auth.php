@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\CodeLoginController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
@@ -20,6 +21,11 @@ Route::match(['get', 'post'], 'auth/{provider}/callback', [SocialLoginController
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
+
+    // Signing in or up with a code sent to an email or phone (the sign-in window).
+    Route::post('login/code', [CodeLoginController::class, 'send'])->middleware('throttle:20,1')->name('login.code.send');
+    Route::post('login/code/verify', [CodeLoginController::class, 'verify'])->middleware('throttle:30,1')->name('login.code.verify');
+    Route::post('login/code/details', [CodeLoginController::class, 'details'])->middleware('throttle:20,1')->name('login.code.details');
 
     // Limits per address against automated sign-ups and reset emails (each still has its own checks).
     Route::post('register', [RegisteredUserController::class, 'store'])->middleware('throttle:10,1');
@@ -73,6 +79,8 @@ Route::middleware('auth')->group(function () {
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store'])->middleware('throttle:6,1');
 
     Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
+    // A first password: a code to the member's email or phone proves it is them.
+    Route::post('password/code', [PasswordController::class, 'sendCode'])->middleware('throttle:6,1')->name('password.code');
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');

@@ -15,7 +15,7 @@
         @endif
 
         <div class="grid gap-6 lg:grid-cols-2">
-            <x-account.card icon="key-round" :title="$user->hasOwnPassword() ? __('account.password.title') : __('account.password.create_title')" :intro="$user->hasOwnPassword() ? __('account.password.intro') : __('account.password.create_intro')" class="self-start">
+            <x-account.card icon="key-round" :title="$user->hasOwnPassword() ? __('account.password.title') : __('account.password.create_title')" :intro="$user->hasOwnPassword() ? __('account.password.intro') : __('account.password.create_intro', ['method' => __('account.password.methods.'.(in_array($user->signup_method, ['phone', 'email', 'google', 'apple'], true) ? $user->signup_method : 'other'))])" class="self-start">
                 @include('profile.partials.update-password-form')
             </x-account.card>
 

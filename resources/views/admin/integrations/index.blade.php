@@ -36,9 +36,9 @@
     @endif
 
     @php
-        $icons = ['mail' => 'mail', 'ai' => 'sparkles', 'backups' => 'archive', 'storage' => 'cloud', 'recaptcha' => 'shield-check', 'maps' => 'map', 'payments' => 'credit-card', 'paymob' => 'credit-card', 'tabby' => 'calendar-clock', 'tamara' => 'calendar-clock', 'social' => 'log-in', 'whatsapp' => 'message-circle', 'x' => 'twitter'];
+        $icons = ['mail' => 'mail', 'ai' => 'sparkles', 'backups' => 'archive', 'storage' => 'cloud', 'recaptcha' => 'shield-check', 'maps' => 'map', 'payments' => 'credit-card', 'paymob' => 'credit-card', 'tabby' => 'calendar-clock', 'tamara' => 'calendar-clock', 'social' => 'log-in', 'tawked' => 'smartphone', 'whatsapp' => 'message-circle', 'x' => 'twitter'];
         // In the order staff set them up: email and AI, payments, the chat apps and sign-in, then files and backups.
-        $order = ['mail', 'ai', 'maps', 'payments', 'paymob', 'tabby', 'tamara', 'whatsapp', 'x', 'social', 'recaptcha', 'storage', 'backups'];
+        $order = ['mail', 'ai', 'maps', 'payments', 'paymob', 'tabby', 'tamara', 'whatsapp', 'x', 'social', 'tawked', 'recaptcha', 'storage', 'backups'];
         $integrations = collect($integrations)->sortBy(fn ($integration, $name) => array_search($name, $order, true) === false ? 99 : array_search($name, $order, true))->all();
         $tabs = collect($integrations)->map(fn ($integration, $name) => ['label' => __("admin.integrations.tab_names.{$name}"), 'icon' => $integration['configured'] ? 'circle-check' : 'circle-alert', 'tone' => $integration['configured'] ? 'text-green-600' : 'text-amber-500'])->all();
         // A test or save of one service comes back to its tab.

@@ -48,11 +48,11 @@ class SignInAndSecuritySettingsTest extends TestCase
     {
         $this->settings(['security.password_min_length' => 12, 'security.password_numbers' => true, 'security.password_mixed_case' => false, 'security.password_symbols' => false]);
 
-        $this->post('/register', ['name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'shortpass', 'password_confirmation' => 'shortpass', 'terms' => 1])
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'shortpass', 'password_confirmation' => 'shortpass', 'terms' => 1])
             ->assertSessionHasErrors('password');
-        $this->post('/register', ['name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'longenoughpassword', 'password_confirmation' => 'longenoughpassword', 'terms' => 1])
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'longenoughpassword', 'password_confirmation' => 'longenoughpassword', 'terms' => 1])
             ->assertSessionHasErrors('password'); // no number
-        $this->post('/register', ['name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'longenough4password', 'password_confirmation' => 'longenough4password', 'terms' => 1])
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'longenough4password', 'password_confirmation' => 'longenough4password', 'terms' => 1])
             ->assertSessionHasNoErrors();
     }
 
@@ -61,7 +61,7 @@ class SignInAndSecuritySettingsTest extends TestCase
         $this->settings(['security.registration_open' => false]);
 
         $this->get('/register')->assertRedirect(route('login'));
-        $this->post('/register', ['name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'password-123', 'password_confirmation' => 'password-123', 'terms' => 1])
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'password-123', 'password_confirmation' => 'password-123', 'terms' => 1])
             ->assertRedirect(route('login'));
         $this->assertDatabaseMissing('users', ['email' => 'fixture@example.test']);
         $this->get('/about')->assertDontSee(route('register').'"', false);

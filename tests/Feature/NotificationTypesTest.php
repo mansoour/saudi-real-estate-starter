@@ -49,7 +49,7 @@ class NotificationTypesTest extends TestCase
         $owner = $this->staff();
         $translator = $this->staff('translator');
 
-        $this->post('/register', ['name' => 'Fixture Newcomer', 'email' => 'newcomer@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture Newcomer', 'email' => 'newcomer@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
         $newcomer = User::query()->where('email', 'newcomer@example.test')->sole();
 
         Notification::assertSentTo($newcomer, MemberNotification::class, fn ($n) => $n->type === 'welcome');

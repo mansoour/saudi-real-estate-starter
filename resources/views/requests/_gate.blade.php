@@ -8,9 +8,9 @@
     <div @class(['rounded-2xl p-5 text-center', 'bg-white/10 ring-1 ring-white/15' => $dark, 'bg-sage' => ! $dark]) data-test="request-sign-in">
         <p @class(['text-sm', 'text-white/90' => $dark, 'text-gray-700' => ! $dark])>{{ __('requests.sign_in_first') }}</p>
         <div class="mt-4 flex flex-wrap justify-center gap-2">
-            <a href="{{ route('login') }}" class="home-btn">{{ __('ui.nav.log_in') }}</a>
+            <a href="{{ route('login') }}" data-auth-open class="home-btn">{{ __('ui.nav.log_in') }}</a>
             @if ($registrationOpen ?? true)
-                <a href="{{ route('register') }}" @class(['rounded-full px-5 py-2.5 text-sm font-medium ring-1', 'text-white ring-white/30' => $dark, 'text-brand-800 ring-gray-300' => ! $dark])>{{ __('ui.nav.register') }}</a>
+                <a href="{{ route('register') }}" data-auth-open @class(['rounded-full px-5 py-2.5 text-sm font-medium ring-1', 'text-white ring-white/30' => $dark, 'text-brand-800 ring-gray-300' => ! $dark])>{{ __('ui.nav.register') }}</a>
             @endif
         </div>
     </div>

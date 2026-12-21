@@ -1536,3 +1536,17 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 .favorite-button.is-kept { color: rgb(var(--accent)); }
 .favorite-button.is-kept svg { fill: currentColor; }
 .favorite-button:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+
+/* Sign-in window (components/auth-overlay): its main button in the site's dark green. Pressed, it sinks a
+   little; busy (a code on its way), it keeps its colour with a spinner and a "sending" label. */
+.auth-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .75rem 1.6rem; border-radius: 999px; background: rgb(var(--brand-fill-800)); color: #fff; font-weight: 600; box-shadow: 0 10px 24px -12px rgb(var(--brand-fill-900)); transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+.auth-btn:hover { background: rgb(var(--brand-fill-900)); }
+.auth-btn:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }
+.auth-btn:active:not(:disabled) { transform: translateY(1px) scale(.985); box-shadow: 0 4px 12px -6px rgb(var(--brand-fill-900) / .6); }
+.auth-btn:disabled { cursor: not-allowed; opacity: .55; transform: none; box-shadow: none; }
+.auth-btn[aria-busy="true"] { cursor: progress; opacity: .9; background: rgb(var(--brand-fill-900)); color: #fff; }
+.auth-spinner { width: 1.15rem; height: 1.15rem; flex-shrink: 0; animation: auth-spin .7s linear infinite; }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .auth-spinner { animation-duration: 1.6s; } }
+.password-code-option { display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; border-radius: 1rem; border: 1px solid rgb(var(--text) / .12); background: #fff; transition: border-color .15s ease, background .15s ease; }
+.password-code-option:hover { border-color: rgb(var(--primary)); background: rgb(var(--cream)); }

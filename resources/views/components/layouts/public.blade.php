@@ -25,6 +25,9 @@
     </head>
     <body class="flex min-h-screen flex-col bg-cream font-sans text-gray-900 antialiased">
         <x-logo-preloader />
+        @guest
+            <x-auth-overlay />
+        @endguest
         <x-skip-link />
         <x-maintenance-banner />
         <x-locale-suggestion />

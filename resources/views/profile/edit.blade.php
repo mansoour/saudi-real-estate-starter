@@ -12,6 +12,10 @@
                 @include('profile.partials.update-profile-information-form')
             </x-account.card>
 
+            <x-account.card icon="at-sign" :title="__('account.contact.title')" :intro="__('account.contact.intro')" class="flex flex-col" data-test="account-contact">
+                @include('profile.partials.contact-form')
+            </x-account.card>
+
             <x-account.card icon="id-card" :title="__('account.member.title')" :intro="__('account.member.intro')" class="flex flex-col">
                 @include('profile.partials.member-profile-form')
             </x-account.card>

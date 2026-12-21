@@ -65,7 +65,7 @@ class EngagementFeaturesTest extends TestCase
         $this->post('/contact', [...$message, 'recaptcha_token' => 'low-score'])->assertSessionHasErrors('recaptcha_token');
         $this->post('/contact', [...$message, 'recaptcha_token' => 'good'])->assertSessionHasNoErrors();
 
-        $this->post('/register', ['name' => 'Fixture', 'email' => 'new@example.test', 'password' => 'password-123', 'password_confirmation' => 'password-123', 'terms' => 1])
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture', 'email' => 'new@example.test', 'password' => 'password-123', 'password_confirmation' => 'password-123', 'terms' => 1])
             ->assertSessionHasErrors('recaptcha_token');
     }
 

@@ -51,6 +51,7 @@ class SecretStore
         'apple_private_key' => 'services.apple.private_key',
         'ycloud_api_key' => 'services.ycloud.key',
         'ycloud_webhook_secret' => 'services.ycloud.webhook_secret',
+        'tawked_api_key' => 'services.tawked.key',
         'x_api_key' => 'services.x.api_key',
         'x_api_secret' => 'services.x.api_secret',
         'x_access_token' => 'services.x.access_token',

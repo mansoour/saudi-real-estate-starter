@@ -78,12 +78,12 @@ class AdminWorkspaceTest extends TestCase
     public function test_email_confirmation_can_be_switched_off(): void
     {
         Notification::fake();
-        $this->post('/register', ['name' => 'Fixture', 'email' => 'on@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture', 'email' => 'on@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
         Notification::assertSentTo(User::query()->where('email', 'on@example.test')->sole(), QueuedVerifyEmail::class);
         auth()->logout();
 
         $this->settings(['security.email_verification' => false]);
-        $this->post('/register', ['name' => 'Fixture', 'email' => 'off@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture', 'email' => 'off@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
         $user = User::query()->where('email', 'off@example.test')->sole();
         $this->assertTrue($user->hasVerifiedEmail());
         Notification::assertNotSentTo($user, QueuedVerifyEmail::class);

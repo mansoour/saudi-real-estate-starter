@@ -179,3 +179,20 @@ notifies staff by email and WhatsApp.
   every page when off), sign-in required or not, a payment (deposit or full price) and staff's
   own questions. Until a payment gateway is connected, the payment page shows the amount and
   staff mark requests paid by hand.
+
+## Sign-in with a code (2026-12-22)
+
+Ported from the sister project (alfakherah). "Log in" and "Sign up" open a window: a mobile
+number (or an email) gets a 6-digit code; the code signs an existing account in (through
+two-step sign-in when it is on) or, for someone new, asks their name and the other address.
+Phone codes go by SMS through Tawked (key in Admin > Integrations > Tawked; Saudi, Kuwaiti,
+Qatari and Omani mobiles) or a WhatsApp template (`LOGIN_CODES_PHONE_DRIVER=whatsapp`); with
+no sender, only email is offered (phone codes go to the log on a development machine).
+`users.phone` is a contact number; `users.login_phone` is only set from a phone proven by a code.
+A first password, and changing the email or phone (Account > Email and phone), need a code.
+The classic `/register` form now asks for the mobile with its country code.
+
+After deploying: run the migration, paste the `tk_live_` key in Admin > Integrations > Tawked
+(the card shows On and Live), and test on a real Saudi mobile: sign up by phone, sign out,
+sign in again by phone, then by email. A `tk_test_` key only reaches the Tawked account
+owner's own phone.

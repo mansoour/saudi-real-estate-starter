@@ -43,7 +43,7 @@ class StaffAlertsTest extends TestCase
         ]))->assertRedirect(route('admin.staff-alerts.index'));
 
         $this->post('/logout');
-        $this->post('/register', ['name' => 'Fixture Newcomer', 'email' => 'newcomer@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
+        $this->post('/register', ['phone' => '0500000000', 'name' => 'Fixture Newcomer', 'email' => 'newcomer@example.test', 'password' => 'Fixture-Pass-123!', 'password_confirmation' => 'Fixture-Pass-123!', 'terms' => 1]);
 
         Notification::assertSentTo($support, MemberNotification::class, fn ($n) => $n->type === 'staff_new_member');
         Notification::assertNotSentTo($owner, MemberNotification::class, fn ($n) => $n->type === 'staff_new_member');

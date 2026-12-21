@@ -4,6 +4,7 @@ use App\Billing\Payments\PaymobClient;
 use App\Branding\Homepage;
 use App\Enums\Permission;
 use App\Http\Controllers\AboutPageController;
+use App\Http\Controllers\Account\ContactChangeController;
 use App\Http\Controllers\AccountPageController;
 use App\Http\Controllers\Admin\AiCostController;
 use App\Http\Controllers\Admin\AnnouncementController;
@@ -267,6 +268,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])->whereNumber('product')->middleware('throttle:60,1')->name('wishlist.toggle');
     Route::get('/account', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/account', [ProfileController::class, 'update'])->name('profile.update');
+    // A new email or phone: the password, then a code sent to the new address.
+    Route::post('/account/contact/code', [ContactChangeController::class, 'send'])->middleware('throttle:6,1')->name('account.contact.send');
+    Route::post('/account/contact/confirm', [ContactChangeController::class, 'confirm'])->middleware('throttle:10,1')->name('account.contact.confirm');
+    Route::post('/account/contact/cancel', [ContactChangeController::class, 'cancel'])->name('account.contact.cancel');
     Route::delete('/account', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');

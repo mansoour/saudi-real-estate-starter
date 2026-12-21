@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\SocialAccount;
 use App\Models\User;
+use App\Notifications\LoginCodeNotification;
 use App\Services\Auth\SocialProviders;
 use App\Settings\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -112,8 +114,18 @@ class SocialLoginTest extends TestCase
         $this->assertTrue(SocialAccount::query()->where('user_id', $user->id)->exists());
         $this->get(route('account.security'))->assertSee('data-test="create-password-note"', false);
 
-        // No current password is asked for the first one.
-        $this->put(route('password.update'), ['password' => 'Fixture-pass-2026', 'password_confirmation' => 'Fixture-pass-2026'])->assertSessionHasNoErrors();
+        // No current password is asked for the first one, but a code sent to the account's email is.
+        $this->put(route('password.update'), ['password' => 'Fixture-pass-2026', 'password_confirmation' => 'Fixture-pass-2026'])->assertSessionHasErrorsIn('updatePassword', 'code');
+        Notification::fake();
+        $this->post(route('password.code'), ['channel' => 'email'])->assertSessionHas('status', 'password-code-sent');
+        $code = '';
+        Notification::assertSentOnDemand(LoginCodeNotification::class, function (LoginCodeNotification $notification) use (&$code): bool {
+            $code = $notification->code;
+
+            return true;
+        });
+        $this->put(route('password.update'), ['code' => '000000', 'password' => 'Fixture-pass-2026', 'password_confirmation' => 'Fixture-pass-2026'])->assertSessionHasErrorsIn('updatePassword', 'code');
+        $this->put(route('password.update'), ['code' => $code, 'password' => 'Fixture-pass-2026', 'password_confirmation' => 'Fixture-pass-2026'])->assertSessionHasNoErrors();
         $this->assertTrue($user->fresh()->hasOwnPassword());
 
         $this->delete(route('social.unlink', 'google'))->assertSessionHas('status', 'social-unlinked');
