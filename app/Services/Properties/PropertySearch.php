@@ -3,6 +3,7 @@
 namespace App\Services\Properties;
 
 use App\Models\Property;
+use App\Support\RealEstateCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,14 +24,15 @@ class PropertySearch
      */
     public function filters(Request $request, ?string $purpose = null): array
     {
-        $cities = array_keys(config('real_estate.cities'));
+        $catalog = app(RealEstateCatalog::class);
+        $cities = $catalog->allCityCodes();
         $city = in_array($request->query('city'), $cities, true) ? (string) $request->query('city') : null;
-        $districts = $city ? config("real_estate.cities.{$city}") : [];
+        $districts = $city ? $catalog->allDistrictCodes($city) : [];
         $number = fn (string $key, int $max) => is_numeric($request->query($key)) && (float) $request->query($key) >= 0 ? min((float) $request->query($key), $max) : null;
 
         return array_filter([
             'purpose' => $purpose ?? (in_array($request->query('purpose'), config('real_estate.purposes'), true) ? (string) $request->query('purpose') : null),
-            'type' => in_array($request->query('type'), config('real_estate.types'), true) ? (string) $request->query('type') : null,
+            'type' => in_array($request->query('type'), $catalog->allTypeCodes(), true) ? (string) $request->query('type') : null,
             'city' => $city,
             'district' => in_array($request->query('district'), $districts, true) ? (string) $request->query('district') : null,
             'min_price' => $number('min_price', 999999999),
@@ -94,8 +96,8 @@ class PropertySearch
             'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(config('real_estate.statuses'))],
             'purpose' => ['nullable', Rule::in(config('real_estate.purposes'))],
-            'type' => ['nullable', Rule::in(config('real_estate.types'))],
-            'city' => ['nullable', Rule::in(array_keys(config('real_estate.cities')))],
+            'type' => ['nullable', Rule::in(app(RealEstateCatalog::class)->allTypeCodes())],
+            'city' => ['nullable', Rule::in(app(RealEstateCatalog::class)->allCityCodes())],
         ];
     }
 

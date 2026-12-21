@@ -2,8 +2,8 @@
     $field = 'mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500';
     $tz = config('saas.business_timezone');
     $mapsKey = config('services.google_maps.key');
-    $districts = collect(config('real_estate.cities'))->map(fn (array $codes, string $city) => collect($codes)->map(fn (string $code) => ['code' => $code, 'name' => __("properties.districts.{$city}.{$code}")])->values()->all())->all();
-    $withoutRooms = config('real_estate.without_rooms');
+    $districts = $realEstate->districtsByCity();
+    $withoutRooms = $realEstate->typesWithoutRooms();
     $amenities = old('amenities', $property->amenities ?? []);
     $title = $property->exists ? $property->localized('title') : __('properties.admin.create_'.$property->purpose);
 @endphp
@@ -93,8 +93,8 @@
                     <div>
                         <x-input-label for="city" :value="__('properties.admin.fields.city')" />
                         <select id="city" name="city" class="{{ $field }}" x-model="city" @change="district = ''" required>
-                            @foreach (array_keys(config('real_estate.cities')) as $city)
-                                <option value="{{ $city }}" @selected(old('city', $property->city) === $city)>{{ __('properties.cities.'.$city) }}</option>
+                            @foreach ($realEstate->cityCodes() as $city)
+                                <option value="{{ $city }}" @selected(old('city', $property->city) === $city)>{{ $realEstate->cityName($city) }}</option>
                             @endforeach
                         </select>
                         <x-input-error :messages="$errors->get('city')" class="mt-1" />
@@ -155,8 +155,8 @@
                 <div>
                     <x-input-label for="type" :value="__('properties.admin.fields.type')" />
                     <select id="type" name="type" class="{{ $field }}" x-model="type">
-                        @foreach (config('real_estate.types') as $type)
-                            <option value="{{ $type }}" @selected(old('type', $property->type) === $type)>{{ __('properties.types.'.$type) }}</option>
+                        @foreach (array_keys($realEstate->types()) as $type)
+                            <option value="{{ $type }}" @selected(old('type', $property->type) === $type)>{{ $realEstate->typeName($type) }}</option>
                         @endforeach
                     </select>
                 </div>

@@ -1,0 +1,48 @@
+<?php
+
+// Property types, cities and districts: their administration and the city pages.
+
+return [
+    'admin' => [
+        'types_title' => 'Property types',
+        'types_intro' => 'The kinds of property offered in the search, the forms, the footer and the property editor. A type used by a property cannot be deleted: switch it off to hide it from new choices.',
+        'cities_title' => 'Cities and districts',
+        'cities_intro' => 'The cities and districts offered in the search, the forms and the city pages. A city or district used by a property cannot be deleted: switch it off to hide it.',
+        'all_cities' => 'All cities',
+        'code' => 'Code',
+        'code_hint' => 'The code is stored with each property and cannot change later: lowercase English letters, digits and underscores.',
+        'name' => 'Name',
+        'order' => 'Order',
+        'active' => 'Shown on the site',
+        'has_rooms' => 'Has rooms (bedrooms, floor)',
+        'no_rooms' => 'No rooms',
+        'shown' => 'Shown',
+        'hidden' => 'Hidden',
+        'used_by' => '{0} Not used yet|{1} Used by :count property or request|[2,*] Used by :count properties and requests',
+        'districts_count' => '{0} No districts|{1} :count district|[2,*] :count districts',
+        'save' => 'Save',
+        'add' => 'Add',
+        'add_type' => 'Add a type',
+        'add_city' => 'Add a city',
+        'add_district' => 'Add a district',
+        'districts' => 'Districts',
+        'no_districts' => 'No districts yet.',
+        'description' => 'Description on the city page',
+        'description_hint' => 'A sentence or two about living and investing in the city.',
+        'image' => 'City picture',
+        'image_hint' => 'Shown on the cities page and at the top of the city page. A tall photo works best.',
+        'remove_image' => 'Remove this picture',
+        'center_hint' => 'Where the city map opens when no property is on it.',
+        'view_page' => 'View the city page',
+        'delete_confirm' => 'Delete it? It is not used by any property.',
+        'delete_city' => 'Delete this city',
+        'delete_city_confirm' => 'Delete this city and its districts?',
+        'flash' => [
+            'created' => 'Added.',
+            'district-created' => 'District added.',
+            'saved' => 'Saved.',
+            'deleted' => 'Deleted.',
+            'in-use' => 'It is used by properties or requests, so it was not deleted. Switch it off instead.',
+        ],
+    ],
+];

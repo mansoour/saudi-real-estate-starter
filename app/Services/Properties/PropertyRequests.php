@@ -9,6 +9,7 @@ use App\Models\PropertyRequest;
 use App\Models\User;
 use App\Notifications\StaffAlerts;
 use App\Security\Recaptcha;
+use App\Support\RealEstateCatalog;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -46,7 +47,9 @@ final class PropertyRequests
     public function rules(string $kind, ?string $ip = null): array
     {
         $config = config('real_estate');
-        $cities = array_keys($config['cities']);
+        $catalog = app(RealEstateCatalog::class);
+        $cities = $catalog->cityCodes();
+        $types = $catalog->typeCodes();
 
         $rules = [
             'name' => ['required', 'string', 'max:120'],
@@ -78,7 +81,7 @@ final class PropertyRequests
             ],
             'wanted' => $place + [
                 'purpose' => ['required', 'string', Rule::in($config['purposes'])],
-                'type' => ['required', 'string', Rule::in($config['types'])],
+                'type' => ['required', 'string', Rule::in($types)],
                 'budget_min' => ['nullable', 'integer', 'min:0', 'max:999999999'],
                 'budget_max' => ['nullable', 'integer', 'min:0', 'max:999999999'],
                 'bedrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
@@ -86,7 +89,7 @@ final class PropertyRequests
             ],
             'listing' => $place + [
                 'purpose' => ['required', 'string', Rule::in($config['purposes'])],
-                'type' => ['required', 'string', Rule::in($config['types'])],
+                'type' => ['required', 'string', Rule::in($types)],
                 'address' => ['nullable', 'string', 'max:255'],
                 'price' => ['nullable', 'integer', 'min:0', 'max:999999999'],
                 'area' => ['nullable', 'integer', 'min:1', 'max:99999999'],
@@ -100,7 +103,7 @@ final class PropertyRequests
                 'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             ],
             'valuation' => $place + [
-                'type' => ['required', 'string', Rule::in($config['types'])],
+                'type' => ['required', 'string', Rule::in($types)],
                 'address' => ['nullable', 'string', 'max:255'],
                 'area' => ['nullable', 'integer', 'min:1', 'max:99999999'],
                 'age_years' => ['nullable', 'integer', 'min:0', 'max:200'],
@@ -124,7 +127,7 @@ final class PropertyRequests
         if (! is_string($district) || $district === '') {
             return;
         }
-        $districts = config('real_estate.cities.'.($data['city'] ?? '')) ?? [];
+        $districts = app(RealEstateCatalog::class)->allDistrictCodes(is_string($data['city'] ?? null) ? $data['city'] : null);
         if (! in_array($district, $districts, true)) {
             $validator->errors()->add('district', __('requests.errors.district'));
         }

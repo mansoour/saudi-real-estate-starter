@@ -1292,6 +1292,8 @@ return [
         'features' => 'الميزات',
         'properties' => 'العقارات',
         'requests' => 'الطلبات',
+        'property_types' => 'أنواع العقارات',
+        'cities' => 'المدن والأحياء',
     ],
     'dashboard' => [
         'title' => 'نظرة عامة',
@@ -2725,6 +2727,8 @@ return [
             'whatsapp' => 'واتساب',
             'properties' => 'العقارات',
             'requests' => 'الطلبات',
+            'property_types' => 'أنواع العقارات',
+            'cities' => 'المدن',
         ],
         'actions' => [
             'account' => [
@@ -3030,6 +3034,16 @@ return [
             'requests' => [
                 'updated' => 'تحديث طلب',
                 'deleted' => 'حذف طلب',
+            ],
+            'property_types' => [
+                'created' => 'إضافة نوع عقار',
+                'updated' => 'تعديل نوع عقار',
+                'deleted' => 'حذف نوع عقار',
+            ],
+            'cities' => [
+                'created' => 'إضافة مدينة',
+                'updated' => 'تعديل مدينة أو حي',
+                'deleted' => 'حذف مدينة',
             ],
         ],
         'counts' => [

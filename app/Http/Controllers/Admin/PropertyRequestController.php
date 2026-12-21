@@ -9,6 +9,7 @@ use App\Models\PropertyRequestImage;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Support\OptimizedImage;
+use App\Support\RealEstateCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -117,16 +118,17 @@ class PropertyRequestController extends Controller
         $property = DB::transaction(function () use ($httpRequest, $request) {
             $d = fn (string $key) => $request->detail($key);
             $purpose = in_array($d('purpose'), config('real_estate.purposes'), true) ? $d('purpose') : 'sale';
-            $type = in_array($d('type'), config('real_estate.types'), true) ? $d('type') : 'apartment';
-            $city = array_key_exists((string) $d('city'), config('real_estate.cities')) ? $d('city') : 'riyadh';
-            $district = in_array($d('district'), config("real_estate.cities.{$city}") ?? [], true) ? $d('district') : null;
-            $rooms = ! in_array($type, config('real_estate.without_rooms'), true);
+            $catalog = app(RealEstateCatalog::class);
+            $type = in_array($d('type'), $catalog->allTypeCodes(), true) ? $d('type') : ($catalog->typeCodes()[0] ?? 'apartment');
+            $city = in_array($d('city'), $catalog->allCityCodes(), true) ? $d('city') : ($catalog->cityCodes()[0] ?? 'riyadh');
+            $district = in_array($d('district'), $catalog->allDistrictCodes($city), true) ? $d('district') : null;
+            $rooms = $catalog->typeHasRooms($type);
 
             $title = [];
             foreach (['en', 'ar'] as $locale) {
-                $place = collect([$district ? __("properties.districts.{$city}.{$district}", [], $locale) : null, __("properties.cities.{$city}", [], $locale)])
+                $place = collect([$district ? $this->inLocale($locale, fn () => $catalog->districtName($city, $district)) : null, $this->inLocale($locale, fn () => $catalog->cityName($city))])
                     ->filter()->implode(__('properties.location_separator', [], $locale));
-                $title[$locale] = __('requests.admin.convert_title', ['type' => __("properties.types.{$type}", [], $locale), 'place' => $place], $locale);
+                $title[$locale] = __('requests.admin.convert_title', ['type' => $this->inLocale($locale, fn () => $catalog->typeName($type)), 'place' => $place], $locale);
             }
 
             $property = Property::query()->create([
@@ -166,6 +168,18 @@ class PropertyRequestController extends Controller
         $this->audit->record('properties.created', $property, ['reference' => $property->reference(), 'request' => $request->reference()]);
 
         return redirect()->route('admin.properties.edit', $property)->with('status', 'created');
+    }
+
+    /** Runs $read with the site in $locale, for names kept in every language. */
+    private function inLocale(string $locale, \Closure $read): string
+    {
+        $current = app()->getLocale();
+        app()->setLocale($locale);
+        try {
+            return (string) $read();
+        } finally {
+            app()->setLocale($current);
+        }
     }
 
     /** A picture an owner sent (staff only). */

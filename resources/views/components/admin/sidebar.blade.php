@@ -9,6 +9,8 @@
         'properties' => [
             ['admin.properties.index', 'admin.properties.*', 'admin.nav.properties', $P::PropertiesManage, 'building-2'],
             ['admin.requests.index', 'admin.requests.*', 'admin.nav.requests', $P::RequestsManage, 'inbox'],
+            ['admin.property-types.index', 'admin.property-types.*', 'admin.nav.property_types', $P::PropertiesManage, 'shapes'],
+            ['admin.cities.index', ['admin.cities.*', 'admin.districts.*'], 'admin.nav.cities', $P::PropertiesManage, 'map-pinned'],
         ],
         'store' => [
             'orders',

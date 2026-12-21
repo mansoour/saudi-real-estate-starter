@@ -7,6 +7,7 @@ use App\Models\Property;
 use App\Models\PropertyImage;
 use App\Services\Audit\AuditLogger;
 use App\Services\Properties\PropertySearch;
+use App\Support\RealEstateCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -137,15 +138,16 @@ class PropertyController extends Controller
     private function save(Request $request, Property $property): void
     {
         $city = (string) $request->input('city');
-        $districts = config("real_estate.cities.{$city}") ?? [];
+        $catalog = app(RealEstateCatalog::class);
+        $districts = $catalog->allDistrictCodes($city);
         $data = $request->validate([
             'purpose' => ['required', Rule::in(config('real_estate.purposes'))],
-            'type' => ['required', Rule::in(config('real_estate.types'))],
+            'type' => ['required', Rule::in($catalog->allTypeCodes())],
             'status' => ['required', Rule::in(config('real_estate.statuses'))],
             ...Property::localizedRules('title', max: 200),
             ...Property::localizedRules('description', required: false, max: 10000),
             ...Property::localizedRules('address', required: false, max: 255),
-            'city' => ['required', Rule::in(array_keys(config('real_estate.cities')))],
+            'city' => ['required', Rule::in($catalog->allCityCodes())],
             'district' => ['nullable', Rule::in($districts)],
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:16,33'],
             'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:34,56'],
@@ -169,7 +171,7 @@ class PropertyController extends Controller
         ]);
 
         $listed = in_array($data['status'], config('real_estate.public_statuses'), true);
-        $rooms = ! in_array($data['type'], config('real_estate.without_rooms'), true);
+        $rooms = $catalog->typeHasRooms($data['type']);
         $property->fill([
             ...$data,
             'rent_period' => $data['purpose'] === 'rent' ? $data['rent_period'] : null,

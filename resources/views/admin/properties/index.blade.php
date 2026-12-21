@@ -34,14 +34,14 @@
             <x-input-label for="type" :value="__('properties.admin.fields.type')" />
             <select id="type" name="type" class="mt-1 rounded-md border-gray-300 text-sm shadow-sm">
                 <option value="">{{ __('properties.filters.any_type') }}</option>
-                @foreach (config('real_estate.types') as $option)<option value="{{ $option }}" @selected(($filters['type'] ?? '') === $option)>{{ __('properties.types.'.$option) }}</option>@endforeach
+                @foreach (array_keys($realEstate->types()) as $option)<option value="{{ $option }}" @selected(($filters['type'] ?? '') === $option)>{{ $realEstate->typeName($option) }}</option>@endforeach
             </select>
         </div>
         <div>
             <x-input-label for="city" :value="__('properties.admin.fields.city')" />
             <select id="city" name="city" class="mt-1 rounded-md border-gray-300 text-sm shadow-sm">
                 <option value="">{{ __('properties.filters.any_city') }}</option>
-                @foreach (array_keys(config('real_estate.cities')) as $option)<option value="{{ $option }}" @selected(($filters['city'] ?? '') === $option)>{{ __('properties.cities.'.$option) }}</option>@endforeach
+                @foreach ($realEstate->cityCodes() as $option)<option value="{{ $option }}" @selected(($filters['city'] ?? '') === $option)>{{ $realEstate->cityName($option) }}</option>@endforeach
             </select>
         </div>
         <x-secondary-button type="submit">{{ __('properties.admin.filter') }}</x-secondary-button>
@@ -73,7 +73,7 @@
                                     @endif
                                     <span class="min-w-0">
                                         <a href="{{ route('admin.properties.edit', $property) }}" class="block font-medium text-gray-900 hover:underline">{{ $property->localized('title') }}</a>
-                                        <span class="block text-xs text-gray-500"><span class="font-mono" dir="ltr">{{ $property->reference() }}</span> · {{ __('properties.purposes.'.$property->purpose) }} · {{ __('properties.types.'.$property->type) }} · {{ $property->locationLabel() }}</span>
+                                        <span class="block text-xs text-gray-500"><span class="font-mono" dir="ltr">{{ $property->reference() }}</span> · {{ __('properties.purposes.'.$property->purpose) }} · {{ $realEstate->typeName($property->type) }} · {{ $property->locationLabel() }}</span>
                                     </span>
                                 </div>
                             </td>

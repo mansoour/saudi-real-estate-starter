@@ -4,7 +4,7 @@
     $title = $sitePages->title($page, __("requests.{$kind}.title"));
     $field = 'mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500';
     $label = 'block text-sm font-medium text-gray-700';
-    $districts = collect(config('real_estate.cities'))->map(fn (array $codes, string $city) => collect($codes)->map(fn (string $code) => ['code' => $code, 'name' => __("properties.districts.{$city}.{$code}")])->values()->all())->all();
+    $districts = $realEstate->districtsByCity();
     $has = fn (string $name) => in_array($name, \App\Services\Properties\PropertyRequests::DETAILS[$kind], true);
     $icon = ['wanted' => 'search', 'listing' => 'house-plus', 'valuation' => 'calculator'][$kind];
     // A number field: [name, label key, min, step, hint key or null].
@@ -55,8 +55,8 @@
                                 <label for="type" class="{{ $label }}">{{ __('requests.fields.type') }}</label>
                                 <select id="type" name="type" class="{{ $field }}" required>
                                     <option value="">{{ __('requests.choose') }}</option>
-                                    @foreach (config('real_estate.types') as $type)
-                                        <option value="{{ $type }}" @selected(old('type') === $type)>{{ __('properties.types.'.$type) }}</option>
+                                    @foreach (array_keys($realEstate->types()) as $type)
+                                        <option value="{{ $type }}" @selected(old('type') === $type)>{{ $realEstate->typeName($type) }}</option>
                                     @endforeach
                                 </select>
                                 @error('type')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
@@ -65,8 +65,8 @@
                                 <label for="city" class="{{ $label }}">{{ __('requests.fields.city') }}</label>
                                 <select id="city" name="city" class="{{ $field }}" required x-model="city" @change="district = ''">
                                     <option value="">{{ __('requests.choose') }}</option>
-                                    @foreach (array_keys(config('real_estate.cities')) as $city)
-                                        <option value="{{ $city }}" @selected(old('city') === $city)>{{ __('properties.cities.'.$city) }}</option>
+                                    @foreach ($realEstate->cityCodes() as $city)
+                                        <option value="{{ $city }}" @selected(old('city') === $city)>{{ $realEstate->cityName($city) }}</option>
                                     @endforeach
                                 </select>
                                 @error('city')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror

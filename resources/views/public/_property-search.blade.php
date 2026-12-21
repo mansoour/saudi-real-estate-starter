@@ -59,8 +59,8 @@
                 <span class="block text-xs font-semibold text-gray-900">{{ __('public.home.search.location') }}</span>
                 <select name="city" class="{{ $searchSelect }}">
                     <option value="">{{ __('public.home.search.any_location') }}</option>
-                    @foreach (array_keys(config('real_estate.cities')) as $city)
-                        <option value="{{ $city }}">{{ __('properties.cities.'.$city) }}</option>
+                    @foreach ($realEstate->cityCodes() as $city)
+                        <option value="{{ $city }}">{{ $realEstate->cityName($city) }}</option>
                     @endforeach
                 </select>
             </span>
@@ -71,8 +71,8 @@
                 <span class="block text-xs font-semibold text-gray-900">{{ __('public.home.search.type') }}</span>
                 <select name="type" class="{{ $searchSelect }}">
                     <option value="">{{ __('public.home.search.any_type') }}</option>
-                    @foreach (config('real_estate.types') as $type)
-                        <option value="{{ $type }}">{{ __('properties.types.'.$type) }}</option>
+                    @foreach (array_keys($realEstate->types()) as $type)
+                        <option value="{{ $type }}">{{ $realEstate->typeName($type) }}</option>
                     @endforeach
                 </select>
             </span>

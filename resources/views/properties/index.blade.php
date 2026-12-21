@@ -3,7 +3,7 @@
     $prefix = ['sale' => 'properties.sale.', 'rent' => 'properties.rent.', 'properties' => 'properties.all.'][$page];
     $title = $sitePages->title($page, __($prefix.'title'));
     $field = 'mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500';
-    $districts = collect(config('real_estate.cities'))->map(fn (array $codes, string $city) => collect($codes)->map(fn (string $code) => ['code' => $code, 'name' => __("properties.districts.{$city}.{$code}")])->values()->all())->all();
+    $districts = $realEstate->districtsByCity();
     $listRoute = ['sale' => 'properties.sale', 'rent' => 'properties.rent', 'properties' => 'properties.index'][$page];
     $query = request()->except(['page', 'view']);
     $tabs = [['properties.index', 'properties.all.title', null], ['properties.sale', 'properties.sale.title', 'sale'], ['properties.rent', 'properties.rent.title', 'rent']];
@@ -40,8 +40,8 @@
                         <label for="f-type" class="text-sm font-medium text-gray-700">{{ __('properties.filters.type') }}</label>
                         <select id="f-type" name="type" class="{{ $field }}">
                             <option value="">{{ __('properties.filters.any_type') }}</option>
-                            @foreach (config('real_estate.types') as $type)
-                                <option value="{{ $type }}" @selected(($filters['type'] ?? '') === $type)>{{ __('properties.types.'.$type) }}</option>
+                            @foreach (array_keys($realEstate->types()) as $type)
+                                <option value="{{ $type }}" @selected(($filters['type'] ?? '') === $type)>{{ $realEstate->typeName($type) }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -49,8 +49,8 @@
                         <label for="f-city" class="text-sm font-medium text-gray-700">{{ __('properties.filters.city') }}</label>
                         <select id="f-city" name="city" class="{{ $field }}" x-model="city" @change="district = ''">
                             <option value="">{{ __('properties.filters.any_city') }}</option>
-                            @foreach (array_keys(config('real_estate.cities')) as $city)
-                                <option value="{{ $city }}" @selected(($filters['city'] ?? '') === $city)>{{ __('properties.cities.'.$city) }}</option>
+                            @foreach ($realEstate->cityCodes() as $city)
+                                <option value="{{ $city }}" @selected(($filters['city'] ?? '') === $city)>{{ $realEstate->cityName($city) }}</option>
                             @endforeach
                         </select>
                     </div>

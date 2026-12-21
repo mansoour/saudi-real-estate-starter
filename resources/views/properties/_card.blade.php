@@ -39,7 +39,7 @@
                 <li class="flex items-center gap-1">@svg('lucide-scaling', 'h-3.5 w-3.5 text-gray-400', ['aria-hidden' => 'true']) {{ __('properties.area_value', ['area' => $number((float) $property->area)]) }}</li>
             @endif
             @if (! $property->hasRooms() || ! $property->bedrooms)
-                <li class="flex items-center gap-1">@svg('lucide-house', 'h-3.5 w-3.5 text-gray-400', ['aria-hidden' => 'true']) {{ __('properties.types.'.$property->type) }}</li>
+                <li class="flex items-center gap-1">@svg('lucide-house', 'h-3.5 w-3.5 text-gray-400', ['aria-hidden' => 'true']) {{ $realEstate->typeName($property->type) }}</li>
             @endif
         </ul>
         <div class="mt-auto flex items-center justify-between gap-3 pt-4">

@@ -16,6 +16,7 @@ use App\Services\Live\VisitCounter;
 use App\Settings\SecretStore;
 use App\Settings\SettingsService;
 use App\Support\CloudStorage;
+use App\Support\RealEstateCatalog;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -26,6 +27,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\Translator as BaseTranslator;
 use Illuminate\Validation\Rules\Password;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         // Settings and branding are read on most pages: once per request instead of on every use.
         $this->app->scoped(SettingsService::class);
         $this->app->scoped(Branding::class);
+        $this->app->scoped(RealEstateCatalog::class);
         // A page view noticed while the page is made is written after it is sent (TrackPresence).
         $this->app->scoped(VisitCounter::class);
         $this->app->scoped(VisitTracker::class);
@@ -79,6 +82,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Property types, cities and districts (Admin > Properties), for every view.
+        View::composer('*', fn ($view) => $view->with('realEstate', app(RealEstateCatalog::class)));
         // The chat assistants' knowledge base follows its sources as they change (ADR-016).
         KnowledgeHooks::register();
 

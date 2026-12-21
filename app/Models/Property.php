@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Billing\Money;
 use App\Support\HasLocalizedFields;
+use App\Support\RealEstateCatalog;
 use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -90,7 +91,7 @@ class Property extends Model
     /** Types without rooms (land, warehouse, farm): no bedrooms or floor. */
     public function hasRooms(): bool
     {
-        return ! in_array($this->type, config('real_estate.without_rooms'), true);
+        return app(RealEstateCatalog::class)->typeHasRooms($this->type);
     }
 
     /** A number people can quote on the phone: P-00042. */
@@ -118,8 +119,8 @@ class Property extends Model
     public function locationLabel(): string
     {
         return collect([
-            $this->district ? __("properties.districts.{$this->city}.{$this->district}") : null,
-            __('properties.cities.'.$this->city),
+            $this->district ? app(RealEstateCatalog::class)->districtName($this->city, $this->district) : null,
+            app(RealEstateCatalog::class)->cityName($this->city),
         ])->filter()->implode(__('properties.location_separator'));
     }
 

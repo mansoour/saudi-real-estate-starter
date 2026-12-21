@@ -12,9 +12,9 @@
             }
             $details[] = match ($key) {
                 'purpose' => [__('requests.fields.purpose_'.$item->kind), __('requests.purposes_'.$item->kind.'.'.$value), false],
-                'type' => [__('requests.fields.type'), __('properties.types.'.$value), false],
-                'city' => [__('requests.fields.city'), __('properties.cities.'.$value), false],
-                'district' => [__('requests.fields.district'), __("properties.districts.{$city}.{$value}"), false],
+                'type' => [__('requests.fields.type'), $realEstate->typeName($value), false],
+                'city' => [__('requests.fields.city'), $realEstate->cityName($value), false],
+                'district' => [__('requests.fields.district'), $realEstate->districtName($city, $value), false],
                 'reason' => [__('requests.fields.reason'), __('requests.reasons.'.$value), false],
                 'budget_min', 'budget_max', 'price' => [__('requests.fields.'.$key), \App\Billing\Money::amount((float) $value, $currency), false],
                 'area', 'area_min' => [__('requests.fields.'.$key), __('properties.area_value', ['area' => number_format((float) $value)]), false],

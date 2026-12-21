@@ -8,7 +8,7 @@
     // The figures shown in the details grid: [label key, value, icon]; empty ones are left out.
     $details = array_filter([
         ['purpose', __('properties.purposes.'.$property->purpose), 'tag'],
-        ['type', __('properties.types.'.$property->type), 'home'],
+        ['type', $realEstate->typeName($property->type), 'home'],
         ['area', $property->area ? __('properties.area_value', ['area' => $number($property->area)]) : null, 'ruler'],
         ['bedrooms', $property->hasRooms() && $property->bedrooms !== null ? $number($property->bedrooms) : null, 'bed-double'],
         ['bathrooms', $property->bathrooms !== null ? $number($property->bathrooms) : null, 'bath'],
@@ -37,7 +37,7 @@
             <span aria-hidden="true">/</span>
             <a href="{{ route($property->forRent() ? 'properties.rent' : 'properties.sale') }}" class="hover:underline">{{ __('properties.purposes.'.$property->purpose) }}</a>
             <span aria-hidden="true">/</span>
-            <a href="{{ route($property->forRent() ? 'properties.rent' : 'properties.sale', ['city' => $property->city]) }}" class="hover:underline">{{ __('properties.cities.'.$property->city) }}</a>
+            <a href="{{ route($property->forRent() ? 'properties.rent' : 'properties.sale', ['city' => $property->city]) }}" class="hover:underline">{{ $realEstate->cityName($property->city) }}</a>
         </nav>
 
         @if ($property->status !== 'available')

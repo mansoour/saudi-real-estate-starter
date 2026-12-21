@@ -62,7 +62,7 @@
                                 @if ($item->property)
                                     {{ $item->property->localized('title') }} <span class="font-mono text-xs text-gray-500" dir="ltr">{{ $item->property->reference() }}</span>
                                 @else
-                                    {{ collect([$item->detail('type') ? __('properties.types.'.$item->detail('type')) : null, $item->detail('city') ? __('properties.cities.'.$item->detail('city')) : null])->filter()->implode(__('properties.location_separator')) }}
+                                    {{ collect([$item->detail('type') ? $realEstate->typeName($item->detail('type')) : null, $item->detail('city') ? $realEstate->cityName($item->detail('city')) : null])->filter()->implode(__('properties.location_separator')) }}
                                 @endif
                             </td>
                             <td class="px-3 py-2">

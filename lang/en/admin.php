@@ -1290,6 +1290,8 @@ return [
         'features' => 'Features',
         'properties' => 'Properties',
         'requests' => 'Requests',
+        'property_types' => 'Property types',
+        'cities' => 'Cities and districts',
     ],
     'dashboard' => [
         'title' => 'Overview',
@@ -2723,6 +2725,8 @@ return [
             'whatsapp' => 'WhatsApp',
             'properties' => 'Properties',
             'requests' => 'Requests',
+            'property_types' => 'Property types',
+            'cities' => 'Cities',
         ],
         'actions' => [
             'account' => [
@@ -3028,6 +3032,16 @@ return [
             'requests' => [
                 'updated' => 'Request followed up',
                 'deleted' => 'Request deleted',
+            ],
+            'property_types' => [
+                'created' => 'Property type added',
+                'updated' => 'Property type changed',
+                'deleted' => 'Property type deleted',
+            ],
+            'cities' => [
+                'created' => 'City added',
+                'updated' => 'City or district changed',
+                'deleted' => 'City deleted',
             ],
         ],
         'counts' => [

@@ -19,6 +19,8 @@ use App\Http\Controllers\Admin\ChatAnswerController;
 use App\Http\Controllers\Admin\ChatChannelController;
 use App\Http\Controllers\Admin\ChatContactController;
 use App\Http\Controllers\Admin\ChatInboxController;
+use App\Http\Controllers\Admin\CityController;
+use App\Http\Controllers\Admin\CityController as AdminCityController;
 use App\Http\Controllers\Admin\CoverStudioController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmailLogController;
@@ -42,6 +44,7 @@ use App\Http\Controllers\Admin\PaymentAccountController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Admin\PropertyRequestController as AdminPropertyRequestController;
+use App\Http\Controllers\Admin\PropertyTypeController as AdminPropertyTypeController;
 use App\Http\Controllers\Admin\ReferralStatsController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -155,6 +158,7 @@ Route::get('/for-sale', [PropertyController::class, 'sale'])->name('properties.s
 Route::get('/for-rent', [PropertyController::class, 'rent'])->name('properties.rent');
 Route::get('/properties/{property:slug}', [PropertyController::class, 'show'])->where('property', '[a-z0-9-]+')->name('properties.show');
 Route::get('/media/properties/{image}/{file}', [PropertyController::class, 'image'])->whereNumber('image')->name('media.property-image');
+Route::get('/media/cities/{city}', [CityController::class, 'image'])->whereNumber('city')->name('media.city');
 Route::post('/properties/{property:slug}/requests', [PropertyRequestController::class, 'storeForProperty'])->where('property', '[a-z0-9-]+')->middleware('throttle:requests')->name('properties.requests.store');
 // Requests from visitors (App\Services\Properties\PropertyRequests), each to Admin > Requests.
 foreach (['wanted' => '/request-property', 'listing' => '/list-your-property', 'valuation' => '/valuation-request'] as $requestKind => $requestPath) {
@@ -687,6 +691,21 @@ Route::prefix('admin')
                 Route::post('/{property}/images', 'uploadImages')->name('images.store');
                 Route::patch('/{property}/images', 'sortImages')->name('images.sort');
                 Route::delete('/{property}/images/{image}', 'deleteImage')->name('images.destroy');
+            });
+            // Property types, cities and districts (App\Support\RealEstateCatalog).
+            Route::middleware('can:'.Permission::PropertiesManage->value)->group(function () {
+                Route::get('/property-types', [AdminPropertyTypeController::class, 'index'])->name('property-types.index');
+                Route::post('/property-types', [AdminPropertyTypeController::class, 'store'])->name('property-types.store');
+                Route::put('/property-types/{type}', [AdminPropertyTypeController::class, 'update'])->name('property-types.update');
+                Route::delete('/property-types/{type}', [AdminPropertyTypeController::class, 'destroy'])->name('property-types.destroy');
+                Route::get('/cities', [AdminCityController::class, 'index'])->name('cities.index');
+                Route::post('/cities', [AdminCityController::class, 'store'])->name('cities.store');
+                Route::get('/cities/{city}/edit', [AdminCityController::class, 'edit'])->name('cities.edit');
+                Route::put('/cities/{city}', [AdminCityController::class, 'update'])->name('cities.update');
+                Route::delete('/cities/{city}', [AdminCityController::class, 'destroy'])->name('cities.destroy');
+                Route::post('/cities/{city}/districts', [AdminCityController::class, 'storeDistrict'])->name('cities.districts.store');
+                Route::put('/districts/{district}', [AdminCityController::class, 'updateDistrict'])->name('districts.update');
+                Route::delete('/districts/{district}', [AdminCityController::class, 'destroyDistrict'])->name('districts.destroy');
             });
             Route::middleware('can:'.Permission::RequestsManage->value)->prefix('requests')->name('requests.')->controller(AdminPropertyRequestController::class)->group(function () {
                 Route::get('/', 'index')->name('index');

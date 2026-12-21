@@ -9,7 +9,8 @@
         'android' => ['file' => 'google-play-badge.webp', 'width' => 336, 'height' => 130],
     ];
     $columns = \Illuminate\Support\Arr::except($footerNav, 'ui.footer.legal');
-    $propertyTypes = ['villa', 'apartment', 'townhouse', 'land', 'office'];
+    // The first offered property types (Admin > Properties > Types, in their order).
+    $propertyTypes = array_slice($realEstate->typeCodes(), 0, 6);
     $newsletterShown = app(\App\Support\SitePages::class)->url('newsletter') !== null;
 @endphp
 <footer class="site-footer text-sm" data-test="site-footer">
@@ -56,7 +57,7 @@
                     <h2 class="font-sans font-semibold text-white">{{ __('ui.footer.types') }}</h2>
                     <ul class="mt-5 space-y-3">
                         @foreach ($propertyTypes as $type)
-                            <li><a href="{{ route('properties.index', ['type' => $type]) }}" class="footer-link">{{ __('properties.types.'.$type) }}</a></li>
+                            <li><a href="{{ route('properties.index', ['type' => $type]) }}" class="footer-link">{{ $realEstate->typeName($type) }}</a></li>
                         @endforeach
                     </ul>
                 </div>

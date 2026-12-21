@@ -10,7 +10,7 @@
                 <a href="{{ route('properties.index', ['city' => $city]) }}" class="group flex h-full items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md dark:bg-surface">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-500 text-white" aria-hidden="true">@svg('lucide-building-2', 'h-5 w-5')</span>
                     <span class="min-w-0">
-                        <span class="block font-semibold text-gray-900 group-hover:text-brand-700">{{ __('properties.cities.'.$city) }}</span>
+                        <span class="block font-semibold text-gray-900 group-hover:text-brand-700">{{ $realEstate->cityName($city) }}</span>
                         <span class="block text-xs text-gray-500">{{ trans_choice('public.home.cities_count', $count, ['count' => $number($count)]) }}</span>
                     </span>
                 </a>
