@@ -16,8 +16,8 @@ class FaqManagementTest extends TestCase
     {
         $this->assertSame(4, Faq::query()->where('on_home', true)->count());
 
-        $this->get(route('help'))->assertOk()->assertSee('What is this product?');
-        $home = $this->get('/')->assertSee('data-test="faq"', false)->assertSee('Is there a free plan?')->assertDontSee('What is this product?')
+        $this->get(route('help'))->assertOk()->assertSee('How do I book a viewing?');
+        $home = $this->get('/')->assertSee('data-test="faq"', false)->assertSee('Are the listings checked?')->assertDontSee('How do I book a viewing?')
             ->assertSee(route('help'), false)->assertSee(__('public.home.faq_more'))->assertSee(__('public.home.faq_help'));
         $this->assertSame(0, preg_match_all('/<details[^>]*data-test="faq"[^>]*\sopen\s*>/', $home->getContent()));
     }

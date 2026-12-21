@@ -1,7 +1,7 @@
 @php
     $number = fn (int $value) => \Illuminate\Support\Number::format($value, locale: app()->getLocale());
     $brand = app(\App\Branding\Branding::class)->name();
-    $steps = ['signup' => 'user-plus', 'setup' => 'settings-2', 'grow' => 'trending-up'];
+    $steps = ['search' => 'search', 'visit' => 'calendar-clock', 'close' => 'key-round'];
 @endphp
 @push('head')
     <meta name="description" content="{{ __('public.about.meta_description', ['brand' => $brand]) }}">
@@ -23,7 +23,7 @@
     <div class="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <x-public-page-heading :title="__('public.about.headline')" :intro="__('public.about.intro', ['brand' => $brand])" icon="compass" illustration="about" data-test="about-hero">
             <div class="public-heading-actions">
-                <a href="{{ route('dashboard', ['path' => 'start']) }}" class="public-heading-button public-heading-button--primary">
+                <a href="{{ route('properties.index') }}" class="public-heading-button public-heading-button--primary">
                     {{ __('public.about.cta_start') }} @svg('lucide-arrow-right', 'button-arrow button-arrow--right h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])
                 </a>
                 <a href="#how-it-works" class="public-heading-button public-heading-button--secondary">
@@ -38,7 +38,7 @@
             <div class="pointer-events-none absolute -bottom-32 -start-20 h-72 w-72 rounded-full bg-accent/10 blur-3xl" aria-hidden="true"></div>
             <div class="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-end">
                 <div>
-                    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-accent ring-1 ring-white/15">@svg('lucide-sprout', 'h-3.5 w-3.5', ['aria-hidden' => 'true']){{ __('public.about.story_kicker') }}</span>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-accent ring-1 ring-white/15">@svg('lucide-house', 'h-3.5 w-3.5', ['aria-hidden' => 'true']){{ __('public.about.story_kicker') }}</span>
                     <h2 id="about-story-title" class="mt-4 font-display text-3xl font-bold leading-tight sm:text-4xl">{{ __('public.about.story_title', ['brand' => $brand]) }}</h2>
                 </div>
                 <blockquote class="text-lg font-semibold leading-relaxed text-white/90 sm:text-xl">
@@ -46,7 +46,7 @@
                 </blockquote>
             </div>
             <ol class="relative mt-8 grid gap-4 md:grid-cols-3">
-                @foreach (['problem' => 'map', 'withheld' => 'triangle-alert', 'answer' => 'bell-ring'] as $part => $icon)
+                @foreach (['problem' => 'search', 'withheld' => 'triangle-alert', 'answer' => 'badge-check'] as $part => $icon)
                     <li data-reveal style="--reveal-delay: {{ $loop->index * 90 }}ms" @class([
                         'flex flex-col rounded-3xl p-5 ring-1 backdrop-blur-sm',
                         'bg-white/[.06] ring-white/10' => $part !== 'answer',
@@ -65,7 +65,7 @@
         <section aria-labelledby="about-stats-title">
             <h2 id="about-stats-title" class="sr-only">{{ __('public.home.stats.title') }}</h2>
             <dl class="grid grid-cols-2 gap-4" data-test="about-stats">
-                @foreach (['members' => ['users', 'from-brand-700 to-brand-500'], 'posts' => ['newspaper', 'from-brand-600 to-accent']] as $stat => [$icon, $tone])
+                @foreach (['properties' => ['building-2', 'from-brand-700 to-brand-500'], 'cities' => ['map-pin', 'from-brand-600 to-accent']] as $stat => [$icon, $tone])
                     {{-- The icon beside the number and its label, as on the cards below; the number counts up when it comes into view. --}}
                     <div data-reveal style="--reveal-delay: {{ $loop->index * 70 }}ms" class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-3xl border border-gray-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5 dark:bg-surface">
                         <span class="row-span-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br {{ $tone }} text-white shadow-sm" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5')</span>
@@ -82,7 +82,7 @@
                 <p class="mt-3 leading-relaxed text-gray-600">{{ __('public.about.offers_kicker') }}</p>
             </div>
             <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach (['tasks' => 'list-checks', 'onboarding' => 'route', 'assistant' => 'sparkles', 'notifications' => 'bell-ring', 'languages' => 'languages'] as $offer => $icon)
+                @foreach (['listings' => 'building-2', 'viewings' => 'calendar-clock', 'listing' => 'house-plus', 'valuation' => 'calculator'] as $offer => $icon)
                     @php
                         $tone = ['from-brand-700 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500', 'from-brand-800 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500'][$loop->index % 8];
                     @endphp
@@ -124,7 +124,7 @@
                 <h2 id="about-principles-title" class="text-sm font-semibold text-brand-700">{{ __('public.about.principles_kicker') }}</h2>
                 <p class="mt-2 text-sm leading-relaxed text-gray-600">{{ __('public.about.principles_intro', ['brand' => $brand]) }}</p>
                 <dl class="card-text divide-y divide-gray-100 !py-1">
-                    @foreach (['simple' => 'sparkles', 'privacy' => 'lock-keyhole', 'bilingual' => 'languages', 'support' => 'heart-handshake'] as $principle => $icon)
+                    @foreach (['licensed' => 'badge-check', 'clear' => 'scale', 'privacy' => 'lock-keyhole', 'support' => 'heart-handshake'] as $principle => $icon)
                         <div class="flex items-center gap-3 py-3">
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/25 text-brand-700" aria-hidden="true">@svg('lucide-'.$icon, 'h-4 w-4')</span>
                             <div class="grid flex-1 gap-1 sm:grid-cols-3 sm:gap-4">
@@ -145,11 +145,11 @@
 
         <section data-reveal aria-labelledby="about-cta-title" class="flex flex-col gap-6 rounded-3xl bg-primary p-6 text-on-primary sm:p-8 lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <x-public-section-title id="about-cta-title" icon="rocket" dark class="text-2xl">{{ __('public.about.final_title') }}</x-public-section-title>
+                <x-public-section-title id="about-cta-title" icon="key-round" dark class="text-2xl">{{ __('public.about.final_title') }}</x-public-section-title>
                 <p class="mt-2 max-w-xl leading-relaxed text-on-primary/80">{{ __('public.about.final_body') }}</p>
             </div>
             <div class="flex shrink-0 flex-wrap gap-3">
-                <a href="{{ route('dashboard', ['path' => 'start']) }}" class="rounded-xl bg-accent px-5 py-3 font-semibold text-on-accent transition hover:bg-accent/90">{{ __('public.about.cta_start') }}</a>
+                <a href="{{ route('properties.index') }}" class="rounded-xl bg-accent px-5 py-3 font-semibold text-on-accent transition hover:bg-accent/90">{{ __('public.about.cta_start') }}</a>
                 <a href="{{ route('contact') }}" class="rounded-xl border border-white/30 px-5 py-3 font-semibold transition hover:bg-white/10">{{ __('public.about.cta_contact') }}</a>
             </div>
         </section>

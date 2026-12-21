@@ -110,7 +110,7 @@ class ProductionSeeder extends Seeder
 
     }
 
-    /** Starter questions for the help page and the home page: placeholders to replace with your own. */
+    /** Starter questions for the help page and the home page, about buying, renting, listing and valuations: edit them in Admin > FAQs. */
     private function faqs(): void
     {
         if (Faq::query()->exists()) {
@@ -118,12 +118,12 @@ class ProductionSeeder extends Seeder
         }
 
         $faqs = [
-            [['en' => 'What is this product?', 'ar' => 'ما هذا المنتج؟'], ['en' => 'A short description of what your product does and who it is for. Edit this answer in Admin -> FAQs.', 'ar' => 'وصف قصير لما يقدمه منتجك ولمن هو. عدّل هذه الإجابة من الإدارة -> الأسئلة الشائعة.']],
-            [['en' => 'Is there a free plan?', 'ar' => 'هل توجد خطة مجانية؟'], ['en' => 'Yes. The free plan lets you try the main features, and you can upgrade at any time from the pricing page.', 'ar' => 'نعم. تتيح لك الخطة المجانية تجربة المزايا الأساسية، ويمكنك الترقية في أي وقت من صفحة الأسعار.']],
-            [['en' => 'How do I pay?', 'ar' => 'كيف أدفع؟'], ['en' => 'You can pay online by card or by bank transfer. Each payment comes with an invoice in your account.', 'ar' => 'يمكنك الدفع إلكترونيًا بالبطاقة أو بالتحويل البنكي. ولكل دفعة فاتورة في حسابك.']],
-            [['en' => 'Can I cancel?', 'ar' => 'هل يمكنني الإلغاء؟'], ['en' => 'Yes. Your plan stays active until the end of the period you paid for. See the refund policy for details.', 'ar' => 'نعم. تبقى خطتك فعّالة حتى نهاية المدة المدفوعة. راجع سياسة الاسترداد للتفاصيل.']],
-            [['en' => 'Is my data safe?', 'ar' => 'هل بياناتي آمنة؟'], ['en' => 'We keep only what the service needs, protect it, and you can download or delete your data at any time from your account.', 'ar' => 'نحتفظ فقط بما تحتاجه الخدمة ونحميه، ويمكنك تنزيل بياناتك أو حذفها في أي وقت من حسابك.']],
-            [['en' => 'How do I contact support?', 'ar' => 'كيف أتواصل مع الدعم؟'], ['en' => 'Use the contact page or write to us by email. We reply as soon as we can.', 'ar' => 'استخدم صفحة التواصل أو راسلنا بالبريد الإلكتروني، وسنرد في أقرب وقت.']],
+            [['en' => 'How do I book a viewing?', 'ar' => 'كيف أحجز معاينة؟'], ['en' => 'Open the property, choose "Book a viewing", pick a day and time and leave your mobile number. A member of the team calls you to confirm the visit.', 'ar' => 'افتح صفحة العقار واختر "طلب معاينة"، ثم حدد اليوم والوقت واترك رقم جوالك. يتصل بك أحد أفراد الفريق لتأكيد الزيارة.']],
+            [['en' => 'Are the listings checked?', 'ar' => 'هل العقارات موثّقة؟'], ['en' => 'Our team reviews every property before it is published, and each listing shows its REGA advertising licence number. Still check the deed and the property yourself before you pay or sign.', 'ar' => 'يراجع فريقنا كل عقار قبل نشره، ويظهر في كل إعلان رقم ترخيصه من الهيئة العامة للعقار. ومع ذلك تحقق من الصك والعقار بنفسك قبل الدفع أو التوقيع.']],
+            [['en' => 'I cannot find what I want. Can you look for me?', 'ar' => 'لم أجد ما أبحث عنه، هل تبحثون لي؟'], ['en' => 'Yes. Use "Request a property" with the type, city and budget you want. We search our listings and our network and call you with what matches.', 'ar' => 'نعم. استخدم "اطلب عقار" وحدد النوع والمدينة والميزانية، فنبحث في عقاراتنا وشبكتنا ونتصل بك بما يناسبك.']],
+            [['en' => 'How do I sell or rent out my property with you?', 'ar' => 'كيف أبيع عقاري أو أؤجره معكم؟'], ['en' => 'Use "List your property" to send its details and pictures. Our team reviews it, calls you to agree on the details and publishes it with its advertising licence.', 'ar' => 'استخدم "اعرض عقارك" لإرسال تفاصيله وصوره. يراجعه فريقنا ويتصل بك للاتفاق على التفاصيل، ثم ينشره مع ترخيص الإعلان.']],
+            [['en' => 'How does a valuation work?', 'ar' => 'كيف يتم تقييم العقار؟'], ['en' => 'Send a valuation request with the property type, city and the reason for the valuation. We call you, arrange a visit if one is needed and give you our estimate of its value.', 'ar' => 'أرسل طلب تقييم بنوع العقار والمدينة وسبب التقييم. نتصل بك ونرتّب زيارة إن لزم الأمر، ثم نقدّم لك تقديرنا لقيمته.']],
+            [['en' => 'How do I contact you?', 'ar' => 'كيف أتواصل معكم؟'], ['en' => 'Use the contact page, call us or message us on WhatsApp. We usually reply the same working day.', 'ar' => 'استخدم صفحة التواصل، أو اتصل بنا، أو راسلنا على واتساب. نرد عادة في يوم العمل نفسه.']],
         ];
         foreach ($faqs as $index => [$question, $answer]) {
             // The first and last on the help page only; the four in between on the home page too.

@@ -36,8 +36,8 @@ return [
             'reply_time' => 'We usually reply within a day.',
         ],
         'title' => 'Help and frequently asked questions',
-        'intro' => 'Short answers to common questions. If you cannot find what you need, contact us.',
         'contact_cta' => 'Contact us',
+        'intro' => 'Short answers about viewings, buying, renting, listing your property and valuations. If you cannot find what you need, contact us.',
     ],
     'contact' => [
         'details_title' => 'Other Ways to Reach Us',
@@ -50,8 +50,6 @@ return [
         'map' => 'Open in maps',
         'form_title' => 'Send Us a Message',
         'title' => 'Contact us',
-        'intro' => 'Send your question, problem, suggestion or anything else through the contact form below. Send us a message and we will reply by email.',
-        'official_note' => 'For questions about your account or a payment, choose the matching topic so the right person answers.',
         'fields' => [
             'name' => 'Your name',
             'email' => 'Email address',
@@ -66,7 +64,7 @@ return [
             'data_correction' => 'Correction to official information',
             'privacy' => 'Privacy or my data',
             'other' => 'Something else',
-            'billing' => 'Plans and payments',
+            'billing' => 'Payments and orders',
         ],
         'refund_note' => 'Include the payment reference (MB-…) from your receipt and the reason. Refunds follow the :policy.',
         'refund_policy' => 'refund policy',
@@ -75,6 +73,8 @@ return [
         'privacy_link' => 'Privacy policy notice',
         'submit' => 'Send message',
         'sent' => 'Thank you. Your message has been sent.',
+        'intro' => 'Questions about a property, a viewing, selling or renting out, or anything else: send us a message and we will reply by email. For a viewing or a property you want, the request forms reach the team faster.',
+        'official_note' => 'To book a viewing, open the property and choose "Book a viewing". To sell or rent out, use "List your property".',
     ],
     'legal' => [
         'draft_title' => 'Draft',
@@ -133,18 +133,13 @@ return [
     ],
     'reviews' => [
         'title' => 'Reviews',
-        'intro' => 'What customers say about working with :brand.',
         'count' => ':count review|:count reviews',
-        'anonymous' => 'A :brand member',
-        'member' => ':brand member',
         'empty' => 'No reviews yet. Be the first to share your experience.',
         'write' => 'Write a review',
         'yours' => 'Your review',
-        'write_intro' => 'Tell others how :brand helped you. Your plan shows with it.',
         'your_rating' => 'Your rating',
         'stars' => ':count star|:count stars',
         'your_words' => 'Your review',
-        'placeholder' => 'What helped you most, and what could be better?',
         'rating_labels' => [
             '1' => 'Poor',
             '2' => 'Fair',
@@ -159,7 +154,6 @@ return [
         'preview_empty' => 'Your words will show here.',
         'how_shown' => 'Show it',
         'with_name' => 'With my name (:name)',
-        'anonymously' => 'Anonymously, as «A :brand member»',
         'consent_field' => 'Consent',
         'consent' => 'I agree that :brand shows this review publicly on its website, as chosen above.',
         'submit' => 'Send for approval',
@@ -179,6 +173,12 @@ return [
             'updated' => 'Updated. It is waiting for approval again.',
             'deleted' => 'Your review was deleted.',
         ],
+        'intro' => 'What buyers, tenants and owners say about :brand.',
+        'anonymous' => 'A :brand client',
+        'member' => ':brand client',
+        'write_intro' => 'Tell others how :brand helped you buy, rent or sell.',
+        'placeholder' => 'How did we help you find, rent or sell your property, and what could be better?',
+        'anonymously' => 'Anonymously, as «A :brand client»',
     ],
     'home' => [
         'hero_video' => 'Video',
@@ -298,91 +298,87 @@ return [
     ],
     'about' => [
         'title' => 'About :brand',
-        'meta_description' => 'What :brand is, who it is for and how it works.',
+        'meta_description' => ':brand is a real estate office in Saudi Arabia: properties for sale and rent, viewings, property requests, listings and valuations.',
         'eyebrow' => 'About :brand',
-        'headline' => 'A simple place to get work done',
-        'intro' => ':brand helps people and teams organize their work, with plans that grow with them. Replace this text with your own story.',
-        'cta_start' => 'Get started',
+        'headline' => 'Real estate, made clear',
+        'intro' => ':brand helps people buy, rent, sell and value property in Saudi Arabia, with checked listings and a team that follows up. Replace this text with your own story.',
+        'cta_start' => 'Browse properties',
         'cta_how' => 'See how it works',
         'cta_contact' => 'Contact us',
         'story_kicker' => 'Our story',
-        'story_title' => 'Why we built :brand',
-        'story_quote' => 'Good tools should get out of the way and let you focus on the work.',
+        'story_title' => 'Why we started :brand',
+        'story_quote' => 'Finding a home or selling a property should not mean guessing who to trust.',
         'story_labels' => [
             'problem' => 'The problem',
             'withheld' => 'The gap',
             'answer' => 'Our answer',
         ],
         'story' => [
-            'problem' => 'Work was spread across many apps, files and messages.',
-            'withheld' => 'It was hard to see what was done, what was next and what it all cost.',
-            'answer' => ':brand puts your work, your plan and your usage in one place, in your language.',
+            'problem' => 'Listings were scattered, outdated or repeated across many sites and groups.',
+            'withheld' => 'Prices, licences and the real state of a property were hard to check before a visit.',
+            'answer' => ':brand publishes checked, licensed listings and puts a real person behind every request.',
         ],
-        'offers_title' => 'What :brand gives you',
-        'offers_kicker' => 'Everything in one place',
-        'offers_intro' => 'Three steps from sign-up to your first results.',
+        'offers_title' => 'What :brand offers',
+        'offers_kicker' => 'Everything you need to buy, rent or sell.',
+        'offers_intro' => 'Three steps from the first search to the keys.',
         'offers' => [
-            'tasks' => [
-                'title' => 'Tasks',
-                'body' => 'Add, finish and remove tasks, with a limit set by your plan.',
+            'listings' => [
+                'title' => 'Properties for sale and rent',
+                'body' => 'Apartments, villas, land and commercial property, as a list or on the map.',
             ],
-            'onboarding' => [
-                'title' => 'Guided start',
-                'body' => 'A few questions suggest the plan that fits you.',
+            'viewings' => [
+                'title' => 'Viewings',
+                'body' => 'Book a viewing on any property and we arrange the visit.',
             ],
-            'assistant' => [
-                'title' => 'AI assistant',
-                'body' => 'Explain, translate, write and review texts.',
+            'listing' => [
+                'title' => 'List your property',
+                'body' => 'Sell or rent out your property: we check it, publish it and bring you clients.',
             ],
-            'notifications' => [
-                'title' => 'Notifications',
-                'body' => 'In the app, by email, on Telegram and in the browser.',
-            ],
-            'languages' => [
-                'title' => 'Arabic and English',
-                'body' => 'Every page in both languages, in the right direction.',
+            'valuation' => [
+                'title' => 'Valuations',
+                'body' => 'Know what your property is worth before you sell, buy or finance.',
             ],
         ],
         'steps' => [
-            'signup' => [
-                'title' => 'Create your account',
-                'body' => 'Sign up free with your email or a social account.',
+            'search' => [
+                'title' => 'Search',
+                'body' => 'Filter by city, district, price and size, or tell us what you want.',
             ],
-            'setup' => [
-                'title' => 'Set up in minutes',
-                'body' => 'Answer a few questions and add your first task.',
+            'visit' => [
+                'title' => 'Visit',
+                'body' => 'Book a viewing and see the property with a member of our team.',
             ],
-            'grow' => [
-                'title' => 'Grow with :brand',
-                'body' => 'Upgrade when you need more, and keep everything you made.',
+            'close' => [
+                'title' => 'Close',
+                'body' => ':brand stays with you through the offer, the paperwork and the contract.',
             ],
         ],
         'principles_kicker' => 'Our promises',
-        'principles_intro' => 'The principles behind :brand.',
+        'principles_intro' => 'What you can expect from :brand.',
         'principles' => [
-            'simple' => [
-                'title' => 'Simple',
-                'body' => 'Clear screens and plain words, with no surprises.',
+            'licensed' => [
+                'title' => 'Licensed listings',
+                'body' => 'Every listing shows its REGA advertising licence number.',
+            ],
+            'clear' => [
+                'title' => 'Clear prices',
+                'body' => 'The price, the rent period and what is included, stated plainly.',
             ],
             'privacy' => [
-                'title' => 'Your data is yours',
-                'body' => 'Download your data or delete your account at any time.',
-            ],
-            'bilingual' => [
-                'title' => 'Bilingual',
-                'body' => 'Arabic and English are equal first languages.',
+                'title' => 'Your details stay private',
+                'body' => 'We use your number only to answer your request.',
             ],
             'support' => [
-                'title' => 'Real support',
-                'body' => 'A person from the team answers every message.',
+                'title' => 'A real person',
+                'body' => 'A member of the team answers every request.',
             ],
         ],
-        'final_title' => 'Ready to start?',
-        'final_body' => 'Create a free account and set it up in minutes.',
+        'final_title' => 'Looking for a property?',
+        'final_body' => 'Browse the listings, or contact us and we will help you find it.',
     ],
     'how' => [
         'title' => 'How :brand works',
-        'intro' => ':brand is a tool to help you work. It does not replace your own judgement, and AI answers can be wrong: check them before you rely on them.',
-        'limits_title' => 'What :brand does not do',
+        'intro' => 'Listings show what the owner and our team know about each property. Check the documents, the deed and the property itself before you pay or sign. A valuation from us is an estimate, not an accredited appraisal unless we say so in writing.',
+        'limits_title' => 'Before you decide',
     ],
 ];

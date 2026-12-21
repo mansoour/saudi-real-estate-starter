@@ -134,14 +134,16 @@ class PublicPagesTest extends TestCase
         $this->assertStringContainsString(route('terms'), $html);
     }
 
-    public function test_about_us_introduces_saas_and_includes_how_it_works(): void
+    public function test_about_us_introduces_the_office_and_includes_how_it_works(): void
     {
         $this->get(route('about'))->assertOk()
             ->assertSee('data-test="about-hero"', false)
             ->assertSee('data-test="about-stats"', false)
             ->assertSee('id="how-it-works"', false)
             ->assertSee('data-test="about-steps"', false)
-            ->assertSee(__('public.about.steps.signup.title'))
+            ->assertSee(__('public.about.steps.visit.title'))
+            ->assertSee(__('public.home.stats.properties'))
+            ->assertSee('href="'.route('properties.index').'"', false)
             ->assertSee(__('public.how.limits_title'))
             ->assertSee('"@type":"AboutPage"', false);
 
