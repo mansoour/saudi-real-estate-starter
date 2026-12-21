@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
 #[Signature('catalog:export {--check : Fail instead of writing when the bundled catalogs are out of date}')]
-#[Description('Write the bundled vue-i18n fallback catalogs for the Vue member app and the Chrome extension')]
+#[Description('Write the bundled vue-i18n fallback catalogs for the Vue member app')]
 class CatalogExportCommand extends Command
 {
     public function handle(PublishedTranslations $published): int

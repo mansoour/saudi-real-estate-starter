@@ -27,7 +27,6 @@ class PasswordController extends Controller
             'password' => Hash::make($validated['password']),
             'password_set_at' => now(),
         ])->save();
-        $user->endExtensionSessions();
         SecurityNotice::send($request->user(), 'password_changed');
 
         return back()->with('status', 'password-updated');

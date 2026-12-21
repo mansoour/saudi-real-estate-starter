@@ -14,7 +14,6 @@
         'members' => [
             'members',
             'billing',
-            'extension',
         ],
         'marketing' => [
             'marketing',

@@ -6,7 +6,6 @@
         'community' => 'users-round',
         'notifications' => 'bell',
         'billing' => 'credit-card',
-        'extension' => 'puzzle',
         'languages' => 'languages',
         'security' => 'shield-check',
     ];

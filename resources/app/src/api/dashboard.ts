@@ -10,7 +10,7 @@ export interface SuggestedPlan {
 /** The member app's home page (App\Http\Controllers\Api\V1\DashboardController). */
 export interface Dashboard {
     onboarding: { completed: boolean; current_step: string | null; suggested_plan: SuggestedPlan | null };
-    getting_started: Array<{ key: 'verify_email' | 'onboarding' | 'first_task' | 'two_factor' | 'extension'; done: boolean }>;
+    getting_started: Array<{ key: 'verify_email' | 'onboarding' | 'first_task' | 'two_factor'; done: boolean }>;
     tasks: { open: number; done: number };
 }
 

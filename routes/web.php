@@ -25,8 +25,6 @@ use App\Http\Controllers\Admin\CoverStudioController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmailLogController;
 use App\Http\Controllers\Admin\EmailTemplateController;
-use App\Http\Controllers\Admin\ExtensionAdminController;
-use App\Http\Controllers\Admin\ExtensionRemovalsController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FooterController;
 use App\Http\Controllers\Admin\ForumCategoryController;
@@ -90,7 +88,6 @@ use App\Http\Controllers\Community\PostController;
 use App\Http\Controllers\Community\ThreadController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DataExportController;
-use App\Http\Controllers\ExtensionRemovalController;
 use App\Http\Controllers\HeroImageController;
 use App\Http\Controllers\HomePageController;
 use App\Http\Controllers\LiveController;
@@ -146,14 +143,6 @@ Route::get('/partners', [PartnerProgramController::class, 'show'])->name('partne
 // A campaign link's short address (Members → Campaign links).
 Route::get('/go/{slug}', [CampaignLinkController::class, 'go'])->where('slug', '[a-z0-9][a-z0-9_.-]{0,39}')->middleware('throttle:120,1')->name('campaign-links.go');
 Route::get('/p/{code}', [PartnerProgramController::class, 'link'])->where('code', '[A-Za-z0-9_-]{3,40}')->middleware('throttle:60,1')->name('partners.link');
-Route::view('/chrome-extension', 'public.extension')->name('extension');
-// Opened by the extension: the welcome after installing, or what is new after a major update.
-Route::get('/chrome-extension/welcome', fn (Request $request) => view('public.extension-welcome', [
-    'updated' => preg_match('/^\d{1,3}\.\d{1,3}\.\d{1,3}$/', (string) $request->query('updated')) ? (string) $request->query('updated') : null,
-]))->name('extension.welcome');
-// Chrome opens this when the extension is removed: why, in a few ticks (optional).
-Route::get('/chrome-extension/removed', [ExtensionRemovalController::class, 'show'])->name('extension.removed');
-Route::post('/chrome-extension/removed', [ExtensionRemovalController::class, 'store'])->middleware('throttle:5,1')->name('extension.removed.store');
 Route::get('/help', PublicPageController::class)->defaults('slug', 'help')->name('help');
 Route::get('/privacy', PublicPageController::class)->defaults('slug', 'privacy')->name('privacy');
 Route::get('/terms', PublicPageController::class)->defaults('slug', 'terms')->name('terms');
@@ -413,16 +402,6 @@ Route::prefix('admin')
             Route::get('/visits/{breakdown}', [VisitsController::class, 'breakdown'])->middleware('can:'.Permission::UsersLive->value)->name('visits.breakdown');
             // The live list's refresh; the page itself is Visits → Live.
             Route::get('/live', [LiveVisitorsController::class, 'index'])->middleware('can:'.Permission::UsersLive->value)->name('live.index');
-            Route::get('/extension', [ExtensionAdminController::class, 'index'])->middleware('can:'.Permission::UsersActivity->value)->name('extension.index');
-            Route::get('/extension/removals', [ExtensionRemovalsController::class, 'index'])->middleware('can:'.Permission::UsersActivity->value)->name('extension.removals');
-            Route::middleware('can:'.Permission::SettingsManage->value)->group(function () {
-                Route::post('/extension/removals/reasons', [ExtensionRemovalsController::class, 'store'])->name('extension.removals.reasons.store');
-                Route::post('/extension/removals/reasons/order', [ExtensionRemovalsController::class, 'order'])->name('extension.removals.reasons.order');
-                Route::put('/extension/removals/reasons/{reason}', [ExtensionRemovalsController::class, 'update'])->name('extension.removals.reasons.update');
-                Route::delete('/extension/removals/reasons/{reason}', [ExtensionRemovalsController::class, 'destroy'])->name('extension.removals.reasons.destroy');
-                Route::post('/extension/removals/reasons/{reason}/restore', [ExtensionRemovalsController::class, 'restore'])->whereNumber('reason')->name('extension.removals.reasons.restore');
-            });
-            Route::get('/extension/settings', [SettingsController::class, 'extension'])->middleware('can:'.Permission::SettingsManage->value)->name('extension.settings');
             Route::get('/live-cards', [SettingsController::class, 'liveCards'])->middleware('can:'.Permission::SettingsManage->value)->name('live-cards');
             Route::middleware('can:'.Permission::AiCostsView->value)->group(function () {
                 Route::get('/ai-costs', [AiCostController::class, 'index'])->name('ai-costs.index');
@@ -482,10 +461,6 @@ Route::prefix('admin')
                 Route::post('/members/{member}/extra-uses', [MemberController::class, 'giveUses'])->name('members.extra-uses');
                 Route::post('/members/{member}/subscriptions/{subscription}/cancel', [MemberController::class, 'cancel'])->name('members.subscriptions.cancel');
             });
-            Route::delete('/extension/connections/{token}', [ExtensionAdminController::class, 'disconnect'])
-                ->whereNumber('token')
-                ->middleware('can:'.Permission::UsersManage->value)
-                ->name('extension.disconnect');
             Route::post('/members/{member}/message', [MemberController::class, 'message'])
                 ->middleware(['can:'.Permission::UsersManage->value, 'throttle:20,1'])
                 ->name('members.message');

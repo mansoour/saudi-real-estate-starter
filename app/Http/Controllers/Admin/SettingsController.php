@@ -11,7 +11,7 @@ use Illuminate\Http\RedirectResponse;
 
 class SettingsController extends Controller
 {
-    private const ICONS = ['general' => 'sliders-horizontal', 'search' => 'search', 'contact' => 'contact', 'security' => 'shield', 'trials' => 'gift', 'follow_ups' => 'mail-check', 'community' => 'messages-square', 'blog' => 'newspaper', 'storage' => 'hard-drive', 'engagement' => 'radio', 'maintenance' => 'construction', 'appearance' => 'sun-moon', 'extension' => 'puzzle', 'live_cards' => 'sparkles', 'partners' => 'handshake', 'checkouts' => 'shopping-cart', 'telegram_posts' => 'timer', 'store' => 'store', 'tracking' => 'chart-line'];
+    private const ICONS = ['general' => 'sliders-horizontal', 'search' => 'search', 'contact' => 'contact', 'security' => 'shield', 'trials' => 'gift', 'follow_ups' => 'mail-check', 'community' => 'messages-square', 'blog' => 'newspaper', 'storage' => 'hard-drive', 'engagement' => 'radio', 'maintenance' => 'construction', 'appearance' => 'sun-moon', 'live_cards' => 'sparkles', 'partners' => 'handshake', 'checkouts' => 'shopping-cart', 'telegram_posts' => 'timer', 'store' => 'store', 'tracking' => 'chart-line'];
 
     public function __construct(
         private readonly SettingsRegistry $registry,
@@ -23,7 +23,7 @@ class SettingsController extends Controller
         // The extension's settings live with the extension's other pages.
         return view('admin.settings.edit', [
             // Groups with a page of their own are set there (storage beside its keys in Integrations).
-            'groups' => array_diff_key($this->registry->grouped(), ['extension' => true, 'live_cards' => true, 'partners' => true, 'checkouts' => true, 'staff_alerts' => true, 'telegram_posts' => true, 'storage' => true, 'store' => true]),
+            'groups' => array_diff_key($this->registry->grouped(), ['live_cards' => true, 'partners' => true, 'checkouts' => true, 'staff_alerts' => true, 'telegram_posts' => true, 'storage' => true, 'store' => true]),
             'icons' => self::ICONS,
             'values' => $this->settings->values(),
         ]);
@@ -58,7 +58,7 @@ class SettingsController extends Controller
             return redirect()->to(route('admin.integrations.index').'#integrations-storage')->with('status', 'storage-settings-saved');
         }
 
-        return redirect()->route(['extension' => 'admin.extension.settings', 'live-cards' => 'admin.live-cards', 'partners' => 'admin.partners.index', 'checkouts' => 'admin.checkouts.index', 'telegram-posts' => 'admin.telegram.posts', 'store' => 'admin.store.settings'][$request->input('back')] ?? 'admin.settings.edit')
+        return redirect()->route(['live-cards' => 'admin.live-cards', 'partners' => 'admin.partners.index', 'checkouts' => 'admin.checkouts.index', 'telegram-posts' => 'admin.telegram.posts', 'store' => 'admin.store.settings'][$request->input('back')] ?? 'admin.settings.edit')
             ->with('status', $changed === [] ? 'settings-unchanged' : 'settings-saved');
     }
 }

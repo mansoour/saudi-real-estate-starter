@@ -67,7 +67,6 @@ class EmailTemplates
         'member.staff_new_subscription' => ['staff', ['member', 'name', 'plan'], true],
         'member.staff_new_thread' => ['staff', ['member', 'name', 'thread'], true],
         'member.staff_blog_comment' => ['staff', ['member', 'name', 'post', 'excerpt'], true],
-        'member.staff_extension_connected' => ['staff', ['member', 'name'], true],
         'member.staff_email_failed' => ['staff', ['member', 'email', 'email_status'], true],
         'member.staff_health_failing' => ['staff', ['member', 'count', 'checks'], true],
         'member.staff_new_review' => ['staff', ['member', 'name', 'rating'], true],

@@ -181,10 +181,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'title' => 'New comment by :name on “:post”',
             'body' => ':excerpt',
         ],
-        'staff_extension_connected' => [
-            'title' => ':name connected the Chrome extension',
-            'body' => 'A new extension connection.',
-        ],
         'staff_email_failed' => [
             'title' => 'Email to :email: :email_status',
             'body' => 'An email could not be delivered. Check the address and the email log.',
@@ -582,10 +578,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'staff_blog_comment' => [
                 'label' => 'New blog comments',
                 'hint' => 'A visitor or member comments on a blog post; opens the review page when it waits for review.',
-            ],
-            'staff_extension_connected' => [
-                'label' => 'Extension connections',
-                'hint' => 'A member connects the Chrome extension.',
             ],
             'staff_email_failed' => [
                 'label' => 'Failed emails',

@@ -20,7 +20,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 class TelegramStarterPostsCommand extends Command
 {
     /** The posts about the site (the bot's launch first), two a day from tomorrow (their words in lang/*\/telegram.php, starter). */
-    public const IDEAS = ['bot', 'start', 'plans', 'tasks', 'assistant', 'extension', 'community', 'blog'];
+    public const IDEAS = ['bot', 'start', 'plans', 'tasks', 'assistant', 'community', 'blog'];
 
     /** Posting hours, business timezone. */
     private const IDEA_HOURS = [13, 19];
@@ -109,7 +109,6 @@ class TelegramStarterPostsCommand extends Command
             'plans' => route('pricing'),
             'tasks' => url('/app/tasks'),
             'assistant' => url('/app/assistant'),
-            'extension' => route('extension'),
             'community' => route('community.index'),
             default => route('blog.index'),
         };

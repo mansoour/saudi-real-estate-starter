@@ -97,8 +97,6 @@ class PlansTest extends TestCase
             $html = $this->get($url)->assertOk()
                 ->assertSee(__('public.pricing.everything_in', ['plan' => $free]))
                 ->assertSee(__('public.pricing.everything_in', ['plan' => $plus]))->getContent();
-            // In every plan alike: only on the free card.
-            $this->assertSame(1, substr_count($html, $name('extension')), $url);
             // A larger allowance on each paid plan: on all three cards, with Pro's shown as unlimited.
             $this->assertSame(3, substr_count($html, $name('ai_basic')), $url);
             $this->assertStringContainsString(__('public.pricing.unlimited'), $html);

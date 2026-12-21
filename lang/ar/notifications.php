@@ -182,10 +182,6 @@ return [
             'title' => 'تعليق جديد من :name على «:post»',
             'body' => ':excerpt',
         ],
-        'staff_extension_connected' => [
-            'title' => ':name ربط إضافة كروم',
-            'body' => 'اتصال جديد بالإضافة.',
-        ],
         'staff_email_failed' => [
             'title' => 'بريد إلى :email: :email_status',
             'body' => 'تعذّر تسليم رسالة بريد. تحقق من العنوان وسجل البريد.',
@@ -583,10 +579,6 @@ return [
             'staff_blog_comment' => [
                 'label' => 'تعليقات المدونة الجديدة',
                 'hint' => 'عندما يعلّق زائر أو عضو على منشور؛ يفتح صفحة المراجعة إذا كان التعليق ينتظرها.',
-            ],
-            'staff_extension_connected' => [
-                'label' => 'اتصالات الإضافة',
-                'hint' => 'عندما يربط عضو إضافة كروم.',
             ],
             'staff_email_failed' => [
                 'label' => 'الرسائل الفاشلة',

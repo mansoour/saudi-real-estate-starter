@@ -6,10 +6,10 @@ import { useAppContext } from '@/context';
  * An app page's heading: title, intro and an illustration (public/images/headings/*.svg,
  * neutral placeholders shared with the website: replace them to rebrand).
  */
-const props = defineProps<{ title: string; intro?: string; illustration: 'home' | 'tasks' | 'devices' | 'assistant' }>();
+const props = defineProps<{ title: string; intro?: string; illustration: 'home' | 'tasks' | 'assistant' }>();
 const { bootstrap } = useAppContext();
 
-const images = { home: 'about', tasks: 'document', devices: 'extension', assistant: 'help' } as const;
+const images = { home: 'about', tasks: 'document', assistant: 'help' } as const;
 const imageUrl = computed(() => `${(bootstrap?.assetBase ?? bootstrap?.urls?.home ?? '/').replace(/\/?$/, '/')}images/headings/${images[props.illustration]}.svg`);
 </script>
 

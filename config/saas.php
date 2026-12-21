@@ -80,14 +80,13 @@ return [
     'localization' => [
 
         // Translation groups (lang/{locale}/{group}.php) exported to client apps
-        // (Vue member app, Chrome extension) as vue-i18n catalogs.
-        'client_groups' => ['app', 'errors', 'validation', 'extension', 'notifications'],
+        // (the Vue member app) as vue-i18n catalogs.
+        'client_groups' => ['app', 'errors', 'validation', 'notifications'],
 
         // Bundled offline fallback catalogs: directory => groups it receives (null = all).
         // The version is always the full published catalog's, so clients can compare it.
         'bundled_catalogs' => [
             resource_path('app/src/i18n/catalogs') => ['app', 'errors', 'validation', 'notifications'],
-            base_path('extension/src/i18n/catalogs') => ['extension', 'errors'],
         ],
 
         // Locales bundled into the Vue app as offline fallbacks.

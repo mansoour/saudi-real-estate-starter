@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * What belongs to an account: linked sign-ins, sign-in devices, the community profile and its comments, onboarding answers, notifications, and the Chrome extension's pairings and removals.
+ * What belongs to an account: linked sign-ins, sign-in devices, the community profile and its comments, onboarding answers and notifications.
  */
 return new class extends Migration
 {
@@ -98,48 +98,10 @@ return new class extends Migration
             $table->primary(['id']);
         });
 
-        Schema::create('extension_pairings', function (Blueprint $table) {
-            $table->char('id', 36);
-            $table->string('user_code', 8);
-            $table->string('secret_hash', 64);
-            $table->string('extension_version', 20)->nullable();
-            $table->string('platform', 40)->nullable();
-            $table->foreignId('user_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->foreignId('token_id')->nullable()->constrained('personal_access_tokens')->nullOnDelete();
-            $table->timestamp('approved_at')->nullable();
-            $table->timestamp('completed_at')->nullable();
-            $table->dateTime('expires_at');
-            $table->timestamps();
-            $table->index('user_code');
-            $table->primary(['id']);
-        });
-
-        Schema::create('extension_removal_reasons', function (Blueprint $table) {
-            $table->id();
-            $table->string('key', 60);
-            $table->json('label');
-            $table->unsignedSmallInteger('sort_order')->default(0);
-            $table->timestamps();
-            $table->softDeletes();
-            $table->unique('key');
-        });
-
-        Schema::create('extension_removals', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
-            $table->json('reasons');
-            $table->text('comment')->nullable();
-            $table->string('version', 20)->nullable();
-            $table->string('locale', 5)->nullable();
-            $table->timestamps();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('extension_removals');
-        Schema::dropIfExists('extension_removal_reasons');
-        Schema::dropIfExists('extension_pairings');
         Schema::dropIfExists('notifications');
         Schema::dropIfExists('onboarding_states');
         Schema::dropIfExists('member_follow_ups');

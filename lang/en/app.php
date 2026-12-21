@@ -39,7 +39,6 @@ return [
     ],
     'tabs' => [
         'assistant' => 'AI Assistant',
-        'devices' => 'Connected Devices',
         'home' => 'Home',
         'tasks' => 'Tasks',
     ],
@@ -83,7 +82,6 @@ return [
                 'onboarding' => 'Answer the getting-started questions',
                 'first_task' => 'Add your first task',
                 'two_factor' => 'Turn on two-step sign-in',
-                'extension' => 'Link the Chrome extension',
             ],
         ],
         'usage' => [
@@ -336,16 +334,6 @@ return [
             'heard_from' => 'how you heard about us',
         ],
     ],
-    'link_extension' => [
-        'title' => 'One Last Step: Link the :brand Chrome Extension',
-        'intro' => 'Link the Chrome extension to your account to see your next steps, notifications and usage in one click.',
-        'open' => 'Link the extension',
-        'steps' => [
-            'install' => 'Install the :brand extension in Chrome from the Chrome Web Store.',
-            'open' => 'Open the extension and press "Link account" to get a code.',
-            'paste' => 'Enter the code on the Connected Devices page and press "Link".',
-        ],
-    ],
     'social_login' => [
         'google' => 'Continue with Google',
         'apple' => 'Continue with Apple',
@@ -353,38 +341,6 @@ return [
     ],
     'once_dialog' => [
         'ok' => 'Got it',
-    ],
-    'devices' => [
-        'open_store' => 'Get it from the Chrome Web Store',
-        'add_another' => 'Link another browser',
-        'step' => 'Step :number',
-        'steps' => [
-            'install' => 'Install the :brand extension in Chrome.',
-            'open' => 'Open the extension and choose "Connect account" to get a code.',
-            'paste' => 'Type the code here and choose Connect.',
-        ],
-        'active' => 'Connected',
-        'expired_short' => 'Expired',
-        'title' => 'Connected devices',
-        'intro' => 'Extensions connected to your account. Remove any you do not recognize or no longer use.',
-        'connect_title' => 'Connect the Chrome extension',
-        'connect_help' => 'In the :brand extension, choose "Connect to :brand". It shows a code. Type that code here.',
-        'code' => 'Code from the extension',
-        'confirm' => 'This code is shown in my own :brand extension on my computer. I did not receive it from someone else.',
-        'connect' => 'Connect',
-        'connected' => 'Connected. Return to the extension; it will finish connecting by itself.',
-        'list_title' => 'Your connected devices',
-        'empty' => 'No devices are connected.',
-        'kinds' => [
-            'chrome_extension' => 'Chrome extension',
-        ],
-        'connected_at' => 'Connected :date',
-        'last_used' => 'Last used :date',
-        'never_used' => 'Not used yet',
-        'expires' => 'Connection expires :date',
-        'expired' => 'Connection expired. Connect again from the extension.',
-        'revoke' => 'Disconnect',
-        'revoke_confirm' => 'Disconnect this device? It will lose access immediately.',
     ],
     'not_found' => [
         'title' => 'Page not found',
@@ -422,7 +378,6 @@ return [
     'features' => [
         'languages' => 'Arabic and English',
         'tasks' => 'Tasks',
-        'extension' => 'Chrome extension',
         'ai_basic' => 'AI help',
         'ai_writing' => 'AI writing',
         'ai_review' => 'AI review',

@@ -7,7 +7,6 @@ use App\Localization\MissingTranslationRecorder;
 use App\Models\Page;
 use App\Models\User;
 use App\Notifications\MemberNotification;
-use App\Settings\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -22,7 +21,7 @@ class PublicPagesTest extends TestCase
     public static function publicPages(): array
     {
         return array_map(fn (string $route) => [$route], array_combine(
-            $routes = ['home', 'about', 'pricing', 'extension', 'help', 'contact', 'privacy', 'terms', 'cookies', 'refunds', 'blog.index'],
+            $routes = ['home', 'about', 'pricing', 'help', 'contact', 'privacy', 'terms', 'cookies', 'refunds', 'blog.index'],
             $routes,
         ));
     }
@@ -65,15 +64,6 @@ class PublicPagesTest extends TestCase
             ->assertSee('href="'.route('terms').'"', false)
             // No "not on sale yet" wording anywhere.
             ->assertDontSee('not on sale')->assertDontSee('No paid plan');
-    }
-
-    public function test_the_extension_page_links_to_the_store_or_says_it_is_not_released(): void
-    {
-        // Not released by default: a new installation has no store address.
-        $this->get(route('extension'))->assertOk()->assertSee(__('public.extension.soon'))->assertSee(route('privacy').'#extension', false);
-        app(SettingsService::class)->update(['extension.store_url' => 'https://chromewebstore.google.com/detail/fixture'], User::factory()->create());
-        $this->get(route('extension'))->assertOk()->assertSee('chromewebstore.google.com/detail/fixture', false)->assertDontSee(__('public.extension.soon'));
-        $this->get(route('privacy'))->assertSee('id="extension"', false)->assertSee(__('legal.privacy.sections.extension.title'));
     }
 
     public function test_legal_pages_show_every_section_and_a_draft_notice_only_when_marked_as_drafts(): void

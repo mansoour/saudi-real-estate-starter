@@ -107,7 +107,7 @@ class SitemapController extends Controller
     private function pages(): array
     {
         $pages = [
-            [route('home'), null], [route('pricing'), null], [route('extension'), null], [route('about'), null],
+            [route('home'), null], [route('pricing'), null], [route('about'), null],
             // Not the partner program: it is shared by invitation and kept out of search results.
             [route('contact'), null], [route('reviews.index'), null],
             // The app's public start page (onboarding).

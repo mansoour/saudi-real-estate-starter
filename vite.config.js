@@ -4,7 +4,7 @@ import vue from '@vitejs/plugin-vue';
 import { fileURLToPath, URL } from 'node:url';
 
 // Website build: Blade + Alpine (resources/js/app.js) and the Vue applicant app
-// (resources/app/src/main.ts). The Chrome extension has its own config under extension/.
+// (resources/app/src/main.ts).
 export default defineConfig({
     plugins: [
         laravel({

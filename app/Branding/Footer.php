@@ -16,7 +16,7 @@ class Footer
     public const STORES = ['chrome' => 'chrome', 'apple' => 'apple', 'android' => 'smartphone'];
 
     /** Pages the verification badge can show on (chosen in Branding → Footer). */
-    public const SEAL_PAGES = ['home', 'about', 'legal', 'pricing', 'extension', 'help', 'contact', 'reviews', 'newsletter', 'blog', 'community', 'account', 'start'];
+    public const SEAL_PAGES = ['home', 'about', 'legal', 'pricing', 'help', 'contact', 'reviews', 'newsletter', 'blog', 'community', 'account', 'start'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -34,7 +34,7 @@ class Footer
             'socials' => [],
             'assets' => [],
             'seal_enabled' => false, 'seal_token' => '',
-            'seal_pages' => ['home', 'about', 'legal', 'pricing', 'extension', 'help', 'contact', 'reviews', 'newsletter'], 'seal_mobile' => true, 'seal_desktop' => true,
+            'seal_pages' => ['home', 'about', 'legal', 'pricing', 'help', 'contact', 'reviews', 'newsletter'], 'seal_mobile' => true, 'seal_desktop' => true,
             'stores' => array_map(fn (): array => ['enabled' => false, 'url' => ''], array_combine(array_keys(self::STORES), array_keys(self::STORES))),
         ];
     }
@@ -75,7 +75,6 @@ class Footer
             $route === 'about' => 'about',
             in_array($route, ['privacy', 'terms', 'refunds', 'cookies'], true) => 'legal',
             $route === 'pricing' => 'pricing',
-            $route === 'extension' => 'extension',
             $route === 'help' => 'help',
             str_starts_with($route, 'contact') => 'contact',
             str_starts_with($route, 'reviews') => 'reviews',

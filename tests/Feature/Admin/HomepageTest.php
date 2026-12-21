@@ -145,7 +145,7 @@ class HomepageTest extends TestCase
     public function test_journey_tools_replace_steps_and_their_new_copy_and_visibility_are_editable(): void
     {
         $this->get('/')->assertSee('data-test="journey-tools"', false)
-            ->assertSeeInOrder(['journey-tool-tasks', 'journey-tool-assistant', 'journey-tool-community', 'journey-tool-notifications', 'journey-tool-billing', 'journey-tool-extension', 'journey-tool-languages', 'journey-tool-security'], false);
+            ->assertSeeInOrder(['journey-tool-tasks', 'journey-tool-assistant', 'journey-tool-community', 'journey-tool-notifications', 'journey-tool-billing', 'journey-tool-languages', 'journey-tool-security'], false);
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'steps'), [
             'enabled' => '1', 'texts' => [
                 'public__home__steps_tools_title' => ['en' => 'Fixture tools heading', 'ar' => 'Fixture Arabic tools heading'],

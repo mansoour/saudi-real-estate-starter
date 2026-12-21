@@ -2,7 +2,6 @@
 
 namespace App\Jobs;
 
-use App\Extension\ExtensionPairingService;
 use App\Mail\NewsletterIssueMail;
 use App\Models\Announcement;
 use App\Models\NewsletterSubscriber;
@@ -14,7 +13,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
-use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Delivers an announcement to its audience in batches. Each member gets it in-app and,
@@ -82,14 +80,6 @@ class SendAnnouncementJob implements ShouldQueue
         // Members who chose news and offers by email (at sign-up or in their notifications).
         if ($audience === 'newsletter') {
             return $query->where('marketing_opt_in', true);
-        }
-
-        // Members with a linked Chrome extension (it shows the announcement as an alert).
-        if ($audience === 'extension') {
-            return $query->whereIn('id', PersonalAccessToken::query()->where('name', ExtensionPairingService::TOKEN_NAME)
-                ->where('tokenable_type', (new User)->getMorphClass())
-                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-                ->select('tokenable_id'));
         }
 
         if (str_starts_with($audience, 'plan:')) {

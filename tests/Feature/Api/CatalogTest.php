@@ -27,7 +27,7 @@ class CatalogTest extends TestCase
     {
         $messages = $this->getJson('/api/v1/catalogs/en')->json('data.messages');
 
-        $this->assertSame(['app', 'errors', 'validation', 'extension', 'notifications'], array_keys($messages));
+        $this->assertSame(['app', 'errors', 'validation', 'notifications'], array_keys($messages));
         $this->assertArrayNotHasKey('admin', $messages);
     }
 

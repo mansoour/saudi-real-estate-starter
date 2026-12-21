@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Sanctum tokens (the Chrome extension's scoped token).
+ * Sanctum's personal access tokens (unused by the site at the moment).
  */
 return new class extends Migration
 {

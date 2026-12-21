@@ -93,7 +93,6 @@ return [
         'user_menu' => 'Account menu',
         'about' => 'About us',
         'pricing' => 'Plans and pricing',
-        'extension' => 'Chrome extension',
         'help' => 'Help',
         'contact' => 'Contact',
         'privacy' => 'Privacy policy',

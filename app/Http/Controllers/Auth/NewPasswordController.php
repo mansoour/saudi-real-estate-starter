@@ -49,7 +49,6 @@ class NewPasswordController extends Controller
                     'password_set_at' => now(),
                     'remember_token' => Str::random(60),
                 ])->save();
-                $user->endExtensionSessions();
 
                 event(new PasswordReset($user));
                 SecurityNotice::send($user, 'password_changed');

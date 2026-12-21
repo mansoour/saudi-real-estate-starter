@@ -79,7 +79,6 @@ final class NotificationCatalog
         'staff_cancellation_request' => ['circle-x', true, true, 'staff', Permission::BillingView],
         'staff_new_thread' => ['messages-square', true, false, 'staff', Permission::ForumsModerate],
         'staff_blog_comment' => ['message-circle', true, true, 'staff', Permission::BlogManage],
-        'staff_extension_connected' => ['puzzle', true, false, 'staff', Permission::UsersActivity],
         'staff_email_failed' => ['mail-x', true, false, 'staff', Permission::EmailsView],
         'staff_health_failing' => ['heart-pulse', true, true, 'staff', Permission::HealthView],
         'staff_new_review' => ['star', true, true, 'staff', Permission::TestimonialsManage],

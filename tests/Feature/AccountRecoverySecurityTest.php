@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Extension\ExtensionPairingService;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Password;
@@ -14,39 +13,14 @@ use Tests\Concerns\ActsAsStaff;
 use Tests\TestCase;
 
 /**
- * Account recovery and sign-in changes that came out of the security audit (run 1): a password
- * reset or change also ends paired extensions, the email needs the password to change, Google
+ * Account recovery and sign-in changes that came out of the security audit (run 1): the email
+ * needs the password to change, Google
  * or Apple never merge into an account whose address was never confirmed, and second-factor
  * codes are limited per account. Fictional accounts (test data).
  */
 class AccountRecoverySecurityTest extends TestCase
 {
     use ActsAsStaff, RefreshDatabase;
-
-    public function test_a_password_reset_or_change_signs_out_paired_extensions(): void
-    {
-        $member = User::factory()->create();
-        $member->createToken(ExtensionPairingService::TOKEN_NAME, [ExtensionPairingService::ABILITY], now()->addDays(90));
-        $member->createToken('other-token');
-
-        $this->post(route('password.store'), [
-            'token' => Password::broker()->createToken($member),
-            'email' => $member->email,
-            'password' => 'New-fixture-pass-1',
-            'password_confirmation' => 'New-fixture-pass-1',
-        ])->assertSessionHasNoErrors();
-
-        $this->assertSame(0, $member->tokens()->where('name', ExtensionPairingService::TOKEN_NAME)->count());
-        $this->assertSame(1, $member->tokens()->count(), 'only the extension sessions end');
-
-        $member->createToken(ExtensionPairingService::TOKEN_NAME, [ExtensionPairingService::ABILITY], now()->addDays(90));
-        $this->actingAs($member->fresh())->put(route('password.update'), [
-            'current_password' => 'New-fixture-pass-1',
-            'password' => 'Another-fixture-pass-2',
-            'password_confirmation' => 'Another-fixture-pass-2',
-        ]);
-        $this->assertSame(0, $member->tokens()->where('name', ExtensionPairingService::TOKEN_NAME)->count());
-    }
 
     public function test_changing_the_email_needs_the_current_password(): void
     {

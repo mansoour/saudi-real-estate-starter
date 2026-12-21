@@ -36,7 +36,6 @@ class SitePages
         'shop' => ['shop.index', 'store.shop.', 'text', true, ['shop.*', 'cart.*', 'store.checkout*', 'wishlist.*']],
         'about' => ['about', 'public.about.', 'replace', true, ['about', 'how-it-works']],
         'pricing' => ['pricing', 'public.pricing.', 'text', false, []],
-        'chrome-extension' => ['extension', 'public.extension.', 'text', true, ['extension']],
         'reviews' => ['reviews.index', 'public.reviews.', 'text', true, ['reviews.*']],
         'blog' => ['blog.index', 'blog.', 'text', true, ['blog.*']],
         'community' => ['community.index', 'community.', 'text', true, ['community.*']],

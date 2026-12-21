@@ -82,7 +82,7 @@
                 <p class="mt-3 leading-relaxed text-gray-600">{{ __('public.about.offers_kicker') }}</p>
             </div>
             <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach (array_filter(['tasks' => 'list-checks', 'onboarding' => 'route', 'assistant' => 'sparkles', 'billing' => 'credit-card', 'notifications' => 'bell-ring', 'extension' => 'puzzle', 'community' => 'users', 'languages' => 'languages'], fn (string $icon, string $offer) => $offer !== 'community' || app(\App\Support\SitePages::class)->url('community'), ARRAY_FILTER_USE_BOTH) as $offer => $icon)
+                @foreach (array_filter(['tasks' => 'list-checks', 'onboarding' => 'route', 'assistant' => 'sparkles', 'billing' => 'credit-card', 'notifications' => 'bell-ring', 'community' => 'users', 'languages' => 'languages'], fn (string $icon, string $offer) => $offer !== 'community' || app(\App\Support\SitePages::class)->url('community'), ARRAY_FILTER_USE_BOTH) as $offer => $icon)
                     @php
                         $tone = ['from-brand-700 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500', 'from-brand-800 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500'][$loop->index % 8];
                     @endphp
@@ -98,7 +98,7 @@
             </ul>
         </section>
 
-        {{-- How it works: dark steps with accent numbers, as on the Chrome extension page. --}}
+        {{-- How it works: dark steps with accent numbers, as on the home page. --}}
         <section id="how-it-works" aria-labelledby="how-title" class="scroll-mt-24">
             <div data-reveal class="max-w-2xl">
                 <x-public-section-title id="how-title" icon="footprints" class="text-2xl sm:text-3xl">{{ __('public.how.title') }}</x-public-section-title>
@@ -118,10 +118,7 @@
             </ol>
         </section>
 
-        {{-- The Chrome extension's video, when one is set (Admin → Chrome extension → Settings). --}}
-        <x-extension-video id="about-video-title" test="about-video" data-reveal />
-
-        {{-- Principles in one card, beside a dark note on what the service is not, as on the Chrome extension page. --}}
+        {{-- Principles in one card, beside a dark note on what the service is not, as on the home page. --}}
         <section aria-labelledby="about-principles-title" class="grid gap-6 lg:grid-cols-3" data-test="about-principles">
             <div class="public-surface-card rounded-3xl p-6 sm:p-8 lg:col-span-2">
                 <h2 id="about-principles-title" class="text-sm font-semibold text-brand-700">{{ __('public.about.principles_kicker') }}</h2>

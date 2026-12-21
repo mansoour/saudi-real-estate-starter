@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Enums\Permission;
-use App\Extension\ExtensionPairingService;
 use App\Models\ChatContact;
 use App\Models\ChatMessage;
 use App\Models\KnowledgeQuestion;
@@ -15,14 +14,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * The counts beside items in the administration menu: unread support conversations, chats
  * with messages since they were last opened (muted people left out), chat questions
- * waiting for review, and the members who linked the Chrome extension since this staff member
- * last opened its page (its Fields tab counts the form fields it did not recognise). Only for
- * what the staff member may open; zero shows nothing.
+ * waiting for review, paid orders to prepare and open order requests. Only for what the staff
+ * member may open; zero shows nothing.
  */
 final class AdminBadges
 {
@@ -44,27 +41,18 @@ final class AdminBadges
             // Paid (or cash on delivery) orders waiting to be prepared, and customers' open requests.
             'orders' => $user->can(Permission::StoreView->value)
                 ? Order::query()->toFulfil()->count() + OrderRequest::query()->where('status', 'open')->count() : 0,
-            // Members who newly linked the extension.
-            'extension' => self::tabs($user)['admin.extension.index'] ?? 0,
         ]);
     }
 
     /**
-     * Counts on the pages (tabs) of a section, keyed by route: the extension's members who
-     * linked it, new since this member last looked.
+     * Counts on the pages (tabs) of a section, keyed by route: what is new since this staff member
+     * last opened the page (self::since()). No page counts one at the moment.
      *
      * @return array<string, int>
      */
     public static function tabs(User $user): array
     {
-        if (! $user->can(Permission::UsersActivity->value)) {
-            return [];
-        }
-
-        return array_filter([
-            'admin.extension.index' => PersonalAccessToken::query()->where('name', ExtensionPairingService::TOKEN_NAME)
-                ->where('created_at', '>', self::since($user, 'admin.extension.index'))->distinct()->count('tokenable_id'),
-        ]);
+        return [];
     }
 
     /**

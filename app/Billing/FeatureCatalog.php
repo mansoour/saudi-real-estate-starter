@@ -27,7 +27,6 @@ final class FeatureCatalog
     public const FEATURES = [
         'languages' => ['essentials', true, null, false, null],
         'tasks' => ['workspace', false, 'count', false, null],
-        'extension' => ['workspace', false, null, false, null],
         'ai_basic' => ['assistance', false, 'monthly', false, null],
         'ai_writing' => ['assistance', false, 'monthly', false, null],
         'ai_review' => ['assistance', false, 'monthly', false, null],

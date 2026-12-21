@@ -51,7 +51,6 @@ export interface AppBootstrap {
         billing?: string;
         usage?: string;
         partners?: string | null;
-        extension_store?: string | null;
         privacy: string;
         terms: string;
         pricing?: string;

@@ -89,11 +89,6 @@ class AdminSections
                 ['route' => 'admin.telegram.broadcasts', 'active' => 'admin.telegram.broadcasts', 'label' => 'telegram.admin.nav.broadcasts', 'icon' => 'megaphone', 'permission' => Permission::TelegramManage],
                 ['route' => 'admin.telegram.posts', 'active' => 'admin.telegram.posts', 'label' => 'telegram.admin.nav.posts', 'icon' => 'scroll-text', 'permission' => Permission::TelegramManage],
             ]],
-            'extension' => ['label' => 'admin.nav.extension', 'icon' => 'puzzle', 'tabs' => [
-                ['route' => 'admin.extension.index', 'active' => 'admin.extension.index', 'label' => 'admin.sections.extension_overview', 'icon' => 'layout-dashboard', 'permission' => Permission::UsersActivity],
-                ['route' => 'admin.extension.removals', 'active' => 'admin.extension.removals', 'label' => 'admin.extension_removals.title', 'icon' => 'log-out', 'permission' => Permission::UsersActivity],
-                ['route' => 'admin.extension.settings', 'active' => 'admin.extension.settings', 'label' => 'admin.nav.settings', 'icon' => 'settings', 'permission' => Permission::SettingsManage],
-            ]],
         ];
     }
 

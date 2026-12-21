@@ -17,7 +17,7 @@ use InvalidArgumentException;
 class SettingsRegistry
 {
     /** Sections of the settings page, in order. */
-    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'store', 'trials', 'follow_ups', 'community', 'blog', 'engagement', 'storage', 'extension', 'live_cards', 'partners', 'checkouts', 'staff_alerts', 'telegram_posts'];
+    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'store', 'trials', 'follow_ups', 'community', 'blog', 'engagement', 'storage', 'live_cards', 'partners', 'checkouts', 'staff_alerts', 'telegram_posts'];
 
     /** @var array<string, SettingDefinition> */
     private array $definitions;
@@ -61,12 +61,6 @@ class SettingsRegistry
             new SettingDefinition('contact.address', 'localized', null, ['max:300'], group: 'contact'),
             new SettingDefinition('contact.hours', 'localized', ['en' => 'Sunday to Thursday, 9 am – 5 pm', 'ar' => 'من الأحد إلى الخميس، 9 صباحًا – 5 مساءً'], ['max:200'], group: 'contact'),
             new SettingDefinition('contact.map_url', 'url', null, ['max:500'], group: 'contact'),
-
-            new SettingDefinition('extension.latest_version', 'string', '0.1.0', ['max:20', 'regex:/^\d+\.\d+\.\d+$/'], group: 'extension'),
-            new SettingDefinition('extension.minimum_version', 'string', '0.1.0', ['max:20', 'regex:/^\d+\.\d+\.\d+$/'], group: 'extension'),
-            new SettingDefinition('extension.video_url', 'url', null, ['max:500'], group: 'extension'),
-            new SettingDefinition('extension.store_url', 'url', null, ['max:500'], group: 'extension'),
-            new SettingDefinition('extension.alerts', 'boolean', true, nullable: false, group: 'extension'),
 
             // Free trials (App\Billing\Trials): the free plan's days from sign-up (0: its allowances never
             // run out), and one trial of a paid plan per account or one per plan.
@@ -134,7 +128,7 @@ class SettingsRegistry
             new SettingDefinition('engagement.whatsapp_enabled', 'boolean', false, nullable: false, group: 'engagement'),
             new SettingDefinition('engagement.whatsapp_number', 'string', null, ['max:20', 'regex:/^\+?[1-9][0-9]{7,14}$/'], group: 'engagement'),
             // The pages it shows on: the verification seal's pages, plus the app for signed-in members.
-            new SettingDefinition('engagement.whatsapp_pages', 'choices', ['home', 'about', 'legal', 'pricing', 'extension', 'help', 'contact', 'reviews', 'newsletter', 'start'], nullable: false, group: 'engagement', options: [...Footer::SEAL_PAGES, 'app']),
+            new SettingDefinition('engagement.whatsapp_pages', 'choices', ['home', 'about', 'legal', 'pricing', 'help', 'contact', 'reviews', 'newsletter', 'start'], nullable: false, group: 'engagement', options: [...Footer::SEAL_PAGES, 'app']),
             new SettingDefinition('engagement.whatsapp_message', 'localized', ['en' => 'Hi, I\'d like to ask about', 'ar' => 'مرحبًا، أرغب في السؤال عن'], ['max:200'], group: 'engagement'),
             new SettingDefinition('engagement.testimonials', 'boolean', true, nullable: false, group: 'engagement'),
 

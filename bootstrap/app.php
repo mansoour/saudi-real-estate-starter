@@ -10,9 +10,6 @@ use App\Http\Middleware\EnsureFeature;
 use App\Http\Middleware\EnsureSiteIsOpen;
 use App\Http\Middleware\HideHiddenPages;
 use App\Http\Middleware\RedirectWwwToMainHost;
-use App\Http\Middleware\RejectExtensionTokens;
-use App\Http\Middleware\RequireExtensionToken;
-use App\Http\Middleware\RequireSupportedExtension;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottlePerRoute;
@@ -57,9 +54,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'verified.api' => EnsureApiEmailIsVerified::class,
             'admin.mfa' => EnsureAdminTwoFactor::class,
-            'token.app' => RejectExtensionTokens::class,
-            'token.extension' => RequireExtensionToken::class,
-            'extension.version' => RequireSupportedExtension::class,
             'feature' => EnsureFeature::class,
             // Each route keeps its own count (Laravel's shares one across routes).
             'throttle' => ThrottlePerRoute::class,

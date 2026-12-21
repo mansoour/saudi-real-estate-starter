@@ -13,7 +13,6 @@ export function createAppRouter(history: RouterHistory = createWebHistory('/app'
             { path: '/start', name: 'onboarding', component: () => import('@/pages/OnboardingPage.vue') },
             // The example feature (docs/adding-a-feature.md).
             { path: '/tasks', name: 'tasks', component: () => import('@/pages/TasksPage.vue'), meta: { auth: true } },
-            { path: '/devices', name: 'devices', component: () => import('@/pages/DevicesPage.vue'), meta: { auth: true } },
             { path: '/assistant', name: 'assistant', component: () => import('@/pages/AssistantPage.vue'), meta: { auth: true } },
             { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/NotFoundPage.vue') },
         ],

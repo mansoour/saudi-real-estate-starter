@@ -5,7 +5,6 @@
         ['key' => 'assistant', 'image' => 'assistant.svg', 'width' => 800, 'height' => 450],
         ['key' => 'community', 'image' => 'community.svg', 'width' => 800, 'height' => 450],
         ['key' => 'billing', 'image' => 'billing.svg', 'width' => 800, 'height' => 533],
-        ['key' => 'extension', 'image' => 'extension.svg', 'width' => 800, 'height' => 533],
     ];
     // No community card while the community is off (Settings > Community, or hidden under Pages).
     $communityOn = app(\App\Support\SitePages::class)->url('community') !== null;
@@ -27,7 +26,7 @@
         <div @class(['help-grid', 'help-grid--no-community' => ! $communityOn])>
             @foreach ($helpCards as $card)
                 <article data-reveal data-test="help-card-{{ $card['key'] }}" class="help-tile help-tile--{{ $card['key'] }}" style="--reveal-delay: {{ $loop->index * 100 }}ms">
-                    <div class="help-card {{ in_array($card['key'], ['billing', 'extension'], true) ? 'help-card--horizontal' : 'help-card--top' }}">
+                    <div class="help-card {{ $card['key'] === 'billing' ? 'help-card--horizontal' : 'help-card--top' }}">
                         <div class="help-copy" dir="{{ $localeDirection ?? 'ltr' }}">
                             <div class="help-title-row">
                                 <span class="help-number" dir="ltr" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>

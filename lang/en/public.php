@@ -91,108 +91,6 @@ return [
         ],
         'trial' => 'Try it free for :days day|Try it free for :days days',
     ],
-    'extension' => [
-        'title' => 'Chrome extension',
-        'intro' => 'The :brand extension for Chrome shows your next steps, your notifications and your plan usage, one click away.',
-        'add' => 'Add to Chrome',
-        'soon' => 'Coming soon to the Chrome Web Store',
-        'link_account' => 'Link it to your account',
-        'video_title' => 'Get to know the extension',
-        'removed' => [
-            'title' => 'You removed the :brand extension',
-            'intro' => 'Sorry to see it go. Tell us why in a few seconds: it helps us make it better. Nothing here is required.',
-            'question' => 'Why did you remove it?',
-            'comment' => 'Anything else? (optional)',
-            'send' => 'Send',
-            'thanks' => 'Thank you. Your answer reached the :brand team.',
-            'reinstall' => 'Install it again',
-            'home' => 'Back to :brand',
-        ],
-        'features_title' => 'What the extension does',
-        'how_title' => 'Get started in three steps',
-        'permissions_title' => 'Permissions, and why it needs them',
-        'permissions_intro' => 'Chrome asks you to allow these when you add the extension. Each one is used only for what is listed here.',
-        'never_title' => 'What it never does',
-        'privacy_link' => 'Read the extension’s privacy details',
-        'mobile' => 'On a phone, use the :brand website instead; the extension is for Chrome on a computer.',
-        'notify' => 'Create a free account to link the extension.',
-        'features' => [
-            'steps' => [
-                'title' => 'Your next steps',
-                'body' => 'Your getting-started steps, each opening its page on :brand.',
-            ],
-            'alerts' => [
-                'title' => 'Desktop alerts',
-                'body' => ':brand notifications as desktop alerts, with a count on the icon until you read them.',
-            ],
-            'usage' => [
-                'title' => 'Your usage',
-                'body' => 'What you have used of each limit in your plan this month.',
-            ],
-            'languages' => [
-                'title' => 'Your language',
-                'body' => 'Arabic or English, following your account or your own choice.',
-            ],
-            'updates' => [
-                'title' => 'Always up to date',
-                'body' => 'New versions install by themselves as soon as they are out.',
-            ],
-            'safe' => [
-                'title' => 'Stays out of your pages',
-                'body' => 'It never reads or changes the websites you visit.',
-            ],
-        ],
-        'how' => [
-            'install' => 'Add the extension to Chrome and pin it to the toolbar.',
-            'pair' => 'Click its icon and choose Connect. A one-time code appears.',
-            'approve' => 'In :brand, open Linked browsers and type the code. Done.',
-        ],
-        'permissions' => [
-            'storage' => [
-                'title' => 'Storage',
-                'body' => 'Keeps your account link and settings on your browser.',
-            ],
-            'alarms' => [
-                'title' => 'Alarms',
-                'body' => 'Checks for new notifications every 15 minutes.',
-            ],
-            'notifications' => [
-                'title' => 'Notifications',
-                'body' => 'Shows new notifications on your desktop. You can switch this off in its settings.',
-            ],
-            'site' => [
-                'title' => 'The :brand website',
-                'body' => 'Talks only to :brand, with its own token, never with your browser\'s cookies.',
-            ],
-        ],
-        'never' => [
-            'pages' => 'It never reads or changes the pages you visit.',
-            'history' => 'It does not read or keep your browsing history.',
-            'sell' => 'It does not sell or share your information, or show ads.',
-        ],
-        'welcome' => [
-            'installed_title' => ':brand is in your browser',
-            'installed_intro' => 'One step left: link it to your :brand account.',
-            'updated_title' => ':brand :version is here',
-            'updated_intro' => 'What is new in this version:',
-            'steps' => [
-                'account' => 'Sign in to :brand, or create a free account.',
-                'open' => 'Click the :brand icon in Chrome\'s toolbar (or press Alt+S) and choose Connect.',
-                'approve' => 'Approve the code it shows on the page that opens. Done.',
-            ],
-            'new' => [
-                'steps' => 'Your getting-started steps on the first tab.',
-                'alerts' => 'Desktop alerts you can switch off in settings.',
-                'usage' => 'Your plan usage in the Usage tab.',
-                'settings' => 'Choose the extension\'s language in settings.',
-            ],
-            'link' => 'Link this browser',
-            'register' => 'Create a free account',
-            'sign_in' => 'Sign in',
-            'shortcut' => 'Tip: press Alt+S on any page to open the extension.',
-            'more' => 'Extension features',
-        ],
-    ],
     'help' => [
         'need_help' => [
             'title' => 'Still need help?',
@@ -413,10 +311,6 @@ return [
                 'title' => 'Plans that grow with you',
                 'body' => 'Start free, then upgrade, renew or buy extra uses when you need them.',
             ],
-            'extension' => [
-                'title' => 'In your browser',
-                'body' => 'The Chrome extension shows your next steps, notifications and usage in one click.',
-            ],
         ],
         'steps_tools_title' => 'Tools included with :brand',
         'steps_tools_intro' => 'Everything below works out of the box.',
@@ -440,10 +334,6 @@ return [
             'billing' => [
                 'title' => 'Plans and billing',
                 'body' => 'Plans, promo codes, invoices and extra-use packs.',
-            ],
-            'extension' => [
-                'title' => 'Chrome extension',
-                'body' => 'Linked to your account with a one-time code.',
             ],
             'languages' => [
                 'title' => 'Two languages',
@@ -525,10 +415,6 @@ return [
             'notifications' => [
                 'title' => 'Notifications',
                 'body' => 'In the app, by email, on Telegram and in the browser.',
-            ],
-            'extension' => [
-                'title' => 'Chrome extension',
-                'body' => 'Your next steps, notifications and usage in one click.',
             ],
             'community' => [
                 'title' => 'Community',

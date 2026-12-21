@@ -29,10 +29,6 @@ return [
                 'title' => 'AI features',
                 'body' => 'When you use the assistant, the text you enter is sent to an AI provider to produce an answer. Do not enter sensitive personal details.',
             ],
-            'extension' => [
-                'title' => 'The Chrome extension',
-                'body' => 'The extension keeps its link to your account and its settings in your browser. It talks only to :brand, and never reads or changes the pages you visit.',
-            ],
             'providers' => [
                 'title' => 'Service providers',
                 'body' => 'We use providers for hosting, email, payments and AI. They process data only on our instructions.',
@@ -128,10 +124,6 @@ return [
             'third_party' => [
                 'title' => 'Other services',
                 'body' => 'Payment and sign-in providers may set their own cookies when you use them.',
-            ],
-            'extension' => [
-                'title' => 'The Chrome extension',
-                'body' => 'The extension stores its settings in your browser\'s extension storage, not in cookies.',
             ],
             'choices' => [
                 'title' => 'Your choices',

@@ -33,7 +33,6 @@ class TelegramApp
     public const SECTIONS = [
         'home' => Sections\HomeSection::class,
         'tsk' => Sections\TasksSection::class,
-        'dev' => Sections\DevicesSection::class,
         'ai' => Sections\AssistantSection::class,
     ];
 

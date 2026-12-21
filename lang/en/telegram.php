@@ -17,11 +17,6 @@ Start the chat now',
             'text' => 'Answer a few short questions and :brand suggests the plan that fits you.',
             'button' => 'Start now',
         ],
-        'extension' => [
-            'title' => '🧩 :brand for Chrome',
-            'text' => 'On a computer, the extension shows your next steps, notifications and usage in one click.',
-            'button' => 'About the extension',
-        ],
         'community' => [
             'title' => '👥 :brand community',
             'text' => 'Ask questions, share tips and meet other members in the community.',

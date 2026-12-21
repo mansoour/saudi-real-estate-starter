@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\ExtensionPairing;
 use App\Models\SupportConversation;
 use App\Models\User;
 use App\Notifications\OperationsAlert;
@@ -180,20 +179,17 @@ class OperationsTest extends TestCase
         $this->assertSame('failed', $this->statuses()['restore.failed']);
     }
 
-    public function test_old_resolved_messages_and_expired_pairings_are_pruned(): void
+    public function test_old_resolved_messages_are_pruned(): void
     {
         $old = SupportConversation::factory()->resolved()->message('Fixture old')->create(['resolved_at' => now()->subDays(200)]);
         $recent = SupportConversation::factory()->resolved()->create(['resolved_at' => now()->subDays(10)]);
         $open = SupportConversation::factory()->create(['created_at' => now()->subYears(2)]);
-        ExtensionPairing::create(['user_code' => 'AAAABBBB', 'secret_hash' => str_repeat('a', 64), 'expires_at' => now()->subDays(2)]);
-        ExtensionPairing::create(['user_code' => 'CCCCDDDD', 'secret_hash' => str_repeat('b', 64), 'expires_at' => now()->addMinutes(5)]);
 
-        $this->artisan('model:prune', ['--model' => [SupportConversation::class, ExtensionPairing::class]])->assertSuccessful();
+        $this->artisan('model:prune', ['--model' => [SupportConversation::class]])->assertSuccessful();
 
         $this->assertModelMissing($old);
         $this->assertModelExists($recent);
         $this->assertModelExists($open);
-        $this->assertSame(['CCCCDDDD'], ExtensionPairing::query()->pluck('user_code')->all());
     }
 
     public function test_verification_email_is_queued_and_security_headers_are_sent(): void

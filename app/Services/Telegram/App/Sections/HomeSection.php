@@ -22,10 +22,9 @@ class HomeSection extends Section
     private const LINKS = [
         ['tsk', 'app.tabs.tasks', 'tasks'],
         ['ai', 'app.tabs.assistant', 'ai_basic'],
-        ['dev', 'app.tabs.devices', 'extension'],
     ];
 
-    private const ICONS = ['tsk' => '✅', 'ai' => '✨', 'dev' => '💻'];
+    private const ICONS = ['tsk' => '✅', 'ai' => '✨'];
 
     public function __construct(
         private readonly Entitlements $entitlements,

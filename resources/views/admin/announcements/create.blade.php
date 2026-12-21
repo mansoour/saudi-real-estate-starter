@@ -19,7 +19,6 @@
             <select id="audience" name="audience" class="mt-1 block rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500">
                 <option value="all" @selected(old('audience') === 'all')>{{ __('admin.announcements.audiences.all') }}</option>
                 <option value="newsletter" @selected(old('audience') === 'newsletter')>{{ __('admin.announcements.audiences.newsletter') }}</option>
-                <option value="extension" @selected(old('audience', request('audience')) === 'extension')>{{ __('admin.announcements.audiences.extension') }}</option>
                 <option value="staff" @selected(old('audience') === 'staff')>{{ __('admin.announcements.audiences.staff') }}</option>
                 @foreach ($plans as $plan)
                     <option value="plan:{{ $plan->code }}" @selected(old('audience') === 'plan:'.$plan->code)>{{ __('admin.announcements.audiences.plan', ['plan' => $plan->localized('name')]) }}</option>

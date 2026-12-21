@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Billing\FeatureCatalog;
 use App\Enums\Permission;
 use App\Models\BlogCategory;
-use App\Models\ExtensionRemovalReason;
 use App\Models\Faq;
 use App\Models\Feature;
 use App\Models\ForumCategory;
@@ -20,8 +19,8 @@ use Spatie\Permission\PermissionRegistrar;
 /**
  * Everything a fresh installation needs, safe to run in production and to run again (it
  * only adds what is missing): languages, roles and permissions, the plan features and the
- * starter plans, extra-use packs, blog and forum categories, starter common questions,
- * the extension's removal reasons and who receives each staff alert. Prices and texts are
+ * starter plans, extra-use packs, blog and forum categories, starter common questions
+ * and who receives each staff alert. Prices and texts are
  * placeholders: change them in administration (Plans, FAQs, …) for your product.
  */
 class ProductionSeeder extends Seeder
@@ -46,7 +45,6 @@ class ProductionSeeder extends Seeder
         $this->usagePacks();
         $this->categories();
         $this->faqs();
-        $this->removalReasons();
         $this->staffAlerts();
     }
 
@@ -82,7 +80,6 @@ class ProductionSeeder extends Seeder
         $features = [
             'languages' => [['en' => 'English and Arabic', 'ar' => 'العربية والإنجليزية'], null],
             'tasks' => [['en' => 'Tasks', 'ar' => 'المهام'], null],
-            'extension' => [['en' => 'Chrome extension', 'ar' => 'إضافة كروم'], null],
             'ai_basic' => [['en' => 'AI help: explain and translate', 'ar' => 'مساعدة الذكاء الاصطناعي: شرح وترجمة'], 0.50],
             'ai_writing' => [['en' => 'AI writing', 'ar' => 'الكتابة بالذكاء الاصطناعي'], null],
             'ai_review' => [['en' => 'AI review', 'ar' => 'المراجعة بالذكاء الاصطناعي'], null],
@@ -118,21 +115,21 @@ class ProductionSeeder extends Seeder
                 'name' => ['en' => 'Free', 'ar' => 'مجاني'],
                 'description' => ['en' => 'Everything you need to get started.', 'ar' => 'كل ما تحتاجه للبدء.'],
                 'is_free' => true, 'is_default' => true, 'is_featured' => false, 'prices' => null,
-                'features' => ['languages' => null, 'tasks' => 20, 'extension' => null, 'ai_basic' => 5, 'chat_assistant' => 3, 'community_post' => null, 'community_pictures' => null, 'profile_comments' => null, 'export' => null],
+                'features' => ['languages' => null, 'tasks' => 20, 'ai_basic' => 5, 'chat_assistant' => 3, 'community_post' => null, 'community_pictures' => null, 'profile_comments' => null, 'export' => null],
             ],
             'pro' => [
                 'name' => ['en' => 'Pro', 'ar' => 'برو'],
                 'description' => ['en' => 'More room and AI help for people who use it every day.', 'ar' => 'مساحة أكبر ومساعدة ذكية لمن يستخدمه كل يوم.'],
                 'is_free' => false, 'is_default' => false, 'is_featured' => true,
                 'prices' => ['month' => ['price' => 19, 'active' => true], 'half_year' => ['price' => 99, 'active' => false], 'year' => ['price' => 179, 'active' => true]],
-                'features' => ['languages' => null, 'tasks' => 500, 'extension' => null, 'ai_basic' => 100, 'ai_writing' => 30, 'ai_review' => 30, 'chat_assistant' => 30, 'community_post' => null, 'community_pictures' => null, 'profile_comments' => null, 'export' => null],
+                'features' => ['languages' => null, 'tasks' => 500, 'ai_basic' => 100, 'ai_writing' => 30, 'ai_review' => 30, 'chat_assistant' => 30, 'community_post' => null, 'community_pictures' => null, 'profile_comments' => null, 'export' => null],
             ],
             'team' => [
                 'name' => ['en' => 'Team', 'ar' => 'الفريق'],
                 'description' => ['en' => 'No limits on tasks, the most AI help and priority support.', 'ar' => 'مهام بلا حدود وأكبر قدر من المساعدة الذكية ودعم بأولوية.'],
                 'is_free' => false, 'is_default' => false, 'is_featured' => false,
                 'prices' => ['month' => ['price' => 49, 'active' => true], 'half_year' => ['price' => 259, 'active' => false], 'year' => ['price' => 469, 'active' => true]],
-                'features' => ['languages' => null, 'tasks' => null, 'extension' => null, 'ai_basic' => 300, 'ai_writing' => 100, 'ai_review' => 100, 'chat_assistant' => 100, 'community_post' => null, 'community_pictures' => null, 'profile_comments' => null, 'priority_support' => null, 'export' => null],
+                'features' => ['languages' => null, 'tasks' => null, 'ai_basic' => 300, 'ai_writing' => 100, 'ai_review' => 100, 'chat_assistant' => 100, 'community_post' => null, 'community_pictures' => null, 'profile_comments' => null, 'priority_support' => null, 'export' => null],
             ],
         ];
 
@@ -221,21 +218,6 @@ class ProductionSeeder extends Seeder
         }
     }
 
-    /** Why someone removed the Chrome extension (the survey Chrome opens). */
-    private function removalReasons(): void
-    {
-        foreach ([
-            'not_working' => ['en' => 'It did not work as expected', 'ar' => 'لم تعمل كما توقعت'],
-            'hard_to_use' => ['en' => 'It was hard to use', 'ar' => 'كان استخدامها صعبًا'],
-            'privacy' => ['en' => 'I was worried about my privacy', 'ar' => 'كنت قلقًا على خصوصيتي'],
-            'too_many_alerts' => ['en' => 'Too many alerts', 'ar' => 'تنبيهات كثيرة'],
-            'not_needed' => ['en' => 'I do not need it any more', 'ar' => 'لم أعد أحتاجها'],
-            'other' => ['en' => 'Another reason', 'ar' => 'سبب آخر'],
-        ] as $key => $label) {
-            ExtensionRemovalReason::withTrashed()->firstOrCreate(['key' => $key], ['label' => $label, 'sort_order' => count(ExtensionRemovalReason::withTrashed()->get())]);
-        }
-    }
-
     /** Who receives each staff alert until staff change it (Admin -> Staff alerts). */
     private function staffAlerts(): void
     {
@@ -245,7 +227,7 @@ class ProductionSeeder extends Seeder
             'staff_partner_application' => [['owner', 'billing'], true], 'staff_partner_payout_request' => [['owner', 'billing'], true],
             'staff_payment_receipt' => [['owner', 'billing', 'store_manager'], true], 'staff_cancellation_request' => [['owner', 'billing'], true],
             'staff_new_thread' => [['owner', 'support'], false], 'staff_blog_comment' => [['owner', 'content_editor'], true],
-            'staff_extension_connected' => [['owner', 'support'], false], 'staff_email_failed' => [['owner'], false],
+            'staff_email_failed' => [['owner'], false],
             'staff_health_failing' => [['owner'], true], 'staff_new_review' => [['owner', 'content_editor'], true],
             'staff_chat_message' => [['owner', 'support'], false], 'staff_knowledge_review' => [['owner', 'content_editor'], false],
             'staff_telegram_answered' => [['owner', 'support'], false], 'staff_telegram_unanswered' => [['owner', 'support'], false],

@@ -33,7 +33,7 @@ class AnnouncementController extends Controller
 
     public function store(Request $request, AuditLogger $audit): RedirectResponse
     {
-        $audiences = ['all', 'newsletter', 'extension', 'staff', ...Plan::query()->pluck('code')->map(fn ($code) => "plan:{$code}")->all()];
+        $audiences = ['all', 'newsletter', 'staff', ...Plan::query()->pluck('code')->map(fn ($code) => "plan:{$code}")->all()];
 
         $data = $request->validate([
             ...Announcement::localizedRules('title', max: 150),

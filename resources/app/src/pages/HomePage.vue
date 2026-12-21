@@ -47,7 +47,6 @@ const itemLinks: Record<Dashboard['getting_started'][number]['key'], { to?: Rout
     onboarding: { to: { name: 'onboarding' } },
     first_task: { to: { name: 'tasks' } },
     two_factor: { href: bootstrap.urls.account },
-    extension: { to: { name: 'devices' } },
 };
 const doneCount = computed(() => dashboard.value?.getting_started.filter((item) => item.done).length ?? 0);
 

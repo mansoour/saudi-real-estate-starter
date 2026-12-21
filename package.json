@@ -7,11 +7,7 @@
         "dev": "vite",
         "typecheck": "vue-tsc --noEmit -p tsconfig.json",
         "test": "vitest run",
-        "test:watch": "vitest",
-        "extension:build": "vite build -c extension/vite.config.ts && vite build -c extension/vite.background.config.ts",
-        "extension:release": "node -e \"if(!/^https:\\/\\/(?!localhost|127\\.)/.test(process.env.SAAS_ORIGIN||'')){console.error('Set SAAS_ORIGIN to the live https address, e.g. SAAS_ORIGIN=https://example.com');process.exit(1)}\" && npm run extension:build",
-        "extension:typecheck": "tsc --noEmit -p extension/tsconfig.json",
-        "extension:test": "vitest run -c extension/vitest.config.ts"
+        "test:watch": "vitest"
     },
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.2",

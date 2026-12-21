@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Enums\Permission;
-use App\Extension\ExtensionPairingService;
 use App\Localization\LocaleRegistry;
 use App\Localization\LocalizedUrls;
 use Closure;
@@ -40,14 +39,8 @@ class SetLocale
             $sessionLocale = $addressLocale;
         }
 
-        // The Chrome extension has its own language switch: its header beats the account's language.
-        $extensionLocale = $request->is('api/*') && ExtensionPairingService::isExtensionToken($user?->currentAccessToken())
-            ? $request->header(config('saas.localization.header'))
-            : null;
-
         $locale = $preview ?? collect([
             $addressLocale,
-            $extensionLocale,
             $user?->locale,
             $sessionLocale,
             $request->is('api/*') ? $request->header(config('saas.localization.header')) : null,

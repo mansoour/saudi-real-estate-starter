@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Extension\ExtensionPairingService;
 use App\Localization\LocaleRegistry;
 use App\Localization\LocalizedUrls;
 use App\Newsletter\NewsletterList;
@@ -51,15 +50,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /** The member chose a password (accounts made with Google or Apple start without one they know). */
-    /**
-     * Signs out every paired browser extension (their Sanctum tokens). Called when the password
-     * is reset or changed, so a device paired by someone else does not outlive the recovery.
-     */
-    public function endExtensionSessions(): void
-    {
-        $this->tokens()->where('name', ExtensionPairingService::TOKEN_NAME)->delete();
-    }
-
     public function hasOwnPassword(): bool
     {
         return $this->password_set_at !== null;

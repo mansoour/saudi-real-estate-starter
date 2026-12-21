@@ -78,8 +78,6 @@ class AppShellController extends Controller
                     'usage' => route('usage.index'),
                     // Only for members in the partner program.
                     'partners' => auth()->check() && Partner::query()->where('user_id', auth()->id())->exists() ? route('partners.dashboard') : null,
-                    // The extension's Chrome Web Store page (Settings → Chrome extension), when set.
-                    'extension_store' => $settings->get('extension.store_url'),
                     'privacy' => route('privacy'),
                     'terms' => route('terms'),
                     'pricing' => route('pricing'),
