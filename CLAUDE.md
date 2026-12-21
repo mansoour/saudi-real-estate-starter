@@ -21,7 +21,8 @@ Building on it: [docs/adding-a-feature.md](docs/adding-a-feature.md). The store:
   Composer (`C:\php\php.exe C:\ProgramData\ComposerSetup\bin\composer.phar`), and tests.
 - Node 22 is not the global Node — prefix `C:\Users\manso\AppData\Roaming\nvm\v22.23.3`
   to PATH for npm/Vite/Vitest.
-- XAMPP is used for MariaDB only. Serve with `php artisan serve --port=8010`.
+- XAMPP is used for MariaDB only. Serve with `php artisan serve --port=8040` (8010 is taken by ta7deeth); set
+  `TMP`/`TEMP` to a writable folder if Symfony Process reports a temp-file error.
 
 ## Standing rules
 
