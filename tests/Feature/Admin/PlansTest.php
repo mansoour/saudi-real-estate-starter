@@ -109,7 +109,7 @@ class PlansTest extends TestCase
             ->assertSee(trans_choice('public.pricing.allowance.tasks', 500, ['count' => 500]))
             ->assertSee(trans_choice('public.pricing.allowance.trial', 5, ['count' => 5]))
             // Basics every account has are not listed as plan perks.
-            ->assertDontSee($name('languages'), false)->assertDontSee($name('export'), false)->assertDontSee($name('community_post'), false)
+            ->assertDontSee($name('languages'), false)->assertDontSee($name('export'), false)
             // Monthly or yearly, switched by the toggle; the 6-month price is off.
             ->assertSee('data-test="plan-toggle"', false)->assertSee('data-test="plan-price-month"', false)
             ->assertSee('data-test="plan-price-year"', false)->assertDontSee('data-test="plan-price-half_year"', false)

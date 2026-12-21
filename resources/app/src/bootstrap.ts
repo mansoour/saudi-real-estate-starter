@@ -46,7 +46,6 @@ export interface AppBootstrap {
         account: string;
         admin: string;
         help: string | null;
-        community: string | null;
         notifications?: string;
         billing?: string;
         usage?: string;

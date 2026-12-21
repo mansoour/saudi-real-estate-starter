@@ -117,7 +117,7 @@
     <section aria-labelledby="stats-title" class="relative z-10 border-b border-gray-100 bg-white">
         <h2 id="stats-title" class="sr-only">{{ $homepage->text('public.home.stats.title') }}</h2>
         <ul data-reveal class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8" data-test="home-stats">
-            @foreach (array_intersect_key(['members' => 'users', 'threads' => 'messages-square', 'posts' => 'newspaper', 'plans' => 'badge-dollar-sign'], array_flip(array_diff($homepage->section('stats')['metrics'], app(\App\Support\SitePages::class)->url('community') ? [] : ['threads'], app(\App\Support\SitePages::class)->url('blog') ? [] : ['posts']))) as $stat => $icon)
+            @foreach (array_intersect_key(['members' => 'users', 'posts' => 'newspaper', 'plans' => 'badge-dollar-sign'], array_flip(array_diff($homepage->section('stats')['metrics'], app(\App\Support\SitePages::class)->url('blog') ? [] : ['posts']))) as $stat => $icon)
                 <li class="flex items-center gap-3">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">@svg('lucide-'.$icon, 'h-5 w-5', ['aria-hidden' => 'true'])</span>
                     <div>
@@ -157,28 +157,6 @@
 
     @endif
 
-    @if ($homepage->enabled('community') && app(\App\Support\SitePages::class)->url('community'))
-    {{-- Community --}}
-    <section data-reveal class="home-section-soft" aria-labelledby="community-title">
-        <div class="home-section-inner mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div class="grid items-center gap-8 rounded-2xl border border-gray-200 bg-white p-8 md:grid-cols-[1fr_auto]">
-                <div class="flex items-center gap-5">
-                    <span class="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-on-primary sm:flex">@svg('lucide-messages-square', 'h-7 w-7', ['aria-hidden' => 'true'])</span>
-                    <div>
-                        <h2 id="community-title" class="font-display text-2xl font-bold text-gray-900">{{ $homepage->text('public.home.community_title') }}</h2>
-                        <p class="mt-2 max-w-2xl text-gray-600">{{ $homepage->text('public.home.community_body') }}</p>
-                    </div>
-                </div>
-                @if (app(\App\Support\SitePages::class)->url('community'))
-                <a href="{{ route('community.index') }}" class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 font-medium text-on-primary hover:bg-primary/90">
-                    {{ $homepage->text('public.home.community_cta') }} @svg('lucide-arrow-right', 'button-arrow button-arrow--right h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])
-                </a>
-                @endif
-            </div>
-        </div>
-    </section>
-
-    @endif
 
     @if ($homepage->enabled('faq'))
     {{-- Questions (Admin → Questions, those marked for the home page) --}}

@@ -9,8 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
- * Records which page each browser session is on, for the admin live view and the forum's
- * "online now". Bots are ignored; writes are limited to one per session every few
+ * Records which page each browser session is on, for the admin live view. Bots are ignored; writes are limited to one per session every few
  * seconds; the session id is stored hashed and no IP address is kept.
  */
 class PresenceTracker
@@ -24,7 +23,7 @@ class PresenceTracker
 
     public function enabled(): bool
     {
-        return (bool) $this->settings->get('engagement.live_visitors') || (bool) $this->settings->get('engagement.forum_online');
+        return (bool) $this->settings->get('engagement.live_visitors');
     }
 
     public function record(Request $request, ?string $path = null): void

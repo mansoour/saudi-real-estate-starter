@@ -117,8 +117,8 @@ class AdminWorkspaceTest extends TestCase
 
         $this->actingAsStaff($owner)->get(route('admin.email-templates.preview', ['template' => 'verify_email', 'locale' => 'en']))->assertOk()->assertSee('Fixture intro for Sara.', false);
 
-        $this->actingAsStaff($owner)->put(route('admin.email-templates.update', 'member.forum_rating'), ['is_enabled' => 0]);
-        $this->assertSame(['database'], (new MemberNotification('forum_rating'))->via($member));
+        $this->actingAsStaff($owner)->put(route('admin.email-templates.update', 'member.review_approved'), ['is_enabled' => 0]);
+        $this->assertSame(['database'], (new MemberNotification('review_approved'))->via($member));
 
         // Security notices cannot be switched off.
         $this->actingAsStaff($owner)->put(route('admin.email-templates.update', 'member.security'), ['is_enabled' => 0]);

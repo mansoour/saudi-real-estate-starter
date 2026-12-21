@@ -143,12 +143,4 @@ class PublicPagesTest extends TestCase
         // The old "How it works" address keeps its links and search ranking.
         $this->get('/how-it-works')->assertStatus(301)->assertRedirect('/about#how-it-works');
     }
-
-    public function test_help_and_contact_link_to_the_community_support_category(): void
-    {
-        foreach (['help', 'contact'] as $page) {
-            $this->get(route($page))->assertSee(route('community.categories.show', 'help'))
-                ->assertSee(__('ui.community_support'));
-        }
-    }
 }

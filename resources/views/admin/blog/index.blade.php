@@ -89,7 +89,7 @@
                         <div class="flex flex-wrap items-center gap-2 text-xs">
                             <span @class(['rounded-full px-2 py-0.5 font-medium', 'bg-green-50 text-green-700' => $post->isPublished(), 'bg-amber-50 text-amber-800' => ! $post->isPublished()])>{{ $post->isPublished() ? __('admin.blog.statuses.published') : ($post->status === 'published' ? __('admin.blog.scheduled') : __('admin.blog.statuses.draft')) }}</span>
                             <a href="{{ $post->url() }}" target="_blank" rel="noopener" class="rounded-md px-2 py-1 text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.blog.view') }}</a>
-                            <a href="{{ route('admin.blog.edit', $post) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.forums.edit') }}</a>
+                            <a href="{{ route('admin.blog.edit', $post) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.common.edit') }}</a>
                             <button type="submit" form="studio-post-{{ $post->id }}" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50" data-test="post-studio">@svg('lucide-megaphone', 'h-3.5 w-3.5', ['aria-hidden' => 'true']){{ __('admin.blog.studio') }}</button>
                         </div>
                     </li>

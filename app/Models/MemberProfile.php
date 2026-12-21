@@ -7,21 +7,16 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * What a member shows others in the community. The account name and email stay private;
- * others see the display name (else the username), photo and, depending on visibility,
- * the details.
+ * What a member shows others (reviews, blog comments, staff screens). The account name and
+ * email stay private; others see the display name (else the username) and photo.
  */
-#[Fillable(['username', 'display_name', 'avatar_path', 'bio', 'headline', 'company', 'city', 'country_code', 'website_url', 'social_links', 'visibility', 'comments_enabled'])]
+#[Fillable(['username', 'display_name', 'avatar_path', 'bio', 'headline', 'company', 'city', 'country_code', 'website_url', 'social_links'])]
 class MemberProfile extends Model
 {
     /** @use HasFactory<MemberProfileFactory> */
     use HasFactory;
-
-    /** public: anyone; members: signed-in members; private: name and photo only. */
-    public const VISIBILITIES = ['public', 'members', 'private'];
 
     public const USERNAME_PATTERN = '/^[a-z0-9_]{3,30}$/';
 
@@ -81,15 +76,7 @@ class MemberProfile extends Model
 
     protected function casts(): array
     {
-        return ['social_links' => 'array', 'comments_enabled' => 'boolean'];
-    }
-
-    /**
-     * @return HasMany<MemberProfileComment, $this>
-     */
-    public function comments(): HasMany
-    {
-        return $this->hasMany(MemberProfileComment::class, 'profile_id');
+        return ['social_links' => 'array'];
     }
 
     /**
@@ -98,18 +85,5 @@ class MemberProfile extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Whether $viewer may see the details (bio, work, links), not just name and photo.
-     */
-    public function detailsVisibleTo(?User $viewer): bool
-    {
-        return match (true) {
-            $viewer?->id === $this->user_id => true,
-            $this->visibility === 'public' => true,
-            $this->visibility === 'members' => $viewer !== null,
-            default => false,
-        };
     }
 }

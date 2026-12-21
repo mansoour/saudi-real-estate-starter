@@ -28,7 +28,7 @@
                                     @csrf
                                     <button type="submit" class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50" data-test="send-test-{{ $template['key'] }}">@svg('lucide-send', 'h-3.5 w-3.5 rtl:-scale-x-100', ['aria-hidden' => 'true']){{ __('admin.email_templates.send_test') }}</button>
                                 </form>
-                                <a href="{{ route('admin.email-templates.edit', $template['key']) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.forums.edit') }}</a>
+                                <a href="{{ route('admin.email-templates.edit', $template['key']) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.common.edit') }}</a>
                             </div>
                         </li>
                     @endforeach

@@ -31,14 +31,11 @@ final class FeatureCatalog
         'ai_writing' => ['assistance', false, 'monthly', false, null],
         'ai_review' => ['assistance', false, 'monthly', false, null],
         'chat_assistant' => ['assistance', false, 'daily', false, null],
-        'community_post' => ['community', false, null, false, null],
-        'community_pictures' => ['community', false, null, false, null],
-        'profile_comments' => ['community', false, null, false, null],
         'priority_support' => ['essentials', false, null, false, null],
         'export' => ['essentials', true, null, false, null],
     ];
 
-    public const GROUPS = ['workspace', 'assistance', 'community', 'essentials'];
+    public const GROUPS = ['workspace', 'assistance', 'essentials'];
 
     public const METERS = ['count', 'lifetime', 'monthly', 'daily'];
 
@@ -55,7 +52,7 @@ final class FeatureCatalog
      * Basics every account has. They stay fully on, but plan cards don't list them: they
      * aren't what anyone chooses a plan for.
      */
-    public const NOT_ON_PLAN_CARDS = ['languages', 'export', 'community_post', 'community_pictures', 'profile_comments'];
+    public const NOT_ON_PLAN_CARDS = ['languages', 'export'];
 
     /** Allowances counted in something more specific than operations (feature => public.pricing.allowance.* key). */
     private const ALLOWANCE_UNITS = ['tasks' => 'tasks'];

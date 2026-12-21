@@ -6,7 +6,6 @@ use App\Models\KnowledgeChunk;
 use App\Models\KnowledgeQuestion;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
-use App\Services\Community\ChatQuestions;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -88,7 +87,7 @@ class KnowledgeLibrary
         ]);
     }
 
-    /** A 👍 from the person asked: the answer helped (it can then go to the forums with the question). */
+    /** A 👍 from the person asked: the answer helped. */
     public function rateUp(KnowledgeQuestion $question): void
     {
         $question->increment('up_votes');
@@ -109,8 +108,6 @@ class KnowledgeLibrary
         $question->update(['answer_ar' => $answerAr, 'answer_en' => $answerEn, 'status' => KnowledgeQuestion::VERIFIED, 'verified_by' => $staff->id, 'verified_at' => now()]);
         $this->index->sync('answer', (string) $question->id);
         $this->audit->record('knowledge.question_verified', $question, actor: $staff);
-        // Already in the forums without an answer: this one becomes its reply.
-        app(ChatQuestions::class)->answerLater($question->fresh());
     }
 
     public function setStatus(KnowledgeQuestion $question, string $status, User $staff): void

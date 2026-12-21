@@ -130,7 +130,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
-     * The photo the member chose for their community profile, used wherever their picture
+     * The photo the member chose for their profile, used wherever their picture
      * appears (menus, posts, reviews, comments); null when they have none.
      */
     public function avatarUrl(): ?string
@@ -141,7 +141,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
-     * The name others see in the community: the display name, else the username, else the
+     * The name others see (reviews, blog comments): the display name, else the username, else the
      * first word of the account name.
      */
     /** The first word of the member's own name: how emails and the bots greet them. */

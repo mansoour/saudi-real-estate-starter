@@ -1,5 +1,5 @@
 {
-    "version": "aef872176f57",
+    "version": "9779eb62bde6",
     "messages": {
         "app": {
             "brand": "Starter",
@@ -17,7 +17,6 @@
                 "sections": "Your sections",
                 "previous_section": "Previous section: {section}",
                 "next_section": "Next section: {section}",
-                "community": "Community",
                 "blog": "Blog",
                 "label": "Member navigation",
                 "account": "Account settings",
@@ -381,9 +380,6 @@
                 "ai_writing": "AI writing",
                 "ai_review": "AI review",
                 "chat_assistant": "Ask the assistant",
-                "community_post": "Community posts",
-                "community_pictures": "Pictures in community posts",
-                "profile_comments": "Comments on profiles",
                 "priority_support": "Priority support",
                 "export": "Data export"
             }
@@ -740,10 +736,6 @@
                     "title": "New support message from {name}",
                     "body": "Topic: {topic}."
                 },
-                "staff_forum_report": {
-                    "title": "New report: {reason}",
-                    "body": "In “{thread}”."
-                },
                 "staff_new_member": {
                     "title": "New member: {name}",
                     "body": "{email} · signed up with {method}."
@@ -751,10 +743,6 @@
                 "staff_new_subscription": {
                     "title": "{name} is now on {plan}",
                     "body": "A member was put on a plan."
-                },
-                "staff_new_thread": {
-                    "title": "New thread by {name}",
-                    "body": "“{thread}”"
                 },
                 "review_approved": {
                     "title": "Your review is now public",
@@ -796,20 +784,6 @@
                     "title": "Published: {post}",
                     "body": "On the blog now."
                 },
-                "staff_forum_reply": {
-                    "title": "{name} replied in “{thread}”",
-                    "body": "«{excerpt}»"
-                },
-                "staff_telegram_answered": {
-                    "title": "Chat question with an answer: “{thread}”",
-                    "published": "Published in the forums with its answer.",
-                    "review": "Waiting for your review in Admin > Knowledge > Forum."
-                },
-                "staff_telegram_unanswered": {
-                    "title": "Chat question: “{thread}”",
-                    "published": "Published in the forums, waiting for an answer.",
-                    "review": "Waiting for your review in Admin > Knowledge > Forum."
-                },
                 "staff_chat_started": {
                     "title": "New conversation on {channel}",
                     "body": "{name}"
@@ -833,34 +807,6 @@
                 "staff_health_failing": {
                     "title": "{count} system check failing | {count} system checks failing",
                     "body": "{checks}"
-                },
-                "profile_comment": {
-                    "title": "{name} commented on your profile",
-                    "body": "{excerpt}"
-                },
-                "forum_reply": {
-                    "title": "{name} replied to “{thread}”",
-                    "body": "{excerpt}"
-                },
-                "forum_mention": {
-                    "title": "{name} mentioned you in “{thread}”",
-                    "body": "{excerpt}"
-                },
-                "forum_answer": {
-                    "title": "Your reply was marked as the answer",
-                    "body": "{name} marked your reply in “{thread}” as the answer."
-                },
-                "forum_telegram_answered": {
-                    "title": "Answered in the forums: “{thread}”",
-                    "body": "A question asked in the chats, with its answer."
-                },
-                "forum_telegram_unanswered": {
-                    "title": "A question waiting for an answer: “{thread}”",
-                    "body": "Asked in the chats. Can you help?"
-                },
-                "forum_rating": {
-                    "title": "{name} found your post helpful",
-                    "body": "In “{thread}”."
                 },
                 "announcement": {
                     "title": "Announcement"
@@ -1050,7 +996,6 @@
                     "billing": "Subscription and payments",
                     "partners": "Partner program",
                     "account": "Account",
-                    "community": "Community",
                     "news": "News",
                     "staff": "Staff alerts",
                     "orders": "Orders"
@@ -1136,10 +1081,6 @@
                         "label": "Support messages",
                         "hint": "A message arrives: through the contact form or by email to the support inbox."
                     },
-                    "staff_forum_report": {
-                        "label": "Reports",
-                        "hint": "A member reports a post or a profile comment."
-                    },
                     "staff_new_member": {
                         "label": "New members",
                         "hint": "Someone creates an account."
@@ -1147,10 +1088,6 @@
                     "staff_new_subscription": {
                         "label": "New subscribers",
                         "hint": "A member is put on a plan."
-                    },
-                    "staff_new_thread": {
-                        "label": "New forum threads",
-                        "hint": "A member starts a thread."
                     },
                     "review_approved": {
                         "label": "Reviews",
@@ -1196,18 +1133,6 @@
                         "label": "Blog posts published",
                         "hint": "An article goes live on the blog."
                     },
-                    "staff_forum_reply": {
-                        "label": "Forum replies",
-                        "hint": "Someone replies in the community."
-                    },
-                    "staff_telegram_answered": {
-                        "label": "Chat questions with a helpful answer",
-                        "hint": "A chat question with a verified or helpful answer is published, or waits for review."
-                    },
-                    "staff_telegram_unanswered": {
-                        "label": "Other chat questions (no helpful answer)",
-                        "hint": "A chat question without a helpful answer is published, or waits for review."
-                    },
                     "staff_chat_started": {
                         "label": "New conversations",
                         "hint": "Someone writes on Telegram or WhatsApp for the first time."
@@ -1231,34 +1156,6 @@
                     "staff_health_failing": {
                         "label": "System health",
                         "hint": "Once a day, when a system check is failing."
-                    },
-                    "forum_reply": {
-                        "label": "Replies to my threads",
-                        "hint": "Someone answers a thread you started."
-                    },
-                    "forum_mention": {
-                        "label": "Mentions",
-                        "hint": "Someone writes {'@'} followed by your username."
-                    },
-                    "forum_answer": {
-                        "label": "Accepted answers",
-                        "hint": "Your reply is marked as the answer."
-                    },
-                    "forum_rating": {
-                        "label": "Helpful votes",
-                        "hint": "Someone finds your post helpful."
-                    },
-                    "forum_telegram_answered": {
-                        "label": "Chat questions with a helpful answer",
-                        "hint": "A question asked in the chats is published in the forums with its answer."
-                    },
-                    "forum_telegram_unanswered": {
-                        "label": "Other chat questions (no helpful answer)",
-                        "hint": "A question asked in the chats is published in the forums, waiting for someone to answer."
-                    },
-                    "profile_comment": {
-                        "label": "Comments on my profile",
-                        "hint": "Someone leaves a comment on your community profile."
                     },
                     "announcement": {
                         "label": "Announcements",

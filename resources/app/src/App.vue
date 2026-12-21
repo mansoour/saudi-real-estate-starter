@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, CircleHelp, FileText, House, LayoutDashboard, ListChecks, LogIn, Menu, MessagesSquare, PanelLeftClose, PanelLeftOpen, ShieldCheck, Sparkles, X } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, CircleHelp, FileText, House, LayoutDashboard, ListChecks, LogIn, Menu, PanelLeftClose, PanelLeftOpen, ShieldCheck, Sparkles, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { startSectionMotion } from '../../js/section-motion';
 import { useI18n } from 'vue-i18n';
@@ -76,7 +76,6 @@ const siteMenu = computed<MenuItem[]>(() => {
         { kind: 'link' as const, key: 'about', url: bootstrap.urls.about ?? null, labels: { [locale.value]: t('app.nav.about') }, external: false },
         { kind: 'link' as const, key: 'pricing', url: bootstrap.urls.pricing ?? null, labels: { [locale.value]: t('app.nav.pricing') }, external: false },
         { kind: 'link' as const, key: 'blog', url: bootstrap.urls.blog ?? null, labels: { [locale.value]: t('app.nav.blog') }, external: false },
-        { kind: 'link' as const, key: 'community', url: bootstrap.urls.community ?? null, labels: { [locale.value]: t('app.nav.community') }, external: false },
         { kind: 'link' as const, key: 'help', url: bootstrap.urls.help ?? null, labels: { [locale.value]: t('app.nav.help') }, external: false },
         { kind: 'app' as const, key: 'app', url: null, labels: { [locale.value]: t('app.nav.open_app') }, external: false },
     ];
@@ -233,7 +232,6 @@ onBeforeUnmount(() => stopSectionMotion?.());
         <footer class="border-t border-gray-200 bg-cream">
             <nav :aria-label="t('app.nav.footer')" class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-3 px-4 py-5 text-sm text-gray-500 sm:px-6">
                 <a v-if="bootstrap.urls.help" :href="bootstrap.urls.help" class="inline-flex items-center gap-2 hover:text-gray-900"><CircleHelp class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('app.nav.help') }}</a>
-                <a v-if="bootstrap.urls.community" :href="bootstrap.urls.community" class="inline-flex items-center gap-2 hover:text-gray-900"><MessagesSquare class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('app.nav.community') }}</a>
                 <a :href="bootstrap.urls.privacy" class="inline-flex items-center gap-2 hover:text-gray-900"><ShieldCheck class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('app.nav.privacy') }}</a>
                 <a :href="bootstrap.urls.terms" class="inline-flex items-center gap-2 hover:text-gray-900"><FileText class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('app.nav.terms') }}</a>
             </nav>

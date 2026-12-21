@@ -11,7 +11,6 @@ use App\Notifications\Channels\TelegramChannel;
 use App\Notifications\Channels\WhatsAppChannel;
 use App\Services\Chats\ChatChannels;
 use App\Settings\SettingsService;
-use App\Support\SitePages;
 
 /**
  * Every kind of notification, its icon, the channels it uses until the member chooses
@@ -59,25 +58,15 @@ final class NotificationCatalog
         'follow_up_plan_ended' => ['rotate-ccw', true, true, 'billing', null],
         'follow_up_onboarding' => ['route', true, true, 'news', null],
         'follow_up_inactive' => ['hand-heart', false, true, 'news', null],
-        'forum_reply' => ['message-square-reply', true, true, 'community', null],
-        'forum_mention' => ['at-sign', true, true, 'community', null],
-        'forum_answer' => ['badge-check', true, true, 'community', null],
-        'forum_rating' => ['star', true, false, 'community', null],
-        // Questions from the chats published in the forums (App\Services\Community\ChatQuestions).
-        'forum_telegram_answered' => ['message-circle-question', true, false, 'community', null],
-        'forum_telegram_unanswered' => ['message-circle-question', true, false, 'community', null],
-        'profile_comment' => ['message-square-text', true, true, 'community', null],
         'announcement' => ['megaphone', true, true, 'news', null],
         'review_approved' => ['star', true, true, 'account', null],
         'staff_support_message' => ['life-buoy', true, true, 'staff', Permission::SupportAccess],
-        'staff_forum_report' => ['flag', true, true, 'staff', Permission::ForumsModerate],
         'staff_new_member' => ['user-plus', true, false, 'staff', Permission::UsersView],
         'staff_new_subscription' => ['badge-dollar-sign', true, true, 'staff', Permission::BillingView],
         'staff_partner_application' => ['handshake', true, true, 'staff', Permission::BillingView],
         'staff_partner_payout_request' => ['banknote', true, true, 'staff', Permission::BillingView],
         'staff_payment_receipt' => ['file-search', true, true, 'staff', Permission::BillingView],
         'staff_cancellation_request' => ['circle-x', true, true, 'staff', Permission::BillingView],
-        'staff_new_thread' => ['messages-square', true, false, 'staff', Permission::ForumsModerate],
         'staff_blog_comment' => ['message-circle', true, true, 'staff', Permission::BlogManage],
         'staff_email_failed' => ['mail-x', true, false, 'staff', Permission::EmailsView],
         'staff_health_failing' => ['heart-pulse', true, true, 'staff', Permission::HealthView],
@@ -91,12 +80,9 @@ final class NotificationCatalog
         'staff_promo_used' => ['ticket-percent', true, false, 'staff', Permission::BillingView],
         'staff_journey_completed' => ['route', true, false, 'staff', Permission::UsersLive],
         'staff_post_published' => ['newspaper', true, false, 'staff', Permission::BlogManage],
-        'staff_forum_reply' => ['message-square-reply', true, false, 'staff', Permission::ForumsModerate],
         'staff_chat_started' => ['message-square-plus', true, false, 'staff', Permission::ChatsInbox],
         'staff_chat_linked' => ['link', true, false, 'staff', Permission::ChatsInbox],
         'staff_daily_report' => ['chart-column', true, false, 'staff', Permission::UsersLive],
-        'staff_telegram_answered' => ['message-circle-question', true, false, 'staff', Permission::ForumsModerate],
-        'staff_telegram_unanswered' => ['message-circle-question', true, false, 'staff', Permission::ForumsModerate],
         'staff_new_order' => ['shopping-bag', true, true, 'staff', Permission::StoreView],
         'staff_order_paid_late' => ['alarm-clock', true, true, 'staff', Permission::StoreView],
         'staff_manual_delivery' => ['hand', true, true, 'staff', Permission::OrdersManage],
@@ -106,7 +92,7 @@ final class NotificationCatalog
     ];
 
     /** Groups in the order members see them (types of "account" are not shown: see ALWAYS_ON). */
-    public const GROUPS = ['security', 'orders', 'billing', 'community', 'news', 'partners', 'account', 'staff'];
+    public const GROUPS = ['security', 'orders', 'billing', 'news', 'partners', 'account', 'staff'];
 
     /** Always on, on every channel, and not shown in the settings: the welcome and a review approved. */
     public const ALWAYS_ON = ['welcome', 'review_approved', 'team_message'];
@@ -173,12 +159,8 @@ final class NotificationCatalog
     {
         $groups = [];
         $partner = Partner::query()->where('user_id', $user->id)->exists();
-        $community = app(SitePages::class)->communityOn();
         foreach (array_keys(self::TYPES) as $type) {
             if (in_array($type, self::ALWAYS_ON, true) || (! $partner && in_array($type, self::PARTNER_TYPES, true))) {
-                continue;
-            }
-            if (! $community && self::TYPES[$type][3] === 'community') {
                 continue;
             }
             if (self::receives($user, $type)) {

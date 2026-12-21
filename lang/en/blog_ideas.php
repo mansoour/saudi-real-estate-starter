@@ -60,7 +60,6 @@ return [
     'article' => [
         'links' => 'Useful links',
         'page' => [
-            'forum' => 'Community',
         ],
         'pricing' => 'Plans and pricing',
     ],

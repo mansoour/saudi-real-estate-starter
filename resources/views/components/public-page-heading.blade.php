@@ -10,7 +10,7 @@
     // A page that sets no description of its own is described by this intro in search results.
     app(\App\Support\PageMeta::class)->describe($intro);
     // Neutral placeholder illustrations in public/images/headings: replace the SVGs to rebrand.
-    $illustrations = array_fill_keys(['pricing', 'help', 'contact', 'blog', 'privacy', 'terms', 'refunds', 'cookies', 'document', 'community', 'about'], true);
+    $illustrations = array_fill_keys(['pricing', 'help', 'contact', 'blog', 'privacy', 'terms', 'refunds', 'cookies', 'document', 'about'], true);
     $image = isset($illustrations[$illustration ?? '']) ? asset('images/headings/'.$illustration.'.svg') : null;
 @endphp
 <header {{ $attributes->class('public-page-heading rounded-3xl border border-gray-200 bg-brand-50 p-6 sm:p-8') }}>

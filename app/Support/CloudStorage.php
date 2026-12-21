@@ -14,7 +14,7 @@ use Throwable;
  * Where files are kept: this server (the default) or Cloudflare R2, chosen for each kind of
  * file under Integrations → Storage and changeable at any time. R2 is set up once (Settings →
  * File storage: account ID and bucket; Integrations → Storage: the keys); one private bucket
- * holds member uploads at its top level (where they have always been: avatars/, forums/…)
+ * holds member uploads at its top level (where they have always been: avatars/…)
  * beside media/ and backups/.
  *
  * Site pictures and member uploads are read from where they are kept, or from the other
@@ -43,7 +43,7 @@ class CloudStorage
     /** Each kind of site picture with the media folders it covers. */
     public const PICTURE_GROUPS = [
         'blog' => ['blog'],
-        'design' => ['branding', 'homepage', 'hero', 'testimonials', 'forums'],
+        'design' => ['branding', 'homepage', 'hero', 'testimonials'],
         // Pictures designed in Admin → Studio, in their own folder.
         'studio' => ['studio'],
     ];

@@ -27,14 +27,11 @@ use App\Http\Controllers\Admin\EmailLogController;
 use App\Http\Controllers\Admin\EmailTemplateController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FooterController;
-use App\Http\Controllers\Admin\ForumCategoryController;
-use App\Http\Controllers\Admin\ForumReportController;
 use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\HeroController;
 use App\Http\Controllers\Admin\HomepageController as AdminHomepageController;
 use App\Http\Controllers\Admin\IntegrationsController;
 use App\Http\Controllers\Admin\KnowledgeController;
-use App\Http\Controllers\Admin\KnowledgeForumController;
 use App\Http\Controllers\Admin\KnowledgeLearnController;
 use App\Http\Controllers\Admin\LiveVisitorsController;
 use App\Http\Controllers\Admin\LocaleManagementController;
@@ -83,9 +80,6 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BrandingMediaController;
 use App\Http\Controllers\CancellationRequestController;
-use App\Http\Controllers\Community\CommunityController;
-use App\Http\Controllers\Community\PostController;
-use App\Http\Controllers\Community\ThreadController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\HeroImageController;
@@ -120,10 +114,8 @@ use App\Http\Controllers\TwoFactorSettingsController;
 use App\Http\Controllers\UsageController;
 use App\Http\Controllers\WhatsAppAccountController;
 use App\Http\Controllers\YCloudWebhookController;
-use App\Http\Middleware\EnsureCommunityIsOpen;
 use App\Http\Middleware\KeepFlashMessages;
 use App\Settings\SecretStore;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomePageController::class)->name('home');
@@ -210,7 +202,6 @@ Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update
 Route::get('/media/branding/share.png', ShareImageController::class)->name('branding.share-image');
 Route::get('/media/branding/{kind}', BrandingMediaController::class)->whereIn('kind', ['logo', 'logo_en', 'favicon', 'login_bg', 'register_bg'])->name('media.branding');
 Route::get('/media/avatars/{user}', [MemberProfileController::class, 'avatar'])->name('media.avatar');
-Route::get('/community/members/{username}', [MemberProfileController::class, 'show'])->where('username', '[a-z0-9_]{3,30}')->middleware(EnsureCommunityIsOpen::class)->name('community.members.show');
 Route::post('/live/ping', [LiveController::class, 'ping'])->middleware(['throttle:30,1', KeepFlashMessages::class])->name('live.ping');
 Route::post('/live/journey', [LiveController::class, 'journey'])->middleware(['throttle:60,1', KeepFlashMessages::class])->name('live.journey');
 Route::get('/live/activity', [LiveController::class, 'activity'])->middleware(['throttle:30,1', KeepFlashMessages::class])->name('live.activity');
@@ -220,33 +211,7 @@ Route::get('/media/homepage-final/{file}', [AdminHomepageController::class, 'fin
 Route::get('/media/homepage-banner/{locale}/{file}', [AdminHomepageController::class, 'banner'])
     ->whereIn('locale', ['ar', 'en'])->where('file', '[a-z0-9]{24}\.(png|jpg|webp)')->name('media.homepage-banner');
 Route::get('/media/hero/{file}', HeroImageController::class)->where('file', '[a-z0-9]{16}\.(png|webp|jpg)')->name('media.hero');
-Route::get('/media/forums/{category}', [ForumCategoryController::class, 'image'])->name('media.forum-category');
 Route::get('/media/blog/{post}', [BlogController::class, 'cover'])->name('media.blog-cover');
-
-// Community forums (Blade, so threads are readable without the app and indexable).
-Route::prefix('community')->name('community.')->middleware(EnsureCommunityIsOpen::class)->group(function () {
-    Route::get('/', [CommunityController::class, 'index'])->name('index');
-    Route::get('/search', [CommunityController::class, 'search'])->name('search');
-    Route::get('/c/{category}', [CommunityController::class, 'category'])->name('categories.show')
-        ->missing(fn (Request $request) => app(CommunityController::class)->moved((string) $request->route()->originalParameter('category')));
-    Route::get('/attachments/{attachment}', [PostController::class, 'attachment'])->name('attachments.show');
-    Route::get('/t/{thread}/{slug?}', [ThreadController::class, 'show'])->whereNumber('thread')->name('threads.show');
-
-    Route::middleware('auth')->group(function () {
-        Route::get('/new', [ThreadController::class, 'create'])->middleware('feature:community_post')->name('threads.create');
-        Route::post('/threads', [ThreadController::class, 'store'])->middleware(['feature:community_post', 'throttle:forum-post'])->name('threads.store');
-        Route::post('/preview', [PostController::class, 'preview'])->middleware('throttle:30,1')->name('preview');
-        Route::post('/t/{thread}/follow', [ThreadController::class, 'follow'])->name('threads.follow');
-        Route::patch('/t/{thread}/moderate', [ThreadController::class, 'moderate'])->name('threads.moderate');
-        Route::post('/t/{thread}/replies', [PostController::class, 'store'])->middleware(['feature:community_post', 'throttle:forum-post'])->name('posts.store');
-        Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
-        Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
-        Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
-        Route::post('/posts/{post}/helpful', [PostController::class, 'helpful'])->middleware('throttle:30,1')->name('posts.helpful');
-        Route::post('/posts/{post}/accept', [PostController::class, 'accept'])->name('posts.accept');
-        Route::post('/posts/{post}/report', [PostController::class, 'report'])->middleware('throttle:10,1')->name('posts.report');
-    });
-});
 
 Route::post('/webhooks/resend', ResendWebhookController::class)->middleware('throttle:120,1')->name('webhooks.resend');
 Route::post('/webhooks/ycloud', YCloudWebhookController::class)->middleware('throttle:600,1')->name('webhooks.ycloud');
@@ -296,11 +261,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/account/telegram', [TelegramAccountController::class, 'unlink'])->name('telegram.unlink');
     Route::post('/account/whatsapp', [WhatsAppAccountController::class, 'link'])->middleware('throttle:10,1')->name('whatsapp.link');
     Route::delete('/account/whatsapp', [WhatsAppAccountController::class, 'unlink'])->name('whatsapp.unlink');
-    Route::get('/community/profile/edit', [MemberProfileController::class, 'edit'])->name('member-profile.edit');
-    Route::patch('/community/profile', [MemberProfileController::class, 'update'])->name('member-profile.update');
-    Route::post('/community/members/{username}/comments', [MemberProfileController::class, 'comment'])->where('username', '[a-z0-9_]{3,30}')->middleware([EnsureCommunityIsOpen::class, 'feature:profile_comments', 'throttle:forum-post'])->name('community.members.comment');
-    Route::delete('/community/comments/{comment}', [MemberProfileController::class, 'destroyComment'])->middleware(EnsureCommunityIsOpen::class)->name('community.comments.destroy');
-    Route::post('/community/comments/{comment}/report', [MemberProfileController::class, 'reportComment'])->middleware('throttle:10,1')->name('community.comments.report');
+    Route::get('/account/profile', [MemberProfileController::class, 'edit'])->name('member-profile.edit');
+    Route::patch('/account/profile', [MemberProfileController::class, 'update'])->name('member-profile.update');
     Route::get('/account/export', DataExportController::class)->middleware('throttle:5,1')->name('account.export');
 
     // Account pages split out of settings: security (password, two-factor, linked sign-ins) and privacy (export, delete).
@@ -580,25 +542,6 @@ Route::prefix('admin')
                 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
                 Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
                 Route::post('/announcements', [AnnouncementController::class, 'store'])->middleware('throttle:10,1')->name('announcements.store');
-            });
-
-            Route::middleware('can:'.Permission::ForumsManage->value)->group(function () {
-                Route::get('/forums', [ForumCategoryController::class, 'index'])->name('forums.index');
-                Route::get('/forums/create', [ForumCategoryController::class, 'create'])->name('forums.create');
-                Route::post('/forums', [ForumCategoryController::class, 'store'])->name('forums.store');
-                Route::get('/forums/{forum}/edit', [ForumCategoryController::class, 'edit'])->name('forums.edit');
-                Route::put('/forums/{forum}', [ForumCategoryController::class, 'update'])->name('forums.update');
-                Route::delete('/forums/{forum}', [ForumCategoryController::class, 'destroy'])->name('forums.destroy');
-            });
-
-            Route::middleware('can:'.Permission::ForumsModerate->value)->group(function () {
-                Route::get('/forum-reports', [ForumReportController::class, 'index'])->name('forums.reports');
-                Route::post('/forum-reports/{report}/resolve', [ForumReportController::class, 'resolve'])->name('forums.reports.resolve');
-                // Chat questions on their way to the forums, under the knowledge base (where each question is one row).
-                Route::get('/knowledge/forum', [KnowledgeForumController::class, 'index'])->name('knowledge.forum');
-                Route::post('/knowledge/forum/{question}/publish', [KnowledgeForumController::class, 'publish'])->name('knowledge.forum.publish');
-                Route::post('/knowledge/forum/{question}/discard', [KnowledgeForumController::class, 'discard'])->name('knowledge.forum.discard');
-                Route::permanentRedirect('/telegram-questions', '/admin/knowledge/forum');
             });
 
             Route::middleware('can:'.Permission::TestimonialsManage->value)->group(function () {

@@ -66,11 +66,11 @@
                                 <form method="POST" action="{{ route('admin.testimonials.visibility', $testimonial) }}">@csrf<input type="hidden" name="on_home" value="{{ $testimonial->on_home ? 0 : 1 }}"><button type="submit" class="rounded-md px-3 py-1.5 font-medium text-brand-800 ring-1 ring-brand-200 hover:bg-brand-50" data-test="testimonial-home">{{ $testimonial->on_home ? __('admin.testimonials.home_off') : __('admin.testimonials.home_on') }}</button></form>
                             @endif
                         @endif
-                        <a href="{{ route('admin.testimonials.edit', $testimonial) }}" class="ms-auto text-brand-700 hover:underline">{{ __('admin.forums.edit') }}</a>
+                        <a href="{{ route('admin.testimonials.edit', $testimonial) }}" class="ms-auto text-brand-700 hover:underline">{{ __('admin.common.edit') }}</a>
                         <form method="POST" action="{{ route('admin.testimonials.destroy', $testimonial) }}" onsubmit="return confirm(@js(__('admin.testimonials.delete_confirm')))">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="text-red-700 hover:underline">{{ __('admin.forums.delete') }}</button>
+                            <button type="submit" class="text-red-700 hover:underline">{{ __('admin.common.delete') }}</button>
                         </form>
                     </div>
                 </li>

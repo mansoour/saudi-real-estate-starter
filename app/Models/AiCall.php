@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Services\Community\ChatQuestions;
 use Database\Factories\AiCallFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,7 +29,7 @@ class AiCall extends Model
     /** What each call was for: member features first (their plan codes), then staff and system work. */
     public const FEATURES = [
         'chat_assistant', 'ai_basic', 'ai_writing', 'ai_review',
-        'blog_article', 'studio_post', 'knowledge_index', 'knowledge_test', 'knowledge_learn', 'forum_questions',
+        'blog_article', 'studio_post', 'knowledge_index', 'knowledge_test', 'knowledge_learn',
         'connection_test', 'other',
     ];
 
@@ -52,7 +51,7 @@ class AiCall extends Model
     }
 
     /**
-     * Where staff see what the task produced: the Telegram question it filed; for work with no
+     * Where staff see what the task produced: for work with no
      * single subject, the page that lists it. None for a member's own use (their name links to them) or a test.
      */
     public function resultUrl(): ?string
@@ -60,8 +59,6 @@ class AiCall extends Model
         $id = $this->subject_id;
 
         return match (true) {
-            $this->subject_type === (new KnowledgeQuestion)->getMorphClass() && $id !== null => KnowledgeQuestion::query()->find($id)?->forumThread?->url()
-                ?? route('admin.knowledge.forum', KnowledgeQuestion::query()->whereKey($id)->value('forum_status') === ChatQuestions::REVIEW ? [] : ['show' => 'skipped']),
             $this->feature === 'blog_article' => route('admin.blog.index'),
             $this->feature === 'studio_post' => route('admin.studio.index'),
             $this->subject_type === (new ChatContact)->getMorphClass() && $id !== null => route('admin.chats.show', $id),

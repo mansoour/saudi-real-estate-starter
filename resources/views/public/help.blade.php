@@ -3,9 +3,6 @@
         <x-public-page-heading :title="__('public.help.title')" :intro="__('public.help.intro')" icon="circle-help" illustration="help">
             <div class="public-heading-actions">
                 <a href="{{ route('contact') }}" class="public-heading-button public-heading-button--primary">{{ __('public.help.contact_cta') }} @svg('lucide-arrow-right', 'button-arrow button-arrow--right h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</a>
-                @if (app(\App\Support\SitePages::class)->url('community'))
-                <a href="{{ route('community.categories.show', 'help') }}" class="public-heading-button public-heading-button--secondary">{{ __('ui.community_support') }}</a>
-                @endif
             </div>
         </x-public-page-heading>
 

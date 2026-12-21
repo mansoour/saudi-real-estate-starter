@@ -5,7 +5,7 @@
     $sitePages = app(\App\Support\SitePages::class);
     $footerNav = [
         'ui.footer.product' => [['about', 'ui.nav.about'], ['pricing', 'ui.nav.pricing'], ['reviews.index', 'ui.nav.reviews']],
-        'ui.footer.support' => [['help', 'ui.nav.help'], ['blog.index', 'ui.nav.blog'], ['community.index', 'ui.nav.community'], ['newsletter.show', 'ui.nav.newsletter'], ['contact', 'ui.nav.contact']],
+        'ui.footer.support' => [['help', 'ui.nav.help'], ['blog.index', 'ui.nav.blog'], ['newsletter.show', 'ui.nav.newsletter'], ['contact', 'ui.nav.contact']],
         'ui.footer.legal' => [['privacy', 'ui.nav.privacy'], ['terms', 'ui.nav.terms'], ['refunds', 'ui.nav.refunds']],
     ];
     $footerNav = array_map(fn (array $links) => array_values(array_filter($links, fn (array $link) => ! $sitePages->routeIsHidden($link[0]))), $footerNav);

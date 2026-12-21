@@ -43,7 +43,7 @@ class DataExportService
             // Google / Apple sign-ins linked to the account.
             'sign_in_providers' => SocialAccount::query()->where('user_id', $user->id)->get()
                 ->map(fn (SocialAccount $s) => ['provider' => $s->provider, 'email' => $s->email, 'linked_at' => $s->created_at?->toIso8601String()])->all(),
-            'community_profile' => $user->memberProfile ? $strip($user->memberProfile, ['id', 'avatar_path']) : null,
+            'member_profile' => $user->memberProfile ? $strip($user->memberProfile, ['id', 'avatar_path']) : null,
             'onboarding' => $user->onboardingState?->only(['answers', 'current_step', 'completed_at']),
             'tasks' => Task::query()->where('user_id', $user->id)->orderBy('id')->get()
                 ->map(fn (Task $t) => ['title' => $t->title, 'done' => $t->completed_at !== null, 'created_at' => $t->created_at?->toIso8601String(), 'completed_at' => $t->completed_at?->toIso8601String()])->all(),

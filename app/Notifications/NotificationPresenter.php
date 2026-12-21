@@ -8,7 +8,6 @@ use App\Models\SupportConversation;
 use App\Services\Chats\ChatMedia;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Lang;
 
 /**
  * Turns stored notifications into text in the current language, for the bell, the
@@ -32,13 +31,6 @@ class NotificationPresenter
             return [
                 'title' => $announcement?->localized('title') ?? __('notifications.types.announcement.title'),
                 'body' => $announcement?->localized('body') ?? '',
-            ];
-        }
-
-        if (in_array($type, ['staff_telegram_answered', 'staff_telegram_unanswered'], true)) {
-            return [
-                'title' => __("notifications.types.{$type}.title", $params),
-                'body' => __("notifications.types.{$type}.".(($params['review'] ?? false) ? 'review' : 'published')),
             ];
         }
 
@@ -77,10 +69,6 @@ class NotificationPresenter
             ];
         }
 
-        // Codes are stored, and shown in the reader's language.
-        if (isset($params['reason']) && Lang::has('community.report.reasons.'.$params['reason'])) {
-            $params['reason'] = __('community.report.reasons.'.$params['reason']);
-        }
         // A contact-form topic is a code; a support email brings its own subject, shown as written.
         if (isset($params['topic']) && in_array($params['topic'], SupportConversation::TOPICS, true)) {
             $params['topic'] = __('public.contact.topics.'.$params['topic']);

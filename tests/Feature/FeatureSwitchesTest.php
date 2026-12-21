@@ -3,13 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Feature;
-use App\Models\ForumThread;
-use App\Models\MemberProfile;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\ActsAsStaff;
 use Tests\TestCase;
@@ -64,31 +60,5 @@ class FeatureSwitchesTest extends TestCase
         $this->postJson('/api/v1/tasks', ['title' => 'Fixture task'])->assertCreated();
         $this->postJson('/api/v1/tasks', ['title' => 'Fixture second task'])
             ->assertForbidden()->assertJsonPath('error.code', 'plan_limit_reached')->assertJsonPath('error.params.limit', 1);
-    }
-
-    public function test_a_plan_without_community_posting_keeps_the_community_readable(): void
-    {
-        $member = MemberProfile::factory()->create(['username' => 'fixture_poster'])->user;
-        $this->actingAs($member)->post(route('community.threads.store'), ['category' => 'general', 'title' => 'Fixture question about the product', 'body' => 'Fixture body for the question.']);
-        $thread = ForumThread::query()->sole();
-
-        $this->freePlan()->features()->detach($this->feature('community_post')->id);
-
-        $this->actingAs($member)->get(route('community.threads.create'))->assertForbidden();
-        $this->actingAs($member)->from($thread->url())->post(route('community.posts.store', $thread), ['body' => 'Fixture reply.'])
-            ->assertRedirect($thread->url())->assertSessionHas('feature_unavailable', 'community_post');
-        $this->actingAs($member)->get($thread->url())->assertOk()->assertSee('data-test="feature-unavailable"', false);
-    }
-
-    public function test_pictures_need_their_feature(): void
-    {
-        Storage::fake('uploads');
-        $member = MemberProfile::factory()->create(['username' => 'fixture_pictures'])->user;
-        $this->feature('community_pictures')->update(['is_enabled' => false]);
-
-        $this->actingAs($member)->post(route('community.threads.store'), [
-            'category' => 'general', 'title' => 'Fixture question about the product', 'body' => 'Fixture body for the question.',
-            'images' => [UploadedFile::fake()->image('a.png', 100, 100)],
-        ])->assertSessionHasErrors('images');
     }
 }

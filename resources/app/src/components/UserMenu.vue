@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, ChevronDown, Crown, Gauge, Handshake, LogOut, Map, MessagesSquare, Moon, Settings, Shield } from 'lucide-vue-next';
+import { Bell, ChevronDown, Crown, Gauge, Handshake, LogOut, Map, Moon, Settings, Shield } from 'lucide-vue-next';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAppContext } from '@/context';
@@ -83,7 +83,6 @@ onBeforeUnmount(() => {
                 <div class="user-menu-group">
                     <RouterLink :to="{ name: 'home' }" role="menuitem" class="user-menu-item"><LayoutDashboard aria-hidden="true" />{{ t('app.nav.dashboard') }}</RouterLink>
                     <a :href="bootstrap.urls.notifications ?? '/notifications'" role="menuitem" class="user-menu-item"><Bell aria-hidden="true" />{{ t('notifications.title') }}</a>
-                    <a v-if="bootstrap.urls.community" :href="bootstrap.urls.community" role="menuitem" class="user-menu-item"><MessagesSquare aria-hidden="true" />{{ t('app.nav.community') }}</a>
                 </div>
                 <div class="user-menu-group">
                     <a :href="bootstrap.urls.account" role="menuitem" class="user-menu-item"><Settings aria-hidden="true" />{{ t('app.nav.account') }}</a>

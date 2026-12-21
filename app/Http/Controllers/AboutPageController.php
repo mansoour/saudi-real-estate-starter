@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ForumThread;
 use App\Models\Page;
 use App\Models\Plan;
 use App\Models\Post;
@@ -25,7 +24,6 @@ class AboutPageController extends Controller
 
         return view('public.about', ['stats' => Cache::remember('saas.home.stats.v1', 600, fn (): array => [
             'members' => User::query()->whereDoesntHave('roles')->count(),
-            'threads' => ForumThread::query()->count(),
             'posts' => Post::query()->published()->count(),
             'plans' => Plan::query()->where('is_public', true)->count(),
         ])]);

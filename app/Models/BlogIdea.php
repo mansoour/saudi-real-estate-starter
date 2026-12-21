@@ -24,10 +24,10 @@ class BlogIdea extends Model
     public const STATUSES = ['idea', 'writing', 'drafted', 'scheduled', 'dismissed', 'failed'];
 
     /** What an article is about. */
-    public const KINDS = ['question', 'forum', 'custom'];
+    public const KINDS = ['question', 'custom'];
 
     /** The blog section each kind of article goes in (by the section's slug). */
-    public const CATEGORIES = ['question' => 'guides', 'forum' => 'guides', 'custom' => 'articles'];
+    public const CATEGORIES = ['question' => 'guides', 'custom' => 'articles'];
 
     protected function casts(): array
     {

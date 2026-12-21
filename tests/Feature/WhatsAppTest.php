@@ -114,7 +114,7 @@ class WhatsAppTest extends TestCase
         $buttons = collect($this->sent())->where('type', 'interactive')->sole()['interactive']['action']['buttons'];
         $this->assertSame(['fb:up:'.$answer->id, 'fb:down:'.$answer->id], array_column(array_column($buttons, 'reply'), 'id'));
 
-        // A helpful rating is counted on the question (it can then go to the forums with this answer).
+        // A helpful rating is counted on the question .
         $this->inbound(['type' => 'interactive', 'interactive' => ['type' => 'button_reply', 'button_reply' => ['id' => 'fb:up:'.$answer->id, 'title' => '👍 Yes']]]);
         $this->assertSame(1, KnowledgeQuestion::query()->sole()->up_votes);
 

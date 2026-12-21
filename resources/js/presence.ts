@@ -1,7 +1,7 @@
 /**
  * Heartbeat: tells the server which page this tab is on while it is visible, for visit
  * statistics (how long a visit lasts, pages opened in the app) and, when they are on, the
- * admin live view and the forum's "online now". Runs when the page head marks it on
+ * admin live view. Runs when the page head marks it on
  * (<html data-live="1">).
  */
 const EVERY_MS = 45_000;

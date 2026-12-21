@@ -92,10 +92,6 @@ return [
             'title' => 'رسالة دعم جديدة من :name',
             'body' => 'الموضوع: :topic.',
         ],
-        'staff_forum_report' => [
-            'title' => 'بلاغ جديد: :reason',
-            'body' => 'في «:thread».',
-        ],
         'staff_new_member' => [
             'title' => 'عضو جديد: :name',
             'body' => ':email · سجّل عبر :method.',
@@ -103,10 +99,6 @@ return [
         'staff_new_subscription' => [
             'title' => ':name أصبح على باقة :plan',
             'body' => 'وُضع عضو على باقة.',
-        ],
-        'staff_new_thread' => [
-            'title' => 'موضوع جديد من :name',
-            'body' => '«:thread»',
         ],
         'review_approved' => [
             'title' => 'أصبح تقييمك منشورًا',
@@ -148,20 +140,6 @@ return [
             'title' => 'نُشر: :post',
             'body' => 'على المدونة الآن.',
         ],
-        'staff_forum_reply' => [
-            'title' => 'ردّ :name في «:thread»',
-            'body' => '«:excerpt»',
-        ],
-        'staff_telegram_answered' => [
-            'title' => 'سؤال من المحادثات بإجابة: «:thread»',
-            'published' => 'نُشر في المنتدى مع إجابته.',
-            'review' => 'ينتظر مراجعتك في الإدارة > قاعدة المعرفة > المنتدى.',
-        ],
-        'staff_telegram_unanswered' => [
-            'title' => 'سؤال من المحادثات: «:thread»',
-            'published' => 'نُشر في المنتدى وينتظر إجابة.',
-            'review' => 'ينتظر مراجعتك في الإدارة > قاعدة المعرفة > المنتدى.',
-        ],
         'staff_chat_started' => [
             'title' => 'محادثة جديدة عبر :channel',
             'body' => ':name',
@@ -189,34 +167,6 @@ return [
         'staff_health_failing' => [
             'title' => 'لا فحوصات فاشلة|فحص واحد فاشل|فحصان فاشلان|:count فحوصات فاشلة|:count فحصًا فاشلًا|:count فحص فاشل',
             'body' => ':checks',
-        ],
-        'profile_comment' => [
-            'title' => 'علّق :name على ملفك',
-            'body' => ':excerpt',
-        ],
-        'forum_reply' => [
-            'title' => 'ردّ :name على «:thread»',
-            'body' => ':excerpt',
-        ],
-        'forum_mention' => [
-            'title' => 'أشار إليك :name في «:thread»',
-            'body' => ':excerpt',
-        ],
-        'forum_answer' => [
-            'title' => 'اختير ردّك كإجابة',
-            'body' => 'اختار :name ردّك في «:thread» كإجابة.',
-        ],
-        'forum_telegram_answered' => [
-            'title' => 'أُجيب في المنتدى: «:thread»',
-            'body' => 'سؤال طُرح في المحادثات، مع إجابته.',
-        ],
-        'forum_telegram_unanswered' => [
-            'title' => 'سؤال ينتظر إجابة: «:thread»',
-            'body' => 'طُرح في المحادثات. هل تستطيع المساعدة؟',
-        ],
-        'forum_rating' => [
-            'title' => 'وجد :name مشاركتك مفيدة',
-            'body' => 'في «:thread».',
         ],
         'announcement' => [
             'title' => 'إعلان',
@@ -406,7 +356,6 @@ return [
             'billing' => 'الاشتراك والمدفوعات',
             'partners' => 'برنامج الشركاء',
             'account' => 'الحساب',
-            'community' => 'المجتمع',
             'news' => 'الأخبار',
             'staff' => 'تنبيهات الفريق',
             'orders' => 'الطلبات',
@@ -492,10 +441,6 @@ return [
                 'label' => 'رسائل الدعم',
                 'hint' => 'عند وصول رسالة: عبر نموذج التواصل أو بالبريد إلى صندوق الدعم.',
             ],
-            'staff_forum_report' => [
-                'label' => 'البلاغات',
-                'hint' => 'عندما يبلّغ عضو عن مشاركة أو تعليق على ملف.',
-            ],
             'staff_new_member' => [
                 'label' => 'الأعضاء الجدد',
                 'hint' => 'عندما ينشئ أحد حسابًا.',
@@ -503,10 +448,6 @@ return [
             'staff_new_subscription' => [
                 'label' => 'المشتركون الجدد',
                 'hint' => 'عند وضع عضو على باقة.',
-            ],
-            'staff_new_thread' => [
-                'label' => 'مواضيع المنتدى الجديدة',
-                'hint' => 'عندما يبدأ عضو موضوعًا.',
             ],
             'review_approved' => [
                 'label' => 'التقييمات',
@@ -552,18 +493,6 @@ return [
                 'label' => 'نشر المقالات',
                 'hint' => 'عندما يُنشر مقال في المدونة.',
             ],
-            'staff_forum_reply' => [
-                'label' => 'ردود المنتديات',
-                'hint' => 'عندما يرد أحد في المجتمع.',
-            ],
-            'staff_telegram_answered' => [
-                'label' => 'أسئلة المحادثات التي أجاب عنها المساعد إجابة مفيدة',
-                'hint' => 'عندما يُنشر سؤال من المحادثات له إجابة معتمدة أو مفيدة، أو ينتظر المراجعة.',
-            ],
-            'staff_telegram_unanswered' => [
-                'label' => 'أسئلة المحادثات الأخرى (بلا إجابة مفيدة)',
-                'hint' => 'عندما يُنشر سؤال من المحادثات بلا إجابة مفيدة، أو ينتظر المراجعة.',
-            ],
             'staff_chat_started' => [
                 'label' => 'المحادثات الجديدة',
                 'hint' => 'عندما يكتب أحد لأول مرة على تيليجرام أو واتساب.',
@@ -587,34 +516,6 @@ return [
             'staff_health_failing' => [
                 'label' => 'حالة النظام',
                 'hint' => 'مرة يوميًا عند فشل فحص من فحوصات النظام.',
-            ],
-            'forum_reply' => [
-                'label' => 'الردود على مواضيعي',
-                'hint' => 'عندما يردّ أحد على موضوع بدأته.',
-            ],
-            'forum_mention' => [
-                'label' => 'الإشارات',
-                'hint' => 'عندما يكتب أحد @ متبوعة باسم المستخدم الخاص بك.',
-            ],
-            'forum_answer' => [
-                'label' => 'الإجابات المعتمدة',
-                'hint' => 'عندما يُختار ردّك كإجابة.',
-            ],
-            'forum_rating' => [
-                'label' => 'تصويتات الإفادة',
-                'hint' => 'عندما يجد أحد مشاركتك مفيدة.',
-            ],
-            'forum_telegram_answered' => [
-                'label' => 'أسئلة المحادثات التي أجاب عنها المساعد إجابة مفيدة',
-                'hint' => 'عندما يُنشر في المنتدى سؤال طُرح في المحادثات مع إجابته.',
-            ],
-            'forum_telegram_unanswered' => [
-                'label' => 'أسئلة المحادثات الأخرى (بلا إجابة مفيدة)',
-                'hint' => 'عندما يُنشر في المنتدى سؤال طُرح في المحادثات وينتظر من يجيب عنه.',
-            ],
-            'profile_comment' => [
-                'label' => 'التعليقات على ملفي',
-                'hint' => 'عندما يترك أحد تعليقًا على ملفك المجتمعي.',
             ],
             'announcement' => [
                 'label' => 'الإعلانات',

@@ -27,15 +27,15 @@ class HomepageTest extends TestCase
     public function test_section_changes_are_localized_escaped_and_preserve_other_sections(): void
     {
         $owner = $this->staff();
-        $this->actingAsStaff($owner)->put(route('admin.homepage.sections.update', 'community'), ['enabled' => '0'])->assertRedirect();
+        $this->actingAsStaff($owner)->put(route('admin.homepage.sections.update', 'faq'), ['enabled' => '0'])->assertRedirect();
         $this->put(route('admin.homepage.sections.update', 'features'), [
             'enabled' => '1', 'texts' => ['public__home__features_title' => ['en' => 'Fixture <script>alert(1)</script>', 'ar' => 'Fixture Arabic title']],
         ])->assertSessionHasNoErrors()->assertRedirect(route('admin.homepage.edit'));
 
-        $this->assertFalse(app(Homepage::class)->enabled('community'));
+        $this->assertFalse(app(Homepage::class)->enabled('faq'));
         $this->assertDatabaseHas('audit_logs', ['action' => 'homepage.updated', 'actor_id' => $owner->id]);
         $this->get('/')->assertOk()->assertSee('Fixture &lt;script&gt;', false)->assertDontSee('<script>alert(1)</script>', false)
-            ->assertDontSee('id="community-title"', false);
+            ->assertDontSee('id="faq-title"', false);
         $this->withSession(['locale' => 'ar'])->get('/')->assertSee('Fixture Arabic title');
     }
 
@@ -145,7 +145,7 @@ class HomepageTest extends TestCase
     public function test_journey_tools_replace_steps_and_their_new_copy_and_visibility_are_editable(): void
     {
         $this->get('/')->assertSee('data-test="journey-tools"', false)
-            ->assertSeeInOrder(['journey-tool-tasks', 'journey-tool-assistant', 'journey-tool-community', 'journey-tool-notifications', 'journey-tool-billing', 'journey-tool-languages', 'journey-tool-security'], false);
+            ->assertSeeInOrder(['journey-tool-tasks', 'journey-tool-assistant', 'journey-tool-notifications', 'journey-tool-billing', 'journey-tool-languages', 'journey-tool-security'], false);
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'steps'), [
             'enabled' => '1', 'texts' => [
                 'public__home__steps_tools_title' => ['en' => 'Fixture tools heading', 'ar' => 'Fixture Arabic tools heading'],
@@ -174,11 +174,11 @@ class HomepageTest extends TestCase
     public static function invalidSections(): array
     {
         return [
-            'bad visibility' => ['community', ['enabled' => 'yes'], 'enabled'],
+            'bad visibility' => ['faq', ['enabled' => 'yes'], 'enabled'],
             'unsafe banner link' => ['banner', ['enabled' => 1, 'banner_en_url' => 'javascript:alert(1)'], 'banner_en_url'],
             'external scheme-relative banner link' => ['banner', ['enabled' => 1, 'banner_ar_url' => '//example.test'], 'banner_ar_url'],
             'bad sample visibility' => ['testimonials', ['enabled' => 1, 'show_samples' => 'yes'], 'show_samples'],
-            'unknown copy key' => ['community', ['enabled' => 1, 'texts' => ['unlisted' => ['en' => 'bad']]], 'texts'],
+            'unknown copy key' => ['faq', ['enabled' => 1, 'texts' => ['unlisted' => ['en' => 'bad']]], 'texts'],
             'unknown metric' => ['stats', ['enabled' => 1, 'animate' => 1, 'metrics' => ['invented']], 'metrics.0'],
         ];
     }
@@ -194,7 +194,7 @@ class HomepageTest extends TestCase
     {
         $this->get(route('admin.homepage.edit'))->assertRedirect(route('login'));
         $this->actingAsStaff($this->staff('support'))->get(route('admin.homepage.edit'))->assertForbidden();
-        $this->put(route('admin.homepage.sections.update', 'community'), ['enabled' => 0])->assertForbidden();
+        $this->put(route('admin.homepage.sections.update', 'faq'), ['enabled' => 0])->assertForbidden();
         $this->assertDatabaseMissing('settings', ['key' => 'homepage']);
     }
 

@@ -3,7 +3,6 @@
 namespace App\Services\Blog;
 
 use App\Models\BlogIdea;
-use App\Models\ForumThread;
 use App\Models\KnowledgeQuestion;
 use App\Support\SitePages;
 use Illuminate\Database\Eloquent\Model;
@@ -19,12 +18,6 @@ class ArticleIdeas
     /** A question asked at least this often becomes a guide. */
     private const QUESTION_ASKED = 3;
 
-    /** A thread with at least this many replies becomes a guide. */
-    private const THREAD_REPLIES = 5;
-
-    /** How many busy threads are looked at per run. */
-    private const THREADS = 20;
-
     /** @return int how many new ideas were added */
     public function find(): int
     {
@@ -38,14 +31,6 @@ class ArticleIdeas
         KnowledgeQuestion::query()->whereIn('status', [KnowledgeQuestion::VERIFIED, KnowledgeQuestion::AI])->where('asked_count', '>=', self::QUESTION_ASKED)
             ->get()->each(function (KnowledgeQuestion $question) use (&$added) {
                 $added += $this->add('question', $question, mb_substr($question->question, 0, 250));
-            });
-
-        // Busy forum threads, while the community is on.
-        ForumThread::query()->when(! app(SitePages::class)->communityOn(), fn ($query) => $query->whereRaw('1 = 0'))
-            ->withCount('posts')->having('posts_count', '>', self::THREAD_REPLIES)
-            ->orderByDesc('posts_count')->take(self::THREADS)->get()
-            ->each(function (ForumThread $thread) use (&$added) {
-                $added += $this->add('forum', $thread, mb_substr((string) $thread->title, 0, 250));
             });
 
         return $added;

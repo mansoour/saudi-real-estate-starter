@@ -65,7 +65,7 @@
         <section aria-labelledby="about-stats-title">
             <h2 id="about-stats-title" class="sr-only">{{ __('public.home.stats.title') }}</h2>
             <dl class="grid grid-cols-2 gap-4 md:grid-cols-4" data-test="about-stats">
-                @foreach (['members' => ['users', 'from-brand-700 to-brand-500'], 'threads' => ['messages-square', 'from-brand-600 to-accent'], 'posts' => ['newspaper', 'from-brand-600 to-accent'], 'plans' => ['badge-dollar-sign', 'from-brand-800 to-brand-500']] as $stat => [$icon, $tone])
+                @foreach (['members' => ['users', 'from-brand-700 to-brand-500'], 'posts' => ['newspaper', 'from-brand-600 to-accent'], 'plans' => ['badge-dollar-sign', 'from-brand-800 to-brand-500']] as $stat => [$icon, $tone])
                     {{-- The icon beside the number and its label, as on the cards below; the number counts up when it comes into view. --}}
                     <div data-reveal style="--reveal-delay: {{ $loop->index * 70 }}ms" class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-3xl border border-gray-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5 dark:bg-surface">
                         <span class="row-span-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br {{ $tone }} text-white shadow-sm" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5')</span>
@@ -82,7 +82,7 @@
                 <p class="mt-3 leading-relaxed text-gray-600">{{ __('public.about.offers_kicker') }}</p>
             </div>
             <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach (array_filter(['tasks' => 'list-checks', 'onboarding' => 'route', 'assistant' => 'sparkles', 'billing' => 'credit-card', 'notifications' => 'bell-ring', 'community' => 'users', 'languages' => 'languages'], fn (string $icon, string $offer) => $offer !== 'community' || app(\App\Support\SitePages::class)->url('community'), ARRAY_FILTER_USE_BOTH) as $offer => $icon)
+                @foreach (['tasks' => 'list-checks', 'onboarding' => 'route', 'assistant' => 'sparkles', 'billing' => 'credit-card', 'notifications' => 'bell-ring', 'languages' => 'languages'] as $offer => $icon)
                     @php
                         $tone = ['from-brand-700 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500', 'from-brand-800 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500'][$loop->index % 8];
                     @endphp

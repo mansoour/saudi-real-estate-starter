@@ -17,7 +17,7 @@ use InvalidArgumentException;
 class SettingsRegistry
 {
     /** Sections of the settings page, in order. */
-    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'store', 'trials', 'follow_ups', 'community', 'blog', 'engagement', 'storage', 'live_cards', 'partners', 'checkouts', 'staff_alerts', 'telegram_posts'];
+    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'store', 'trials', 'follow_ups', 'blog', 'engagement', 'storage', 'live_cards', 'partners', 'checkouts', 'staff_alerts', 'telegram_posts'];
 
     /** @var array<string, SettingDefinition> */
     private array $definitions;
@@ -83,13 +83,6 @@ class SettingsRegistry
             new SettingDefinition('follow_ups.inactive', 'boolean', false, nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.inactive_after_days', 'integer', 30, ['min:7', 'max:365'], nullable: false, group: 'follow_ups'),
 
-            new SettingDefinition('community.enabled', 'boolean', true, nullable: false, group: 'community'),
-            new SettingDefinition('community.edit_minutes', 'integer', 60, ['min:0', 'max:10080'], nullable: false, group: 'community'),
-            new SettingDefinition('community.posts_per_minute', 'integer', 5, ['min:1', 'max:60'], nullable: false, group: 'community'),
-            // Chat questions (Telegram, WhatsApp, the app) in the forums (App\Services\Community\ChatQuestions): off, staff review first, or published.
-            new SettingDefinition('community.telegram_answered', 'choice', 'direct', nullable: false, group: 'community', options: ['off', 'review', 'direct']),
-            new SettingDefinition('community.telegram_unanswered', 'choice', 'review', nullable: false, group: 'community', options: ['off', 'review', 'direct']),
-
             new SettingDefinition('notifications.chat_first', 'boolean', true, nullable: false, group: 'general'),
             new SettingDefinition('blog.comments_enabled', 'boolean', true, nullable: false, group: 'blog'),
             new SettingDefinition('blog.comments_review', 'choice', 'guests', nullable: false, group: 'blog', options: ['guests', 'all', 'none']),
@@ -115,14 +108,13 @@ class SettingsRegistry
             new SettingDefinition('security.recaptcha_min_score', 'integer', 5, ['min:1', 'max:9'], nullable: false, group: 'security'),
 
             new SettingDefinition('engagement.live_visitors', 'boolean', true, nullable: false, group: 'engagement'),
-            new SettingDefinition('engagement.forum_online', 'boolean', true, nullable: false, group: 'engagement'),
             // Live activity cards: their own admin page (Communication → Live cards).
             new SettingDefinition('engagement.activity_cards', 'boolean', true, nullable: false, group: 'live_cards'),
             new SettingDefinition('engagement.activity_types', 'choices', LiveActivity::TYPES, nullable: false, group: 'live_cards', options: LiveActivity::TYPES),
             new SettingDefinition('engagement.activity_samples', 'boolean', false, nullable: false, group: 'live_cards'),
             new SettingDefinition('engagement.activity_sample_minutes', 'integer', 13, ['min:1', 'max:240'], nullable: false, group: 'live_cards'),
             new SettingDefinition('engagement.activity_audience', 'choice', 'all', nullable: false, group: 'live_cards', options: ['all', 'guests', 'members']),
-            new SettingDefinition('engagement.activity_pages', 'choices', ['home', 'website', 'blog', 'community', 'app'], nullable: false, group: 'live_cards', options: ['home', 'website', 'blog', 'community', 'app']),
+            new SettingDefinition('engagement.activity_pages', 'choices', ['home', 'website', 'blog', 'app'], nullable: false, group: 'live_cards', options: ['home', 'website', 'blog', 'app']),
             new SettingDefinition('engagement.activity_seconds', 'integer', 4, ['min:2', 'max:10'], nullable: false, group: 'live_cards'),
             new SettingDefinition('engagement.activity_check_seconds', 'integer', 10, ['min:10', 'max:120'], nullable: false, group: 'live_cards'),
             new SettingDefinition('engagement.whatsapp_enabled', 'boolean', false, nullable: false, group: 'engagement'),

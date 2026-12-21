@@ -71,10 +71,6 @@ return [
                 'title' => 'Your content',
                 'body' => 'What you add stays yours. You let :brand store and process it only to provide the service.',
             ],
-            'community' => [
-                'title' => 'Community',
-                'body' => 'Be respectful. We may remove posts that break these terms and suspend accounts that keep doing so.',
-            ],
             'ai' => [
                 'title' => 'AI answers',
                 'body' => 'AI answers can be wrong. Check them before you rely on them.',

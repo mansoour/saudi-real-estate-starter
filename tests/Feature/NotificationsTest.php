@@ -27,13 +27,13 @@ class NotificationsTest extends TestCase
     public function test_members_see_notifications_in_their_language_and_opening_one_marks_it_read(): void
     {
         $member = User::factory()->create();
-        $this->notifyNow($member, 'forum_reply', ['name' => 'Fixture', 'thread' => 'Fixture thread', 'excerpt' => 'Fixture reply.'], url('/community'));
+        $this->notifyNow($member, 'review_approved', [], url('/help'));
 
-        $this->actingAs($member)->get(route('notifications.index'))->assertOk()->assertSee('Fixture replied to “Fixture thread”', false);
-        $this->actingAs($member)->withSession(['locale' => 'ar'])->get(route('notifications.index'))->assertSee('ردّ Fixture على «Fixture thread»', false);
+        $this->actingAs($member)->get(route('notifications.index'))->assertOk()->assertSee(__('notifications.types.review_approved.title', [], 'en'), false);
+        $this->actingAs($member)->withSession(['locale' => 'ar'])->get(route('notifications.index'))->assertSee(__('notifications.types.review_approved.title', [], 'ar'), false);
 
         $id = $member->notifications()->first()->id;
-        $this->actingAs($member)->post(route('notifications.open', $id))->assertRedirect(url('/community'));
+        $this->actingAs($member)->post(route('notifications.open', $id))->assertRedirect(url('/help'));
         $this->assertSame(0, $member->unreadNotifications()->count());
     }
 
@@ -54,8 +54,8 @@ class NotificationsTest extends TestCase
     public function test_a_notification_is_read_once_its_page_is_opened_directly(): void
     {
         $member = User::factory()->create();
-        $this->notifyNow($member, 'forum_reply', ['name' => 'Fixture', 'thread' => 'Fixture thread', 'excerpt' => 'Fixture reply.'], route('billing.index').'?lang=ar#history');
-        $this->notifyNow($member, 'forum_rating', ['name' => 'Fixture', 'thread' => 'Fixture thread'], route('profile.edit'));
+        $this->notifyNow($member, 'team_message', ['subject' => 'Fixture subject', 'message' => 'Fixture message.'], route('billing.index').'?lang=ar#history');
+        $this->notifyNow($member, 'review_approved', [], route('profile.edit'));
 
         $this->actingAs($member)->get(route('billing.index'))->assertOk()->assertSee('data-test="unread-count"', false);
         $this->assertSame([route('profile.edit')], $member->unreadNotifications()->get()->pluck('data.url')->all(), 'its own page, whatever the language or section; not the others');
@@ -71,8 +71,8 @@ class NotificationsTest extends TestCase
         $owner = $this->staff('owner');
         $other = User::factory()->create();
         $chat = route('admin.chats.show', ChatContact::factory()->create());
-        $this->notifyNow($owner, 'forum_reply', ['name' => 'Fixture', 'thread' => 'Fixture thread', 'excerpt' => 'Fixture reply.'], $chat);
-        $this->notifyNow($other, 'forum_reply', ['name' => 'Fixture', 'thread' => 'Fixture thread', 'excerpt' => 'Fixture reply.'], $chat);
+        $this->notifyNow($owner, 'team_message', ['subject' => 'Fixture subject', 'message' => 'Fixture message.'], $chat);
+        $this->notifyNow($other, 'team_message', ['subject' => 'Fixture subject', 'message' => 'Fixture message.'], $chat);
 
         $this->actingAsStaff($owner)->get(route('admin.chats.contacts'))->assertOk();
         $this->assertSame(1, $owner->unreadNotifications()->count(), 'another page leaves it');
@@ -98,7 +98,7 @@ class NotificationsTest extends TestCase
     public function test_someone_else_cannot_open_my_notification(): void
     {
         $member = User::factory()->create();
-        $this->notifyNow($member, 'forum_rating', ['name' => 'Fixture', 'thread' => 'Fixture']);
+        $this->notifyNow($member, 'review_approved');
 
         $this->actingAs(User::factory()->create())->post(route('notifications.open', $member->notifications()->first()->id))->assertNotFound();
     }
@@ -108,12 +108,12 @@ class NotificationsTest extends TestCase
         $member = User::factory()->create();
 
         $this->actingAs($member)->put(route('notifications.preferences'), ['preferences' => [
-            'forum_reply' => ['in_app' => '1', 'email' => '0'],
+            'announcement' => ['in_app' => '1', 'email' => '0'],
             'security' => ['in_app' => '0', 'email' => '0'],
         ]])->assertRedirect();
 
         $member->refresh();
-        $this->assertSame(['database'], (new MemberNotification('forum_reply'))->via($member));
+        $this->assertSame(['database'], (new MemberNotification('announcement'))->via($member));
         $this->assertSame(['mail'], (new MemberNotification('security'))->via($member));
     }
 
@@ -160,7 +160,7 @@ class NotificationsTest extends TestCase
 
     public function test_notification_settings_have_their_own_page_inside_the_account_menu(): void
     {
-        $profile = MemberProfile::factory()->create(['username' => 'fixture_member', 'visibility' => 'public']);
+        $profile = MemberProfile::factory()->create(['username' => 'fixture_member']);
         $member = $profile->user;
 
         foreach (['profile.edit', 'account.security', 'billing.index', 'usage.index', 'notifications.settings', 'member-profile.edit', 'account.privacy'] as $page) {
@@ -170,7 +170,6 @@ class NotificationsTest extends TestCase
         $this->actingAs($member)->get(route('notifications.index'))->assertOk()->assertDontSee('data-test="account-nav"', false);
         $this->actingAs($member)->get(route('notifications.settings'))->assertSee('data-test="notification-preferences"', false);
         $this->actingAs($member)->get(route('profile.edit'))->assertDontSee('data-test="notification-preferences"', false);
-        $this->actingAs($member)->get(route('community.members.show', 'fixture_member'))->assertOk()->assertDontSee('data-test="account-nav"', false);
 
         $this->actingAs($member)->put(route('notifications.preferences'), ['preferences' => []])->assertRedirect(route('notifications.settings'));
     }

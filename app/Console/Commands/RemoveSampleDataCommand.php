@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  * newest kind first, so nothing staff or members created is touched.
  */
 #[Signature('saas:remove-sample-data {--force : Do not ask for confirmation}')]
-#[Description('Remove the labelled demo data added by the demo seeder (demo members, posts, threads, tasks, payments)')]
+#[Description('Remove the labelled demo data added by the demo seeder (demo members, posts, tasks, payments)')]
 class RemoveSampleDataCommand extends Command
 {
     public function handle(): int

@@ -413,7 +413,6 @@ body[data-seal-open]::after { content: ""; position: fixed; inset: 0; z-index: 2
 .help-blob { --blob-angle: -6deg; position: absolute; z-index: -1; width: 80%; height: 76%; background: rgb(var(--accent) / .25); border-radius: 42% 58% 62% 38% / 53% 39% 61% 47%; transform: rotate(var(--blob-angle)); }
 .help-illustration { display: block; width: 100%; height: 100%; max-width: 300px; object-fit: contain; }
 .help-tile--organize .help-illustration { max-width: 440px; }
-.help-tile--community .help-blob { width: 90%; height: 60%; }
 .help-tile--billing .help-blob { border-radius: 62% 38% 35% 65% / 42% 62% 38% 58%; }
 .js-motion .help-tile[data-reveal], .js-motion .help-heading[data-reveal] { transform: translateY(36px); transition-duration: 950ms; }
 .js-motion .help-tile[data-reveal].is-revealed, .js-motion .help-heading[data-reveal].is-revealed { transform: translateY(0); }
@@ -435,8 +434,7 @@ body[data-seal-open]::after { content: ""; position: fixed; inset: 0; z-index: 2
 @media (min-width: 640px) {
     .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .help-tile--organize, .help-tile--billing { grid-column: span 2; }
-    /* Without the community card the assistant takes its row alone. */
-    .help-grid--no-community .help-tile--assistant { grid-column: span 2; }
+    .help-tile--assistant { grid-column: span 2; }
 }
 @media (min-width: 768px) {
     /* Fixed physical arrangement requested for both lower cards: art left, copy right. */
@@ -447,8 +445,7 @@ body[data-seal-open]::after { content: ""; position: fixed; inset: 0; z-index: 2
 @media (min-width: 1024px) {
     .help-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .help-tile--organize { grid-column: span 6; }
-    .help-tile--assistant, .help-tile--community { grid-column: span 3; }
-    .help-grid--no-community .help-tile--assistant { grid-column: span 6; }
+    .help-tile--assistant { grid-column: span 6; }
     .help-tile--billing { grid-column: span 12; }
     .help-card--top { min-height: 420px; }
     .help-card--top .help-art { margin-block-start: auto; padding-block-start: 24px; height: 224px; }
@@ -804,7 +801,7 @@ html[dir='ltr'] [dir='rtl']:not(.text-center, .truncate, textarea, blockquote, .
     text-align: left;
 }
 
-/* Rich text (blog, forum, legal pages) follows the same palette. */
+/* Rich text (blog, legal pages) follows the same palette. */
 .prose {
     --tw-prose-body: rgb(var(--gray-700));
     --tw-prose-invert-body: rgb(var(--gray-700));

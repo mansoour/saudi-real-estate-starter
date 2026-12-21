@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Branding\Hero;
 use App\Branding\Homepage;
-use App\Models\ForumThread;
 use App\Models\Plan;
 use App\Models\Post;
 use App\Models\Product;
@@ -17,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * The home page: the animated hero (or the plain introduction when it is off), what the
- * product does, live counts, how it works, plans, reviews, the community and common
+ * product does, live counts, how it works, plans, reviews and common
  * questions. Each section can be switched off and reworded in Admin -> Homepage.
  */
 class HomePageController extends Controller
@@ -41,7 +40,6 @@ class HomePageController extends Controller
             'testimonials' => $homepage->enabled('testimonials') ? Testimonial::query()->onHome()->with('user.memberProfile')->limit(Testimonial::HOME_LIMIT)->get() : collect(),
             'stats' => $homepage->enabled('stats') ? Cache::remember('saas.home.stats.v1', self::STATS_SECONDS, fn (): array => [
                 'members' => User::query()->whereDoesntHave('roles')->count(),
-                'threads' => ForumThread::query()->count(),
                 'posts' => Post::query()->published()->count(),
                 'plans' => Plan::query()->where('is_public', true)->count(),
             ]) : [],

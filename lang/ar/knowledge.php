@@ -63,7 +63,6 @@ return [
             'sources' => 'المصادر',
             'test' => 'تجربة',
             'settings' => 'الإعدادات',
-            'forum' => 'المنتدى',
             'chat' => 'محادثة',
         ],
         'status' => [

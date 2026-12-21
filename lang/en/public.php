@@ -261,7 +261,6 @@ return [
         'faq_title' => 'Frequently asked questions',
         'faq_more' => 'Have other questions?',
         'faq_help' => 'Help center',
-        'community_cta' => 'Community',
         'testimonials_sample_notice' => 'The following cards are illustrative samples for this section, not real customer reviews.',
         'testimonials_sample_label' => 'Illustrative sample',
         'rating' => ':stars out of 5 stars',
@@ -288,7 +287,6 @@ return [
         'stats' => [
             'title' => ':brand in numbers',
             'members' => 'Members',
-            'threads' => 'Community topics',
             'posts' => 'Blog posts',
             'plans' => 'Plans',
         ],
@@ -302,10 +300,6 @@ return [
             'assistant' => [
                 'title' => 'A smart assistant',
                 'body' => 'Explain, translate, write and review texts with AI, within your plan.',
-            ],
-            'community' => [
-                'title' => 'A community',
-                'body' => 'Ask questions, share what you learned and help others in the forums.',
             ],
             'billing' => [
                 'title' => 'Plans that grow with you',
@@ -322,10 +316,6 @@ return [
             'assistant' => [
                 'title' => 'AI assistant',
                 'body' => 'Answers, drafts and reviews with a monthly allowance.',
-            ],
-            'community' => [
-                'title' => 'Community',
-                'body' => 'Forums, member profiles and moderation.',
             ],
             'notifications' => [
                 'title' => 'Notifications',
@@ -346,8 +336,6 @@ return [
         ],
         'pricing_title' => 'Choose your plan',
         'faq_intro' => 'Short answers to common questions about :brand.',
-        'community_title' => 'Learn from the :brand community',
-        'community_body' => 'Ask questions, share tips and meet other members in the forums.',
         'testimonials_title' => 'What members say',
         'testimonials_intro' => 'Some of what members say about :brand.',
         'testimonials_samples' => [
@@ -415,10 +403,6 @@ return [
             'notifications' => [
                 'title' => 'Notifications',
                 'body' => 'In the app, by email, on Telegram and in the browser.',
-            ],
-            'community' => [
-                'title' => 'Community',
-                'body' => 'Forums and member profiles, with moderation.',
             ],
             'languages' => [
                 'title' => 'Arabic and English',

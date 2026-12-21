@@ -5,9 +5,6 @@ namespace Database\Seeders;
 use App\Models\Announcement;
 use App\Models\BlogCategory;
 use App\Models\Coupon;
-use App\Models\ForumCategory;
-use App\Models\ForumPost;
-use App\Models\ForumThread;
 use App\Models\LicenseKey;
 use App\Models\MemberProfile;
 use App\Models\Plan;
@@ -21,7 +18,6 @@ use App\Models\Subscription;
 use App\Models\Task;
 use App\Models\Testimonial;
 use App\Models\User;
-use App\Services\Community\ForumService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +28,7 @@ use RuntimeException;
  * DEMO DATA FOR LOCAL DEVELOPMENT AND SALES DEMOS ONLY.
  *
  * Everything here is fictional and labelled "(demo)": accounts on demo.example.test, a few
- * tasks, a Pro subscription, blog posts, community threads, reviews and an announcement.
+ * tasks, a Pro subscription, blog posts, reviews and an announcement.
  * Refuses to run in production. Every row it creates is recorded under the `demo_data`
  * setting, so `php artisan saas:remove-sample-data` removes exactly these and nothing else.
  *
@@ -77,7 +73,6 @@ class DemoSeeder extends Seeder
         }
 
         $this->blog($admin);
-        $this->community($admin, $member, $other);
         $this->store();
 
         foreach ([
@@ -108,7 +103,7 @@ class DemoSeeder extends Seeder
         ]);
         $user->forceFill(['email_verified_at' => now(), 'terms_accepted_at' => now(), 'password_set_at' => now()])->save();
         $this->keep($user);
-        $this->keep(MemberProfile::query()->create(['user_id' => $user->id, 'username' => $username, 'display_name' => $name, 'visibility' => 'public', 'headline' => 'Demo account']));
+        $this->keep(MemberProfile::query()->create(['user_id' => $user->id, 'username' => $username, 'display_name' => $name, 'headline' => 'Demo account']));
 
         return $user;
     }
@@ -125,27 +120,6 @@ class DemoSeeder extends Seeder
                 'excerpt' => 'A sample article for the demo.', 'author_id' => $author->id, 'status' => 'published',
                 'published_at' => now()->subDays(3), 'source' => 'manual', 'allow_comments' => true,
             ]));
-        }
-    }
-
-    private function community(User $admin, User $member, User $other): void
-    {
-        $forums = app(ForumService::class);
-        $before = [ForumThread::class => (int) ForumThread::withTrashed()->max('id'), ForumPost::class => (int) ForumPost::withTrashed()->max('id')];
-
-        if ($general = ForumCategory::query()->where('slug', 'general')->first()) {
-            $thread = $forums->startThread($member, $general, 'Hello from the demo team', 'This is a sample thread (demo data). Say hello!');
-            $forums->reply($other, $thread, 'Welcome! This reply is demo data too.');
-        }
-        if ($help = ForumCategory::query()->where('slug', 'help')->first()) {
-            $thread = $forums->startThread($other, $help, 'How do I add a task? (demo)', 'A sample question for the demo.');
-            $forums->reply($admin, $thread, 'Open the app and choose Tasks, then type the title and press Add. (demo)');
-        }
-
-        foreach ($before as $class => $maxId) {
-            foreach ($class::withTrashed()->where('id', '>', $maxId)->pluck('id') as $id) {
-                $this->created[$class][] = (int) $id;
-            }
         }
     }
 

@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * What belongs to an account: linked sign-ins, sign-in devices, the community profile and its comments, onboarding answers and notifications.
+ * What belongs to an account: linked sign-ins, sign-in devices, the member profile, onboarding answers and notifications.
  */
 return new class extends Migration
 {
@@ -46,21 +46,9 @@ return new class extends Migration
             $table->char('country_code', 2)->nullable();
             $table->string('website_url')->nullable();
             $table->json('social_links')->nullable();
-            $table->string('visibility', 10)->default('members');
-            $table->boolean('comments_enabled')->default(true);
             $table->timestamps();
             $table->unique('username');
             $table->unique('user_id');
-        });
-
-        Schema::create('member_profile_comments', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('profile_id')->constrained('member_profiles')->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->text('body');
-            $table->softDeletes();
-            $table->timestamps();
-            $table->index(['profile_id', 'created_at']);
         });
 
         // Follow-up emails sent (App\Notifications\FollowUps): once per member, kind and occasion.
@@ -105,7 +93,6 @@ return new class extends Migration
         Schema::dropIfExists('notifications');
         Schema::dropIfExists('onboarding_states');
         Schema::dropIfExists('member_follow_ups');
-        Schema::dropIfExists('member_profile_comments');
         Schema::dropIfExists('member_profiles');
         Schema::dropIfExists('sign_in_devices');
         Schema::dropIfExists('social_accounts');

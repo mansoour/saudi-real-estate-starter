@@ -17,11 +17,6 @@ Start the chat now',
             'text' => 'Answer a few short questions and :brand suggests the plan that fits you.',
             'button' => 'Start now',
         ],
-        'community' => [
-            'title' => '👥 :brand community',
-            'text' => 'Ask questions, share tips and meet other members in the community.',
-            'button' => 'Join the community',
-        ],
         'blog' => [
             'title' => 'From the blog',
             'text' => 'News, guides and tips from the :brand team.',

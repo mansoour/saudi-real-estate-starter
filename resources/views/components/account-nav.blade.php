@@ -7,7 +7,7 @@
         ['addresses.index', 'addresses.*', 'map-pin', 'ui.account_nav.addresses'],
         ['wishlist.index', 'wishlist.index', 'heart', 'ui.account_nav.wishlist'],
         ['profile.edit', 'profile.edit', 'settings', 'ui.account_nav.account'],
-        ['member-profile.edit', 'member-profile.edit', 'id-card', 'ui.account_nav.community_profile'],
+        ['member-profile.edit', 'member-profile.edit', 'id-card', 'ui.account_nav.member_profile'],
         ['account.security', 'account.security', 'shield-check', 'ui.account_nav.security'],
         ['notifications.settings', 'notifications.settings', 'bell-ring', 'ui.account_nav.notification_settings'],
         ['billing.index', 'billing.*', 'credit-card', 'ui.account_nav.billing'],

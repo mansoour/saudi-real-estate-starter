@@ -24,7 +24,6 @@ class AdminNavigationTest extends TestCase
                 __('admin.nav.groups.members'), __('admin.nav.members'), __('admin.sections.billing'),
                 __('admin.nav.groups.marketing'), __('admin.sections.marketing'),
                 __('admin.nav.groups.website'), __('admin.homepage.title'), __('admin.nav.branding'),
-                __('admin.nav.groups.community'),
                 __('admin.nav.groups.communication'), __('admin.nav.support'),
                 __('admin.nav.groups.system'), __('admin.nav.settings'), __('admin.nav.integrations'),
             ]);
@@ -45,7 +44,7 @@ class AdminNavigationTest extends TestCase
                 $this->assertContains($response->getStatusCode(), [200, 301, 302], "{$page} in {$locale}");
                 if ($response->getStatusCode() === 200) {
                     $text = strip_tags((string) preg_replace('/<script\b.*?<\/script>|<style\b.*?<\/style>|\s[\w:@.-]+="[^"]*"/s', ' ', $response->getContent()));
-                    preg_match_all('/(?<![\w\/.-])(admin|app|public|community|billing|knowledge|chats|telegram|studio|notifications|store)\.[a-z0-9_]+\.[a-z0-9_.]*[a-z0-9_](?![\w\/-])/', $text, $rawKeys);
+                    preg_match_all('/(?<![\w\/.-])(admin|app|public|billing|knowledge|chats|telegram|studio|notifications|store)\.[a-z0-9_]+\.[a-z0-9_.]*[a-z0-9_](?![\w\/-])/', $text, $rawKeys);
                     $this->assertSame([], $rawKeys[0], "raw key on {$page} in {$locale}");
                 }
             }

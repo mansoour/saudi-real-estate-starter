@@ -135,7 +135,6 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->user()?->id ?: $request->ip()));
-        RateLimiter::for('forum-post', fn (Request $request) => Limit::perMinute((int) $this->app->make(SettingsService::class)->get('community.posts_per_minute'))->by('forum:'.($request->user()?->id ?: $request->ip())));
         RateLimiter::for('contact', fn (Request $request) => Limit::perHour(5)->by('contact:'.$request->ip()));
         // Second-factor codes: per account (signed in, or the sign-in waiting for its code), so guessing
         // from many addresses does not add up; plus a per-address limit.

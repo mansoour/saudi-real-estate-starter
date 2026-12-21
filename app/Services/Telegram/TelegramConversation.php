@@ -52,7 +52,7 @@ class TelegramConversation
     private const EMOJI = [
         'tasks' => '✅', 'plans' => '🚀', 'me' => '👤',
         'settings' => '🔔', 'unlink' => '🔓', 'lang' => '🌐', 'help' => '❓', 'pricing' => '💳', 'contact' => '💬',
-        'register' => '📝', 'refund' => '↩️', 'about' => 'ℹ️', 'community' => '👥',
+        'register' => '📝', 'refund' => '↩️', 'about' => 'ℹ️',
         'help_center' => '📚', 'blog' => '📰', 'faq' => '❔', 'app' => '📱',
     ];
 

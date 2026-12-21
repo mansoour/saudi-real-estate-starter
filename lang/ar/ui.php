@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 return [
-    'community_support' => 'المساعدة والدعم في المجتمع',
     'maintenance' => [
         'title' => 'سنعود قريبًا',
         'text' => 'الموقع مغلق للصيانة. يرجى العودة بعد قليل.',
@@ -25,7 +24,6 @@ return [
         'close' => 'إخفاء هذه التحديثات',
         'just_now' => 'الآن',
         'plan_started' => 'اشترك أحدهم في باقة :name',
-        'thread_started' => 'موضوع جديد في المجتمع: :name',
     ],
     'whatsapp' => [
         'label' => 'تحدث معنا عبر واتساب',
@@ -36,7 +34,6 @@ return [
         'billing' => 'الباقة والفواتير',
         'usage' => 'استخدامي',
         'partners' => 'صفحة الشريك',
-        'community_profile' => 'الملف المجتمعي',
         'account' => 'إعدادات الحساب',
         'dashboard' => 'لوحة التحكم',
     ],
@@ -49,7 +46,7 @@ return [
         'billing' => 'الباقة والفواتير',
         'usage' => 'الاستخدام',
         'notification_settings' => 'إعدادات الإشعارات',
-        'community_profile' => 'الملف المجتمعي',
+        'member_profile' => 'ملفك الشخصي',
         'orders' => 'الطلبات',
         'downloads' => 'التنزيلات',
         'wishlist' => 'المفضلة',
@@ -82,7 +79,6 @@ return [
         'reviews' => 'التقييمات',
         'refunds' => 'سياسة الاسترداد والاسترجاع',
         'home' => 'الرئيسية',
-        'community' => 'المجتمع',
         'blog' => 'المدونة',
         'label' => 'التنقل الرئيسي',
         'track_soon' => 'قريبًا',

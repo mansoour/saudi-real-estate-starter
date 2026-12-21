@@ -6,15 +6,7 @@
         $items = [
             [route('dashboard'), 'layout-dashboard', 'ui.user_menu.dashboard'],
             [route('notifications.index'), 'bell', 'ui.user_menu.notifications'],
-            [route('community.index'), 'messages-square', 'ui.nav.community'],
         ];
-        $communityShown = app(\App\Support\SitePages::class)->url('community') !== null;
-        if (! $communityShown) {
-            array_pop($items);
-        }
-        if ($communityShown && $user->memberProfile?->username) {
-            array_splice($items, 2, 0, [[route('community.members.show', $user->memberProfile->username), 'id-card', 'ui.user_menu.community_profile']]);
-        }
     @endphp
     <div x-data="{ open: false }" class="relative" @keydown.escape.window="open = false" @click.outside="open = false" data-test="user-menu">
         @php($planName = app(\App\Billing\Entitlements::class)->planFor($user)?->localized('name'))

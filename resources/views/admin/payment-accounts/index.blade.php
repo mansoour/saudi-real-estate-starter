@@ -49,11 +49,11 @@
                         <p class="mt-1 text-xs text-gray-500">{{ trans_choice('admin.payment_accounts.payments', $account->payments_count, ['count' => $account->payments_count]) }}</p>
                     </div>
                     <div class="flex items-center gap-2 text-sm">
-                        <button type="button" class="rounded-md px-3 py-1.5 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50" @click="editing = ! editing" :aria-expanded="editing.toString()">{{ __('admin.forums.edit') }}</button>
+                        <button type="button" class="rounded-md px-3 py-1.5 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50" @click="editing = ! editing" :aria-expanded="editing.toString()">{{ __('admin.common.edit') }}</button>
                         <form method="POST" action="{{ route('admin.payment-accounts.destroy', $account) }}" onsubmit="return confirm(@js(__('admin.payment_accounts.delete_confirm')))">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="rounded-md px-3 py-1.5 text-red-700 ring-1 ring-gray-200 hover:bg-red-50">{{ __('admin.forums.delete') }}</button>
+                            <button type="submit" class="rounded-md px-3 py-1.5 text-red-700 ring-1 ring-gray-200 hover:bg-red-50">{{ __('admin.common.delete') }}</button>
                         </form>
                     </div>
                 </div>

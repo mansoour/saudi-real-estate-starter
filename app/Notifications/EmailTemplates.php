@@ -51,21 +51,12 @@ class EmailTemplates
         'member.follow_up_plan_ended' => ['account', ['member', 'plan'], true],
         'member.follow_up_onboarding' => ['account', ['member'], true],
         'member.follow_up_inactive' => ['account', ['member'], true],
-        'member.forum_reply' => ['community', ['member', 'name', 'thread', 'excerpt'], true],
-        'member.forum_mention' => ['community', ['member', 'name', 'thread', 'excerpt'], true],
-        'member.forum_answer' => ['community', ['member', 'name', 'thread'], true],
-        'member.forum_rating' => ['community', ['member', 'name', 'thread'], true],
-        'member.forum_telegram_answered' => ['community', ['member', 'thread'], true],
-        'member.forum_telegram_unanswered' => ['community', ['member', 'thread'], true],
-        'member.profile_comment' => ['community', ['member', 'name', 'excerpt'], true],
         'member.announcement' => ['news', ['member', 'title', 'body'], true],
         'member.review_approved' => ['account', ['member', 'title', 'body'], true],
         'member.security' => ['security', ['member', 'title', 'body'], false],
         'member.staff_support_message' => ['staff', ['member', 'name', 'topic'], true],
-        'member.staff_forum_report' => ['staff', ['member', 'reason', 'thread'], true],
         'member.staff_new_member' => ['staff', ['member', 'name', 'email', 'method'], true],
         'member.staff_new_subscription' => ['staff', ['member', 'name', 'plan'], true],
-        'member.staff_new_thread' => ['staff', ['member', 'name', 'thread'], true],
         'member.staff_blog_comment' => ['staff', ['member', 'name', 'post', 'excerpt'], true],
         'member.staff_email_failed' => ['staff', ['member', 'email', 'email_status'], true],
         'member.staff_health_failing' => ['staff', ['member', 'count', 'checks'], true],
@@ -77,9 +68,6 @@ class EmailTemplates
         'member.staff_promo_used' => ['staff', ['member', 'code', 'name', 'amount'], true],
         'member.staff_journey_completed' => ['staff', ['member', 'name'], true],
         'member.staff_post_published' => ['staff', ['member', 'post'], true],
-        'member.staff_forum_reply' => ['staff', ['member', 'name', 'thread', 'excerpt'], true],
-        'member.staff_telegram_answered' => ['staff', ['member', 'thread'], true],
-        'member.staff_telegram_unanswered' => ['staff', ['member', 'thread'], true],
         'member.staff_new_order' => ['staff', ['member', 'number', 'name', 'total'], true],
         'member.staff_order_paid_late' => ['staff', ['member', 'number', 'name', 'total'], true],
         'member.staff_manual_delivery' => ['staff', ['member', 'number', 'items'], true],
@@ -93,7 +81,7 @@ class EmailTemplates
 
     /** Example values for previews. */
     public const SAMPLES = [
-        'member' => 'Sara', 'minutes' => 60, 'name' => 'Omar', 'thread' => 'Which plan suits a small team?',
+        'member' => 'Sara', 'minutes' => 60, 'name' => 'Omar',
         'excerpt' => 'We started on the free plan and moved up once we needed more tasks…', 'label' => 'Due date',
         'days' => 7, 'date' => '2026-11-01', 'title' => 'New features this month', 'body' => 'Here is what changed in the app this week.',
         'device' => 'Chrome · Windows', 'ip' => '203.0.113.7', 'time' => '2026-10-11 09:30', 'plan' => 'Pro',
@@ -105,7 +93,7 @@ class EmailTemplates
 
     /** The same examples in Arabic, for Arabic previews. */
     public const SAMPLES_AR = [
-        'member' => 'سارة', 'name' => 'عمر', 'thread' => 'أي خطة تناسب فريقًا صغيرًا؟',
+        'member' => 'سارة', 'name' => 'عمر',
         'excerpt' => 'بدأنا بالخطة المجانية ثم ترقّينا عندما احتجنا إلى مهام أكثر…', 'label' => 'تاريخ الاستحقاق',
         'title' => 'مزايا جديدة هذا الشهر', 'body' => 'إليك ما تغيّر في التطبيق هذا الأسبوع.',
         'device' => 'Chrome · Windows', 'plan' => 'برو',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, CircleCheck, CircleDashed, Gift, Hourglass, ListChecks, MailWarning, MessagesSquare, Rocket, Sparkles, Gauge } from 'lucide-vue-next';
+import { ArrowRight, CircleCheck, CircleDashed, Gift, Hourglass, ListChecks, MailWarning, Rocket, Sparkles, Gauge } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -153,9 +153,6 @@ const allowances = computed(() => Object.entries(session.user?.allowances ?? {})
                 </li>
                 <li v-if="session.hasFeature('ai_basic')">
                     <RouterLink :to="{ name: 'assistant' }" class="dash-card"><span class="dash-tile bg-gradient-to-br from-brand-600 to-accent"><Sparkles class="h-5 w-5" aria-hidden="true" /></span><span class="dash-title">{{ t('app.tabs.assistant') }}</span></RouterLink>
-                </li>
-                <li v-if="bootstrap.urls.community">
-                    <a :href="bootstrap.urls.community" class="dash-card"><span class="dash-tile bg-gradient-to-br from-brand-800 to-brand-500"><MessagesSquare class="h-5 w-5" aria-hidden="true" /></span><span class="dash-title">{{ t('app.nav.community') }}</span></a>
                 </li>
             </ul>
         </template>

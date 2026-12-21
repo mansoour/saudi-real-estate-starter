@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Branding\Branding;
-use App\Models\ForumThread;
 use App\Models\Page;
 use App\Models\Post;
 use Illuminate\Http\Request;
@@ -50,7 +49,6 @@ class PageTitles
             'login' => __('auth.login.title'),
             'register' => __('auth.register.title'),
             'blog.show' => Post::query()->where('slug', urldecode((string) $route->parameter('slug')))->value('title'),
-            'community.threads.show' => ForumThread::query()->whereKey($route->parameter('thread'))->value('title'),
             'pages.show' => Page::query()->where('slug', $route->parameter('slug'))->first()?->localized('title'),
             'dashboard' => $this->appPage((string) $route->parameter('path')),
             default => $this->sitePage($name, $route),

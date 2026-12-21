@@ -1,6 +1,6 @@
 {{--
     Live cards (Settings → Engagement). Real ones: something a member did after this page opened (a plan
-    started, a community topic started), checked every few seconds and shown once as it happens, never who did it.
+    started), checked every few seconds and shown once as it happens, never who did it.
     Sample ones, when switched on: a sample name, every few minutes (a little earlier or later each time). Each card slides in, stays a few seconds and slides away. Plain script, so it also works on
     the Vue page.
 --}}
@@ -12,7 +12,6 @@
     $area = match (true) {
         request()->routeIs('home') => 'home',
         request()->routeIs('blog.*') => 'blog',
-        request()->routeIs('community.*') => 'community',
         request()->routeIs('dashboard') => 'app',
         default => 'website',
     };
@@ -29,7 +28,6 @@
          class="activity-card fixed bottom-4 start-4 z-30 flex w-80 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-xl">
         <span class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-800 text-accent" aria-hidden="true">
             <span data-icon="plan_started">@svg('lucide-badge-dollar-sign', 'h-5 w-5')</span>
-            <span data-icon="thread_started" hidden>@svg('lucide-messages-square', 'h-5 w-5')</span>
             <span class="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white"></span>
         </span>
         <p class="min-w-0 flex-1 text-sm">

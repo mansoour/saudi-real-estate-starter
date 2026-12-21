@@ -22,12 +22,12 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <span @class(['rounded-full px-2 py-0.5 font-medium', 'bg-green-50 text-green-700' => $category->is_visible, 'bg-gray-100 text-gray-600' => ! $category->is_visible])>{{ $category->is_visible ? __('admin.blog.sections.shown') : __('admin.blog.sections.hidden') }}</span>
-                    <a href="{{ route('admin.blog.categories.edit', $category) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.forums.edit') }}</a>
+                    <a href="{{ route('admin.blog.categories.edit', $category) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.common.edit') }}</a>
                     @if ($category->posts_count === 0)
                         <form method="POST" action="{{ route('admin.blog.categories.destroy', $category) }}" onsubmit="return confirm(@js(__('admin.blog.sections.delete_confirm')))">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="rounded-md px-2 py-1 text-red-700 ring-1 ring-gray-200 hover:bg-red-50">{{ __('admin.forums.delete') }}</button>
+                            <button type="submit" class="rounded-md px-2 py-1 text-red-700 ring-1 ring-gray-200 hover:bg-red-50">{{ __('admin.common.delete') }}</button>
                         </form>
                     @endif
                 </div>

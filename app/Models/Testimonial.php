@@ -79,7 +79,7 @@ class Testimonial extends Model
             return route('media.testimonial', $this).'?v='.substr(md5($this->photo_path), 0, 8);
         }
 
-        // A member's own review: their community profile photo, unless they post without their name.
+        // A member's own review: their profile photo, unless they post without their name.
         return $this->show_name ? $this->user?->avatarUrl() : null;
     }
 }

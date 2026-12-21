@@ -187,7 +187,6 @@ return [
             'reviews' => 'Reviews',
             'newsletter' => 'Newsletter',
             'blog' => 'Blog',
-            'community' => 'Community',
             'account' => 'Account pages',
             'start' => 'Get started page (the app before sign-in)',
         ],
@@ -209,7 +208,6 @@ return [
         'intro' => 'The wording of every email members receive, in each language. Change any part or leave it empty to keep the built-in text; preview before saving. Emails are sent through Resend (Integrations).',
         'groups' => [
             'account' => 'Account',
-            'community' => 'Community',
             'reminders' => 'Reminders',
             'news' => 'News',
             'security' => 'Security',
@@ -245,10 +243,6 @@ return [
                 'label' => 'Staff: support message',
                 'hint' => 'To staff with the support inbox, for each new contact message.',
             ],
-            'member_staff_forum_report' => [
-                'label' => 'Staff: new report',
-                'hint' => 'To moderators, for each new report.',
-            ],
             'member_staff_new_member' => [
                 'label' => 'Staff: new member',
                 'hint' => 'To staff who view accounts, for each sign-up.',
@@ -256,10 +250,6 @@ return [
             'member_staff_new_subscription' => [
                 'label' => 'Staff: new subscriber',
                 'hint' => 'When a member is put on a plan.',
-            ],
-            'member_staff_new_thread' => [
-                'label' => 'Staff: new thread',
-                'hint' => 'When a member starts a forum thread.',
             ],
             'member_review_approved' => [
                 'label' => 'Review approved',
@@ -288,42 +278,6 @@ return [
             'reset_password' => [
                 'label' => 'Reset your password',
                 'hint' => 'Sent when someone asks to reset their password.',
-            ],
-            'member_forum_reply' => [
-                'label' => 'Reply to a thread',
-                'hint' => 'To people following a thread when someone replies.',
-            ],
-            'member_forum_mention' => [
-                'label' => 'Mention',
-                'hint' => 'When someone writes @username.',
-            ],
-            'member_forum_answer' => [
-                'label' => 'Accepted answer',
-                'hint' => 'When a reply is marked as the answer.',
-            ],
-            'member_forum_rating' => [
-                'label' => 'Helpful vote',
-                'hint' => 'When someone finds a post helpful.',
-            ],
-            'member_forum_telegram_answered' => [
-                'label' => 'Chat question answered',
-                'hint' => 'When a question asked in the chats is published in the forums with its answer.',
-            ],
-            'member_forum_telegram_unanswered' => [
-                'label' => 'Chat question waiting for an answer',
-                'hint' => 'When a question asked in the chats is published in the forums without an answer.',
-            ],
-            'member_staff_telegram_answered' => [
-                'label' => 'Staff: chat question with an answer',
-                'hint' => 'When such a question is published or waits for review.',
-            ],
-            'member_staff_telegram_unanswered' => [
-                'label' => 'Staff: other chat question',
-                'hint' => 'When a question without a helpful answer is published or waits for review.',
-            ],
-            'member_profile_comment' => [
-                'label' => 'Profile comment',
-                'hint' => 'When someone comments on a member\'s profile.',
             ],
             'member_announcement' => [
                 'label' => 'Announcement',
@@ -360,10 +314,6 @@ return [
             'member_staff_daily_report' => [
                 'label' => 'Staff: daily report',
                 'hint' => 'Yesterday\'s visits, sign-ups, payments and AI costs.',
-            ],
-            'member_staff_forum_reply' => [
-                'label' => 'Staff: community reply',
-                'hint' => 'A new reply in the community.',
             ],
             'member_staff_journey_completed' => [
                 'label' => 'Staff: onboarding completed',
@@ -410,7 +360,6 @@ return [
             'member' => 'the member\'s name',
             'minutes' => 'minutes the link works',
             'name' => 'who acted',
-            'thread' => 'thread title',
             'excerpt' => 'start of the post',
             'date' => 'due date',
             'title' => 'built-in title',
@@ -781,7 +730,6 @@ return [
             'ai_review' => 'AI reviews',
             'blog_article' => 'Blog articles',
             'studio_post' => 'Studio posts',
-            'forum_questions' => 'Filing chat questions in the forums',
             'knowledge_index' => 'Knowledge base indexing',
             'knowledge_test' => 'Knowledge base test (staff)',
             'connection_test' => 'Connection test (staff)',
@@ -976,121 +924,6 @@ return [
         'edit' => 'Edit review',
         'approve' => 'Approve',
         'reject' => 'Reject',
-    ],
-    'forums' => [
-        'prefixes' => [
-            'title' => 'Thread prefix',
-            'types' => [
-                'none' => 'No prefix',
-                'country' => 'A country (shown with its flag)',
-                'list' => 'Labels I choose',
-            ],
-            'list' => 'Labels',
-            'list_hint' => 'One per line: the English label, a vertical bar, then the Arabic label (as in the example). Either side may be left out. Up to 30.',
-            'required' => 'Members must choose one',
-        ],
-        'title' => 'Forums',
-        'intro' => 'Main categories and their sections: titles in every language, icon or image, order, and who may view and post.',
-        'view_site' => 'View the community',
-        'new_main' => 'New main category',
-        'add_sub' => 'Add section',
-        'delete' => 'Delete',
-        'delete_confirm' => 'Delete this category? Only empty categories can be deleted.',
-        'locked' => 'closed to new threads',
-        'create_title' => 'New category',
-        'edit_title' => 'Edit :name',
-        'status' => [
-            'saved' => 'Category saved.',
-            'deleted' => 'Category deleted.',
-            'not-empty' => 'This category has threads or sections; move or delete them first.',
-        ],
-        'view_access' => [
-            'public' => 'Everyone can view',
-            'members' => 'Signed-in members can view',
-            'roles' => 'Only these roles can view',
-        ],
-        'post_access' => [
-            'members' => 'Verified members can post',
-            'roles' => 'Only these roles can post',
-        ],
-        'fields' => [
-            'title' => 'Title',
-            'description' => 'Description',
-            'slug' => 'Address',
-            'slug_hint' => 'Lowercase letters, numbers and hyphens: /community/c/address.',
-            'parent' => 'Inside',
-            'no_parent' => 'Nothing (a main category)',
-            'icon' => 'Icon',
-            'icon_hint' => 'A Lucide icon name, for example message-circle, rocket or life-buoy (lucide.dev/icons).',
-            'sort_order' => 'Order',
-            'image' => 'Image',
-            'image_hint' => 'Optional, shown instead of the icon. PNG, JPG or WebP, up to 1 MB.',
-            'remove_image' => 'Remove image',
-            'who_views' => 'Who can view',
-            'who_posts' => 'Who can start threads and reply',
-            'access_hint' => 'Moderators can always view and post. A section is only visible when its main category is.',
-            'locked' => 'Closed to new threads',
-            'locked_hint' => 'Existing threads stay readable; moderators can still post.',
-        ],
-        'reports' => [
-            'title' => 'Reported posts',
-            'intro' => 'Posts members reported. Keep the post (dismiss) or remove it; every report on the post is closed together.',
-            'open' => 'Open',
-            'resolved' => 'Resolved',
-            'done' => 'Report resolved.',
-            'empty' => 'No reports here.',
-            'view_post' => 'View the post',
-            'profile_comment' => 'Comment by :author on @:profile\'s profile',
-            'remove_confirm' => 'Remove this post? If it opens a thread, the whole thread is removed.',
-            'actions' => [
-                'dismissed' => 'Keep post',
-                'removed' => 'Remove post',
-            ],
-            'resolutions' => [
-                'dismissed' => 'Kept',
-                'removed' => 'Removed',
-            ],
-        ],
-        'questions' => [
-            'title' => 'Chat questions for the forums',
-            'intro' => 'Questions asked in the chats (Telegram, WhatsApp, the app’s assistant) on their way to the forums, once per question however often it was asked. The asker is never named; email addresses, phone numbers and @names are already taken out. Check the wording, section and label, then publish or discard.',
-            'modes' => 'Helpful answers: :answered. Other questions: :unanswered.',
-            'change_modes' => 'Change in Settings',
-            'waiting' => ':count question waiting for its rating|:count questions waiting for their rating',
-            'tabs' => [
-                'review' => 'To review',
-                'published' => 'Published',
-                'skipped' => 'Left out',
-            ],
-            'empty' => 'No questions here.',
-            'kinds' => [
-                'helpful' => 'With an answer (verified by staff or rated helpful)',
-                'unanswered' => 'Without an answer',
-            ],
-            'fields' => [
-                'title' => 'Thread title',
-                'question' => 'Question',
-                'section' => 'Section',
-                'label' => 'Label',
-                'with_answer' => 'Post the assistant’s answer as the first reply',
-                'answer' => 'The assistant’s answer',
-            ],
-            'no_label' => 'No label',
-            'prefix_invalid' => 'Choose a label this section offers.',
-            'view_thread' => 'View the thread',
-            'statuses' => [
-                'published' => 'Published',
-                'skipped' => 'Left out: off in Settings, too short, or asked before',
-                'discarded' => 'Discarded by staff',
-            ],
-            'done' => [
-                'published' => 'Question published.',
-                'discarded' => 'Question discarded.',
-            ],
-            'publish' => 'Publish',
-            'discard' => 'Discard',
-        ],
-        'edit' => 'Edit',
     ],
     'announcements' => [
         'title' => 'Announcements',
@@ -1329,7 +1162,6 @@ return [
             'pricing' => 'Pricing',
             'banner' => 'Banner',
             'testimonials' => 'Reviews',
-            'community' => 'Community',
             'faq' => 'FAQ',
             'final' => 'Closing',
             'categories' => 'Categories',
@@ -1370,7 +1202,6 @@ return [
             'pricing' => 'Pricing and plans',
             'banner' => 'Banner after plans',
             'testimonials' => 'Customer reviews',
-            'community' => 'Learn from other members',
             'faq' => 'Common questions',
             'steps' => 'Tools and features',
             'final' => 'Closing call to action',
@@ -1594,7 +1425,6 @@ return [
         'groups' => [
             'members' => 'Members and billing',
             'content' => 'Content',
-            'community' => 'Community',
             'communication' => 'Messages',
             'system' => 'System',
             'marketing' => 'Marketing',
@@ -1605,8 +1435,6 @@ return [
         'faqs' => 'Questions',
         'site_notices' => 'Site notices',
         'staff_alerts' => 'Staff alerts',
-        'forums' => 'Forums',
-        'forum_reports' => 'Reported posts',
         'announcements' => 'Announcements',
         'emails' => 'Emails',
         'branding' => 'Branding',
@@ -1643,9 +1471,7 @@ return [
             'members' => 'Members',
             'verified' => 'Confirmed emails',
             'online' => 'Online now',
-            'threads' => 'Forum threads',
             'posts' => 'Forum posts',
-            'thread_views' => 'Forum thread views',
             'blog_posts' => 'Published blog posts',
             'blog_views' => 'Blog post views',
             'tasks' => 'Tasks',
@@ -1661,7 +1487,6 @@ return [
         'attention_items' => [
             'imports' => 'Imports waiting for review',
             'support' => 'Open support messages',
-            'reports' => 'Reported forum posts',
             'emails' => 'Emails with problems (30 days)',
             'translations' => 'Missing translations',
             'health' => 'Failing health checks',
@@ -1792,10 +1617,6 @@ return [
             'security' => [
                 'title' => 'Security',
                 'intro' => 'Sign-up, password rules, sessions, account lockout and two-factor sign-in.',
-            ],
-            'community' => [
-                'title' => 'Community',
-                'intro' => 'Forums: open or closed, how long members may edit their posts, how fast they may post, and whether questions asked in the chats become threads.',
             ],
             'blog' => [
                 'title' => 'Blog',
@@ -2015,10 +1836,6 @@ return [
                 'label' => 'Live visitors view',
                 'hint' => 'Shows staff who is on the site now and which page they are on. No IP addresses are kept; records are deleted after a day.',
             ],
-            'engagement_forum_online' => [
-                'label' => '"Online now" in the forums',
-                'hint' => 'Shows members and guests browsing the community.',
-            ],
             'partners_open' => [
                 'label' => 'Accept applications',
                 'hint' => 'The partner page takes new applications. Off: it says the program is closed.',
@@ -2076,7 +1893,6 @@ return [
                 'hint' => 'Which kinds of real activity get a card.',
                 'options' => [
                     'plan_started' => 'Someone starts a paid plan',
-                    'thread_started' => 'Someone starts a community topic',
                 ],
             ],
             'engagement_activity_samples' => [
@@ -2103,7 +1919,6 @@ return [
                     'home' => 'Home page',
                     'website' => 'Other website pages (about, plans, help…)',
                     'blog' => 'Blog',
-                    'community' => 'Community',
                     'app' => 'The app (signed-in members)',
                 ],
             ],
@@ -2136,7 +1951,6 @@ return [
                     'reviews' => 'Reviews',
                     'newsletter' => 'Newsletter',
                     'blog' => 'Blog',
-                    'community' => 'Community',
                     'account' => 'Account pages',
                     'app' => 'The app (signed-in members)',
                     'start' => 'Get started page (the app before sign-in)',
@@ -2149,36 +1963,6 @@ return [
             'engagement_testimonials' => [
                 'label' => 'Reviews section on the home page',
                 'hint' => 'Shows published reviews (Admin > Reviews).',
-            ],
-            'community_enabled' => [
-                'label' => 'Community forums are open',
-                'hint' => 'When off, only moderators see the forums.',
-            ],
-            'community_edit_minutes' => [
-                'label' => 'Members may edit their posts for (minutes)',
-                'hint' => '0 = always. Moderators can always edit.',
-            ],
-            'community_telegram_answered' => [
-                'label' => 'Chat questions with a helpful answer',
-                'hint' => 'A question asked on Telegram, WhatsApp or in the app becomes a thread with its answer when staff verified one or someone rated the assistant’s answer helpful, posted by "Chat questions" and ":brand assistant". The asker is never named. Review first: it waits in Admin > Knowledge > Forum.',
-                'options' => [
-                    'off' => 'Off',
-                    'review' => 'Staff review first',
-                    'direct' => 'Publish directly',
-                ],
-            ],
-            'community_telegram_unanswered' => [
-                'label' => 'Other chat questions (no helpful answer)',
-                'hint' => 'Questions without a verified or helpful answer after a day become threads without an answer, for members and staff to answer; an answer staff verify later is posted as its reply. Small talk and questions about the asker’s own account are never posted.',
-                'options' => [
-                    'off' => 'Off',
-                    'review' => 'Staff review first',
-                    'direct' => 'Publish directly',
-                ],
-            ],
-            'community_posts_per_minute' => [
-                'label' => 'Posts per minute per member',
-                'hint' => 'Limits flooding (1–60).',
             ],
             'security_registration_open' => [
                 'label' => 'Allow new sign-ups',
@@ -3149,7 +2933,6 @@ return [
             'faqs' => 'FAQs',
             'features' => 'Plan features',
             'footer' => 'Footer',
-            'forums' => 'Forums',
             'homepage' => 'Homepage',
             'integrations' => 'Integrations',
             'knowledge' => 'Knowledge',
@@ -3251,17 +3034,6 @@ return [
             ],
             'footer' => [
                 'updated' => 'Footer updated',
-            ],
-            'forums' => [
-                'category_created' => 'Forum category created',
-                'category_deleted' => 'Forum category deleted',
-                'category_updated' => 'Forum category updated',
-                'post_edited' => 'Forum post edited',
-                'post_removed' => 'Forum post removed',
-                'report_resolved' => 'Report resolved',
-                'thread_moderated' => 'Thread moderated',
-                'telegram_question_published' => 'Chat question published',
-                'telegram_question_discarded' => 'Chat question discarded',
             ],
             'homepage' => [
                 'updated' => 'Homepage updated',
@@ -3594,8 +3366,6 @@ return [
         'chats_inbox' => 'Chats inbox',
         'chats_manage' => 'Manage chat channels',
         'knowledge_manage' => 'Manage the knowledge base',
-        'forums_manage' => 'Manage forums',
-        'forums_moderate' => 'Moderate forums',
         'store_view' => 'View the store',
         'store_orders' => 'Process orders',
         'store_refunds' => 'Refund orders',
@@ -3606,7 +3376,6 @@ return [
         'general' => 'General',
         'members' => 'Members and plans',
         'content' => 'Content',
-        'community' => 'Community',
         'messages' => 'Messages',
         'system' => 'System',
         'store' => 'Store',
@@ -3645,8 +3414,6 @@ return [
         'chats_inbox' => 'Read the chats on Telegram and WhatsApp, reply, pause automatic answers, flag wrong answers and mute spammers.',
         'chats_manage' => 'Switch Telegram and WhatsApp on or off and what each does, and write the auto-replies the chats answer with.',
         'knowledge_manage' => 'Review the questions people ask the chat assistants, verify or correct answers, write knowledge notes, test questions and set how answers work.',
-        'forums_manage' => 'Create and change forum categories and sections.',
-        'forums_moderate' => 'Handle reports, edit or remove posts and comments, pin, lock and move threads.',
         'store_view' => 'Orders, products, stock and sales, without changing them.',
         'store_orders' => 'Mark orders paid, ship them, deliver digital items, cancel and answer requests.',
         'store_refunds' => 'Give money back for orders, in full or in part.',
@@ -3687,9 +3454,6 @@ return [
             'ai_writing' => 'Writing statements and essays with drafts. Allowance per month.',
             'ai_review' => 'Review of statements and documents. Allowance per month.',
             'chat_assistant' => 'Answers in Telegram, WhatsApp and the app that use the member\'s own plan and tasks (general questions are free for everyone). Allowance per day.',
-            'community_post' => 'Starting threads and replying. Off: the community stays readable.',
-            'community_pictures' => 'Adding pictures to threads and replies.',
-            'profile_comments' => 'Writing comments on members\' community profiles.',
             'priority_support' => 'Support messages from these members answered first.',
             'export' => 'Downloading or deleting one\'s data. Always available: it is a member\'s right.',
             'tasks' => 'Tasks a member keeps. The allowance is how many can exist at once; deleting one makes room.',
@@ -4291,7 +4055,6 @@ return [
             'newsletter' => 'Newsletter',
             'partners' => 'Partner program',
             'blog' => 'Blog',
-            'community' => 'Community',
             'extra-uses' => 'Extra uses',
             'checkout' => 'Checkout',
             'sign-in' => 'Sign in and sign up',
@@ -4528,5 +4291,8 @@ return [
         'edit' => 'Edit',
         'back' => 'Back',
         'search' => 'Search',
+        'delete' => 'Delete',
+        'sort_order' => 'Order',
+        'remove_image' => 'Remove image',
     ],
 ];

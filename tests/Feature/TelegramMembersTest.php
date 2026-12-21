@@ -166,10 +166,10 @@ class TelegramMembersTest extends TestCase
     public function test_buttons_switch_telegram_notifications_and_the_language(): void
     {
         $member = $this->linkedMember();
-        $this->assertTrue(NotificationCatalog::preferences($member)['forum_reply']['telegram']);
+        $this->assertTrue(NotificationCatalog::preferences($member)['announcement']['telegram']);
 
-        $this->press('pref:forum_reply');
-        $this->assertFalse(NotificationCatalog::preferences($member->fresh())['forum_reply']['telegram']);
+        $this->press('pref:announcement');
+        $this->assertFalse(NotificationCatalog::preferences($member->fresh())['announcement']['telegram']);
         $this->assertStringContainsString('إشعارات تيليجرام', $this->lastReply());
         Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/editMessageText') && $request['message_id'] === 50);
 
@@ -180,16 +180,16 @@ class TelegramMembersTest extends TestCase
 
     public function test_the_telegram_column_shows_once_linked_and_saving_without_it_keeps_the_telegram_choices(): void
     {
-        $member = User::factory()->create(['notification_preferences' => ['forum_reply' => ['telegram' => false]]]);
+        $member = User::factory()->create(['notification_preferences' => ['announcement' => ['telegram' => false]]]);
 
         $this->actingAs($member)->get(route('notifications.settings'))->assertOk()
             ->assertSee('data-test="telegram-connect"', false)
-            ->assertDontSee('preferences[forum_reply][telegram]', false);
-        $this->actingAs($member)->put(route('notifications.preferences'), ['preferences' => ['forum_reply' => ['in_app' => 1, 'email' => 1]]]);
-        $this->assertFalse($member->fresh()->notification_preferences['forum_reply']['telegram'], 'kept while not linked');
+            ->assertDontSee('preferences[announcement][telegram]', false);
+        $this->actingAs($member)->put(route('notifications.preferences'), ['preferences' => ['announcement' => ['in_app' => 1, 'email' => 1]]]);
+        $this->assertFalse($member->fresh()->notification_preferences['announcement']['telegram'], 'kept while not linked');
 
         ChatContact::factory()->create(['telegram_bot_id' => $this->bot->id, 'user_id' => $member->id, 'linked_at' => now()]);
-        $this->actingAs($member)->get(route('notifications.settings'))->assertOk()->assertSee('preferences[forum_reply][telegram]', false);
+        $this->actingAs($member)->get(route('notifications.settings'))->assertOk()->assertSee('preferences[announcement][telegram]', false);
     }
 
     public function test_telegram_sends_an_update_twice_and_it_is_handled_once(): void

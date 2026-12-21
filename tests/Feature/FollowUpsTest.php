@@ -107,7 +107,7 @@ class FollowUpsTest extends TestCase
         $this->assertFalse(NotificationCatalog::chatReplacesEmail('announcement', $onTelegram));
     }
 
-    public function test_emails_greet_members_by_their_own_first_name_not_their_community_name(): void
+    public function test_emails_greet_members_by_their_own_first_name_not_their_profile_name(): void
     {
         $member = User::factory()->create(['name' => 'Layla Fixture']);
         $member->memberProfile()->create(['username' => 'fixture_handle', 'display_name' => 'Fixture Handle']);

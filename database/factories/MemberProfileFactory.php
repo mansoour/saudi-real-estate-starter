@@ -22,7 +22,6 @@ class MemberProfileFactory extends Factory
             'display_name' => 'Fixture Member',
             'bio' => 'Fixture bio.',
             'headline' => fake()->jobTitle(),
-            'visibility' => 'members',
         ];
     }
 }

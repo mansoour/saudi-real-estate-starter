@@ -61,7 +61,6 @@ Write your question.',
             'sources' => 'Sources',
             'test' => 'Test',
             'settings' => 'Settings',
-            'forum' => 'Forum',
             'chat' => 'Chat',
         ],
         'status' => [

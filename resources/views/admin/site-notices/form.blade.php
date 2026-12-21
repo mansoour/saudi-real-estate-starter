@@ -47,7 +47,7 @@
         <p class="text-xs text-gray-500">{{ __('admin.site_notices.dates_hint') }}</p>
 
         <div>
-            <x-input-label for="sort_order" :value="__('admin.forums.fields.sort_order')" />
+            <x-input-label for="sort_order" :value="__('admin.common.sort_order')" />
             <x-text-input id="sort_order" name="sort_order" type="number" min="0" max="1000" :value="old('sort_order', $notice->sort_order)" class="mt-1 block w-32" />
         </div>
 

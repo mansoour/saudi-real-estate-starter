@@ -7,9 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Localization\LocaleRegistry;
 use App\Models\AuditLog;
 use App\Models\EmailLog;
-use App\Models\ForumPost;
-use App\Models\ForumReport;
-use App\Models\ForumThread;
 use App\Models\Order;
 use App\Models\OrderRequest;
 use App\Models\Payment;
@@ -56,9 +53,6 @@ class DashboardController extends Controller
             'online' => ['value' => SitePresence::query()->online()->count(), 'icon' => 'radio'],
             'tasks' => ['value' => Task::query()->count(), 'delta' => Task::query()->where('created_at', '>=', $weekAgo)->count(), 'icon' => 'list-checks'],
             'tasks_done' => ['value' => Task::query()->whereNotNull('completed_at')->count(), 'icon' => 'circle-check'],
-            'threads' => ['value' => ForumThread::query()->count(), 'delta' => ForumThread::query()->where('created_at', '>=', $weekAgo)->count(), 'icon' => 'messages-square'],
-            'posts' => ['value' => ForumPost::query()->count(), 'delta' => ForumPost::query()->where('created_at', '>=', $weekAgo)->count(), 'icon' => 'message-circle'],
-            'thread_views' => ['value' => (int) ForumThread::query()->sum('views_count'), 'icon' => 'eye'],
             'blog_posts' => ['value' => Post::query()->published()->count(), 'icon' => 'newspaper'],
             'blog_views' => ['value' => (int) Post::query()->sum('views'), 'icon' => 'book-open-check'],
         ];
@@ -90,7 +84,6 @@ class DashboardController extends Controller
             'low_stock' => $can(Permission::StoreView) ? ['count' => Product::query()->where('track_stock', true)->where('status', 'active')->whereDoesntHave('variants')->whereRaw('stock <= COALESCE(low_stock_threshold, ?)', [(int) $store->get('low_stock')])->count(), 'route' => route('admin.store.inventory.index'), 'icon' => 'package-minus'] : null,
             'product_reviews' => $can(Permission::ProductsManage) ? ['count' => ProductReview::query()->where('status', 'pending')->count(), 'route' => route('admin.store.reviews.index'), 'icon' => 'star'] : null,
             'support' => $can(Permission::SupportAccess) ? ['count' => SupportConversation::query()->where('status', 'open')->where('is_spam', false)->count(), 'route' => route('admin.support.index'), 'icon' => 'life-buoy'] : null,
-            'reports' => $can(Permission::ForumsModerate) ? ['count' => ForumReport::query()->whereNull('resolved_at')->distinct()->count('post_id'), 'route' => route('admin.forums.reports'), 'icon' => 'flag'] : null,
             'emails' => $can(Permission::EmailsView) ? ['count' => EmailLog::query()->whereIn('status', EmailLog::PROBLEMS)->where('sent_at', '>=', now()->subDays(30))->count(), 'route' => route('admin.emails.index', ['status' => 'problems']), 'icon' => 'mail-warning'] : null,
             'translations' => $can(Permission::TranslationsEdit) ? ['count' => DB::table('missing_translations')->count(), 'route' => route('admin.translations.index'), 'icon' => 'languages'] : null,
             'health' => $can(Permission::HealthView) ? ['count' => count($health->failing()), 'route' => route('admin.health.index'), 'icon' => 'activity'] : null,

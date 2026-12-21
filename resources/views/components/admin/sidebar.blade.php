@@ -1,4 +1,4 @@
-{{-- Administration navigation, grouped by purpose: insights, people and money, marketing, the website, the community, messages and the system. Each item: [route, active pattern, label key, permission, Lucide icon], or the name of a section of pages shown as tabs (App\Support\AdminSections); a group shows only when one of its items is allowed. Items waiting on staff show a count (App\Support\AdminBadges). --}}
+{{-- Administration navigation, grouped by purpose: insights, people and money, marketing, the website, messages and the system. Each item: [route, active pattern, label key, permission, Lucide icon], or the name of a section of pages shown as tabs (App\Support\AdminSections); a group shows only when one of its items is allowed. Items waiting on staff show a count (App\Support\AdminBadges). --}}
 @php
     $P = \App\Enums\Permission::class;
     $groups = [
@@ -29,10 +29,6 @@
             ['admin.live-cards', 'admin.live-cards', 'admin.nav.live_cards', $P::SettingsManage, 'sparkles'],
             ['admin.branding.edit', ['admin.branding.*', 'admin.styling.*'], 'admin.nav.branding', $P::BrandingManage, 'palette'],
             ['admin.translations.index', 'admin.translations.*', 'admin.nav.translations', $P::TranslationsEdit, 'languages'],
-        ],
-        'community' => [
-            ['admin.forums.index', ['admin.forums.index', 'admin.forums.create', 'admin.forums.edit'], 'admin.nav.forums', $P::ForumsManage, 'messages-square'],
-            ['admin.forums.reports', 'admin.forums.reports', 'admin.nav.forum_reports', $P::ForumsModerate, 'flag'],
         ],
         'communication' => [
             ['admin.support.index', 'admin.support.*', 'admin.nav.support', $P::SupportAccess, 'life-buoy'],

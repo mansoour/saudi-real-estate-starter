@@ -9,9 +9,6 @@
             @if (app(\App\Support\SitePages::class)->url('help'))
             <a href="{{ route('help') }}" class="public-heading-button public-heading-button--primary">{{ __('public.home.faq_help') }} @svg('lucide-arrow-right', 'button-arrow button-arrow--right h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</a>
             @endif
-            @if (app(\App\Support\SitePages::class)->url('community'))
-            <a href="{{ route('community.categories.show', 'help') }}" class="public-heading-button public-heading-button--secondary">{{ __('ui.community_support') }}</a>
-            @endif
         </div>
         </x-public-page-heading>
 

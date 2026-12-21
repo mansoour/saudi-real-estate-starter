@@ -1,5 +1,5 @@
 /**
- * The Markdown editor (admin blog and community posts): a toolbar (headings, bold, italic,
+ * The Markdown editor (admin blog posts): a toolbar (headings, bold, italic,
  * strikethrough, code, link, lists, quote, table), Ctrl/⌘+B, +I and +K, and a preview the
  * server renders exactly like the public page. Markdown cannot carry raw HTML (the server
  * escapes it), so the editor stays safe. With `draftKey`, unsent text is kept in this browser

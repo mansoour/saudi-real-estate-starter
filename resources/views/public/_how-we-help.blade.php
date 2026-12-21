@@ -3,12 +3,8 @@
         // Illustrations in public/images/features (neutral placeholders: replace them with your own).
         ['key' => 'organize', 'image' => 'organize.svg', 'width' => 800, 'height' => 450],
         ['key' => 'assistant', 'image' => 'assistant.svg', 'width' => 800, 'height' => 450],
-        ['key' => 'community', 'image' => 'community.svg', 'width' => 800, 'height' => 450],
         ['key' => 'billing', 'image' => 'billing.svg', 'width' => 800, 'height' => 533],
     ];
-    // No community card while the community is off (Settings > Community, or hidden under Pages).
-    $communityOn = app(\App\Support\SitePages::class)->url('community') !== null;
-    $helpCards = array_values(array_filter($helpCards, fn (array $card) => $card['key'] !== 'community' || $communityOn));
 @endphp
 <section class="help-section relative z-10" aria-labelledby="features-title" data-test="how-we-help">
     <div class="home-section-inner mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -23,7 +19,7 @@
             <p class="mt-3 leading-relaxed text-gray-600">{{ $homepage->text('public.home.features_intro') }}</p>
             </div>
         </div>
-        <div @class(['help-grid', 'help-grid--no-community' => ! $communityOn])>
+        <div class="help-grid">
             @foreach ($helpCards as $card)
                 <article data-reveal data-test="help-card-{{ $card['key'] }}" class="help-tile help-tile--{{ $card['key'] }}" style="--reveal-delay: {{ $loop->index * 100 }}ms">
                     <div class="help-card {{ $card['key'] === 'billing' ? 'help-card--horizontal' : 'help-card--top' }}">

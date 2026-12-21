@@ -52,7 +52,7 @@ class StructuredData
     }
 
     /**
-     * A list of pages of one type (posts of a category, forum threads).
+     * A list of pages of one type (posts of a category).
      *
      * @param  iterable<array{0: string, 1: string}>  $items  [name, address]
      * @return array<string, mixed>|null

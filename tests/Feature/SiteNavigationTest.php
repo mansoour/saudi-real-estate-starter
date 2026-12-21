@@ -30,7 +30,6 @@ class SiteNavigationTest extends TestCase
         $this->get('/app/universities')->assertOk()
             ->assertSee(route('about'), false)
             ->assertSee(route('pricing'), false)
-            ->assertSee(route('community.index'), false)
             ->assertSee(route('help'), false);
     }
 }

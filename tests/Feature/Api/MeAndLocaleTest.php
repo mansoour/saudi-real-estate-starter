@@ -31,11 +31,10 @@ class MeAndLocaleTest extends TestCase
                 'locale' => 'ar',
                 'preferred_locale' => 'ar',
                 'capabilities' => ['access_admin' => false],
-                // The free plan: tasks, basic AI and the assistant, and the community.
+                // The free plan: tasks, basic AI and the assistant.
                 'features' => [
                     'languages' => true, 'tasks' => true,
                     'ai_basic' => true, 'ai_writing' => false, 'ai_review' => false, 'chat_assistant' => true,
-                    'community_post' => true, 'community_pictures' => true, 'profile_comments' => true,
                     'priority_support' => false, 'export' => true,
                 ],
                 'allowances' => ['ai_basic' => ['used' => 0, 'limit' => 5]],

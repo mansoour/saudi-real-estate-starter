@@ -2,7 +2,6 @@
 
 // Shared chrome for Blade pages: navigation, language controls, common actions.
 return [
-    'community_support' => 'Community Help and Support',
     'maintenance' => [
         'title' => 'We will be back soon',
         'text' => 'The site is closed for maintenance. Please check back shortly.',
@@ -24,7 +23,6 @@ return [
         'close' => 'Hide these updates',
         'just_now' => 'Just now',
         'plan_started' => 'Someone started the :name plan',
-        'thread_started' => 'New community topic: :name',
     ],
     'whatsapp' => [
         'label' => 'Chat with us on WhatsApp',
@@ -35,7 +33,6 @@ return [
         'billing' => 'Plan and billing',
         'usage' => 'My usage',
         'partners' => 'Partner page',
-        'community_profile' => 'Community profile',
         'account' => 'Account settings',
         'dashboard' => 'Dashboard',
     ],
@@ -48,7 +45,7 @@ return [
         'billing' => 'Plan and billing',
         'usage' => 'Usage',
         'notification_settings' => 'Notification settings',
-        'community_profile' => 'Community profile',
+        'member_profile' => 'Your profile',
         'orders' => 'Orders',
         'downloads' => 'Downloads',
         'wishlist' => 'Wishlist',
@@ -81,7 +78,6 @@ return [
         'reviews' => 'Reviews',
         'refunds' => 'Refund and return policy',
         'home' => 'Home',
-        'community' => 'Community',
         'blog' => 'Blog',
         'label' => 'Main navigation',
         'track_soon' => 'Soon',

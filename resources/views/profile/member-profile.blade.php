@@ -13,8 +13,8 @@
 
 
     <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        @if (session('status') === 'community-username-needed')
-            <p role="status" class="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">{{ __('account.member.username_needed') }}</p>
+        @if (session('status') === 'member-profile-updated')
+            <p role="status" class="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('account.member.saved') }}</p>
         @endif
 
         <form method="POST" action="{{ route('member-profile.update') }}" enctype="multipart/form-data" class="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0" data-test="member-profile">
@@ -104,33 +104,9 @@
                 </div>
             </section>
 
-            <section class="space-y-4 self-start rounded-3xl border border-gray-200/80 bg-white p-4 shadow-sm sm:p-6">
-                <header class="flex items-start gap-3"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-brand-900 ring-1 ring-brand-300">@svg('lucide-eye', 'h-5 w-5', ['aria-hidden' => 'true'])</span><div><h2 class="font-display text-lg font-semibold text-gray-900">{{ __('account.member.privacy') }}</h2><p class="mt-0.5 text-sm text-gray-600">{{ __('account.member.privacy_intro') }}</p></div></header>
-                <fieldset>
-                    <legend class="text-sm font-medium text-gray-900">{{ __('account.member.visibility') }}</legend>
-                    <div class="mt-2 space-y-2">
-                        @foreach (\App\Models\MemberProfile::VISIBILITIES as $visibility)
-                            <label class="flex items-start gap-2 text-sm">
-                                <input type="radio" name="visibility" value="{{ $visibility }}" @checked($field('visibility', 'members') === $visibility) class="mt-0.5 border-gray-300 text-brand-600 focus:ring-brand-500">
-                                <span><span class="font-medium text-gray-800">{{ __("account.member.visibilities.{$visibility}.label") }}</span>
-                                    <span class="block text-xs text-gray-500">{{ __("account.member.visibilities.{$visibility}.hint") }}</span></span>
-                            </label>
-                        @endforeach
-                    </div>
-                </fieldset>
-                <label class="flex items-start gap-2 text-sm">
-                    <input type="hidden" name="comments_enabled" value="0">
-                    <input type="checkbox" name="comments_enabled" value="1" @checked($field('comments_enabled', true)) class="mt-0.5 rounded border-gray-300 text-brand-600">
-                    <span><span class="font-medium text-gray-800">{{ __('account.member.comments_enabled') }}</span>
-                        <span class="block text-xs text-gray-500">{{ __('account.member.comments_enabled_hint') }}</span></span>
-                </label>
-            </section>
 
             <div class="lg:col-span-2 flex flex-wrap items-center justify-center gap-4">
                 <x-primary-button>{{ __('ui.actions.save') }}</x-primary-button>
-                @if ($profile?->username)
-                    <a href="{{ route('community.members.show', $profile->username) }}" class="text-sm text-gray-600 underline">{{ __('account.member.view') }}</a>
-                @endif
             </div>
         </form>
     </div>

@@ -62,20 +62,7 @@ class KnowledgeQuestion extends Model
     {
         return [
             'last_asked_at' => 'datetime', 'verified_at' => 'datetime', 'asked_count' => 'integer', 'down_votes' => 'integer', 'up_votes' => 'integer',
-            'forum_with_answer' => 'boolean', 'forum_decided_at' => 'datetime',
         ];
-    }
-
-    /** The forum section it goes in (App\Services\Community\ChatQuestions). @return BelongsTo<ForumCategory, $this> */
-    public function forumCategory(): BelongsTo
-    {
-        return $this->belongsTo(ForumCategory::class, 'forum_category_id');
-    }
-
-    /** The thread it became. @return BelongsTo<ForumThread, $this> */
-    public function forumThread(): BelongsTo
-    {
-        return $this->belongsTo(ForumThread::class, 'forum_thread_id');
     }
 
     /** @return BelongsTo<User, $this> */

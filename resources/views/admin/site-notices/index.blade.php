@@ -32,11 +32,11 @@
                             'bg-accent/10 text-brand-700' => $status === 'scheduled',
                             'bg-gray-100 text-gray-600' => in_array($status, ['ended', 'off'], true),
                         ]) data-test="site-notice-status">{{ __('admin.site_notices.statuses.'.$status) }}</span>
-                        <a href="{{ route('admin.site-notices.edit', $notice) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.forums.edit') }}</a>
+                        <a href="{{ route('admin.site-notices.edit', $notice) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.common.edit') }}</a>
                         <form method="POST" action="{{ route('admin.site-notices.destroy', $notice) }}" onsubmit="return confirm(@js(__('admin.site_notices.delete_confirm')))">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="rounded-md px-2 py-1 text-red-700 ring-1 ring-gray-200 hover:bg-red-50">{{ __('admin.forums.delete') }}</button>
+                            <button type="submit" class="rounded-md px-2 py-1 text-red-700 ring-1 ring-gray-200 hover:bg-red-50">{{ __('admin.common.delete') }}</button>
                         </form>
                     </div>
                 </li>

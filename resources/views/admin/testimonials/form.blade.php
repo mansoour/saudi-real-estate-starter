@@ -27,7 +27,7 @@
                 </select>
             </div>
             <div>
-                <x-input-label for="sort_order" :value="__('admin.forums.fields.sort_order')" />
+                <x-input-label for="sort_order" :value="__('admin.common.sort_order')" />
                 <x-text-input id="sort_order" name="sort_order" type="number" min="0" max="1000" :value="old('sort_order', $testimonial->sort_order)" class="mt-1 block w-full" />
             </div>
         </div>
@@ -35,7 +35,7 @@
         <div>
             <x-input-label for="photo" :value="__('admin.testimonials.fields.photo')" />
             @if ($testimonial->photo_path)
-                <label class="mt-1 flex items-center gap-1 text-xs text-red-700"><input type="checkbox" name="remove_photo" value="1" class="rounded border-gray-300"> {{ __('admin.forums.fields.remove_image') }}</label>
+                <label class="mt-1 flex items-center gap-1 text-xs text-red-700"><input type="checkbox" name="remove_photo" value="1" class="rounded border-gray-300"> {{ __('admin.common.remove_image') }}</label>
             @endif
             <input id="photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" class="mt-1 block text-sm">
             <x-input-error :messages="$errors->get('photo')" class="mt-1" />

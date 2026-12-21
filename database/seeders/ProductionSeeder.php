@@ -7,7 +7,6 @@ use App\Enums\Permission;
 use App\Models\BlogCategory;
 use App\Models\Faq;
 use App\Models\Feature;
-use App\Models\ForumCategory;
 use App\Models\Plan;
 use App\Models\UsagePack;
 use Illuminate\Database\Seeder;
@@ -19,7 +18,7 @@ use Spatie\Permission\PermissionRegistrar;
 /**
  * Everything a fresh installation needs, safe to run in production and to run again (it
  * only adds what is missing): languages, roles and permissions, the plan features and the
- * starter plans, extra-use packs, blog and forum categories, starter common questions
+ * starter plans, extra-use packs, blog categories, starter common questions
  * and who receives each staff alert. Prices and texts are
  * placeholders: change them in administration (Plans, FAQs, …) for your product.
  */
@@ -29,7 +28,7 @@ class ProductionSeeder extends Seeder
     public const ROLES = [
         'owner' => null,
         'content_editor' => ['admin.access', 'blog.manage', 'pages.manage', 'faqs.manage', 'knowledge.manage', 'testimonials.manage'],
-        'support' => ['admin.access', 'chats.inbox', 'forums.moderate', 'support.access', 'users.activity', 'users.live', 'users.view'],
+        'support' => ['admin.access', 'chats.inbox', 'support.access', 'users.activity', 'users.live', 'users.view'],
         'billing' => ['admin.access', 'billing.manage', 'billing.view', 'plans.manage'],
         'translator' => ['admin.access', 'translations.edit'],
         'store_manager' => ['admin.access', 'store.view', 'store.orders', 'store.refunds', 'store.products', 'store.setup', 'billing.view'],
@@ -84,9 +83,6 @@ class ProductionSeeder extends Seeder
             'ai_writing' => [['en' => 'AI writing', 'ar' => 'الكتابة بالذكاء الاصطناعي'], null],
             'ai_review' => [['en' => 'AI review', 'ar' => 'المراجعة بالذكاء الاصطناعي'], null],
             'chat_assistant' => [['en' => 'Personal assistant in chat', 'ar' => 'المساعد الشخصي في المحادثة'], 0.30],
-            'community_post' => [['en' => 'Post in the community', 'ar' => 'النشر في المجتمع'], null],
-            'community_pictures' => [['en' => 'Pictures in community posts', 'ar' => 'الصور في مشاركات المجتمع'], null],
-            'profile_comments' => [['en' => 'Comments on profiles', 'ar' => 'التعليقات على الملفات الشخصية'], null],
             'priority_support' => [['en' => 'Priority support', 'ar' => 'دعم بأولوية'], null],
             'export' => [['en' => 'Download your data', 'ar' => 'تنزيل بياناتك'], null],
         ];
@@ -115,21 +111,21 @@ class ProductionSeeder extends Seeder
                 'name' => ['en' => 'Free', 'ar' => 'مجاني'],
                 'description' => ['en' => 'Everything you need to get started.', 'ar' => 'كل ما تحتاجه للبدء.'],
                 'is_free' => true, 'is_default' => true, 'is_featured' => false, 'prices' => null,
-                'features' => ['languages' => null, 'tasks' => 20, 'ai_basic' => 5, 'chat_assistant' => 3, 'community_post' => null, 'community_pictures' => null, 'profile_comments' => null, 'export' => null],
+                'features' => ['languages' => null, 'tasks' => 20, 'ai_basic' => 5, 'chat_assistant' => 3, 'export' => null],
             ],
             'pro' => [
                 'name' => ['en' => 'Pro', 'ar' => 'برو'],
                 'description' => ['en' => 'More room and AI help for people who use it every day.', 'ar' => 'مساحة أكبر ومساعدة ذكية لمن يستخدمه كل يوم.'],
                 'is_free' => false, 'is_default' => false, 'is_featured' => true,
                 'prices' => ['month' => ['price' => 19, 'active' => true], 'half_year' => ['price' => 99, 'active' => false], 'year' => ['price' => 179, 'active' => true]],
-                'features' => ['languages' => null, 'tasks' => 500, 'ai_basic' => 100, 'ai_writing' => 30, 'ai_review' => 30, 'chat_assistant' => 30, 'community_post' => null, 'community_pictures' => null, 'profile_comments' => null, 'export' => null],
+                'features' => ['languages' => null, 'tasks' => 500, 'ai_basic' => 100, 'ai_writing' => 30, 'ai_review' => 30, 'chat_assistant' => 30, 'export' => null],
             ],
             'team' => [
                 'name' => ['en' => 'Team', 'ar' => 'الفريق'],
                 'description' => ['en' => 'No limits on tasks, the most AI help and priority support.', 'ar' => 'مهام بلا حدود وأكبر قدر من المساعدة الذكية ودعم بأولوية.'],
                 'is_free' => false, 'is_default' => false, 'is_featured' => false,
                 'prices' => ['month' => ['price' => 49, 'active' => true], 'half_year' => ['price' => 259, 'active' => false], 'year' => ['price' => 469, 'active' => true]],
-                'features' => ['languages' => null, 'tasks' => null, 'ai_basic' => 300, 'ai_writing' => 100, 'ai_review' => 100, 'chat_assistant' => 100, 'community_post' => null, 'community_pictures' => null, 'profile_comments' => null, 'priority_support' => null, 'export' => null],
+                'features' => ['languages' => null, 'tasks' => null, 'ai_basic' => 300, 'ai_writing' => 100, 'ai_review' => 100, 'chat_assistant' => 100, 'priority_support' => null, 'export' => null],
             ],
         ];
 
@@ -183,18 +179,6 @@ class ProductionSeeder extends Seeder
             BlogCategory::query()->firstOrCreate(['slug' => $slug], ['name' => $name, 'description' => $description, 'sort_order' => $index + 1, 'is_visible' => true]);
         }
 
-        foreach ([
-            ['announcements', ['en' => 'Announcements', 'ar' => 'الإعلانات'], ['en' => 'News from the team.', 'ar' => 'أخبار من الفريق.'], 'megaphone', 'roles', ['owner']],
-            ['general', ['en' => 'General', 'ar' => 'عام'], ['en' => 'Introduce yourself and talk about anything related.', 'ar' => 'عرّف بنفسك وتحدّث عن أي شيء ذي صلة.'], 'messages-square', 'members', null],
-            ['help', ['en' => 'Help', 'ar' => 'المساعدة'], ['en' => 'Questions about using the product.', 'ar' => 'أسئلة عن استخدام المنتج.'], 'life-buoy', 'members', null],
-            ['feedback', ['en' => 'Feedback', 'ar' => 'الملاحظات'], ['en' => 'Ideas, requests and what could be better.', 'ar' => 'أفكار وطلبات وما يمكن تحسينه.'], 'lightbulb', 'members', null],
-            ['show-and-tell', ['en' => 'Show and tell', 'ar' => 'اعرض تجربتك'], ['en' => 'Share what you built or learned.', 'ar' => 'شارك ما بنيته أو تعلّمته.'], 'sparkles', 'members', null],
-        ] as $index => [$slug, $title, $description, $icon, $postAccess, $postRoles]) {
-            ForumCategory::query()->firstOrCreate(['slug' => $slug], [
-                'title' => $title, 'description' => $description, 'icon' => $icon, 'sort_order' => $index + 1,
-                'view_access' => 'public', 'post_access' => $postAccess, 'post_roles' => $postRoles,
-            ]);
-        }
     }
 
     /** Starter questions for the help page and the home page: placeholders to replace with your own. */
@@ -222,15 +206,14 @@ class ProductionSeeder extends Seeder
     private function staffAlerts(): void
     {
         $alerts = [
-            'staff_support_message' => [['owner', 'support'], true], 'staff_forum_report' => [['owner', 'support'], true],
+            'staff_support_message' => [['owner', 'support'], true],
             'staff_new_member' => [['owner', 'support'], false], 'staff_new_subscription' => [['owner', 'billing'], true],
             'staff_partner_application' => [['owner', 'billing'], true], 'staff_partner_payout_request' => [['owner', 'billing'], true],
             'staff_payment_receipt' => [['owner', 'billing', 'store_manager'], true], 'staff_cancellation_request' => [['owner', 'billing'], true],
-            'staff_new_thread' => [['owner', 'support'], false], 'staff_blog_comment' => [['owner', 'content_editor'], true],
+            'staff_blog_comment' => [['owner', 'content_editor'], true],
             'staff_email_failed' => [['owner'], false],
             'staff_health_failing' => [['owner'], true], 'staff_new_review' => [['owner', 'content_editor'], true],
             'staff_chat_message' => [['owner', 'support'], false], 'staff_knowledge_review' => [['owner', 'content_editor'], false],
-            'staff_telegram_answered' => [['owner', 'support'], false], 'staff_telegram_unanswered' => [['owner', 'support'], false],
             'staff_new_order' => [['owner', 'store_manager', 'fulfilment'], true], 'staff_order_paid_late' => [['owner', 'store_manager'], true],
             'staff_manual_delivery' => [['owner', 'store_manager', 'fulfilment'], true], 'staff_order_request' => [['owner', 'store_manager'], true],
             'staff_low_stock' => [['owner', 'store_manager'], true], 'staff_product_review' => [['owner', 'store_manager'], false],

@@ -38,7 +38,6 @@ class SitePages
         'pricing' => ['pricing', 'public.pricing.', 'text', false, []],
         'reviews' => ['reviews.index', 'public.reviews.', 'text', true, ['reviews.*']],
         'blog' => ['blog.index', 'blog.', 'text', true, ['blog.*']],
-        'community' => ['community.index', 'community.', 'text', true, ['community.*']],
         'help' => ['help', 'public.help.', 'replace', true, ['help']],
         'contact' => ['contact', 'public.contact.', 'text', false, []],
         'newsletter' => ['newsletter.show', 'public.newsletter.', 'text', true, ['newsletter.show', 'newsletter.subscribe']],
@@ -72,12 +71,6 @@ class SitePages
         return array_keys(array_filter(self::PAGES, fn (array $page) => $kind === null ? in_array($page[2], ['replace', 'text'], true) : $page[2] === $kind));
     }
 
-    /** Whether the community is on: switched on in Settings > Community and not hidden under Pages. */
-    public function communityOn(): bool
-    {
-        return ! $this->isHidden('community');
-    }
-
     public function isHidden(string $key): bool
     {
         return in_array($key, $this->hiddenKeys(), true);
@@ -85,9 +78,7 @@ class SitePages
 
     /**
      * Pages whose links leave the site: those hidden under Admin > Pages, the shop while it is
-     * switched off in Store > Settings, the blog while it is
-     * switched off in Settings > Blog, and the community while it is switched off in Settings >
-     * Community (its own middleware answers "not found" then, letting moderators in).
+     * switched off in Store > Settings, and the blog while it is switched off in Settings > Blog.
      *
      * @return list<string>
      */
@@ -99,9 +90,6 @@ class SitePages
         }
         if (! $this->settings->get('blog.enabled')) {
             $hidden[] = 'blog';
-        }
-        if (! $this->settings->get('community.enabled')) {
-            $hidden[] = 'community';
         }
 
         return array_values(array_unique($hidden));
@@ -129,8 +117,7 @@ class SitePages
             return null;
         }
 
-        // The community has its own middleware (moderators may still open it).
-        foreach (array_diff($this->hiddenKeys(), ['community']) as $key) {
+        foreach ($this->hiddenKeys() as $key) {
             if ($request->routeIs(...(self::PAGES[$key][4] ?? []))) {
                 return $key;
             }

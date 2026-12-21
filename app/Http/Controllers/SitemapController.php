@@ -4,23 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Localization\LocalizedUrls;
 use App\Models\BlogCategory;
-use App\Models\ForumCategory;
-use App\Models\ForumThread;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\StoreBrand;
 use App\Models\StoreCategory;
-use App\Services\Community\ForumAccess;
 use App\Services\Seo\IndexNow;
-use App\Settings\SettingsService;
 use App\Support\SitePages;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
 /**
  * The public pages for search engines: sitemap.xml (every page in each language, blog
- * posts and community threads guests may read) and robots.txt, which points to it and
+ * posts) and robots.txt, which points to it and
  * keeps crawlers out of accounts, administration and the API.
  */
 class SitemapController extends Controller
@@ -50,8 +46,6 @@ class SitemapController extends Controller
             'Disallow: /billing',
             'Disallow: /usage',
             'Disallow: /partners/dashboard',
-            'Disallow: /community/new',
-            'Disallow: /community/search',
             'Disallow: /newsletter/',
             // Cloudflare's own addresses (its email protection link), never pages of the site.
             'Disallow: /cdn-cgi/',
@@ -146,18 +140,6 @@ class SitemapController extends Controller
             BlogCategory::query()->whereHas('posts', fn ($query) => $query->published())->get()
                 ->each(function (BlogCategory $category) use (&$pages): void {
                     $pages[] = [$category->url(), null];
-                });
-        }
-
-        if (app(SettingsService::class)->get('community.enabled')) {
-            $visible = app(ForumAccess::class)->visibleIds(null);
-            $pages[] = [route('community.index'), null];
-            ForumCategory::query()->whereKey($visible)->get()->each(function (ForumCategory $category) use (&$pages): void {
-                $pages[] = [route('community.categories.show', $category), null];
-            });
-            ForumThread::query()->whereIn('category_id', $visible)->latest('last_post_at')->limit(5000)->get(['id', 'slug', 'last_post_at', 'updated_at'])
-                ->each(function (ForumThread $thread) use (&$pages): void {
-                    $pages[] = [$thread->url(), $thread->last_post_at ?? $thread->updated_at];
                 });
         }
 

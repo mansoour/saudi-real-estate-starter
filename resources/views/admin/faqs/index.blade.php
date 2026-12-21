@@ -23,11 +23,11 @@
                             <span class="rounded-full bg-brand-50 px-2 py-0.5 font-medium text-brand-700">{{ __('admin.faqs.on_home_badge') }}</span>
                         @endif
                         <span @class(['rounded-full px-2 py-0.5 font-medium', 'bg-green-50 text-green-700' => $faq->is_published, 'bg-gray-100 text-gray-600' => ! $faq->is_published])>{{ $faq->is_published ? __('admin.faqs.published') : __('admin.faqs.hidden') }}</span>
-                        <a href="{{ route('admin.faqs.edit', $faq) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.forums.edit') }}</a>
+                        <a href="{{ route('admin.faqs.edit', $faq) }}" class="rounded-md px-2 py-1 text-brand-700 ring-1 ring-gray-200 hover:bg-gray-50">{{ __('admin.common.edit') }}</a>
                         <form method="POST" action="{{ route('admin.faqs.destroy', $faq) }}" onsubmit="return confirm(@js(__('admin.faqs.delete_confirm')))">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="rounded-md px-2 py-1 text-red-700 ring-1 ring-gray-200 hover:bg-red-50">{{ __('admin.forums.delete') }}</button>
+                            <button type="submit" class="rounded-md px-2 py-1 text-red-700 ring-1 ring-gray-200 hover:bg-red-50">{{ __('admin.common.delete') }}</button>
                         </form>
                     </div>
                 </li>

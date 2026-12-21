@@ -35,8 +35,6 @@ enum Permission: string
     case FaqsManage = 'faqs.manage';
     case AnnouncementsSend = 'announcements.send';
     case NoticesManage = 'notices.manage';
-    case ForumsManage = 'forums.manage';
-    case ForumsModerate = 'forums.moderate';
     case TelegramManage = 'telegram.manage';
     case ChatsInbox = 'chats.inbox';
     case ChatsManage = 'chats.manage';
@@ -48,7 +46,7 @@ enum Permission: string
     case StoreSetup = 'store.setup';
 
     /** Groups in the order the roles page shows them. */
-    public const GROUPS = ['general', 'store', 'members', 'content', 'community', 'messages', 'system'];
+    public const GROUPS = ['general', 'store', 'members', 'content', 'messages', 'system'];
 
     public function group(): string
     {
@@ -59,8 +57,7 @@ enum Permission: string
             self::BillingView, self::BillingManage, self::PlansManage => 'members',
             self::PagesManage, self::BlogManage, self::TestimonialsManage,
             self::FaqsManage, self::TranslationsEdit, self::TranslationsPublish, self::LocalesManage, self::KnowledgeManage => 'content',
-            self::ForumsManage, self::ForumsModerate, self::AnnouncementsSend => 'community',
-            self::SupportAccess, self::EmailTemplatesManage, self::EmailsView, self::NoticesManage, self::TelegramManage, self::ChatsInbox, self::ChatsManage => 'messages',
+            self::AnnouncementsSend, self::SupportAccess, self::EmailTemplatesManage, self::EmailsView, self::NoticesManage, self::TelegramManage, self::ChatsInbox, self::ChatsManage => 'messages',
             self::SettingsManage, self::BrandingManage, self::IntegrationsManage, self::HealthView, self::AuditView => 'system',
         };
     }

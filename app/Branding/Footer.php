@@ -16,7 +16,7 @@ class Footer
     public const STORES = ['chrome' => 'chrome', 'apple' => 'apple', 'android' => 'smartphone'];
 
     /** Pages the verification badge can show on (chosen in Branding → Footer). */
-    public const SEAL_PAGES = ['home', 'about', 'legal', 'pricing', 'help', 'contact', 'reviews', 'newsletter', 'blog', 'community', 'account', 'start'];
+    public const SEAL_PAGES = ['home', 'about', 'legal', 'pricing', 'help', 'contact', 'reviews', 'newsletter', 'blog', 'account', 'start'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -80,7 +80,7 @@ class Footer
             str_starts_with($route, 'reviews') => 'reviews',
             str_starts_with($route, 'newsletter') => 'newsletter',
             str_starts_with($route, 'blog') => 'blog',
-            str_starts_with($route, 'community') || str_starts_with($route, 'member-profile') => 'community',
+            str_starts_with($route, 'member-profile') => 'account',
             $route === 'dashboard' => $signedIn ? null : 'start',
             in_array($route, ['profile.edit', 'account.security', 'account.privacy', 'notifications.settings'], true) || str_starts_with($route, 'billing') || str_starts_with($route, 'usage') => 'account',
             default => null,

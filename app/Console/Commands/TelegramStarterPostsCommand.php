@@ -8,7 +8,6 @@ use App\Models\TelegramBot;
 use App\Models\TelegramChat;
 use App\Models\TelegramPost;
 use App\Services\Telegram\TelegramPostQueue;
-use App\Support\SitePages;
 use Carbon\CarbonInterface;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -20,7 +19,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 class TelegramStarterPostsCommand extends Command
 {
     /** The posts about the site (the bot's launch first), two a day from tomorrow (their words in lang/*\/telegram.php, starter). */
-    public const IDEAS = ['bot', 'start', 'plans', 'tasks', 'assistant', 'community', 'blog'];
+    public const IDEAS = ['bot', 'start', 'plans', 'tasks', 'assistant', 'blog'];
 
     /** Posting hours, business timezone. */
     private const IDEA_HOURS = [13, 19];
@@ -36,8 +35,7 @@ class TelegramStarterPostsCommand extends Command
         $values = $this->values();
         $made = 0;
 
-        // No post about the community while it is switched off or hidden.
-        $ideas = array_values(array_filter(self::IDEAS, fn (string $idea) => $idea !== 'community' || app(SitePages::class)->url('community')));
+        $ideas = self::IDEAS;
 
         foreach (TelegramChat::query()->deliverable()->get() as $chat) {
             foreach ($ideas as $index => $idea) {
@@ -109,7 +107,6 @@ class TelegramStarterPostsCommand extends Command
             'plans' => route('pricing'),
             'tasks' => url('/app/tasks'),
             'assistant' => url('/app/assistant'),
-            'community' => route('community.index'),
             default => route('blog.index'),
         };
     }

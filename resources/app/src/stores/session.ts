@@ -6,7 +6,7 @@ export interface CurrentUser {
     name: string;
     email: string;
     email_verified: boolean;
-    /** The community profile photo, or null for the initial. */
+    /** The profile photo, or null for the initial. */
     avatar_url?: string | null;
     plan?: string | null;
     locale: string;

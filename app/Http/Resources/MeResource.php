@@ -23,7 +23,7 @@ class MeResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'email_verified' => $this->hasVerifiedEmail(),
-            // The community profile photo, shown in the app's menu (null: the initial).
+            // The profile photo, shown in the app's menu (null: the initial).
             'avatar_url' => $this->resource->avatarUrl(),
             // The plan's name, under the name in the user menu.
             'plan' => app(Entitlements::class)->planFor($this->resource)?->localized('name'),

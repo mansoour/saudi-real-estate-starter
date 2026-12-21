@@ -3,7 +3,6 @@
     $journeyTools = [
         'tasks' => 'list-checks',
         'assistant' => 'bot',
-        'community' => 'users-round',
         'notifications' => 'bell',
         'billing' => 'credit-card',
         'languages' => 'languages',

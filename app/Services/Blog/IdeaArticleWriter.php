@@ -7,7 +7,6 @@ use App\Localization\LocalizedUrls;
 use App\Models\BlogCategory;
 use App\Models\BlogIdea;
 use App\Models\Faq;
-use App\Models\ForumThread;
 use App\Models\KnowledgeQuestion;
 use App\Models\Plan;
 use App\Models\Post;
@@ -158,11 +157,6 @@ class IdeaArticleWriter
                 'answer_checked_by_staff' => $source->status === KnowledgeQuestion::VERIFIED,
                 'note' => $source->status === KnowledgeQuestion::VERIFIED ? null : 'The answer was not checked by staff: use it only as a hint and state no fact about the site from it.',
             ]),
-            $source instanceof ForumThread => [
-                'community_thread' => $source->title,
-                'replies' => $source->posts()->oldest()->take(8)->pluck('body')->map(fn ($body) => mb_substr(strip_tags((string) $body), 0, 600))->all(),
-                'note' => 'Replies are from community members: use them for the questions people have, not as facts about the site.',
-            ],
             default => [],
         };
 
@@ -278,13 +272,10 @@ class IdeaArticleWriter
         ];
     }
 
-    /** @return list<array{0: string, 1: string}> the site's pages for the topic: the thread it came from, then plans */
+    /** @return list<array{0: string, 1: string}> the site's pages for the topic: the plans */
     private function links(BlogIdea $idea, string $locale): array
     {
         $links = [];
-        if ($idea->source instanceof ForumThread) {
-            $links[] = [__('blog_ideas.article.page.forum', [], $locale), $this->urls->for($idea->source->url(), $locale)];
-        }
         $links[] = [__('blog_ideas.article.pricing', [], $locale), $this->urls->for(route('pricing'), $locale)];
 
         return $links;

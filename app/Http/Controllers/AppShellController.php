@@ -72,7 +72,6 @@ class AppShellController extends Controller
                     'admin' => route('admin.dashboard'),
                     // Pages hidden under Admin → Pages have no address, so the app leaves their links out.
                     'help' => $pages->url('help'),
-                    'community' => $pages->url('community'),
                     'notifications' => route('notifications.index'),
                     'billing' => route('billing.index'),
                     'usage' => route('usage.index'),

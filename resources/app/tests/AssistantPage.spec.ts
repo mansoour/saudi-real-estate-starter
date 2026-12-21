@@ -12,7 +12,7 @@ const bootstrap: AppBootstrap = {
     locale: 'en', fallbackLocale: 'en', direction: 'ltr', catalogVersion: 'test',
     locales: [{ code: 'en', nativeName: 'English', direction: 'ltr' }],
     apiBase: '/api/v1',
-    urls: { home: '/', login: '/login', register: '/register', logout: '/logout', account: '/account', admin: '/admin', help: '/help', community: '/community', privacy: '/privacy', terms: '/terms', pricing: '/pricing' },
+    urls: { home: '/', login: '/login', register: '/register', logout: '/logout', account: '/account', admin: '/admin', help: '/help', privacy: '/privacy', terms: '/terms', pricing: '/pricing' },
 };
 
 function mountAssistant() {

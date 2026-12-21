@@ -2,21 +2,15 @@
 
 namespace Tests\Feature;
 
-use App\Models\ForumAttachment;
-use App\Models\ForumThread;
-use App\Models\MemberProfile;
 use App\Models\SitePresence;
 use App\Models\Testimonial;
 use App\Models\User;
-use App\Services\Community\CommunityGuides;
 use App\Settings\SecretStore;
 use App\Settings\SettingsService;
 use App\Support\CloudStorage;
 use App\Support\UploadStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\ActsAsStaff;
 use Tests\TestCase;
 
@@ -50,31 +44,6 @@ class EngagementFeaturesTest extends TestCase
         $this->assertSame(['*'], config('filesystems.disks.uploads.r2_folders'));
         $this->assertSame('https://'.str_repeat('a', 32).'.r2.cloudflarestorage.com', app(CloudStorage::class)->disk()['endpoint']);
         $this->assertSame('fixture-bucket', app(CloudStorage::class)->disk()['bucket']);
-    }
-
-    public function test_forum_posts_carry_pictures_readable_by_who_can_see_the_thread(): void
-    {
-        Storage::fake('uploads');
-        $author = MemberProfile::factory()->create(['username' => 'fixture_author'])->user;
-
-        $this->actingAs($author)->post(route('community.threads.store'), [
-            'category' => 'general',
-            'title' => 'Fixture campus pictures',
-            'body' => 'Fixture body with pictures.',
-            'images' => [UploadedFile::fake()->image('a.jpg', 800, 600), UploadedFile::fake()->image('b.png', 400, 400)],
-        ])->assertRedirect();
-
-        $attachment = ForumAttachment::query()->firstOrFail();
-        $this->assertSame(2, ForumAttachment::query()->count());
-        Storage::disk('uploads')->assertExists($attachment->path);
-
-        $thread = ForumThread::query()->firstOrFail();
-        $this->get($thread->url())->assertSee('data-test="attachments"', false);
-        $this->get($attachment->url())->assertOk();
-
-        $thread->category->update(['view_access' => 'members']);
-        auth()->logout();
-        $this->get($attachment->url())->assertNotFound();
     }
 
     public function test_recaptcha_guards_contact_and_sign_up_when_switched_on(): void
@@ -112,18 +81,10 @@ class EngagementFeaturesTest extends TestCase
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.visits.index'))->assertOk()
             ->assertSee('data-test="live-visitor"', false)->assertSee('Fixture Visitor');
 
-        $this->settings(['engagement.live_visitors' => false, 'engagement.forum_online' => false]);
+        $this->settings(['engagement.live_visitors' => false]);
         SitePresence::query()->delete();
         $this->get('/pricing');
         $this->assertSame(0, SitePresence::query()->count());
-    }
-
-    public function test_the_forum_shows_who_is_online_there(): void
-    {
-        $member = MemberProfile::factory()->create(['username' => 'fixture_online'])->user;
-
-        $this->actingAs($member)->get(route('community.index'))->assertOk();
-        $this->actingAs($member)->get(route('community.index'))->assertSee('data-test="forum-online"', false)->assertSee(route('community.members.show', 'fixture_online'), false);
     }
 
     public function test_live_cards_show_only_where_and_to_whom_staff_choose(): void
@@ -192,21 +153,5 @@ class EngagementFeaturesTest extends TestCase
         $this->settings(['engagement.testimonials' => false]);
         $this->get('/')->assertDontSee('Fixture review text.')->assertDontSee('data-test="testimonials"', false);
         $this->assertSame(1, Testimonial::query()->count());
-    }
-
-    public function test_the_team_guides_are_posted_once_by_a_staff_account(): void
-    {
-        $staff = $this->staff('owner', ['email' => 'staff@example.test']);
-
-        $this->artisan('saas:seed-community-guides', ['author' => 'staff@example.test'])->assertSuccessful();
-        $count = ForumThread::query()->count();
-        $this->artisan('saas:seed-community-guides', ['author' => 'staff@example.test'])->assertSuccessful();
-
-        // In the site's main language (English by default), posted once.
-        $this->assertSame(count(CommunityGuides::all('en')), $count);
-        $this->assertFalse(ForumThread::query()->pluck('title')->contains(fn ($title) => preg_match('/\p{Arabic}/u', $title) === 1));
-        $this->assertSame($count, ForumThread::query()->count());
-        $this->assertSame('team', $staff->fresh()->memberProfile->username);
-        $this->artisan('saas:seed-community-guides', ['author' => User::factory()->create(['email' => 'member@example.test'])->email])->assertFailed();
     }
 }

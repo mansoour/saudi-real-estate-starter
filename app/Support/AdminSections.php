@@ -69,7 +69,6 @@ class AdminSections
             ]],
             'knowledge' => ['label' => 'knowledge.admin.nav.title', 'icon' => 'brain', 'tabs' => [
                 ['route' => 'admin.knowledge.questions', 'active' => 'admin.knowledge.questions*', 'label' => 'knowledge.admin.nav.questions', 'icon' => 'messages-square', 'permission' => Permission::KnowledgeManage],
-                ['route' => 'admin.knowledge.forum', 'active' => 'admin.knowledge.forum*', 'label' => 'knowledge.admin.nav.forum', 'icon' => 'message-circle-question', 'permission' => Permission::ForumsModerate],
                 ['route' => 'admin.knowledge.notes', 'active' => 'admin.knowledge.notes', 'label' => 'knowledge.admin.nav.notes', 'icon' => 'notebook-pen', 'permission' => Permission::KnowledgeManage],
                 ['route' => 'admin.knowledge.sources', 'active' => 'admin.knowledge.sources', 'label' => 'knowledge.admin.nav.sources', 'icon' => 'library', 'permission' => Permission::KnowledgeManage],
                 ['route' => 'admin.knowledge.chat', 'active' => 'admin.knowledge.chat', 'label' => 'knowledge.admin.nav.chat', 'icon' => 'bot-message-square', 'permission' => Permission::KnowledgeManage],

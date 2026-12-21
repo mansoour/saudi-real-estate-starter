@@ -76,7 +76,7 @@ return [
         ],
 
         /*
-        | Files members upload (profile photos, forum pictures, later documents). Private,
+        | Files members upload (profile photos, later documents). Private,
         | on the server by default; App\Support\UploadStorage switches it to Cloudflare R2
         | when R2 is set up under Integrations. System pictures stay on `media`.
         */

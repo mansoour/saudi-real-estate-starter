@@ -33,8 +33,6 @@ Schedule::command('queue:prune-failed --hours=720')->dailyAt('02:30');
 // Cover studio uploads and covers are temporary.
 Schedule::call(fn () => app(CoverStudio::class)->prune())->hourly()->name('cover-studio-prune')->withoutOverlapping();
 
-// Chat questions to the forums, once answered by staff, rated helpful or a day old (Settings → Community).
-Schedule::command('saas:chat-questions')->everyTenMinutes()->onOneServer()->withoutOverlapping();
 // Telegram news that comes with time: blog posts going live, scheduled messages and posts (ADR-015).
 Schedule::command('saas:telegram-tick')->everyFiveMinutes()->onOneServer()->withoutOverlapping();
 

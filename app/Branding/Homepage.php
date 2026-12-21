@@ -18,7 +18,7 @@ class Homepage
     /** @var array<string, mixed>|null */
     private ?array $values = null;
 
-    public const SECTIONS = ['hero', 'categories', 'products', 'stats', 'features', 'steps', 'pricing', 'banner', 'testimonials', 'community', 'faq', 'final'];
+    public const SECTIONS = ['hero', 'categories', 'products', 'stats', 'features', 'steps', 'pricing', 'banner', 'testimonials', 'faq', 'final'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -33,7 +33,7 @@ class Homepage
     }
 
     /** The figures the stats section can show (counted live, see HomePageController). */
-    public const METRICS = ['members', 'threads', 'posts', 'plans'];
+    public const METRICS = ['members', 'posts', 'plans'];
 
     /**
      * How each statistic is shown: the live count from the database, a number staff set, or the
@@ -193,7 +193,6 @@ class Homepage
                 'steps' => str_starts_with($key, 'steps_tools'),
                 'pricing' => str_starts_with($key, 'pricing_'),
                 'testimonials' => str_starts_with($key, 'testimonials_'),
-                'community' => str_starts_with($key, 'community_'),
                 'faq' => str_starts_with($key, 'faq_'),
                 'final' => str_starts_with($key, 'final_') || $key === 'notice',
                 'hero' => in_array($key, ['eyebrow', 'headline', 'intro', 'cta_start', 'cta_register', 'cta_how']) || str_starts_with($key, 'preview.'),
