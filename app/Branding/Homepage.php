@@ -23,6 +23,12 @@ class Homepage
     /** Sections with a picture staff upload (the opening picture, the about picture). */
     public const IMAGE_SECTIONS = ['hero', 'about'];
 
+    /** The pictures shipped with the site, shown until staff upload their own: [path under public, width, height]. */
+    private const DEFAULT_IMAGES = [
+        'hero' => ['images/home/hero.webp', 1920, 817],
+        'about' => ['images/home/about.webp', 1200, 900],
+    ];
+
     public function __construct(private readonly AuditLogger $audit) {}
 
     /** @return array<string, mixed> */
@@ -50,6 +56,8 @@ class Homepage
     /** Each section's own starting values: real reviews only. */
     private const SECTION_DEFAULTS = [
         'testimonials' => ['show_samples' => false],
+        // The shipped opening picture has its building on the left: flipped on left-to-right pages it sits opposite the headline.
+        'hero' => ['mirror' => true],
         // The shop stays for staff to fill later; its sections stay off the home page until they switch them on.
         'categories' => ['enabled' => false],
         'products' => ['enabled' => false],
@@ -72,7 +80,7 @@ class Homepage
             'metrics' => self::METRICS, 'figures' => [],
             'show_cta' => true, 'show_samples' => true,
             'background' => null, 'overlay' => self::FINAL_OVERLAY,
-            'image' => null, 'video_url' => null,
+            'image' => null, 'video_url' => null, 'mirror' => false,
         ], self::SECTION_DEFAULTS[$section] ?? [], $this->all()[$section] ?? []);
     }
 
@@ -154,8 +162,27 @@ class Homepage
         }
     }
 
-    /** A section's picture (the opening or the about picture), if one is set. @return array{url: string, file: string, width: int, height: int}|null */
+    /**
+     * A section's picture (the opening or the about picture): the one staff uploaded, or the one
+     * shipped with the site.
+     *
+     * @return array{url: string, file: string|null, width: int, height: int, uploaded: bool}|null
+     */
     public function image(string $section): ?array
+    {
+        if ($uploaded = $this->uploadedImage($section)) {
+            return $uploaded;
+        }
+        if (! isset(self::DEFAULT_IMAGES[$section])) {
+            return null;
+        }
+        [$path, $width, $height] = self::DEFAULT_IMAGES[$section];
+
+        return ['url' => asset($path), 'file' => null, 'width' => $width, 'height' => $height, 'uploaded' => false];
+    }
+
+    /** @return array{url: string, file: string, width: int, height: int, uploaded: bool}|null */
+    public function uploadedImage(string $section): ?array
     {
         $image = in_array($section, self::IMAGE_SECTIONS, true) ? $this->section($section)['image'] : null;
         if (! is_array($image) || ! preg_match('/^[a-z0-9]{24}\.(png|jpg|webp)$/D', (string) ($image['file'] ?? ''))
@@ -163,7 +190,7 @@ class Homepage
             return null;
         }
 
-        return [...$image, 'url' => route('media.homepage-image', [$section, $image['file']])];
+        return [...$image, 'url' => route('media.homepage-image', [$section, $image['file']]), 'uploaded' => true];
     }
 
     /**
@@ -191,6 +218,7 @@ class Homepage
         $this->saveSection($section, [
             'enabled' => (bool) $values['enabled'], 'texts' => $values['texts'] ?? [], 'image' => $image,
             'video_url' => $section === 'hero' ? (($values['video_url'] ?? null) ?: null) : null,
+            'mirror' => $section === 'hero' && (bool) ($values['mirror'] ?? false),
         ], $actor);
         if ($obsolete) {
             Storage::disk('media')->delete($obsolete);

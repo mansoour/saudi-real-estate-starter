@@ -6,13 +6,7 @@
 <section class="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="home-about-title" data-test="home-about">
     <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.1fr)_minmax(0,.85fr)] lg:gap-10">
         <div data-reveal class="home-about-frame">
-            @if ($aboutImage)
-                <img src="{{ $aboutImage['url'] }}" alt="{{ $homepage->text('public.home.about_title') }}" width="{{ $aboutImage['width'] }}" height="{{ $aboutImage['height'] }}" loading="lazy" decoding="async" class="h-full w-full object-cover" data-test="home-about-image">
-            @else
-                <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-800 via-brand-700 to-brand-500 text-white/90" aria-hidden="true">
-                    <img src="{{ asset('images/logo-mark.svg') }}" alt="" width="64" height="64" class="h-28 w-28 brightness-0 invert opacity-80">
-                </div>
-            @endif
+            <img src="{{ $aboutImage['url'] }}" alt="{{ $homepage->text('public.home.about_title') }}" width="{{ $aboutImage['width'] }}" height="{{ $aboutImage['height'] }}" loading="lazy" decoding="async" class="h-full w-full object-cover" data-test="home-about-image">
         </div>
         <div data-reveal style="--reveal-delay: 80ms">
             <p class="home-pill">{{ $homepage->text('public.home.about_kicker', ['brand' => $brand]) }}</p>

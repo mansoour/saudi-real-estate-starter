@@ -18,8 +18,8 @@ class StylingTest extends TestCase
     {
         foreach (['/', '/login', '/app', '/about'] as $url) {
             $this->get($url)->assertOk()
-                ->assertSee('--primary: 47 93 69;', false)
-                ->assertSee('--accent: 201 166 107;', false)
+                ->assertSee('--primary: 9 79 51;', false)
+                ->assertSee('--accent: 205 170 113;', false)
                 ->assertSee('--font-heading: Site Playfair Display', false)
                 ->assertSee('--font-body: Site Inter', false)
                 ->assertSee('fonts/fonts.css', false)
@@ -27,7 +27,7 @@ class StylingTest extends TestCase
         }
         $this->actingAsStaff($this->staff())->get(route('admin.branding.edit'))->assertOk()
             ->assertSee(__('admin.styling.title'))->assertSee('data-test="styling-preview"', false);
-        $this->get('/account')->assertOk()->assertSee('--primary: 47 93 69;', false);
+        $this->get('/account')->assertOk()->assertSee('--primary: 9 79 51;', false);
     }
 
     public function test_saving_changes_updates_cached_tokens_fonts_and_the_audit_log(): void
@@ -64,7 +64,7 @@ class StylingTest extends TestCase
         $this->post(route('admin.branding.styling.reset'))->assertRedirect(route('admin.branding.edit').'#styling');
 
         $this->assertSame(app(Styling::class)->defaults(), app(Styling::class)->all());
-        $this->get('/')->assertSee('Test identity')->assertSee('--primary: 47 93 69;', false)
+        $this->get('/')->assertSee('Test identity')->assertSee('--primary: 9 79 51;', false)
             ->assertSee('--font-heading: Site Playfair Display', false)->assertDontSee('Roboto');
     }
 

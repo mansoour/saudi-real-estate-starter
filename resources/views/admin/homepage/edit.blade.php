@@ -45,9 +45,20 @@
                             <p class="text-xs text-gray-500">{{ __('admin.homepage.image.hint_'.$section) }}</p>
                             @if ($sectionImage)
                                 <img src="{{ $sectionImage['url'] }}" alt="" class="h-32 rounded-lg object-cover">
+                                @if ($sectionImage['uploaded'])
+                                    <label class="flex items-center gap-2 text-sm">
+                                        <input type="checkbox" name="remove_image" value="1" class="rounded border-gray-300">
+                                        {{ __('admin.homepage.image.remove') }}
+                                    </label>
+                                @else
+                                    <p class="text-xs text-gray-500">{{ __('admin.homepage.image.default') }}</p>
+                                @endif
+                            @endif
+                            @if ($section === 'hero')
                                 <label class="flex items-center gap-2 text-sm">
-                                    <input type="checkbox" name="remove_image" value="1" class="rounded border-gray-300">
-                                    {{ __('admin.homepage.image.remove') }}
+                                    <input type="hidden" name="mirror" value="0">
+                                    <input type="checkbox" name="mirror" value="1" @checked(old('mirror', $settings['mirror'])) class="rounded border-gray-300 text-brand-600">
+                                    {{ __('admin.homepage.image.mirror') }}
                                 </label>
                             @endif
                             <label class="block text-sm" for="image-{{ $section }}">{{ __('admin.homepage.image.upload') }}</label>

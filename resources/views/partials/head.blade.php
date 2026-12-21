@@ -51,6 +51,7 @@
 
 {{-- Square icons at multiples of 48 px for search results, plus the home screen and installed app. --}}
 <link rel="icon" href="{{ $branding->faviconUrl() ?? asset('favicon.ico') }}" sizes="any">
+@unless ($branding->faviconUrl())<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">@endunless
 <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('icons/icon-48.png') }}">
 <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/icon-192.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">

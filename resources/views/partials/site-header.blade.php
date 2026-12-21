@@ -10,7 +10,7 @@
         x-data="{ menu: false, scrolled: {{ $overlay ? 'false' : 'true' }} }" @if ($overlay) x-init="scrolled = window.scrollY > 12" @scroll.window.throttle.50ms="scrolled = window.scrollY > 12" @endif
         :class="(scrolled || menu) ? 'is-solid' : ''" @keydown.escape.window="menu = false">
     <nav aria-label="{{ __('ui.nav.label') }}" class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <a href="{{ route('home') }}" class="shrink-0 font-display text-2xl font-semibold text-brand-800"><x-brand-mark size="h-9" /></a>
+        <a href="{{ route('home') }}" class="shrink-0 font-display text-2xl font-semibold text-brand-800"><x-brand-mark size="h-11" /></a>
 
         <div class="hidden items-center gap-2 xl:flex" data-test="site-menu">
             @foreach ($menuItems as $item)

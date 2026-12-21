@@ -30,8 +30,8 @@ return [
 
     // Default colours for the website (Admin -> Branding -> Colours overrides them). Six-digit hex.
     'colors' => [
-        'primary' => env('SAAS_COLOR_PRIMARY', '#2f5d45'),
-        'accent' => env('SAAS_COLOR_ACCENT', '#c9a66b'),
+        'primary' => env('SAAS_COLOR_PRIMARY', '#094f33'),
+        'accent' => env('SAAS_COLOR_ACCENT', '#cdaa71'),
     ],
 
     // Instants are stored in UTC; staff-facing times, schedules and daily allowances use this zone.

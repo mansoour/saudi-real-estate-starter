@@ -1114,10 +1114,12 @@ return [
         'image' => [
             'hero' => 'Opening picture',
             'about' => 'About picture',
-            'hint_hero' => 'A wide photo of a property (at least 1600 pixels wide works best). Its start side fades into the page behind the headline. Without one, a drawing of a villa is shown.',
             'hint_about' => 'A photo of an interior or your team, shown in a rounded frame.',
             'upload' => 'Upload a picture (PNG, JPG or WebP, up to 8 MB)',
             'remove' => 'Remove this picture',
+            'hint_hero' => 'A wide photo of a property (at least 1600 pixels wide works best). Its start side fades into the page behind the headline.',
+            'default' => 'The picture shipped with the site is shown. Upload one to replace it.',
+            'mirror' => 'Flip the picture on English pages, so the building sits opposite the headline',
         ],
         'video_url' => 'Tour video (YouTube link)',
         'video_hint' => 'Shows a "Watch tour" button that plays the video over the page. Leave empty to hide it.',

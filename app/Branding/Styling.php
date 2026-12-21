@@ -14,13 +14,14 @@ class Styling
 
     /** Light theme defaults; primary and accent come from config('saas.colors') when set. */
     public const COLORS = [
-        'primary' => '#2F5D45', 'cream' => '#F7F3EC', 'accent' => '#C9A66B',
-        'text' => '#1A1F1C', 'sage' => '#EFE6D8', 'muted' => '#5C625E',
-        'border' => '#E8E0D3', 'surface' => '#FFFFFF',
+        // Teezaar: deep green #063724 (the scale's 800, so primary 600 is #094F33), gold #CDAA71, ivory #FCF4E7.
+        'primary' => '#094F33', 'cream' => '#FCF4E7', 'accent' => '#CDAA71',
+        'text' => '#10231A', 'sage' => '#F3E6D1', 'muted' => '#5B655F',
+        'border' => '#EBDFCB', 'surface' => '#FFFFFF',
     ];
 
     public const DARK_COLORS = [
-        'primary' => '#2F5D45', 'cream' => '#0F1712', 'accent' => '#C9A66B',
+        'primary' => '#094F33', 'cream' => '#0B1510', 'accent' => '#CDAA71',
         'text' => '#F2EEE6', 'sage' => '#1F2C25', 'muted' => '#A7B0A9',
         'border' => '#2E3D34', 'surface' => '#16211B',
     ];

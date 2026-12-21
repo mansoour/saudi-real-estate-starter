@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -114,8 +115,8 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Fictional properties for sale and for rent in Riyadh and Jeddah, with places on the map and no
-     * pictures (add your own), so the lists, filters and map have something to show.
+     * Fictional properties for sale and for rent in Riyadh and Jeddah, with places on the map and
+     * fictional photos on three, so the lists, filters and map have something to show.
      */
     private function properties(User $admin): void
     {
@@ -128,6 +129,12 @@ class DemoSeeder extends Seeder
             ['sale', 'villa', 'jeddah', 'al_shati', 'Sea-view villa in Al Shati (demo)', 'فيلا مطلة على البحر في الشاطئ (تجريبي)', 4800000, null, 600, 6, 7, 21.5880, 39.1090, ['pool', 'garden', 'parking', 'maid_room', 'central_ac'], true],
             ['rent', 'villa', 'jeddah', 'obhur_north', 'Family villa in North Obhur (demo)', 'فيلا عائلية في أبحر الشمالية (تجريبي)', 140000, 'yearly', 450, 5, 5, 21.7602, 39.1201, ['garden', 'parking', 'annex'], false],
             ['rent', 'chalet', 'jeddah', 'obhur_north', 'Beach chalet in North Obhur (demo)', 'شاليه على البحر في أبحر الشمالية (تجريبي)', 1500, 'daily', 300, 3, 3, 21.7705, 39.1102, ['pool', 'kitchen', 'parking'], false],
+        ];
+        // Fictional photos for three of them (database/seeders/demo-images), the others show "no picture yet".
+        $pictures = [
+            'Modern villa in Al Malqa (demo)' => 'modern-villa.webp',
+            'Furnished apartment in Al Olaya (demo)' => 'furnished-apartment.webp',
+            'Sea-view villa in Al Shati (demo)' => 'sea-view-villa.webp',
         ];
         foreach ($rows as [$purpose, $type, $city, $district, $en, $ar, $price, $period, $area, $bedrooms, $bathrooms, $lat, $lng, $amenities, $featured]) {
             $property = Property::query()->create([
@@ -142,6 +149,11 @@ class DemoSeeder extends Seeder
             ]);
             $property->refreshSlug();
             $this->keep($property);
+            if (isset($pictures[$en])) {
+                $path = 'properties/'.$property->id.'/'.Str::lower(Str::random(24)).'.webp';
+                Storage::disk(Property::DISK)->put($path, (string) file_get_contents(database_path('seeders/demo-images/'.$pictures[$en])));
+                $this->keep($property->images()->create(['path' => $path, 'sort_order' => 1]));
+            }
         }
     }
 

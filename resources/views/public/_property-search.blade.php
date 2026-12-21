@@ -1,4 +1,4 @@
-{{-- The home page's opening: a picture (Admin → Home page → Opening) under a fade, the headline with its last word in green, two buttons, and the property search card (location, type, price range). Shown while the animated hero is off. --}}
+{{-- The home page's opening: a picture (Admin → Home page → Opening; a villa by the sea until one is uploaded) under a fade, the headline with its last word in green, two buttons, and the property search card (location, type, price range). Shown while the animated hero is off. --}}
 @php
     $heroImage = $homepage->image('hero');
     $tourVideo = \App\Branding\Hero::youtubeId((string) $homepage->section('hero')['video_url']);
@@ -18,11 +18,8 @@
 @endphp
 <section class="home-hero relative -mt-[65px] pt-[65px]" data-logo-hero data-floating-after data-test="home-intro">
     <div class="home-hero-media" aria-hidden="true">
-        @if ($heroImage)
-            <img src="{{ $heroImage['url'] }}" alt="" width="{{ $heroImage['width'] }}" height="{{ $heroImage['height'] }}" fetchpriority="high" decoding="async" class="h-full w-full object-cover" data-test="home-hero-image">
-        @else
-            @include('public._hero-illustration')
-        @endif
+        <img src="{{ $heroImage['url'] }}" alt="" width="{{ $heroImage['width'] }}" height="{{ $heroImage['height'] }}" fetchpriority="high" decoding="async"
+             @class(['h-full w-full object-cover', 'ltr:-scale-x-100' => $homepage->section('hero')['mirror']]) data-test="home-hero-image">
         <div class="home-hero-fade"></div>
     </div>
     <span class="home-hero-arc" aria-hidden="true"></span>

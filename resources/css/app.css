@@ -504,49 +504,49 @@ body[data-seal-open]::after { content: ""; position: fixed; inset: 0; z-index: 2
         --font-body: 'Site Inter', 'Site IBM Plex Sans Arabic', sans-serif;
         --font-heading: 'Site Playfair Display', 'Site IBM Plex Sans Arabic', sans-serif;
         --font-arabic: 'Site IBM Plex Sans Arabic', sans-serif;
-        --primary: 47 93 69;
-        --cream: 247 243 236;
-        --accent: 201 166 107;
-        --sage: 239 230 216;
-        --text: 26 31 28;
-        --muted: 92 98 94;
+        --primary: 9 79 51;
+        --cream: 252 244 231;
+        --accent: 205 170 113;
+        --sage: 243 230 209;
+        --text: 16 35 26;
+        --muted: 91 101 95;
         --surface: 255 255 255;
-        --border: 232 224 211;
+        --border: 235 223 203;
         --on-primary: 255 255 255;
         --on-accent: 0 0 0;
-        --brand-50: 247 243 236;
-        --brand-100: 239 230 216;
-        --brand-200: 232 224 211;
-        --brand-300: 172 190 181;
-        --brand-400: 120 150 134;
-        --brand-500: 78 117 97;
-        --brand-600: 47 93 69;
-        --brand-700: 40 79 59;
-        --brand-800: 33 65 48;
-        --brand-900: 26 51 38;
-        --brand-950: 19 37 28;
-        --brand-fill-50: 247 243 236;
-        --brand-fill-100: 239 230 216;
-        --brand-fill-200: 232 224 211;
-        --brand-fill-300: 172 190 181;
-        --brand-fill-400: 120 150 134;
-        --brand-fill-500: 78 117 97;
-        --brand-fill-600: 47 93 69;
-        --brand-fill-700: 40 79 59;
-        --brand-fill-800: 33 65 48;
-        --brand-fill-900: 26 51 38;
-        --brand-fill-950: 19 37 28;
-        --gray-50: 247 243 236;
-        --gray-100: 239 230 216;
-        --gray-200: 232 224 211;
-        --gray-300: 232 224 211;
-        --gray-400: 92 98 94;
-        --gray-500: 92 98 94;
-        --gray-600: 92 98 94;
-        --gray-700: 26 31 28;
-        --gray-800: 26 31 28;
-        --gray-900: 26 31 28;
-        --gray-950: 26 31 28;
+        --brand-50: 252 244 231;
+        --brand-100: 243 230 209;
+        --brand-200: 235 223 203;
+        --brand-300: 157 185 173;
+        --brand-400: 95 141 122;
+        --brand-500: 46 105 82;
+        --brand-600: 9 79 51;
+        --brand-700: 8 67 43;
+        --brand-800: 6 55 36;
+        --brand-900: 5 43 28;
+        --brand-950: 4 32 20;
+        --brand-fill-50: 252 244 231;
+        --brand-fill-100: 243 230 209;
+        --brand-fill-200: 235 223 203;
+        --brand-fill-300: 157 185 173;
+        --brand-fill-400: 95 141 122;
+        --brand-fill-500: 46 105 82;
+        --brand-fill-600: 9 79 51;
+        --brand-fill-700: 8 67 43;
+        --brand-fill-800: 6 55 36;
+        --brand-fill-900: 5 43 28;
+        --brand-fill-950: 4 32 20;
+        --gray-50: 252 244 231;
+        --gray-100: 243 230 209;
+        --gray-200: 235 223 203;
+        --gray-300: 235 223 203;
+        --gray-400: 91 101 95;
+        --gray-500: 91 101 95;
+        --gray-600: 91 101 95;
+        --gray-700: 16 35 26;
+        --gray-800: 16 35 26;
+        --gray-900: 16 35 26;
+        --gray-950: 16 35 26;
     }
 
     .dark { color-scheme: dark; }
@@ -745,8 +745,8 @@ details[data-animate] > :not(summary) {
 }
 .preloader.is-done { opacity: 0; pointer-events: none; }
 .logo-loader { display: inline-flex; flex-direction: column; align-items: center; gap: 0.75rem; }
-.logo-loader-svg { display: block; width: min(200px, 52vw); height: auto; }
-.logo-loader.is-small .logo-loader-svg { width: min(120px, 40vw); }
+.logo-loader-svg { display: block; width: min(72px, 20vw); height: auto; }
+.logo-loader.is-small .logo-loader-svg { width: min(48px, 14vw); }
 .loader-caption { color: rgb(var(--muted)); font-size: 0.875rem; font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .preloader { transition: none; } }
 
@@ -1490,17 +1490,16 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 
 .home-hero { overflow: hidden; min-height: 40rem; }
 .home-hero-media { position: absolute; inset: 0; }
-.home-hero-illustration { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(var(--sage)) 0%, rgb(var(--cream)) 75%); }
-.home-hero-illustration svg { position: absolute; inset-block: 8% 0; inset-inline-end: 0; width: min(62%, 58rem); height: 92%; }
 .home-hero-fade { position: absolute; inset: 0; background:
     linear-gradient(90deg, rgb(var(--cream)) 0%, rgb(var(--cream) / .9) 30%, rgb(var(--cream) / .35) 55%, transparent 75%),
-    linear-gradient(0deg, rgb(var(--cream)) 0%, transparent 22%); }
+    linear-gradient(0deg, rgb(var(--cream)) 0%, transparent 22%),
+    linear-gradient(180deg, rgb(var(--cream) / .75) 0%, transparent 16%); }
 [dir="rtl"] .home-hero-fade { background:
     linear-gradient(270deg, rgb(var(--cream)) 0%, rgb(var(--cream) / .9) 30%, rgb(var(--cream) / .35) 55%, transparent 75%),
-    linear-gradient(0deg, rgb(var(--cream)) 0%, transparent 22%); }
+    linear-gradient(0deg, rgb(var(--cream)) 0%, transparent 22%),
+    linear-gradient(180deg, rgb(var(--cream) / .75) 0%, transparent 16%); }
 @media (max-width: 767px) {
     .home-hero-fade, [dir="rtl"] .home-hero-fade { background: linear-gradient(0deg, rgb(var(--cream)) 0%, rgb(var(--cream) / .85) 45%, rgb(var(--cream) / .55) 100%); }
-    .home-hero-illustration svg { width: 100%; opacity: .55; }
 }
 .home-hero-arc { position: absolute; inset-inline-start: -14rem; top: 6rem; width: 26rem; height: 26rem; border-radius: 999px; border: 1px solid rgb(var(--accent) / .45); pointer-events: none; }
 

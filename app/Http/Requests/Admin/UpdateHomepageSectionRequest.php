@@ -49,6 +49,7 @@ class UpdateHomepageSectionRequest extends FormRequest
             $rules['remove_image'] = ['sometimes', 'boolean'];
         }
         if ($section === 'hero') {
+            $rules['mirror'] = ['sometimes', 'boolean'];
             $rules['video_url'] = ['nullable', 'string', 'max:300', function (string $attribute, mixed $value, Closure $fail) {
                 if (filled($value) && Hero::youtubeId((string) $value) === null) {
                     $fail(__('admin.homepage.video_invalid'));

@@ -91,23 +91,27 @@ class PublicPagesTest extends TestCase
     {
         Storage::fake('media');
         $staff = $this->staff();
-        $this->get('/')->assertSee('home-hero-illustration', false)->assertDontSee('data-test="home-tour"', false);
+        // Until staff upload their own, the pictures shipped with the site show.
+        $this->get('/')->assertSee(asset('images/home/hero.webp'), false)->assertSee(asset('images/home/about.webp'), false)->assertDontSee('data-test="home-tour"', false);
 
         $this->actingAsStaff($staff)->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '1', 'video_url' => 'not a video'])->assertSessionHasErrors('video_url');
         $this->put(route('admin.homepage.sections.update', 'hero'), [
-            'enabled' => '1', 'image' => UploadedFile::fake()->image('villa.jpg', 1600, 900), 'video_url' => 'https://youtu.be/dQw4w9WgXcQ',
+            'enabled' => '1', 'image' => UploadedFile::fake()->image('villa.jpg', 1600, 900), 'video_url' => 'https://youtu.be/dQw4w9WgXcQ', 'mirror' => '1',
         ])->assertSessionHasNoErrors();
         $this->put(route('admin.homepage.sections.update', 'about'), ['enabled' => '1', 'image' => UploadedFile::fake()->image('room.jpg', 1200, 900)])->assertSessionHasNoErrors();
 
         $hero = app(Homepage::class)->image('hero');
-        $this->get('/')->assertSee('data-test="home-hero-image"', false)->assertSee($hero['url'], false)
-            ->assertSee('data-test="home-about-image"', false)->assertSee('data-hero-video="dQw4w9WgXcQ"', false);
+        $this->assertTrue($hero['uploaded']);
+        $this->get('/')->assertSee($hero['url'], false)->assertSee(app(Homepage::class)->image('about')['url'], false)
+            ->assertDontSee(asset('images/home/hero.webp'), false)->assertSee('data-hero-video="dQw4w9WgXcQ"', false);
         $this->get($hero['url'])->assertOk();
 
-        $this->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '1', 'remove_image' => '1'])->assertSessionHasNoErrors();
-        $this->assertNull(app(Homepage::class)->image('hero'));
+        // Removing it brings back the shipped picture; the flip on English pages is the staff's choice.
+        $this->assertStringContainsString('ltr:-scale-x-100', $this->get('/')->getContent());
+        $this->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '1', 'remove_image' => '1', 'mirror' => '0'])->assertSessionHasNoErrors();
+        $this->assertFalse(app(Homepage::class)->image('hero')['uploaded']);
         Storage::disk('media')->assertMissing('homepage/hero/'.$hero['file']);
-        $this->get('/')->assertSee('home-hero-illustration', false);
+        $this->get('/')->assertSee(asset('images/home/hero.webp'), false)->assertDontSee('ltr:-scale-x-100', false);
     }
 
     public function test_legal_pages_show_every_section_and_a_draft_notice_only_when_marked_as_drafts(): void
