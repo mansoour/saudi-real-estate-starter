@@ -61,7 +61,7 @@ return [
 
     'legal' => [
         // The date shown on the privacy, terms, cookie and refund pages.
-        'updated_on' => env('LEGAL_UPDATED_ON', '2026-01-01'),
+        'updated_on' => env('LEGAL_UPDATED_ON', '2026-12-21'),
         // True shows a "draft" notice on those pages (until the texts are reviewed).
         'draft' => (bool) env('LEGAL_DRAFT', true),
     ],
