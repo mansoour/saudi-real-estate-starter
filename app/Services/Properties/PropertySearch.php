@@ -98,6 +98,8 @@ class PropertySearch
             'purpose' => ['nullable', Rule::in(config('real_estate.purposes'))],
             'type' => ['nullable', Rule::in(app(RealEstateCatalog::class)->allTypeCodes())],
             'city' => ['nullable', Rule::in(app(RealEstateCatalog::class)->allCityCodes())],
+            // Listed properties whose advertising licence has ended or ends soon.
+            'licence' => ['nullable', Rule::in(['attention'])],
         ];
     }
 

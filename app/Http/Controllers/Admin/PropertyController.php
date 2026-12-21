@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Properties for staff: the list (search, status, purpose, type, city) and each property's
@@ -36,6 +37,7 @@ class PropertyController extends Controller
             ->when($filters['purpose'] ?? null, fn ($q, $purpose) => $q->where('purpose', $purpose))
             ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
             ->when($filters['city'] ?? null, fn ($q, $city) => $q->where('city', $city))
+            ->when(($filters['licence'] ?? null) === 'attention', fn ($q) => $q->licenceNeedsAttention()->orderBy('ad_license_expires_on'))
             ->when($search !== '', function ($q) use ($search) {
                 $like = '%'.addcslashes($search, '%_\\').'%';
                 $q->where(function ($w) use ($like, $search) {
@@ -50,6 +52,7 @@ class PropertyController extends Controller
         return view('admin.properties.index', [
             'properties' => $properties,
             'filters' => $filters,
+            'licenceAttention' => Property::query()->licenceNeedsAttention()->count(),
             'counts' => Property::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status')->map(fn ($n) => (int) $n)->all(),
         ]);
     }
@@ -144,7 +147,8 @@ class PropertyController extends Controller
             'purpose' => ['required', Rule::in(config('real_estate.purposes'))],
             'type' => ['required', Rule::in($catalog->allTypeCodes())],
             'status' => ['required', Rule::in(config('real_estate.statuses'))],
-            ...Property::localizedRules('title', max: 200),
+            // A title in at least one language (checked below): staff may write in one language only.
+            ...Property::localizedRules('title', required: false, max: 200),
             ...Property::localizedRules('description', required: false, max: 10000),
             ...Property::localizedRules('address', required: false, max: 255),
             'city' => ['required', Rule::in($catalog->allCityCodes())],
@@ -166,9 +170,20 @@ class PropertyController extends Controller
             'amenities' => ['nullable', 'array'],
             'amenities.*' => [Rule::in(config('real_estate.amenities'))],
             'ad_license' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9-]+$/'],
+            'ad_license_expires_on' => ['nullable', 'date'],
+            'fal_licence' => ['nullable', 'string', 'regex:/^[0-9]{6,15}$/'],
+            'usage' => ['nullable', Rule::in(config('real_estate.usages'))],
+            'condition' => ['nullable', Rule::in(config('real_estate.conditions'))],
+            'streets_count' => ['nullable', 'integer', 'min:1', 'max:4'],
+            'utilities' => ['nullable', 'array'],
+            'utilities.*' => [Rule::in(config('real_estate.utilities'))],
             'is_featured' => ['boolean'],
             'published_at' => ['nullable', 'date'],
         ]);
+
+        if (array_filter((array) ($data['title'] ?? []), 'filled') === []) {
+            throw ValidationException::withMessages(['title' => __('properties.admin.title_required')]);
+        }
 
         $listed = in_array($data['status'], config('real_estate.public_statuses'), true);
         $rooms = $catalog->typeHasRooms($data['type']);
@@ -178,6 +193,10 @@ class PropertyController extends Controller
             'negotiable' => $request->boolean('negotiable'),
             'is_featured' => $request->boolean('is_featured'),
             'amenities' => array_values(array_unique($data['amenities'] ?? [])) ?: null,
+            'utilities' => array_values(array_unique($data['utilities'] ?? [])) ?: null,
+            'title' => array_filter((array) $data['title'], 'filled'),
+            'description' => array_filter((array) ($data['description'] ?? []), 'filled') ?: null,
+            'address' => array_filter((array) ($data['address'] ?? []), 'filled') ?: null,
             'bedrooms' => $rooms ? ($data['bedrooms'] ?? null) : null,
             'living_rooms' => $rooms ? ($data['living_rooms'] ?? null) : null,
             'floor' => $rooms ? ($data['floor'] ?? null) : null,

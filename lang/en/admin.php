@@ -3816,4 +3816,7 @@ return [
         'active' => 'Active',
         'inactive' => 'Off',
     ],
+    'language_tabs' => [
+        'label' => 'Languages',
+    ],
 ];

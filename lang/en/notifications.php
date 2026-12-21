@@ -200,6 +200,10 @@ AI: :ai_calls tasks, $:ai_cost',
             'title' => 'New request :reference: :request_kind',
             'body' => 'From :name. :property',
         ],
+        'staff_ad_licences' => [
+            'title' => 'Advertising licences to renew: :count',
+            'body' => 'Ended: :expired. The others end soon. Renew them or take the listings down.',
+        ],
     ],
     'security' => [
         'password_changed' => [
@@ -474,6 +478,10 @@ AI: :ai_calls tasks, $:ai_cost',
             'staff_property_request' => [
                 'label' => 'Visitors\' requests',
                 'hint' => 'A visitor asks for a viewing, registers interest, wants a property, offers one or asks for a valuation.',
+            ],
+            'staff_ad_licences' => [
+                'label' => 'Advertising licences',
+                'hint' => 'Each morning, listed properties whose REGA advertising licence has ended or ends soon.',
             ],
         ],
     ],

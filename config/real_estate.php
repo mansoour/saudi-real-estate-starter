@@ -27,6 +27,16 @@ return [
 
     'furnishing' => ['unfurnished', 'semi_furnished', 'furnished'],
 
+    // What the property is for, and its state.
+    'usages' => ['residential', 'commercial', 'residential_commercial', 'agricultural', 'industrial'],
+    'conditions' => ['new_unoccupied', 'new_occupied', 'used', 'under_construction', 'off_plan'],
+
+    // Services connected to the property.
+    'utilities' => ['electricity', 'water', 'sewage', 'fiber', 'paved_street', 'street_lighting'],
+
+    // An advertising licence ending within this many days is flagged in Admin > Properties.
+    'ad_license_warning_days' => 14,
+
     'facings' => ['north', 'south', 'east', 'west', 'north_east', 'north_west', 'south_east', 'south_west'],
 
     'amenities' => [

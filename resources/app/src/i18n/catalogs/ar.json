@@ -1,5 +1,5 @@
 {
-    "version": "9bea002a8323",
+    "version": "a0feac88aa2c",
     "messages": {
         "app": {
             "brand": "تيزار",
@@ -812,6 +812,10 @@
                 "staff_property_request": {
                     "title": "طلب جديد {reference}: {request_kind}",
                     "body": "من {name}. {property}"
+                },
+                "staff_ad_licences": {
+                    "title": "تراخيص إعلان تحتاج إلى تجديد: {count}",
+                    "body": "المنتهية: {expired}، والبقية تنتهي قريبًا. جدّدها أو أوقف الإعلانات."
                 }
             },
             "security": {
@@ -1087,6 +1091,10 @@
                     "staff_property_request": {
                         "label": "طلبات الزوار",
                         "hint": "يطلب زائر معاينة أو يسجّل اهتمامه أو يطلب عقارًا أو يعرض عقاره أو يطلب تقييمًا."
+                    },
+                    "staff_ad_licences": {
+                        "label": "تراخيص الإعلانات",
+                        "hint": "كل صباح: العقارات المعروضة التي انتهى ترخيص إعلانها أو سينتهي قريبًا."
                     }
                 }
             },

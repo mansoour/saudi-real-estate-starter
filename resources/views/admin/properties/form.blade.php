@@ -29,8 +29,11 @@
         <div class="space-y-6 lg:col-span-2">
             <section class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
                 <h2 class="font-semibold">{{ __('properties.admin.sections.texts') }}</h2>
-                <x-admin.localized-field name="title" :label="__('properties.admin.fields.title')" :value="$property->title ?? []" required />
-                <x-admin.localized-field name="description" :label="__('properties.admin.fields.description')" :value="$property->description ?? []" textarea :rows="7" />
+                <x-admin.language-tabs :hint="__('properties.admin.hints.languages')" :values="['title' => $property->title ?? [], 'description' => $property->description ?? [], 'address' => $property->address ?? []]" :fields="[
+                    ['title', __('properties.admin.fields.title'), 'input', 200, 1],
+                    ['description', __('properties.admin.fields.description'), 'textarea', 10000, 8],
+                    ['address', __('properties.admin.fields.address'), 'input', 255, 1],
+                ]" />
             </section>
 
             <section class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
@@ -57,14 +60,14 @@
             <section class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
                 <h2 class="font-semibold">{{ __('properties.admin.sections.details') }}</h2>
                 <div class="grid gap-4 sm:grid-cols-3">
-                    @foreach ([['area', 'any', 1], ['bedrooms', 1, 0], ['bathrooms', 1, 0], ['living_rooms', 1, 0], ['floor', 1, -5], ['age_years', 1, 0], ['street_width', 1, 1]] as [$name, $step, $min])
+                    @foreach ([['area', 'any', 1], ['bedrooms', 1, 0], ['bathrooms', 1, 0], ['living_rooms', 1, 0], ['floor', 1, -5], ['age_years', 1, 0], ['street_width', 1, 1], ['streets_count', 1, 1]] as [$name, $step, $min])
                         <div @if (in_array($name, ['bedrooms', 'living_rooms', 'floor'], true)) x-show="! withoutRooms.includes(type)" @endif>
                             <x-input-label :for="$name" :value="__('properties.admin.fields.'.$name)" />
                             <x-text-input :id="$name" :name="$name" type="number" :step="$step" :min="$min" :value="old($name, $property->{$name} !== null ? ($name === 'area' ? (float) $property->area : $property->{$name}) : null)" class="mt-1 block w-full" />
                             <x-input-error :messages="$errors->get($name)" class="mt-1" />
                         </div>
                     @endforeach
-                    @foreach (['facing' => 'facings', 'furnishing' => 'furnishing'] as $name => $list)
+                    @foreach (['usage' => 'usages', 'condition' => 'conditions', 'facing' => 'facings', 'furnishing' => 'furnishing'] as $name => $list)
                         <div>
                             <x-input-label :for="$name" :value="__('properties.admin.fields.'.$name)" />
                             <select id="{{ $name }}" name="{{ $name }}" class="{{ $field }}">
@@ -74,6 +77,15 @@
                                 @endforeach
                             </select>
                         </div>
+                    @endforeach
+                </div>
+            </section>
+
+            <section class="space-y-3 rounded-2xl border border-gray-200 bg-white p-5" data-test="property-utilities">
+                <h2 class="font-semibold">{{ __('properties.admin.sections.utilities') }}</h2>
+                <div class="grid gap-2 sm:grid-cols-3">
+                    @foreach (config('real_estate.utilities') as $utility)
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="utilities[]" value="{{ $utility }}" @checked(in_array($utility, (array) old('utilities', $property->utilities ?? []), true)) class="rounded border-gray-300"> {{ __('properties.utilities.'.$utility) }}</label>
                     @endforeach
                 </div>
             </section>
@@ -110,7 +122,6 @@
                         <x-input-error :messages="$errors->get('district')" class="mt-1" />
                     </div>
                 </div>
-                <x-admin.localized-field name="address" :label="__('properties.admin.fields.address')" :value="$property->address ?? []" />
 
                 <div x-data="locationPicker(@js(['key' => (string) $mapsKey, 'lat' => (string) old('latitude', $property->latitude !== null ? (float) $property->latitude : ''), 'lng' => (string) old('longitude', $property->longitude !== null ? (float) $property->longitude : ''), 'center' => config('real_estate.map_center')]))">
                     <p class="text-xs text-gray-500">{{ $mapsKey ? __('properties.admin.hints.location') : __('properties.admin.hints.location_no_map') }}</p>
@@ -165,6 +176,21 @@
                     <x-text-input id="ad_license" name="ad_license" :value="old('ad_license', $property->ad_license)" dir="ltr" maxlength="40" class="mt-1 block w-full" />
                     <p class="mt-1 text-xs text-gray-500">{{ __('properties.admin.hints.ad_license') }}</p>
                     <x-input-error :messages="$errors->get('ad_license')" class="mt-1" />
+                </div>
+                <div>
+                    <x-input-label for="ad_license_expires_on" :value="__('properties.admin.fields.ad_license_expires_on')" />
+                    <x-text-input id="ad_license_expires_on" name="ad_license_expires_on" type="date" :value="old('ad_license_expires_on', $property->ad_license_expires_on?->format('Y-m-d'))" class="mt-1 block w-full" />
+                    @if ($state = $property->adLicenseState())
+                        <p @class(['mt-1 text-xs font-medium', 'text-red-700' => $state === 'expired', 'text-amber-700' => $state === 'expiring', 'text-green-700' => $state === 'valid']) data-test="ad-license-state">{{ __('properties.admin.ad_license_states.'.$state) }}</p>
+                    @endif
+                    <p class="mt-1 text-xs text-gray-500">{{ __('properties.admin.hints.ad_license_expires_on') }} <a href="https://eservicesredp.rega.gov.sa/en/e-services" target="_blank" rel="noopener noreferrer" class="text-brand-700 underline">{{ __('properties.admin.verify_rega') }}</a></p>
+                    <x-input-error :messages="$errors->get('ad_license_expires_on')" class="mt-1" />
+                </div>
+                <div>
+                    <x-input-label for="fal_licence" :value="__('properties.admin.fields.fal_licence')" />
+                    <x-text-input id="fal_licence" name="fal_licence" :value="old('fal_licence', $property->fal_licence)" dir="ltr" inputmode="numeric" maxlength="15" class="mt-1 block w-full" :placeholder="app(\App\Settings\SettingsService::class)->get('contact.fal_licence')" />
+                    <p class="mt-1 text-xs text-gray-500">{{ __('properties.admin.hints.fal_licence') }}</p>
+                    <x-input-error :messages="$errors->get('fal_licence')" class="mt-1" />
                 </div>
                 <div>
                     <x-input-label for="published_at" :value="__('properties.admin.fields.published_at')" />

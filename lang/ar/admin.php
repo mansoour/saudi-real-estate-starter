@@ -3818,4 +3818,7 @@ return [
         'active' => 'مفعّل',
         'inactive' => 'متوقف',
     ],
+    'language_tabs' => [
+        'label' => 'اللغات',
+    ],
 ];

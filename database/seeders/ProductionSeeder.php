@@ -137,6 +137,7 @@ class ProductionSeeder extends Seeder
         $alerts = [
             'staff_support_message' => [['owner', 'support'], true],
             'staff_property_request' => [['owner', 'property_manager', 'support'], true],
+            'staff_ad_licences' => [['owner', 'property_manager'], true],
             'staff_new_member' => [['owner', 'support'], false],
             'staff_partner_application' => [['owner', 'billing'], true], 'staff_partner_payout_request' => [['owner', 'billing'], true],
             'staff_payment_receipt' => [['owner', 'billing', 'store_manager'], true],

@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Property;
 use App\Models\User;
+use App\Notifications\MemberNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\ActsAsStaff;
@@ -210,5 +212,49 @@ class PropertiesTest extends TestCase
         foreach (['properties.sale', 'properties.rent', 'requests.wanted', 'requests.listing', 'requests.valuation', 'contact'] as $route) {
             $this->assertStringContainsString('href="'.route($route).'"', $menu);
         }
+    }
+
+    public function test_staff_write_in_one_language_and_add_services_use_condition_and_licences(): void
+    {
+        $manager = $this->staff('property_manager');
+        $this->actingAsStaff($manager)->get(route('admin.properties.create'))->assertOk()->assertSee('data-test="language-tabs"', false)->assertSee('data-test="language-tab-ar"', false);
+
+        $this->post(route('admin.properties.store'), $this->form(['title' => ['en' => '', 'ar' => '']]))->assertSessionHasErrors('title');
+        $this->post(route('admin.properties.store'), $this->form([
+            'title' => ['en' => '', 'ar' => 'فيلا تجريبية بعنوان عربي فقط'], 'description' => ['en' => '', 'ar' => 'وصف تجريبي.'],
+            'usage' => 'residential', 'condition' => 'new_unoccupied', 'streets_count' => '2', 'utilities' => ['electricity', 'fiber'],
+            'fal_licence' => '1100099999', 'ad_license_expires_on' => now()->addDays(5)->toDateString(),
+        ]))->assertSessionHasNoErrors();
+
+        $property = Property::query()->latest('id')->first();
+        $this->assertSame(['ar' => 'فيلا تجريبية بعنوان عربي فقط'], $property->title);
+        $this->assertSame(['electricity', 'fiber'], $property->utilities);
+        $this->assertSame('expiring', $property->adLicenseState());
+
+        auth()->logout();
+        // The Arabic title shows on English pages too; the details and the listing's own FAL licence show.
+        $this->get($property->url())->assertOk()->assertSee('فيلا تجريبية بعنوان عربي فقط')
+            ->assertSee(__('properties.usages.residential'))->assertSee(__('properties.conditions.new_unoccupied'))
+            ->assertSee(__('properties.utilities.fiber'))->assertSee('1100099999');
+    }
+
+    public function test_advertising_licences_that_end_soon_are_flagged_and_staff_are_alerted_each_morning(): void
+    {
+        Notification::fake();
+        $owner = $this->staff();
+        $soon = Property::factory()->create(['title' => ['en' => 'Fixture expiring licence'], 'ad_license_expires_on' => now()->addDays(3)]);
+        $ended = Property::factory()->create(['title' => ['en' => 'Fixture ended licence'], 'ad_license_expires_on' => now()->subDay()]);
+        Property::factory()->create(['title' => ['en' => 'Fixture valid licence'], 'ad_license_expires_on' => now()->addYear()]);
+        Property::factory()->create(['title' => ['en' => 'Fixture sold old licence'], 'status' => 'sold', 'ad_license_expires_on' => now()->subYear()]);
+
+        $this->actingAsStaff($owner)->get(route('admin.properties.index'))->assertSee('data-test="licence-attention"', false);
+        $this->get(route('admin.properties.index', ['licence' => 'attention']))->assertSee('Fixture expiring licence')->assertSee('Fixture ended licence')
+            ->assertDontSee('Fixture valid licence')->assertDontSee('Fixture sold old licence');
+
+        auth()->logout(); // run by the scheduler: nobody signed in
+        $this->artisan('properties:check-ad-licences')->assertSuccessful();
+        Notification::assertSentTo($owner, MemberNotification::class,
+            fn ($notification) => $notification->type === 'staff_ad_licences' && $notification->params['count'] === 2 && $notification->params['expired'] === 1);
+        $this->assertSame([$soon->id, $ended->id], Property::query()->licenceNeedsAttention()->orderBy('id')->pluck('id')->all());
     }
 }

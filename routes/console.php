@@ -27,6 +27,8 @@ Schedule::command('saas:backup-verify')->weeklyOn(0, '03:30')->onOneServer()->wi
 
 // Data retention and housekeeping.
 Schedule::command('model:prune')->dailyAt('02:00');
+// Advertising licences that ended or end soon (staff alert "Advertising licences").
+Schedule::command('properties:check-ad-licences')->dailyAt('08:00')->timezone(config('saas.business_timezone'))->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->dailyAt('02:10');
 Schedule::command('auth:clear-resets')->dailyAt('02:20');
 Schedule::command('queue:prune-failed --hours=720')->dailyAt('02:30');

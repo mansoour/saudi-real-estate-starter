@@ -9,6 +9,8 @@
     $details = array_filter([
         ['purpose', __('properties.purposes.'.$property->purpose), 'tag'],
         ['type', $realEstate->typeName($property->type), 'home'],
+        ['usage', $property->usage ? __('properties.usages.'.$property->usage) : null, 'briefcase'],
+        ['condition', $property->condition ? __('properties.conditions.'.$property->condition) : null, 'sparkles'],
         ['area', $property->area ? __('properties.area_value', ['area' => $number($property->area)]) : null, 'ruler'],
         ['bedrooms', $property->hasRooms() && $property->bedrooms !== null ? $number($property->bedrooms) : null, 'bed-double'],
         ['bathrooms', $property->bathrooms !== null ? $number($property->bathrooms) : null, 'bath'],
@@ -16,6 +18,7 @@
         ['floor', $property->hasRooms() && $property->floor !== null ? ($property->floor === 0 ? __('properties.show.floor_ground') : $number($property->floor)) : null, 'layers'],
         ['age_years', $property->age_years !== null ? trans_choice('properties.show.age_value', $property->age_years, ['count' => $property->age_years]) : null, 'calendar'],
         ['street_width', $property->street_width ? __('properties.show.street_value', ['width' => $property->street_width]) : null, 'signpost'],
+        ['streets_count', $property->streets_count ? trans_choice('properties.show.streets_value', $property->streets_count, ['count' => $property->streets_count]) : null, 'milestone'],
         ['facing', $property->facing ? __('properties.facings.'.$property->facing) : null, 'compass'],
         ['furnishing', $property->furnishing ? __('properties.furnishing.'.$property->furnishing) : null, 'sofa'],
         ['rent_period', $property->forRent() && $property->rent_period ? __('properties.rent_periods.'.$property->rent_period) : null, 'calendar-days'],
@@ -87,6 +90,16 @@
                     </section>
                 @endif
 
+                @if (! empty($property->utilities))
+                    <section aria-labelledby="utilities-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
+                        <h2 id="utilities-title" class="font-display text-lg font-bold text-gray-900">{{ __('properties.admin.sections.utilities') }}</h2>
+                        <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" data-test="property-utilities">
+                            @foreach ($property->utilities as $utility)
+                                <li class="flex items-center gap-2 text-sm text-gray-700">@svg('lucide-plug-zap', 'h-4 w-4 shrink-0 text-brand-700', ['aria-hidden' => 'true']) {{ __('properties.utilities.'.$utility) }}</li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
                 @if (! empty($property->amenities))
                     <section aria-labelledby="amenities-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
                         <h2 id="amenities-title" class="font-display text-lg font-bold text-gray-900">{{ __('properties.show.amenities') }}</h2>
@@ -127,7 +140,7 @@
                     @if ($property->negotiable)<p class="mt-1 text-xs font-medium text-gray-600">{{ __('properties.card.negotiable') }}</p>@endif
                     <dl class="mt-4 space-y-1.5 border-t border-gray-100 pt-4 text-sm">
                         <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('properties.show.reference') }}</dt><dd class="font-mono font-semibold" dir="ltr">{{ $property->reference() }}</dd></div>
-                        @if ($fal = app(\App\Settings\SettingsService::class)->get('contact.fal_licence'))
+                        @if ($fal = $property->falLicence())
                             <div class="flex justify-between gap-3" data-test="property-fal-licence"><dt class="text-gray-500">{{ __('ui.fal.label') }}</dt><dd class="font-mono" dir="ltr">{{ $fal }}</dd></div>
                         @endif
                         @if ($property->ad_license)

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Billing\Money;
+use App\Settings\SettingsService;
 use App\Support\HasLocalizedFields;
 use App\Support\RealEstateCatalog;
 use Database\Factories\PropertyFactory;
@@ -24,6 +25,7 @@ use Illuminate\Support\Str;
     'slug', 'purpose', 'type', 'status', 'title', 'description', 'city', 'district', 'address', 'latitude', 'longitude',
     'price', 'rent_period', 'negotiable', 'area', 'bedrooms', 'bathrooms', 'living_rooms', 'floor', 'age_years',
     'street_width', 'facing', 'furnishing', 'amenities', 'ad_license', 'is_featured', 'created_by', 'published_at',
+    'utilities', 'usage', 'condition', 'streets_count', 'fal_licence', 'ad_license_expires_on',
 ])]
 class Property extends Model
 {
@@ -45,7 +47,9 @@ class Property extends Model
             'negotiable' => 'boolean',
             'is_featured' => 'boolean',
             'amenities' => 'array',
+            'utilities' => 'array',
             'published_at' => 'datetime',
+            'ad_license_expires_on' => 'date',
         ];
     }
 
@@ -113,6 +117,38 @@ class Property extends Model
         return $this->forRent() && $this->rent_period
             ? __('properties.price_per', ['price' => $amount, 'period' => __('properties.rent_periods_short.'.$this->rent_period)])
             : $amount;
+    }
+
+    /** The broker's FAL licence on this listing: its own, else the office's (Admin > Settings > Contact). */
+    public function falLicence(): ?string
+    {
+        return $this->fal_licence ?: app(SettingsService::class)->get('contact.fal_licence');
+    }
+
+    /**
+     * Listed properties whose advertising licence has ended or ends within the warning days.
+     *
+     * @param  Builder<Property>  $query
+     */
+    public function scopeLicenceNeedsAttention(Builder $query): void
+    {
+        $query->whereIn('status', config('real_estate.listed_statuses'))->whereNotNull('ad_license_expires_on')
+            ->whereDate('ad_license_expires_on', '<=', now(config('saas.business_timezone'))->addDays((int) config('real_estate.ad_license_warning_days'))->toDateString());
+    }
+
+    /** Where its advertising licence stands: null (no end date), expired, expiring (within the warning days) or valid. */
+    public function adLicenseState(): ?string
+    {
+        if (! $this->ad_license_expires_on) {
+            return null;
+        }
+        $today = now(config('saas.business_timezone'))->startOfDay();
+
+        return match (true) {
+            $this->ad_license_expires_on->lt($today) => 'expired',
+            $this->ad_license_expires_on->lte($today->copy()->addDays((int) config('real_estate.ad_license_warning_days'))) => 'expiring',
+            default => 'valid',
+        };
     }
 
     /** "Al Malqa, Riyadh", in the current language. */

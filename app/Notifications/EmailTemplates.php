@@ -47,6 +47,7 @@ class EmailTemplates
         'member.review_approved' => ['account', ['member', 'title', 'body'], true],
         'member.security' => ['security', ['member', 'title', 'body'], false],
         'member.staff_support_message' => ['staff', ['member', 'name', 'topic'], true],
+        'member.staff_ad_licences' => ['staff', ['member', 'count', 'expired'], true],
         'member.staff_property_request' => ['staff', ['member', 'reference', 'request_kind', 'name', 'property'], true],
         'member.staff_new_member' => ['staff', ['member', 'name', 'email', 'method'], true],
         'member.staff_blog_comment' => ['staff', ['member', 'name', 'post', 'excerpt'], true],
@@ -75,7 +76,7 @@ class EmailTemplates
         'days' => 7, 'date' => '2026-11-01', 'title' => 'New features this month', 'body' => 'Here is what changed in the app this week.',
         'device' => 'Chrome · Windows', 'ip' => '203.0.113.7', 'time' => '2026-10-11 09:30', 'plan' => 'Pro',
         'reason' => 'spam', 'topic' => 'account', 'email' => 'member@example.test', 'email_status' => 'bounced', 'count' => 1, 'checks' => 'queue',
-        'post' => 'Getting started in five minutes', 'reference' => 'R-00012', 'request_kind' => 'viewing', 'property' => 'P-00042',
+        'post' => 'Getting started in five minutes', 'reference' => 'R-00012', 'request_kind' => 'viewing', 'property' => 'P-00042', 'expired' => 1,
         'number' => '1042', 'total' => 'SAR 249', 'method' => 'Card', 'carrier' => 'Fictional Express', 'tracking' => 'FX123456789',
         'status' => 'Out for delivery', 'amount' => 'SAR 99', 'message' => 'Your order is being packed today.', 'product' => 'Canvas tote bag', 'items' => 'Gift card', 'type' => 'Return', 'answer' => 'approved', 'note' => '', 'rating' => 5,
     ];

@@ -18,6 +18,9 @@
                 <a href="{{ route('admin.properties.index', ['status' => $status]) }}" @class(['rounded-full px-3 py-1 ring-1', 'bg-brand-700 text-white ring-brand-700' => ($filters['status'] ?? '') === $status, 'bg-white text-gray-700 ring-gray-200' => ($filters['status'] ?? '') !== $status])>{{ __('properties.statuses.'.$status) }} · {{ $counts[$status] }}</a>
             @endif
         @endforeach
+        @if ($licenceAttention > 0 || ($filters['licence'] ?? null))
+            <a href="{{ route('admin.properties.index', ['licence' => 'attention']) }}" @class(['inline-flex items-center gap-1.5 rounded-full px-3 py-1 ring-1', 'bg-red-700 text-white ring-red-700' => ($filters['licence'] ?? null), 'bg-red-50 text-red-800 ring-red-200' => ! ($filters['licence'] ?? null)]) data-test="licence-attention">@svg('lucide-badge-alert', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('properties.admin.licence_attention') }} · {{ $licenceAttention }}</a>
+        @endif
     </div>
 
     <form method="GET" class="mt-4 flex flex-wrap items-end gap-3">
@@ -74,6 +77,9 @@
                                     <span class="min-w-0">
                                         <a href="{{ route('admin.properties.edit', $property) }}" class="block font-medium text-gray-900 hover:underline">{{ $property->localized('title') }}</a>
                                         <span class="block text-xs text-gray-500"><span class="font-mono" dir="ltr">{{ $property->reference() }}</span> · {{ __('properties.purposes.'.$property->purpose) }} · {{ $realEstate->typeName($property->type) }} · {{ $property->locationLabel() }}</span>
+                                        @if (in_array($licenceState = $property->adLicenseState(), ['expired', 'expiring'], true))
+                                            <span @class(['mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium', 'bg-red-100 text-red-800' => $licenceState === 'expired', 'bg-amber-100 text-amber-800' => $licenceState === 'expiring'])>{{ __('properties.admin.ad_license_badges.'.$licenceState, ['date' => $property->ad_license_expires_on->translatedFormat('j M Y')]) }}</span>
+                                        @endif
                                     </span>
                                 </div>
                             </td>
