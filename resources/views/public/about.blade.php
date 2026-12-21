@@ -22,6 +22,7 @@
     <div class="public-canvas">
     <div class="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <x-public-page-heading :title="__('public.about.headline')" :intro="__('public.about.intro', ['brand' => $brand])" icon="compass" illustration="about" data-test="about-hero">
+            <x-fal-licence class="mt-5" />
             <div class="public-heading-actions">
                 <a href="{{ route('properties.index') }}" class="public-heading-button public-heading-button--primary">
                     {{ __('public.about.cta_start') }} @svg('lucide-arrow-right', 'button-arrow button-arrow--right h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])

@@ -1060,7 +1060,6 @@ return [
         'inactive' => 'Inactive',
         'save' => 'Save section',
         'text_hint' => 'Leave text empty to use the original wording. The labels show the original text. Changes apply only to the homepage.',
-        'stats_hint' => 'Numbers are always calculated from the published lists. Choose which counts to show and edit their labels here.',
         'animate' => 'Count up when the stats become visible',
         'metrics' => 'Visible counts',
         'rows' => 'Number of logo rows',
@@ -1124,6 +1123,7 @@ return [
         'video_url' => 'Tour video (YouTube link)',
         'video_hint' => 'Shows a "Watch tour" button that plays the video over the page. Leave empty to hide it.',
         'video_invalid' => 'Enter a YouTube video link.',
+        'stats_hint' => 'Up to four figures on a green band below About, counting up as visitors scroll to them. Years of experience is a number you set; the others can be counted from the site (deals: properties sold or rented).',
     ],
     'styling' => [
         'title' => 'Styling',
@@ -2043,6 +2043,10 @@ return [
             'store_download_days' => [
                 'label' => 'Days download links work',
                 'hint' => '0: they never end. A product can set its own.',
+            ],
+            'contact_fal_licence' => [
+                'label' => 'FAL licence number',
+                'hint' => 'The brokerage licence from the Real Estate General Authority (REGA), digits only. Shown in the footer, About, Contact and on every property.',
             ],
         ],
     ],

@@ -12,7 +12,7 @@
     <nav aria-label="{{ __('ui.nav.label') }}" class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a href="{{ route('home') }}" class="shrink-0 font-display text-2xl font-semibold text-brand-800"><x-brand-mark size="h-11" /></a>
 
-        <div class="hidden items-center gap-2 xl:flex" data-test="site-menu">
+        <div class="hidden items-center gap-0.5 xl:flex" data-test="site-menu">
             @foreach ($menuItems as $item)
                 @if ($item['kind'] === 'app')
                     <a href="{{ $item['url'] }}" class="ms-1 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900">
@@ -20,12 +20,12 @@
                     </a>
                 @else
                     <a href="{{ $item['url'] }}" @if ($item['external']) target="_blank" rel="noopener noreferrer" @endif @class([
-                        'relative whitespace-nowrap px-3 py-2 text-sm font-medium transition',
+                        'relative whitespace-nowrap px-2.5 py-2 text-sm font-medium transition',
                         'text-gray-900' => $item['active'],
                         'text-gray-600 hover:text-gray-900' => ! $item['active'],
                     ]) @if ($item['active']) aria-current="page" @endif>
                         {{ $item['label'] }}
-                        @if ($item['active'])<span class="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-brand-800" aria-hidden="true"></span>@endif
+                        @if ($item['active'])<span class="absolute inset-x-2.5 bottom-0.5 h-0.5 rounded-full bg-brand-800" aria-hidden="true"></span>@endif
                     </a>
                 @endif
             @endforeach
@@ -54,9 +54,9 @@
             @auth
                 <x-user-menu />
             @else
-                <a href="{{ route('login') }}" class="hidden rounded-full px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 sm:inline-block">{{ __('ui.nav.log_in') }}</a>
+                <a href="{{ route('login') }}" class="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 sm:inline-block">{{ __('ui.nav.log_in') }}</a>
             @endauth
-            <a href="{{ route('properties.index') }}" class="hidden items-center gap-2 rounded-full bg-brand-800 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-900 sm:inline-flex" data-test="header-browse">
+            <a href="{{ route('properties.index') }}" class="hidden items-center gap-2 whitespace-nowrap rounded-full bg-brand-800 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-900 sm:inline-flex xl:hidden 2xl:inline-flex" data-test="header-browse">
                 {{ __('ui.nav.browse') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])
             </a>
 

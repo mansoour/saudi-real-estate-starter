@@ -19,6 +19,7 @@
             <div class="space-y-5 lg:col-span-3">
                 @if ($footer['show_logo'])<x-brand-mark size="h-10" inverse class="max-w-full text-xl text-white" data-test="footer-logo" />@endif
                 @if ($description = $footerService->localized($footer['description']))<p class="max-w-xs whitespace-pre-line leading-relaxed">{{ $description }}</p>@endif
+                <x-fal-licence dark />
                 @if ($footer['socials'])
                     <ul class="footer-socials" aria-label="{{ __('ui.footer.socials') }}">
                         @foreach ($footer['socials'] as $social)

@@ -72,7 +72,7 @@ class SitePagesAndMenuTest extends TestCase
     public function test_staff_rename_reorder_and_add_menu_items_in_each_language(): void
     {
         $owner = $this->staff('owner');
-        $this->get('/')->assertSee(__('ui.nav.properties'));
+        $this->get('/')->assertSee(__('ui.nav.sale'));
 
         $this->actingAsStaff($owner)->get(route('admin.pages.menu'))->assertOk()->assertSee('data-test="site-menu-form"', false);
         $this->actingAsStaff($owner)->put(route('admin.pages.menu.update'), ['items' => [
@@ -102,7 +102,7 @@ class SitePagesAndMenuTest extends TestCase
         $this->actingAsStaff($owner)->patch(route('admin.pages.visibility', 'about'));
         $this->assertNotContains('about', array_column($this->appBootstrap()['siteMenu'], 'key'));
         $this->actingAsStaff($owner)->delete(route('admin.pages.menu.reset'))->assertSessionHas('status', 'menu-reset');
-        $this->assertContains('properties', array_column($this->appBootstrap()['siteMenu'], 'key'));
+        $this->assertContains('valuation', array_column($this->appBootstrap()['siteMenu'], 'key'));
     }
 
     public function test_menu_links_must_be_this_sites_pages_or_https(): void

@@ -27,6 +27,10 @@
         @include('public._home-about')
     @endif
 
+    @if ($homepage->enabled('stats'))
+        @include('public._home-stats')
+    @endif
+
     @if ($featuredProperties->isNotEmpty())
         @include('public._home-properties')
     @endif
@@ -75,28 +79,6 @@
     </section>
     @endif
 
-    @if ($homepage->enabled('stats'))
-    {{--
-        Live counts. Opaque and one layer above the hero, so the hero's
-        figure can sink behind it. Only the counts fade in: the section's own surface stays solid,
-        or the figure would show through it during that fade on the first scroll.
-    --}}
-    <section aria-labelledby="stats-title" class="relative z-10 border-b border-gray-100 bg-white">
-        <h2 id="stats-title" class="sr-only">{{ $homepage->text('public.home.stats.title') }}</h2>
-        <ul data-reveal class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8" data-test="home-stats">
-            @foreach (array_intersect_key(['properties' => 'building-2', 'cities' => 'map-pin', 'members' => 'users', 'posts' => 'newspaper'], array_flip(array_diff($homepage->section('stats')['metrics'], app(\App\Support\SitePages::class)->url('blog') ? [] : ['posts']))) as $stat => $icon)
-                <li class="flex items-center gap-3">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">@svg('lucide-'.$icon, 'h-5 w-5', ['aria-hidden' => 'true'])</span>
-                    <div>
-                        <p class="font-display text-2xl font-bold text-gray-900 tabular-nums">@php($shown = $homepage->statValue($stat, (int) $stats[$stat]))<span class="sr-only">{{ $number($shown) }}</span><span aria-hidden="true" @if ($homepage->section('stats')['animate']) data-count="{{ $shown }}" @endif>{{ $number($shown) }}</span></p>
-                        <p class="text-sm text-gray-600">{{ $homepage->text("public.home.stats.{$stat}") }}</p>
-                    </div>
-                </li>
-            @endforeach
-        </ul>
-    </section>
-
-    @endif
 
     @if ($homepage->enabled('features'))
         @include('public._how-we-help')

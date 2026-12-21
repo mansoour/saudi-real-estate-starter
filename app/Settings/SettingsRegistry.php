@@ -53,6 +53,8 @@ class SettingsRegistry
             new SettingDefinition('contact.email', 'email', config('saas.support_email'), ['max:255'], group: 'contact'),
             new SettingDefinition('contact.phone', 'string', null, ['max:30', 'regex:/^\+?[0-9 ()-]{6,30}$/'], group: 'contact'),
             new SettingDefinition('contact.whatsapp', 'string', null, ['max:20', 'regex:/^\+?[1-9][0-9]{7,14}$/'], group: 'contact'),
+            // The REGA brokerage (FAL) licence number, shown in the footer, About, Contact and on every property.
+            new SettingDefinition('contact.fal_licence', 'string', null, ['max:20', 'regex:/^[0-9]{6,15}$/'], group: 'contact'),
             // How the site appears in search results (App\Branding\SearchAppearance); empty: the brand name and built-in text.
             new SettingDefinition('search.site_name', 'localized', null, ['max:60'], group: 'search'),
             new SettingDefinition('search.alternate_name', 'localized', null, ['max:60'], group: 'search'),

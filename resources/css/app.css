@@ -1512,3 +1512,9 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 
 .home-track { scrollbar-width: none; }
 .home-track::-webkit-scrollbar { display: none; }
+
+/* Home statistics: a dark green band, its figures divided by thin lines. */
+.home-stats { background: rgb(var(--brand-fill-800)); background-image: radial-gradient(60% 120% at 100% 0%, rgb(var(--accent) / .18), transparent 60%); box-shadow: 0 30px 60px -35px rgb(var(--brand-fill-900)); }
+.home-stat { border-color: rgb(255 255 255 / .1); }
+.home-stat + .home-stat { border-inline-start-width: 1px; }
+@media (max-width: 1023px) { .home-stat:nth-child(3) { border-inline-start-width: 0; } .home-stat:nth-child(n+3) { border-top-width: 1px; } }

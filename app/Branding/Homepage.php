@@ -41,8 +41,12 @@ class Homepage
         });
     }
 
-    /** The figures the stats section can show (counted live, see HomePageController). */
-    public const METRICS = ['properties', 'cities', 'members', 'posts'];
+    /**
+     * The figures the stats section can show. Counted live (App\Support\SiteStats) except the
+     * years of experience, which staff set; each can also be a number staff set, or the live
+     * count plus one (Homepage > Statistics).
+     */
+    public const METRICS = ['years', 'deals', 'properties', 'cities', 'members', 'posts'];
 
     /**
      * How each statistic is shown: the live count from the database, a number staff set, or the
@@ -61,7 +65,10 @@ class Homepage
         // The shop stays for staff to fill later; its sections stay off the home page until they switch them on.
         'categories' => ['enabled' => false],
         'products' => ['enabled' => false],
-        'stats' => ['metrics' => ['properties', 'cities', 'posts'], 'enabled' => false],
+        // Placeholder figures for staff to confirm in Homepage > Statistics.
+        'stats' => ['metrics' => ['years', 'deals', 'properties', 'cities'], 'figures' => [
+            'years' => ['mode' => 'fixed', 'value' => 12], 'deals' => ['mode' => 'fixed', 'value' => 480], 'properties' => ['mode' => 'fixed', 'value' => 15],
+        ]],
         // The home page follows the design: opening, about, featured properties, reviews. The
         // other sections stay available in Admin > Home page, switched off.
         'services' => ['enabled' => false],

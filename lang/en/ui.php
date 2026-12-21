@@ -94,13 +94,13 @@ return [
         'cookies' => 'Cookie policy',
         'open_app' => 'Open the app',
         'shop' => 'Shop',
-        'sale' => 'For sale',
-        'rent' => 'For rent',
         'properties' => 'Properties',
-        'wanted' => 'Request a property',
-        'listing' => 'List your property',
-        'valuation' => 'Valuation request',
         'browse' => 'Browse properties',
+        'sale' => 'Buy',
+        'rent' => 'Rent',
+        'wanted' => 'Request a property',
+        'listing' => 'List a property',
+        'valuation' => 'Valuation',
     ],
     'locale' => [
         'label' => 'Language',
@@ -182,5 +182,8 @@ return [
     'scroll_row' => [
         'previous' => 'Previous items',
         'next' => 'More items',
+    ],
+    'fal' => [
+        'label' => 'FAL licence',
     ],
 ];

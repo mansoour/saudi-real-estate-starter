@@ -66,15 +66,17 @@ class PublicPagesTest extends TestCase
             ->assertSee('data-test="home-search"', false)->assertSee('action="'.route('properties.index').'"', false)
             ->assertSee('name="min_price"', false)->assertSee(__('public.home.search.price_over', ['min' => '5,000,000']))
             ->assertSee('Fixture featured villa')->assertSee('Fixture Jeddah flat')->assertDontSee('Fixture draft house')
-            ->assertDontSee('data-test="home-services"', false)->assertDontSee('data-test="home-cities"', false)->assertDontSee('data-test="home-stats"', false)
-            ->assertSeeInOrder(['data-test="home-intro"', 'data-test="home-about"', 'data-test="home-properties"', 'data-test="testimonials"'], false)
+            ->assertDontSee('data-test="home-services"', false)->assertDontSee('data-test="home-cities"', false)
+            // The figures: years and deals as staff set them, counting up.
+            ->assertSee('data-test="home-stat-years"', false)->assertSee('data-count="12"', false)->assertSee('data-count="480"', false)->assertSee(__('public.home.stats.cities'))
+            ->assertSeeInOrder(['data-test="home-intro"', 'data-test="home-about"', 'data-test="home-stats"', 'data-test="home-properties"', 'data-test="testimonials"'], false)
             ->getContent();
         $this->assertLessThan(strpos($page, 'Fixture Jeddah flat'), strpos($page, 'Fixture featured villa'), 'featured first');
 
         // Staff switch the other sections on; a hidden page still leaves the services.
         $staff = $this->staff();
         foreach (['services', 'cities', 'stats'] as $section) {
-            $this->actingAsStaff($staff)->put(route('admin.homepage.sections.update', $section), ['enabled' => '1', 'animate' => '1', 'metrics' => ['properties', 'cities']])->assertSessionHasNoErrors();
+            $this->actingAsStaff($staff)->put(route('admin.homepage.sections.update', $section), ['enabled' => '1', 'animate' => '1', 'metrics' => ['properties', 'cities'], 'figures' => ['properties' => ['mode' => 'live']]])->assertSessionHasNoErrors();
         }
         app(SettingsService::class)->update(['pages.hidden' => ['valuation']], $staff);
         Cache::flush();
@@ -85,6 +87,23 @@ class PublicPagesTest extends TestCase
         Property::query()->delete();
         Cache::flush();
         $this->get('/')->assertDontSee('data-test="home-properties"', false)->assertDontSee('data-test="home-cities"', false);
+    }
+
+    public function test_the_fal_licence_shows_in_the_footer_about_contact_and_on_properties_once_set(): void
+    {
+        $property = Property::factory()->create();
+        $this->get('/')->assertDontSee('data-test="fal-licence"', false);
+
+        $staff = $this->staff();
+        $this->actingAsStaff($staff)->put(route('admin.settings.update'), ['contact_fal_licence' => 'not-a-number'])->assertSessionHasErrors();
+        app(SettingsService::class)->update(['contact.fal_licence' => '1200012345'], $staff);
+        auth()->logout();
+
+        foreach (['/', route('about'), route('contact')] as $url) {
+            $this->get($url)->assertSee('1200012345');
+        }
+        $this->get('/')->assertSee('data-test="fal-licence"', false);
+        $this->get($property->url())->assertSee('data-test="property-fal-licence"', false)->assertSee('1200012345');
     }
 
     public function test_staff_set_the_opening_and_about_pictures_and_a_tour_video(): void

@@ -16,12 +16,17 @@ final class SiteStats
 {
     private const SECONDS = 600;
 
-    /** @return array{properties: int, cities: int, members: int, posts: int} */
+    /** @return array{years: int, deals: int, properties: int, cities: int, members: int, posts: int} */
     public static function all(): array
     {
-        return Cache::remember('saas.home.stats.v2', self::SECONDS, fn (): array => [
+        return Cache::remember('saas.home.stats.v3', self::SECONDS, fn (): array => [
+            // Set by staff (Homepage > Statistics): nothing to count.
+            'years' => 0,
+            // Properties sold or rented through the site.
+            'deals' => Property::query()->whereIn('status', ['sold', 'rented'])->count(),
             'properties' => Property::query()->listed()->count(),
-            'cities' => Property::query()->listed()->distinct()->count('city'),
+            // The cities served (Admin > Properties > Cities, shown ones).
+            'cities' => count(app(RealEstateCatalog::class)->cityCodes()),
             'members' => User::query()->whereDoesntHave('roles')->count(),
             'posts' => Post::query()->published()->count(),
         ]);

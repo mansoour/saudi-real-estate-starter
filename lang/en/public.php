@@ -75,6 +75,7 @@ return [
         'sent' => 'Thank you. Your message has been sent.',
         'intro' => 'Questions about a property, a viewing, selling or renting out, or anything else: send us a message and we will reply by email. For a viewing or a property you want, the request forms reach the team faster.',
         'official_note' => 'To book a viewing, open the property and choose "Book a viewing". To sell or rent out, use "List your property".',
+        'fal' => 'FAL licence (REGA)',
     ],
     'legal' => [
         'draft_title' => 'Draft',
@@ -217,10 +218,12 @@ return [
         'cities_count' => '{0} No properties|{1} :count property|[2,*] :count properties',
         'stats' => [
             'title' => ':brand in numbers',
-            'properties' => 'Properties listed',
-            'cities' => 'Cities',
             'members' => 'Members',
             'posts' => 'Articles',
+            'years' => 'Years of experience',
+            'deals' => 'Deals closed',
+            'properties' => 'Properties',
+            'cities' => 'Cities',
         ],
         'features_title' => 'Why :brand?',
         'features_intro' => 'Buying or renting a property is a big decision. We make it clearer.',

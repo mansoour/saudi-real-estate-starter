@@ -127,6 +127,9 @@
                     @if ($property->negotiable)<p class="mt-1 text-xs font-medium text-gray-600">{{ __('properties.card.negotiable') }}</p>@endif
                     <dl class="mt-4 space-y-1.5 border-t border-gray-100 pt-4 text-sm">
                         <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('properties.show.reference') }}</dt><dd class="font-mono font-semibold" dir="ltr">{{ $property->reference() }}</dd></div>
+                        @if ($fal = app(\App\Settings\SettingsService::class)->get('contact.fal_licence'))
+                            <div class="flex justify-between gap-3" data-test="property-fal-licence"><dt class="text-gray-500">{{ __('ui.fal.label') }}</dt><dd class="font-mono" dir="ltr">{{ $fal }}</dd></div>
+                        @endif
                         @if ($property->ad_license)
                             <div class="flex justify-between gap-3" data-test="property-ad-license"><dt class="text-gray-500">{{ __('properties.show.ad_license') }}</dt><dd class="font-mono" dir="ltr">{{ $property->ad_license }}</dd></div>
                         @endif

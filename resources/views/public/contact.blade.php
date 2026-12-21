@@ -18,6 +18,7 @@
                 'whatsapp' => ($whatsapp = $settings->get('contact.whatsapp')) ? ['message-circle', __('public.contact.whatsapp_open'), 'https://wa.me/'.ltrim($whatsapp, '+'), 'from-brand-600 to-accent', false] : null,
                 'address' => ($address = $inLocale('contact.address')) ? ['map-pin', $address, $settings->get('contact.map_url'), 'from-brand-800 to-brand-500', false] : null,
                 'hours' => ($hours = $inLocale('contact.hours')) ? ['clock', $hours, null, 'from-brand-800 to-brand-500', false] : null,
+                'fal' => ($fal = $settings->get('contact.fal_licence')) ? ['badge-check', $fal, null, 'from-brand-700 to-accent', true] : null,
             ]);
         @endphp
 
