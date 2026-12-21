@@ -1491,12 +1491,10 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 .home-hero { overflow: hidden; min-height: 40rem; }
 .home-hero-media { position: absolute; inset: 0; }
 .home-hero-fade { position: absolute; inset: 0; background:
-    linear-gradient(90deg, rgb(var(--cream)) 0%, rgb(var(--cream) / .9) 30%, rgb(var(--cream) / .35) 55%, transparent 75%),
-    linear-gradient(0deg, rgb(var(--cream)) 0%, transparent 22%),
+    linear-gradient(90deg, rgb(var(--cream) / .9) 0%, rgb(var(--cream) / .85) 30%, rgb(var(--cream) / .35) 55%, transparent 75%),
     linear-gradient(180deg, rgb(var(--cream) / .75) 0%, transparent 16%); }
 [dir="rtl"] .home-hero-fade { background:
-    linear-gradient(270deg, rgb(var(--cream)) 0%, rgb(var(--cream) / .9) 30%, rgb(var(--cream) / .35) 55%, transparent 75%),
-    linear-gradient(0deg, rgb(var(--cream)) 0%, transparent 22%),
+    linear-gradient(270deg, rgb(var(--cream) / .9) 0%, rgb(var(--cream) / .85) 30%, rgb(var(--cream) / .35) 55%, transparent 75%),
     linear-gradient(180deg, rgb(var(--cream) / .75) 0%, transparent 16%); }
 @media (max-width: 767px) {
     .home-hero-fade, [dir="rtl"] .home-hero-fade { background: linear-gradient(0deg, rgb(var(--cream)) 0%, rgb(var(--cream) / .85) 45%, rgb(var(--cream) / .55) 100%); }
@@ -1551,12 +1549,18 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 .password-code-option { display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; border-radius: 1rem; border: 1px solid rgb(var(--text) / .12); background: #fff; transition: border-color .15s ease, background .15s ease; }
 .password-code-option:hover { border-color: rgb(var(--primary)); background: rgb(var(--cream)); }
 
-/* Curved edges, as in the design: the opening's picture ends in rounded corners (the wider sweep on
-   the start side), and the footer starts with rounded top corners over the cream page. Logical
-   corners, so Arabic pages mirror them. */
-.home-hero-media { overflow: hidden; border-end-start-radius: 9rem 4.5rem; border-end-end-radius: 3rem 2rem; }
+/* Curved edges, as in the design: the opening's picture dips lower at the start corner, with
+   the cream page curving up under it, and a small rounded end
+   corner; the footer starts with rounded top corners over the cream page. Logical corners, so
+   Arabic pages mirror them. */
+.home-hero-media { overflow: hidden; }
+.home-hero-curve { position: absolute; inset-inline: 0; bottom: -1px; height: 3.5rem; background: rgb(var(--cream)); border-start-start-radius: 20rem 100%; }
+.home-hero-curve::after { content: ""; position: absolute; bottom: 100%; inset-inline-end: 0; width: 2.5rem; height: 2.5rem; background: radial-gradient(circle at 0 0, transparent 2.5rem, rgb(var(--cream)) calc(2.5rem + 1px)); }
+[dir="rtl"] .home-hero-curve::after { background: radial-gradient(circle at 100% 0, transparent 2.5rem, rgb(var(--cream)) calc(2.5rem + 1px)); }
 .site-footer { border-start-start-radius: 9rem 4.5rem; border-start-end-radius: 3rem 2rem; }
 @media (max-width: 767px) {
-    .home-hero-media { border-end-start-radius: 4rem 2rem; border-end-end-radius: 1.5rem 1rem; }
+    .home-hero-curve { height: 2rem; border-start-start-radius: 9rem 100%; }
+    .home-hero-curve::after { width: 1.25rem; height: 1.25rem; background: radial-gradient(circle at 0 0, transparent 1.25rem, rgb(var(--cream)) calc(1.25rem + 1px)); }
+    [dir="rtl"] .home-hero-curve::after { background: radial-gradient(circle at 100% 0, transparent 1.25rem, rgb(var(--cream)) calc(1.25rem + 1px)); }
     .site-footer { border-start-start-radius: 4rem 2rem; border-start-end-radius: 1.5rem 1rem; }
 }

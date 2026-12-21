@@ -12,6 +12,7 @@
         <img src="{{ $heroImage['url'] }}" alt="" width="{{ $heroImage['width'] }}" height="{{ $heroImage['height'] }}" fetchpriority="high" decoding="async"
              @class(['h-full w-full object-cover', 'ltr:-scale-x-100' => $homepage->section('hero')['mirror']]) data-test="home-hero-image">
         <div class="home-hero-fade"></div>
+        <span class="home-hero-curve"></span>
     </div>
     <span class="home-hero-arc" aria-hidden="true"></span>
 
