@@ -26,10 +26,10 @@ class ProductionSeeder extends Seeder
     public const ROLES = [
         'owner' => null,
         'content_editor' => ['admin.access', 'blog.manage', 'pages.manage', 'faqs.manage', 'knowledge.manage', 'testimonials.manage'],
-        'support' => ['admin.access', 'chats.inbox', 'support.access', 'users.activity', 'users.live', 'users.view'],
+        'support' => ['admin.access', 'chats.inbox', 'requests.manage', 'support.access', 'users.activity', 'users.live', 'users.view'],
         'billing' => ['admin.access', 'billing.manage', 'billing.view', 'features.manage'],
         'translator' => ['admin.access', 'translations.edit'],
-        'property_manager' => ['admin.access', 'properties.manage'],
+        'property_manager' => ['admin.access', 'properties.manage', 'requests.manage'],
         'store_manager' => ['admin.access', 'store.view', 'store.orders', 'store.refunds', 'store.products', 'store.setup', 'billing.view'],
         'fulfilment' => ['admin.access', 'store.view', 'store.orders'],
     ];
@@ -136,6 +136,7 @@ class ProductionSeeder extends Seeder
     {
         $alerts = [
             'staff_support_message' => [['owner', 'support'], true],
+            'staff_property_request' => [['owner', 'property_manager', 'support'], true],
             'staff_new_member' => [['owner', 'support'], false],
             'staff_partner_application' => [['owner', 'billing'], true], 'staff_partner_payout_request' => [['owner', 'billing'], true],
             'staff_payment_receipt' => [['owner', 'billing', 'store_manager'], true],

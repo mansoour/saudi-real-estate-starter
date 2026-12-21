@@ -68,6 +68,17 @@ return [
         'najran' => ['al_faisaliyah', 'al_fahd', 'al_amir_mishal'],
     ],
 
+    // Requests from visitors (App\Models\PropertyRequest): a viewing or interest on a property's
+    // page, a property someone wants found, a property an owner offers, a valuation.
+    'request_kinds' => ['viewing', 'interest', 'wanted', 'listing', 'valuation'],
+    'request_statuses' => ['new', 'in_progress', 'completed', 'cancelled'],
+    // When a viewing suits the visitor.
+    'viewing_times' => ['morning', 'afternoon', 'evening'],
+    // Why someone wants a valuation.
+    'valuation_reasons' => ['sale', 'purchase', 'financing', 'inheritance', 'other'],
+    // Pictures an owner may send with a property to list.
+    'listing_photos' => 10,
+
     // Where the map opens when a property has no pin yet (Riyadh).
     'map_center' => ['lat' => 24.7136, 'lng' => 46.6753],
 

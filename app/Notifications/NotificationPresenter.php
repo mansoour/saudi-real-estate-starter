@@ -53,6 +53,9 @@ class NotificationPresenter
         if (isset($params['question_status'])) {
             $params['question_status'] = __('knowledge.admin.questions.statuses.'.$params['question_status']);
         }
+        if (isset($params['request_kind']) && in_array($params['request_kind'], config('real_estate.request_kinds'), true)) {
+            $params['request_kind'] = __('requests.kinds.'.$params['request_kind']);
+        }
         if (isset($params['email_status'])) {
             $params['email_status'] = __('admin.emails.statuses.'.$params['email_status']);
         }

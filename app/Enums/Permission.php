@@ -40,6 +40,7 @@ enum Permission: string
     case ChatsManage = 'chats.manage';
     case KnowledgeManage = 'knowledge.manage';
     case PropertiesManage = 'properties.manage';
+    case RequestsManage = 'requests.manage';
     case StoreView = 'store.view';
     case OrdersManage = 'store.orders';
     case RefundsManage = 'store.refunds';
@@ -53,7 +54,7 @@ enum Permission: string
     {
         return match ($this) {
             self::AdminAccess => 'general',
-            self::PropertiesManage => 'properties',
+            self::PropertiesManage, self::RequestsManage => 'properties',
             self::StoreView, self::OrdersManage, self::RefundsManage, self::ProductsManage, self::StoreSetup => 'store',
             self::UsersView, self::UsersManage, self::UsersLive, self::UsersActivity, self::AiCostsView, self::RolesManage,
             self::BillingView, self::BillingManage, self::FeaturesManage => 'members',

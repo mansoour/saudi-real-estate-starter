@@ -8,6 +8,7 @@ use App\Models\ChatMessage;
 use App\Models\KnowledgeQuestion;
 use App\Models\Order;
 use App\Models\OrderRequest;
+use App\Models\PropertyRequest;
 use App\Models\SupportConversation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +32,9 @@ final class AdminBadges
     public static function for(User $user): array
     {
         return array_filter([
+            // Visitors' requests nobody has picked up yet.
+            'admin.requests.index' => $user->can(Permission::RequestsManage->value)
+                ? PropertyRequest::query()->where('status', 'new')->count() : 0,
             'admin.support.index' => $user->can(Permission::SupportAccess->value)
                 ? SupportConversation::query()->where('is_spam', false)->where('is_unread', true)->count() : 0,
             'chats' => $user->can(Permission::ChatsInbox->value)

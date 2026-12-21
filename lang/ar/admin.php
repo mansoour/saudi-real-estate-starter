@@ -1264,6 +1264,7 @@ return [
         'live' => 'المتصلون الآن',
         'features' => 'الميزات',
         'properties' => 'العقارات',
+        'requests' => 'الطلبات',
     ],
     'dashboard' => [
         'title' => 'نظرة عامة',
@@ -2696,6 +2697,7 @@ return [
             'translations' => 'الترجمات',
             'whatsapp' => 'واتساب',
             'properties' => 'العقارات',
+            'requests' => 'الطلبات',
         ],
         'actions' => [
             'account' => [
@@ -2998,6 +3000,10 @@ return [
                 'updated' => 'تعديل عقار',
                 'deleted' => 'حذف عقار',
             ],
+            'requests' => [
+                'updated' => 'تحديث طلب',
+                'deleted' => 'حذف طلب',
+            ],
         ],
         'counts' => [
             'today' => 'اليوم',
@@ -3091,6 +3097,7 @@ return [
         'store_setup' => 'إعداد المتجر',
         'features_manage' => 'الميزات',
         'properties_manage' => 'العقارات',
+        'requests_manage' => 'الطلبات',
     ],
     'permission_groups' => [
         'general' => 'عام',
@@ -3141,6 +3148,7 @@ return [
         'store_setup' => 'الشحن والقسائم وإعدادات المتجر.',
         'features_manage' => 'تشغيل الميزات أو إيقافها وتحديد حدودها.',
         'properties_manage' => 'إضافة العقارات وتعديلها ونشرها وحذفها مع صورها.',
+        'requests_manage' => 'متابعة طلبات الزوار: المعاينات وتسجيل الاهتمام وطلبات العقارات وعروضها والتقييم.',
     ],
     'payments' => [
         'title' => 'المدفوعات',
@@ -3581,6 +3589,9 @@ return [
             'sale' => 'للبيع',
             'rent' => 'للإيجار',
             'properties' => 'كل العقارات',
+            'wanted' => 'اطلب عقار',
+            'listing' => 'اعرض عقارك',
+            'valuation' => 'طلب تقييم عقار',
         ],
         'built_in' => [
             'about' => 'من نحن',

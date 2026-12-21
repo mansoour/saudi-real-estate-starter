@@ -49,6 +49,7 @@ final class NotificationCatalog
         'announcement' => ['megaphone', true, true, 'news', null],
         'review_approved' => ['star', true, true, 'account', null],
         'staff_support_message' => ['life-buoy', true, true, 'staff', Permission::SupportAccess],
+        'staff_property_request' => ['inbox', true, true, 'staff', Permission::RequestsManage],
         'staff_new_member' => ['user-plus', true, false, 'staff', Permission::UsersView],
         'staff_partner_application' => ['handshake', true, true, 'staff', Permission::BillingView],
         'staff_partner_payout_request' => ['banknote', true, true, 'staff', Permission::BillingView],

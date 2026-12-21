@@ -1,0 +1,162 @@
+<x-layouts.admin :title="__('requests.kinds.'.$item->kind).' '.$item->reference()">
+    @php
+        $tz = config('saas.business_timezone');
+        $currency = (string) config('saas.currency', 'SAR');
+        $city = $item->detail('city');
+        // What the request is about, in words: [label, value, left-to-right].
+        $details = [];
+        foreach (\App\Services\Properties\PropertyRequests::DETAILS[$item->kind] as $key) {
+            $value = $item->detail($key);
+            if ($value === null || $value === '' || in_array($key, ['latitude', 'longitude'], true)) {
+                continue;
+            }
+            $details[] = match ($key) {
+                'purpose' => [__('requests.fields.purpose_'.$item->kind), __('requests.purposes_'.$item->kind.'.'.$value), false],
+                'type' => [__('requests.fields.type'), __('properties.types.'.$value), false],
+                'city' => [__('requests.fields.city'), __('properties.cities.'.$value), false],
+                'district' => [__('requests.fields.district'), __("properties.districts.{$city}.{$value}"), false],
+                'reason' => [__('requests.fields.reason'), __('requests.reasons.'.$value), false],
+                'budget_min', 'budget_max', 'price' => [__('requests.fields.'.$key), \App\Billing\Money::amount((float) $value, $currency), false],
+                'area', 'area_min' => [__('requests.fields.'.$key), __('properties.area_value', ['area' => number_format((float) $value)]), false],
+                'bedrooms' => [__($item->kind === 'wanted' ? 'requests.fields.bedrooms_min' : 'requests.fields.bedrooms'), $value, false],
+                'ad_license' => [__('requests.fields.ad_license'), $value, true],
+                default => [__('requests.fields.'.$key), $value, false],
+            };
+        }
+        $lat = $item->detail('latitude');
+        $lng = $item->detail('longitude');
+    @endphp
+
+    <a href="{{ route('admin.requests.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">@svg('lucide-arrow-left', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true']) {{ __('requests.admin.back') }}</a>
+    @if (session('status') && Lang::has('requests.admin.flash.'.session('status')))
+        <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('requests.admin.flash.'.session('status')) }}</p>
+    @endif
+
+    <div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <div class="space-y-6">
+            <section class="rounded-lg border border-gray-200 bg-white p-5" aria-labelledby="from-title">
+                <h2 id="from-title" class="font-semibold text-gray-900">{{ __('requests.admin.from') }}</h2>
+                <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                    <div><dt class="text-gray-500">{{ __('requests.fields.name') }}</dt><dd class="font-medium text-gray-900">{{ $item->name }}@if ($item->user && auth()->user()->can('users.view')) <a href="{{ route('admin.members.show', $item->user) }}" class="ms-1 text-xs text-brand-700 underline">{{ __('requests.admin.member') }}</a>@endif</dd></div>
+                    <div><dt class="text-gray-500">{{ __('requests.fields.phone') }}</dt><dd class="font-medium text-gray-900" dir="ltr">{{ $item->phone }}</dd></div>
+                    @if ($item->email)<div><dt class="text-gray-500">{{ __('requests.fields.email') }}</dt><dd class="font-medium text-gray-900" dir="ltr">{{ $item->email }}</dd></div>@endif
+                    <div><dt class="text-gray-500">{{ __('requests.admin.received') }}</dt><dd class="text-gray-900">{{ $item->created_at->timezone($tz)->translatedFormat('j F Y, H:i') }}</dd></div>
+                </dl>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <a href="tel:{{ $item->phone }}" class="inline-flex items-center gap-2 rounded-xl bg-brand-800 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-900" data-test="request-call">@svg('lucide-phone', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('requests.admin.call') }}</a>
+                    <a href="https://wa.me/{{ $item->whatsappNumber() }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50" data-test="request-whatsapp">@svg('lucide-message-circle', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('requests.admin.whatsapp') }}</a>
+                    @if ($item->email)
+                        <a href="mailto:{{ $item->email }}?subject={{ rawurlencode($item->reference()) }}" class="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">@svg('lucide-mail', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('requests.admin.email') }}</a>
+                    @endif
+                </div>
+            </section>
+
+            <section class="rounded-lg border border-gray-200 bg-white p-5" aria-labelledby="about-title">
+                <h2 id="about-title" class="font-semibold text-gray-900">{{ __('requests.admin.about') }}</h2>
+                @if ($item->property)
+                    <p class="mt-3 text-sm">
+                        <a href="{{ $item->property->url() }}" target="_blank" rel="noopener" class="font-medium text-brand-700 hover:underline">{{ $item->property->localized('title') }}</a>
+                        <span class="font-mono text-xs text-gray-500" dir="ltr">{{ $item->property->reference() }}</span>
+                        · {{ $item->property->priceLabel() }}
+                    </p>
+                @elseif ($item->property_id === null && in_array($item->kind, ['viewing', 'interest'], true))
+                    <p class="mt-3 text-sm text-gray-500">{{ __('requests.admin.property_gone') }}</p>
+                @endif
+                @if ($item->kind === 'viewing')
+                    <p class="mt-3 flex items-center gap-2 text-sm text-gray-800" data-test="request-viewing-time">@svg('lucide-calendar-clock', 'h-4 w-4 shrink-0 text-brand-700', ['aria-hidden' => 'true'])
+                        {{ $item->preferred_date ? $item->preferred_date->translatedFormat('l j F Y') : __('requests.admin.any_day') }}{{ __('properties.location_separator') }}{{ $item->preferred_time ? __('requests.times.'.$item->preferred_time) : __('requests.any_time') }}</p>
+                @endif
+                @if ($details !== [])
+                    <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2" data-test="request-details">
+                        @foreach ($details as [$label, $value, $ltr])
+                            <div><dt class="text-gray-500">{{ $label }}</dt><dd class="font-medium text-gray-900" @if ($ltr) dir="ltr" @endif>{{ $value }}</dd></div>
+                        @endforeach
+                    </dl>
+                @endif
+                @if ($lat !== null && $lng !== null)
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ $lat }},{{ $lng }}" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 underline">@svg('lucide-map', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('requests.admin.open_map') }}</a>
+                @endif
+                @if ($item->message)
+                    <div class="mt-4 border-t border-gray-100 pt-4">
+                        <p class="text-sm text-gray-500">{{ __('requests.fields.message') }}</p>
+                        <p class="mt-1 whitespace-pre-line text-sm text-gray-900">{{ $item->message }}</p>
+                    </div>
+                @endif
+            </section>
+
+            @if ($item->images->isNotEmpty())
+                <section class="rounded-lg border border-gray-200 bg-white p-5" aria-labelledby="photos-title">
+                    <h2 id="photos-title" class="font-semibold text-gray-900">{{ __('requests.fields.photos') }}</h2>
+                    <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        @foreach ($item->images as $image)
+                            <li><a href="{{ $image->url() }}" target="_blank" rel="noopener"><img src="{{ $image->url(480) }}" alt="{{ __('requests.admin.photo', ['number' => $loop->iteration]) }}" class="aspect-[4/3] w-full rounded-md object-cover" loading="lazy"></a></li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+        </div>
+
+        <aside class="space-y-4">
+            @if ($item->kind === 'listing')
+                <section class="rounded-lg border border-gray-200 bg-white p-5" data-test="request-convert">
+                    <h2 class="font-semibold text-gray-900">{{ __('requests.admin.convert') }}</h2>
+                    @if ($item->listedProperty)
+                        <p class="mt-2 text-sm text-gray-700">{{ __('requests.admin.converted') }}</p>
+                        @can('properties.manage')
+                            <a href="{{ route('admin.properties.edit', $item->listedProperty) }}" class="mt-2 inline-flex text-sm font-medium text-brand-700 underline">{{ $item->listedProperty->reference() }}</a>
+                        @endcan
+                    @elseif (auth()->user()->can('properties.manage'))
+                        <p class="mt-2 text-sm text-gray-600">{{ __('requests.admin.convert_hint') }}</p>
+                        <form method="POST" action="{{ route('admin.requests.convert', $item) }}" class="mt-3">
+                            @csrf
+                            <x-primary-button>{{ __('requests.admin.convert_button') }}</x-primary-button>
+                        </form>
+                    @else
+                        <p class="mt-2 text-sm text-gray-600">{{ __('requests.admin.convert_no_permission') }}</p>
+                    @endif
+                </section>
+            @endif
+
+            <section class="rounded-lg border border-gray-200 bg-white p-5">
+                <h2 class="font-semibold text-gray-900">{{ __('requests.admin.follow_up') }}</h2>
+                <form method="POST" action="{{ route('admin.requests.update', $item) }}" class="mt-3 space-y-4">
+                    @csrf
+                    @method('PUT')
+                    <div>
+                        <x-input-label for="status" :value="__('requests.admin.status')" />
+                        <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                            @foreach (config('real_estate.request_statuses') as $option)
+                                <option value="{{ $option }}" @selected(old('status', $item->status) === $option)>{{ __('requests.admin.statuses.'.$option) }}</option>
+                            @endforeach
+                        </select>
+                        <x-input-error :messages="$errors->get('status')" class="mt-1" />
+                    </div>
+                    <div>
+                        <x-input-label for="assigned_to" :value="__('requests.admin.assigned_to')" />
+                        <select id="assigned_to" name="assigned_to" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                            <option value="">{{ __('requests.admin.nobody') }}</option>
+                            @foreach ($staff as $member)
+                                <option value="{{ $member->id }}" @selected((int) old('assigned_to', $item->assigned_to) === $member->id)>{{ $member->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <x-input-label for="staff_note" :value="__('requests.admin.staff_note')" />
+                        <textarea id="staff_note" name="staff_note" rows="5" maxlength="5000" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">{{ old('staff_note', $item->staff_note) }}</textarea>
+                        <p class="mt-1 text-xs text-gray-500">{{ __('requests.admin.staff_note_hint') }}</p>
+                    </div>
+                    <x-primary-button>{{ __('requests.admin.save') }}</x-primary-button>
+                </form>
+                @if ($item->handled_at)
+                    <p class="mt-3 text-xs text-gray-500">{{ __('requests.admin.handled', ['date' => $item->handled_at->timezone($tz)->translatedFormat('j F Y, H:i')]) }}</p>
+                @endif
+            </section>
+
+            <form method="POST" action="{{ route('admin.requests.destroy', $item) }}" onsubmit="return confirm(@js(__('requests.admin.delete_confirm')))">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="text-sm font-medium text-red-700 underline">{{ __('requests.admin.delete') }}</button>
+            </form>
+        </aside>
+    </div>
+</x-layouts.admin>

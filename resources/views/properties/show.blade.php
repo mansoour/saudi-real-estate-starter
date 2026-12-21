@@ -137,10 +137,50 @@
                     </dl>
                 </section>
 
-                <section class="rounded-2xl bg-brand-800 p-5 text-white" aria-labelledby="interested-title" data-test="property-interest">
+                {{-- Book a viewing or register interest: goes to Admin > Requests. Sold and rented properties take no requests. --}}
+                <section id="request" class="scroll-mt-24 rounded-2xl bg-brand-800 p-5 text-white" aria-labelledby="interested-title" data-test="property-interest">
                     <h2 id="interested-title" class="font-display text-lg font-bold">{{ __('properties.show.interested') }}</h2>
-                    <p class="mt-1 text-sm text-white/85">{{ __('properties.show.interested_body') }}</p>
-                    <a href="{{ route('contact') }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-brand-900 hover:bg-accent/90">{{ __('properties.show.contact') }}</a>
+                    @if ($property->isListed())
+                        <p class="mt-1 text-sm text-white/85">{{ __('requests.property.intro') }}</p>
+                        @if (session('status') === 'request-sent')
+                            <div class="mt-4">@include('requests._sent')</div>
+                        @endif
+                        @php $requestKind = old('kind', 'viewing'); @endphp
+                        <form method="POST" action="{{ route('properties.requests.store', $property) }}" class="mt-4 space-y-4" novalidate x-data="{ kind: @js($requestKind) }">
+                            @csrf
+                            <div class="grid grid-cols-2 gap-1 rounded-xl bg-white/10 p-1" role="radiogroup" aria-label="{{ __('requests.property.choose') }}">
+                                @foreach (\App\Services\Properties\PropertyRequests::PROPERTY_KINDS as $option)
+                                    <label class="cursor-pointer rounded-lg px-2 py-1.5 text-center text-sm font-medium has-[:checked]:bg-accent has-[:checked]:text-brand-900">
+                                        <input type="radio" name="kind" value="{{ $option }}" class="sr-only" x-model="kind" @checked($requestKind === $option)>
+                                        {{ __('requests.property.kinds.'.$option) }}
+                                    </label>
+                                @endforeach
+                            </div>
+                            <div class="grid grid-cols-2 gap-3" x-show="kind === 'viewing'" @if ($requestKind !== 'viewing') x-cloak @endif>
+                                <div>
+                                    <label for="pr-date" class="block text-sm font-medium text-white">{{ __('requests.fields.preferred_date') }}</label>
+                                    <input id="pr-date" name="preferred_date" type="date" min="{{ now(config('saas.business_timezone'))->toDateString() }}" value="{{ old('preferred_date') }}" class="mt-1 block w-full rounded-md border-gray-300 text-sm text-gray-900 shadow-sm">
+                                    @error('preferred_date')<p class="mt-1 text-sm text-red-200">{{ $message }}</p>@enderror
+                                </div>
+                                <div>
+                                    <label for="pr-time" class="block text-sm font-medium text-white">{{ __('requests.fields.preferred_time') }}</label>
+                                    <select id="pr-time" name="preferred_time" class="mt-1 block w-full rounded-md border-gray-300 text-sm text-gray-900 shadow-sm">
+                                        <option value="">{{ __('requests.any_time') }}</option>
+                                        @foreach (config('real_estate.viewing_times') as $time)
+                                            <option value="{{ $time }}" @selected(old('preferred_time') === $time)>{{ __('requests.times.'.$time) }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            @include('requests._contact', ['idPrefix' => 'pr', 'dark' => true])
+                            <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-brand-900 hover:bg-accent/90">
+                                <span x-text="kind === 'viewing' ? @js(__('requests.property.submit_viewing')) : @js(__('requests.property.submit_interest'))">{{ __('requests.property.submit_'.$requestKind) }}</span>
+                            </button>
+                        </form>
+                    @else
+                        <p class="mt-1 text-sm text-white/85">{{ __('requests.property.closed') }}</p>
+                        <a href="{{ route('requests.wanted') }}" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-brand-900 hover:bg-accent/90">{{ __('requests.property.find_similar') }}</a>
+                    @endif
                 </section>
 
                 @can('properties.manage')

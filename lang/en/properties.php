@@ -295,7 +295,6 @@ return [
         'no_location' => 'The exact location is shared on request.',
         'similar' => 'Similar properties',
         'interested' => 'Interested in this property?',
-        'interested_body' => 'Tell us and we will arrange a viewing or answer your questions.',
         'contact' => 'Contact us',
         'status_notice' => [
             'reserved' => 'This property is reserved. You can still ask to be told if it becomes available.',

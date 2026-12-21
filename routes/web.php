@@ -41,6 +41,7 @@ use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Admin\PaymentAccountController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
+use App\Http\Controllers\Admin\PropertyRequestController as AdminPropertyRequestController;
 use App\Http\Controllers\Admin\ReferralStatsController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -87,6 +88,7 @@ use App\Http\Controllers\PartnerProgramController;
 use App\Http\Controllers\PaymobWebhookController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\PropertyRequestController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\ResendWebhookController;
 use App\Http\Controllers\ReviewController;
@@ -153,6 +155,12 @@ Route::get('/for-sale', [PropertyController::class, 'sale'])->name('properties.s
 Route::get('/for-rent', [PropertyController::class, 'rent'])->name('properties.rent');
 Route::get('/properties/{property:slug}', [PropertyController::class, 'show'])->where('property', '[a-z0-9-]+')->name('properties.show');
 Route::get('/media/properties/{image}/{file}', [PropertyController::class, 'image'])->whereNumber('image')->name('media.property-image');
+Route::post('/properties/{property:slug}/requests', [PropertyRequestController::class, 'storeForProperty'])->where('property', '[a-z0-9-]+')->middleware('throttle:requests')->name('properties.requests.store');
+// Requests from visitors (App\Services\Properties\PropertyRequests), each to Admin > Requests.
+foreach (['wanted' => '/request-property', 'listing' => '/list-your-property', 'valuation' => '/valuation-request'] as $requestKind => $requestPath) {
+    Route::get($requestPath, [PropertyRequestController::class, 'create'])->defaults('kind', $requestKind)->name("requests.{$requestKind}");
+    Route::post($requestPath, [PropertyRequestController::class, 'store'])->defaults('kind', $requestKind)->middleware('throttle:requests')->name("requests.{$requestKind}.store");
+}
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/category/{slug}', [ShopController::class, 'category'])->where('slug', '[a-z0-9-]+')->name('shop.category');
 Route::get('/shop/brand/{slug}', [ShopController::class, 'brand'])->where('slug', '[a-z0-9-]+')->name('shop.brand');
@@ -677,6 +685,14 @@ Route::prefix('admin')
                 Route::post('/{property}/images', 'uploadImages')->name('images.store');
                 Route::patch('/{property}/images', 'sortImages')->name('images.sort');
                 Route::delete('/{property}/images/{image}', 'deleteImage')->name('images.destroy');
+            });
+            Route::middleware('can:'.Permission::RequestsManage->value)->prefix('requests')->name('requests.')->controller(AdminPropertyRequestController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/images/{image}', 'image')->whereNumber('image')->name('image');
+                Route::get('/{request}', 'show')->whereNumber('request')->name('show');
+                Route::put('/{request}', 'update')->whereNumber('request')->name('update');
+                Route::delete('/{request}', 'destroy')->whereNumber('request')->name('destroy');
+                Route::post('/{request}/convert', 'convert')->whereNumber('request')->name('convert');
             });
             Route::get('/features', [FeatureController::class, 'index'])->middleware('can:'.Permission::FeaturesManage->value)->name('features.index');
             Route::put('/features/{feature}', [FeatureController::class, 'update'])->middleware('can:'.Permission::FeaturesManage->value)->name('features.update');

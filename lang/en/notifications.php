@@ -196,6 +196,10 @@ AI: :ai_calls tasks, $:ai_cost',
             'title' => 'New review of :product',
             'body' => ':name gave :rating out of 5.',
         ],
+        'staff_property_request' => [
+            'title' => 'New request :reference: :request_kind',
+            'body' => 'From :name. :property',
+        ],
     ],
     'security' => [
         'password_changed' => [
@@ -466,6 +470,10 @@ AI: :ai_calls tasks, $:ai_cost',
             'staff_product_review' => [
                 'label' => 'Product reviews',
                 'hint' => 'A customer reviews a product.',
+            ],
+            'staff_property_request' => [
+                'label' => 'Visitors\' requests',
+                'hint' => 'A visitor asks for a viewing, registers interest, wants a property, offers one or asks for a valuation.',
             ],
         ],
     ],

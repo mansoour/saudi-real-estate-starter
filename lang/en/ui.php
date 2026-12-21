@@ -97,6 +97,9 @@ return [
         'sale' => 'For sale',
         'rent' => 'For rent',
         'properties' => 'Properties',
+        'wanted' => 'Request a property',
+        'listing' => 'List your property',
+        'valuation' => 'Valuation request',
     ],
     'locale' => [
         'label' => 'Language',
@@ -168,6 +171,7 @@ return [
         'notice_newsletter' => 'You receive this email because you subscribed to the :brand newsletter with this address.',
         'unsubscribe' => 'Unsubscribe from the newsletter',
         'member_news_note' => 'News emails can be switched off in',
+        'notice_request' => 'You receive this email because you sent a request on :brand with this address.',
     ],
     'scroll_row' => [
         'previous' => 'Previous items',

@@ -197,6 +197,10 @@ return [
             'title' => 'مراجعة جديدة لـ :product',
             'body' => 'قيّم :name بـ :rating من 5.',
         ],
+        'staff_property_request' => [
+            'title' => 'طلب جديد :reference: :request_kind',
+            'body' => 'من :name. :property',
+        ],
     ],
     'security' => [
         'password_changed' => [
@@ -467,6 +471,10 @@ return [
             'staff_product_review' => [
                 'label' => 'مراجعات المنتجات',
                 'hint' => 'عميل يراجع منتجًا.',
+            ],
+            'staff_property_request' => [
+                'label' => 'طلبات الزوار',
+                'hint' => 'يطلب زائر معاينة أو يسجّل اهتمامه أو يطلب عقارًا أو يعرض عقاره أو يطلب تقييمًا.',
             ],
         ],
     ],

@@ -28,6 +28,8 @@
                 @if ($unsubscribeUrl)
                     {{ __('ui.mail.unsubscribe') }}: {{ $unsubscribeUrl }}
                 @endif
+            @elseif ($audience === 'request')
+                {{ __('ui.mail.notice_request', ['brand' => $brand]) }}
             @else
                 {{ __('ui.mail.notice', ['brand' => $brand]) }}
             @endif

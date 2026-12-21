@@ -1262,6 +1262,7 @@ return [
         'live' => 'Live now',
         'features' => 'Features',
         'properties' => 'Properties',
+        'requests' => 'Requests',
     ],
     'dashboard' => [
         'title' => 'Overview',
@@ -2694,6 +2695,7 @@ return [
             'translations' => 'Translations',
             'whatsapp' => 'WhatsApp',
             'properties' => 'Properties',
+            'requests' => 'Requests',
         ],
         'actions' => [
             'account' => [
@@ -2996,6 +2998,10 @@ return [
                 'updated' => 'Property changed',
                 'deleted' => 'Property deleted',
             ],
+            'requests' => [
+                'updated' => 'Request followed up',
+                'deleted' => 'Request deleted',
+            ],
         ],
         'counts' => [
             'today' => 'Today',
@@ -3089,6 +3095,7 @@ return [
         'store_setup' => 'Set up the store',
         'features_manage' => 'Features',
         'properties_manage' => 'Properties',
+        'requests_manage' => 'Requests',
     ],
     'permission_groups' => [
         'general' => 'General',
@@ -3139,6 +3146,7 @@ return [
         'store_setup' => 'Shipping, coupons and the store\'s settings.',
         'features_manage' => 'Switch features on or off and set their limits.',
         'properties_manage' => 'Add, edit, publish and remove properties and their pictures.',
+        'requests_manage' => 'Follow up visitors\' requests: viewings, interest, properties wanted, properties to list and valuations.',
     ],
     'payments' => [
         'title' => 'Payments',
@@ -3579,6 +3587,9 @@ return [
             'sale' => 'For sale',
             'rent' => 'For rent',
             'properties' => 'All properties',
+            'wanted' => 'Request a property',
+            'listing' => 'List your property',
+            'valuation' => 'Valuation request',
         ],
         'built_in' => [
             'about' => 'About',

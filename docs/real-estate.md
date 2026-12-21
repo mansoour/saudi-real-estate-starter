@@ -61,9 +61,9 @@ notifies staff by email and WhatsApp.
 2. **Properties (done 2026-12-21):** property model (sale or rent, type, city and district,
    price, area, rooms, photos, location), admin screens to add and edit them, the list with
    filters and the map view, sale and rent pages, the property page.
-3. **Requests:** viewing and interest on the property page, request a property, list your
-   property (with staff review into a listing), valuation request, all in one admin inbox
-   with email and WhatsApp alerts.
+3. **Requests (done 2026-12-21):** viewing and interest on the property page, request a
+   property, list your property (with staff review into a listing), valuation request, all in
+   one admin inbox with staff alerts.
 4. **Marketers:** reshape the partner program into the marketer program, deals and
    commissions, and the marketer portal.
 5. **Pages:** new home page, about, help, the policies and reviews with real estate
@@ -87,3 +87,26 @@ notifies staff by email and WhatsApp.
 - **Roles:** the "Property manager" role can manage properties and nothing else.
 - **Demo data:** eight fictional properties in Riyadh and Jeddah (no photos), removed with
   `php artisan saas:remove-sample-data`.
+
+## How requests work (step 3)
+
+- **Forms:** the property page has "Book a viewing" (with a preferred day and time) and
+  "Register interest". `/request-property`, `/list-your-property` (up to 10 pictures and an
+  optional pin on the map) and `/valuation-request` have their own pages, linked in the footer
+  and available for the menu. A mobile number is required (Saudi numbers are stored as
+  `+9665…`); email is optional. Sold and rented properties take no requests and point to
+  "Request a property" instead. Spam protection: a hidden field, reCAPTCHA when it is on
+  (the contact form setting), and 10 requests an hour per address.
+- **Admin → Requests:** every request by kind (viewing, interest, wanted, listing, valuation)
+  and status (new, in progress, completed, cancelled), with a count of new ones in the menu.
+  Each request has call, WhatsApp and email buttons, the details, the owner's pictures, an
+  assignee and team notes. "Create the draft property" turns a property to list into a draft
+  property with its details and pictures, for a property manager to complete and publish.
+- **Alerts:** "Visitors' requests" in Admin → Staff alerts, on by default for the owner,
+  property manager and support roles. Each staff member gets it on the channels they chose
+  (the site, email, Telegram or WhatsApp). A visitor who gave an email gets a confirmation with
+  the request number.
+- **Roles:** the "Requests" permission goes to property managers and support. Turning a
+  request into a property also needs "Properties".
+- **Choices** (viewing times, valuation reasons, how many pictures) are in
+  `config/real_estate.php`; names are in `lang/*/requests.php`.
