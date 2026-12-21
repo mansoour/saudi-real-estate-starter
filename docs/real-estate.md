@@ -29,8 +29,8 @@ styling. "New" means it has to be built.
 | المدونة | Blog | Exists | `/blog` |
 | التقييمات | Reviews | Exists | `/reviews` (testimonials) |
 | تواصل معنا | Contact us | Exists | `/contact` |
-| انضم مسوّقًا | Join as a marketer | Exists, reshape | `/partners` (partner program) |
-| بوابة المسوّق | Marketer portal | Exists, reshape | `/partners/dashboard` |
+| انضم مسوّقًا | Join as a marketer | Postponed | `/partners` stays the starter's partner program for now |
+| بوابة المسوّق | Marketer portal | Postponed | `/partners/dashboard` stays as it is for now |
 | المساعدة | Help | Exists | `/help` (FAQs) |
 | سياسة الخصوصية | Privacy policy | Exists | `/privacy` |
 | شروط الاستخدام | Terms of use | Exists | `/terms` |
@@ -47,9 +47,10 @@ notifies staff by email and WhatsApp.
   staff review it, then publish it as a listing (or reject it).
 - **Map:** Google Maps, for the list's map view and the property page. The API key is
   entered in admin → Integrations (encrypted, like the other keys).
-- **Marketers:** earn per closed deal. A marketer shares their link or brings a client; when
-  a sale or rental closes, staff record the deal and the commission in the administration,
-  and the marketer sees it in the portal. Builds on the starter's partner program.
+- **Marketers (postponed, 2026-12-21):** not built for now. The partner program stays as the
+  starter has it and will be reworked later for marketers or something similar. The earlier
+  idea, kept for then: marketers earn per closed deal, staff record the deal and the
+  commission, and the marketer sees it in the portal.
 - **Remove:** subscription plans (pricing, billing, usage limits), the community forum and
   the Chrome extension.
 - **Keep:** the shop, cart and checkout stay for now.
@@ -64,8 +65,8 @@ notifies staff by email and WhatsApp.
 3. **Requests (done 2026-12-21):** viewing and interest on the property page, request a
    property, list your property (with staff review into a listing), valuation request, all in
    one admin inbox with staff alerts.
-4. **Marketers:** reshape the partner program into the marketer program, deals and
-   commissions, and the marketer portal.
+4. **Marketers (postponed 2026-12-21):** dropped for now; the partner program will be
+   reworked later.
 5. **Pages:** new home page, about, help, the policies and reviews with real estate
    content, in English and Arabic.
 
