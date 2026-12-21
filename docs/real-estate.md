@@ -135,17 +135,22 @@ notifies staff by email and WhatsApp.
 
 ## Brand and design (2026-12-21)
 
-- **Name:** Teezaar / تيزار (`SAAS_NAME_EN`, `SAAS_NAME_AR`; Admin > Branding overrides it). The
-  logo is still the placeholder house mark until the real one is uploaded in Admin > Branding.
-- **Theme:** dark forest green (primary `#2F5D45`, buttons and footer use its darker shades),
-  warm sand accent `#C9A66B`, a cream page `#F7F3EC` with white cards, Playfair Display for
+- **Name and logo:** Teezaar / تيزار (`SAAS_NAME_EN`, `SAAS_NAME_AR`; Admin > Branding overrides
+  it). The logo ships in `public/images/brand` (colour and reversed), the icon in
+  `public/images/logo-mark.svg`, favicons and app icons in `public/` and `public/icons`, and the
+  animated loader in `public/images/logo-loader.svg`. A logo uploaded in Admin > Branding
+  replaces the shipped one. The full brand package (logo files, loaders, photos, social media
+  designs) is in the local `visuals/` folder, which is not in the repository.
+- **Theme:** the brand's colours: deep green `#063724` (shade 800 of the primary `#094F33`, used
+  for buttons; the footer uses shade 900), gold `#CDAA71` and an ivory page `#FCF4E7` with white
+  cards, Playfair Display for
   headings (shipped in `public/fonts`, OFL) and Inter for text. Admin > Branding > Styling can
   change colours and fonts; "Reset" returns to these.
 - **Home page** follows the design reference: the opening (picture, headline, browse and tour
   buttons) with the search card (location, type, price range), About with three promises,
   featured properties in a scrolling row, and client reviews. The opening and About pictures
-  and the tour video are set in Admin > Home page; until then a drawing of a villa and a green
-  panel stand in. The other sections (services, cities, counts, why us, how it works,
+  and the tour video are set in Admin > Home page; until then the shipped photos
+  (`public/images/home`) show, the opening flipped on English pages. The other sections (services, cities, counts, why us, how it works,
   questions, closing call, shop) are off and can be switched on there.
 - **Header:** the menu (Home, Properties, About, Reviews, Blog, Contact) and a "Browse
   properties" button; it is clear over the home page's opening until the page scrolls.
