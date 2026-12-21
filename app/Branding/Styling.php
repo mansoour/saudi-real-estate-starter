@@ -26,7 +26,7 @@ class Styling
         'border' => '#2E3D34', 'surface' => '#16211B',
     ];
 
-    public const LOCAL_FONTS = ['body' => 'Inter', 'heading' => 'Playfair Display', 'arabic' => 'IBM Plex Sans Arabic'];
+    public const LOCAL_FONTS = ['body' => 'Inter', 'heading' => 'Playfair Display', 'arabic' => 'Graphik Arabic'];
 
     /** Static families do not offer every intermediate weight. */
     public const GOOGLE_WEIGHTS = ['Lato' => '400;700', 'Tajawal' => '400;500;700'];

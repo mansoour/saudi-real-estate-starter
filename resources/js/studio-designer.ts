@@ -127,7 +127,7 @@ interface Block { height: number; draw: (y: number) => void }
 type Picture = HTMLImageElement | HTMLCanvasElement;
 
 const FONTS: Record<Locale, string> = {
-    ar: '"Site IBM Plex Sans Arabic", "Site Inter", sans-serif',
+    ar: '"Site Graphik Arabic", "Site Inter", sans-serif',
     en: '"Site Inter Tight", "Site Inter", sans-serif',
 };
 const HEADLINE: Record<Settings['headline_size'], number> = { m: 66, l: 82, xl: 100, xxl: 128 };

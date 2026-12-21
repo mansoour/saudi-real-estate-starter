@@ -501,9 +501,9 @@ body[data-seal-open]::after { content: ""; position: fixed; inset: 0; z-index: 2
 @layer base {
     /* Runtime Styling tokens override these offline fallbacks in the shared head. */
     :root {
-        --font-body: 'Site Inter', 'Site IBM Plex Sans Arabic', sans-serif;
-        --font-heading: 'Site Playfair Display', 'Site IBM Plex Sans Arabic', sans-serif;
-        --font-arabic: 'Site IBM Plex Sans Arabic', sans-serif;
+        --font-body: 'Site Inter', 'Site Graphik Arabic', sans-serif;
+        --font-heading: 'Site Playfair Display', 'Site Graphik Arabic', sans-serif;
+        --font-arabic: 'Site Graphik Arabic', sans-serif;
         --primary: 9 79 51;
         --cream: 252 244 231;
         --accent: 205 170 113;

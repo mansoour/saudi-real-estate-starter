@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}">
     <style>
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f8fafc; color: #0f172a;
-            font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif; }
+            font-family: "Site Graphik Arabic", system-ui, -apple-system, "Segoe UI", sans-serif; }
         main { max-width: 32rem; padding: 2rem 1.25rem; text-align: center; }
         .mark { width: 4rem; height: 4rem; margin: 0 auto; border-radius: 1rem; background: #0ea5e9; color: #4f46e5; display: grid; place-items: center; font-size: 2rem; font-weight: 700; }
         .code { margin: 1.5rem 0 0; font-size: 4.5rem; font-weight: 700; line-height: 1; color: #4f46e5; }
