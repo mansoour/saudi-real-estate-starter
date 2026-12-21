@@ -101,9 +101,9 @@ class ProductionSeeder extends Seeder
     private function categories(): void
     {
         foreach ([
-            ['news', ['en' => 'News', 'ar' => 'الأخبار'], ['en' => 'What is new in the product.', 'ar' => 'الجديد في المنتج.']],
-            ['guides', ['en' => 'Guides', 'ar' => 'الأدلة'], ['en' => 'How to get the most out of it, step by step.', 'ar' => 'كيف تستفيد منه أكثر، خطوة بخطوة.']],
-            ['articles', ['en' => 'Articles', 'ar' => 'المقالات'], ['en' => 'Ideas, tips and stories.', 'ar' => 'أفكار ونصائح وقصص.']],
+            ['news', ['en' => 'Market news', 'ar' => 'أخبار السوق'], ['en' => 'Real estate news and market updates in Saudi Arabia.', 'ar' => 'أخبار العقار وتحديثات السوق في المملكة.']],
+            ['guides', ['en' => 'Guides', 'ar' => 'أدلة'], ['en' => 'Buying, renting, selling and valuing property, step by step.', 'ar' => 'شراء العقار واستئجاره وبيعه وتقييمه، خطوة بخطوة.']],
+            ['articles', ['en' => 'Tips', 'ar' => 'نصائح'], ['en' => 'Ideas and advice for owners, buyers and tenants.', 'ar' => 'أفكار ونصائح للملاك والمشترين والمستأجرين.']],
         ] as $index => [$slug, $name, $description]) {
             BlogCategory::query()->firstOrCreate(['slug' => $slug], ['name' => $name, 'description' => $description, 'sort_order' => $index + 1, 'is_visible' => true]);
         }

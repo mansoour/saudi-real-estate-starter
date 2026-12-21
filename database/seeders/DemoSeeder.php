@@ -61,8 +61,8 @@ class DemoSeeder extends Seeder
         $this->properties($admin);
 
         foreach ([
-            [$member, 'Demo Member', ['en' => 'Small team lead (demo)', 'ar' => 'قائد فريق صغير (تجريبي)'], 'This is a sample review written for the demo. Replace it with real ones.', 5],
-            [$other, 'Sample Customer', ['en' => 'Freelancer (demo)', 'ar' => 'مستقل (تجريبي)'], 'Another fictional review, shown so the reviews section has content.', 4],
+            [$member, 'Demo Member', ['en' => 'Bought a villa in Riyadh (demo)', 'ar' => 'اشترى فيلا في الرياض (تجريبي)'], 'This is a sample review written for the demo: the team found us a villa within our budget. Replace it with real ones.', 5],
+            [$other, 'Sample Customer', ['en' => 'Rented an apartment in Jeddah (demo)', 'ar' => 'استأجر شقة في جدة (تجريبي)'], 'Another fictional review: the viewing was booked the same day. Shown so the reviews section has content.', 4],
         ] as $index => [$user, $name, $title, $quote, $rating]) {
             $this->keep(Testimonial::query()->create([
                 'user_id' => $user->id, 'status' => 'approved', 'author_name' => $name, 'author_title' => $title,
@@ -95,23 +95,20 @@ class DemoSeeder extends Seeder
 
     private function blog(User $author): void
     {
-        $category = BlogCategory::query()->where('slug', 'guides')->first();
+        $guides = BlogCategory::query()->where('slug', 'guides')->first();
+        $tips = BlogCategory::query()->where('slug', 'articles')->first();
         foreach ([
-            ['getting-started-demo', 'Getting started in five minutes (demo)', "## Create your account\n\nSign up, confirm your email and answer a few short questions.\n\n## Add your first task\n\nOpen the app, choose Tasks and add one.\n\nThis is a sample article (demo data)."],
-            ['getting-in-touch-demo', 'How to get in touch (demo)', '## Write to us
-
-Use the contact page and we reply as soon as we can.
-
-## Chat with us
-
-WhatsApp and Telegram work too.
-
-This is a sample article (demo data).'],
-        ] as [$slug, $title, $body]) {
+            ['en', $guides, 'first-home-checklist-demo', 'Buying your first home: a checklist (demo)', 'What to check before you make an offer.',
+                "## Before you visit\n\nSet your budget, including fees, and decide the districts you want.\n\n## During the viewing\n\nCheck the water pressure, the air conditioning, signs of damp and the parking.\n\n## Before you sign\n\nAsk for the deed, check the advertising licence and agree everything in writing.\n\nThis is a sample article (demo data)."],
+            ['en', $tips, 'before-you-rent-demo', 'Five things to check before you rent (demo)', 'Avoid surprises with a short list of questions for the owner.',
+                "## The contract\n\nMake sure the lease is registered on the Ejar platform.\n\n## The payments\n\nAsk how the rent is paid and what the deposit covers.\n\n## The condition\n\nNote any damage before you move in, with pictures.\n\nThis is a sample article (demo data)."],
+            ['ar', $guides, 'valuation-guide-demo', 'كيف تعرف قيمة عقارك؟ (تجريبي)', 'العوامل التي تؤثر في سعر العقار قبل البيع.',
+                "## الموقع\n\nالحي والشارع والخدمات القريبة أهم ما يحدد السعر.\n\n## المساحة والعمر\n\nتؤثر مساحة الأرض والبناء وعمر العقار وحالته في قيمته.\n\n## السوق\n\nقارن بأسعار العقارات المشابهة المعروضة والمباعة مؤخرًا.\n\nهذا مقال تجريبي (بيانات تجريبية)."],
+        ] as $index => [$locale, $category, $slug, $title, $excerpt, $body]) {
             $this->keep(Post::query()->create([
-                'locale' => 'en', 'category_id' => $category?->id, 'slug' => $slug, 'title' => $title, 'body' => $body,
-                'excerpt' => 'A sample article for the demo.', 'author_id' => $author->id, 'status' => 'published',
-                'published_at' => now()->subDays(3), 'source' => 'manual', 'allow_comments' => true,
+                'locale' => $locale, 'category_id' => $category?->id, 'slug' => $slug, 'title' => $title, 'body' => $body,
+                'excerpt' => $excerpt, 'author_id' => $author->id, 'status' => 'published',
+                'published_at' => now()->subDays(3 + $index), 'source' => 'manual', 'allow_comments' => true,
             ]));
         }
     }

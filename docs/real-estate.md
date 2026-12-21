@@ -70,8 +70,8 @@ notifies staff by email and WhatsApp.
    one admin inbox with staff alerts.
 4. **Marketers (postponed 2026-12-21):** dropped for now; the partner program will be
    reworked later.
-5. **Pages:** new home page, about, help, the policies and reviews with real estate
-   content, in English and Arabic.
+5. **Pages (done 2026-12-21):** new home page, about, help, the policies and reviews with
+   real estate content, in English and Arabic.
 
 ## How properties work (step 2)
 
@@ -114,3 +114,21 @@ notifies staff by email and WhatsApp.
   request into a property also needs "Properties".
 - **Choices** (viewing times, valuation reasons, how many pictures) are in
   `config/real_estate.php`; names are in `lang/*/requests.php`.
+
+## How the pages work (step 5)
+
+- **Home page:** opens with a property search (sale or rent, city, type, words) that opens the
+  property list, then featured properties (mark a property "featured" to put it first),
+  services (request a property, list your property, valuation), properties by city, live counts,
+  why us, how it works, reviews, questions and a closing call. Every section is switched on or
+  off and reworded in Admin > Home page. The starter's animated hero is still there, off by
+  default.
+- **Shop:** kept but empty, and off the home page. Add categories and products in Admin >
+  Store, then switch on the shop sections in Admin > Home page if wanted.
+- **About, help, reviews, contact:** written for a real estate office. The help questions are
+  seeded once (Admin > FAQs edits them).
+- **Policies:** privacy, terms, cookies and refunds are written for a licensed real estate
+  establishment in Saudi Arabia (PDPL, REGA licences, brokerage agreements). They are still
+  placeholders and show a draft notice until `LEGAL_DRAFT=false` is set after a legal review.
+- **Demo data:** fictional properties, three articles (one in Arabic) and two reviews, removed
+  with `php artisan saas:remove-sample-data --force`.
