@@ -1,26 +1,53 @@
 # Real estate website: product brief
 
-Status: waiting for the owner's list of ideas. This file becomes the single source of truth
-for what the site does; update it whenever a decision is made.
+The single source of truth for what the site does. Update it whenever a decision is made.
 
 ## Starting point
 
 The project starts from the Store Laravel Starter (Laravel 13, Vue 3, Tailwind, English and
-Arabic). Already available and likely reusable:
+Arabic). It brings accounts, roles, a full administration with an audit log, right to left
+Arabic, Arabic-aware search, WhatsApp and Telegram bots, email, notifications, payments,
+file storage, SEO tags and sitemaps.
 
-- Accounts, roles and permissions, a full administration with an audit log
-- Bilingual pages, right to left Arabic, Arabic-aware search
-- Blog, community, FAQs, contact requests, site notices, SEO tags and sitemaps
-- WhatsApp and Telegram bots, email, notifications, marketing tags (GA4, Meta, TikTok, Snap)
-- Payments (cards, mada, Apple Pay, Tabby, Tamara, bank transfer), plans and subscriptions
-- File storage (local or S3), CSV import, PDF generation
+## Pages (owner's list, 2026-12-21)
 
-The store (products, cart, checkout, shipping) may be reused, reshaped or removed depending on
-the brief.
+"Exists" means the starter already has the page and it needs real estate content and
+styling. "New" means it has to be built.
 
-## Ideas
+| Page (Arabic) | English | Status | Starter route / notes |
+|---|---|---|---|
+| الصفحة الرئيسية | Home | Exists, rebuild | `/`: rebuild around property search and featured listings |
+| من نحن | About us | Exists | `/about` |
+| بيع | For sale | New | Property list filtered to sale |
+| إيجار | For rent | New | Property list filtered to rent |
+| قائمة العقارات (قائمة أو خريطة) | Property list (list or map view) | New | Filters, sorting, list and map views |
+| صفحة العقار | Property page | New | Photos, details, location map, similar properties |
+| اطلب معاينة أو سجّل اهتمامك | Request a viewing / register interest | New | Form on the property page |
+| اطلب عقار | Request a property | New | Visitor describes what they want; staff follow up |
+| اعرض عقارك | List your property | New | Owner submits a property; staff review it |
+| طلب تقييم عقار | Property valuation request | New | Form; staff follow up |
+| المدونة | Blog | Exists | `/blog` |
+| التقييمات | Reviews | Exists | `/reviews` (testimonials) |
+| تواصل معنا | Contact us | Exists | `/contact` |
+| انضم مسوّقًا | Join as a marketer | Exists, reshape | `/partners` (partner program) |
+| بوابة المسوّق | Marketer portal | Exists, reshape | `/partners/dashboard` |
+| المساعدة | Help | Exists | `/help` (FAQs) |
+| سياسة الخصوصية | Privacy policy | Exists | `/privacy` |
+| شروط الاستخدام | Terms of use | Exists | `/terms` |
+| سياسة الاسترداد والاسترجاع | Refund and return policy | Exists | `/refunds` |
+| سياسة ملفات تعريف الارتباط | Cookie policy | Exists | `/cookies` |
 
-_To be filled in._
+Every new request form (viewing, interest, request a property, list your property, valuation)
+lands in the administration as a request that staff can assign, follow up and close, and
+notifies staff by email and WhatsApp.
+
+## Open questions
+
+- Who publishes listings: only the office's staff, or owners and marketers too?
+- Map provider: Google Maps or OpenStreetMap.
+- How marketers earn: commission per closed deal, or per referred request.
+- Which starter features to remove or hide: the shop, cart and checkout, subscription
+  plans, the community and the Chrome extension.
 
 ## Decisions
 
