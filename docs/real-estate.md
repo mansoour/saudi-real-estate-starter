@@ -41,14 +41,30 @@ Every new request form (viewing, interest, request a property, list your propert
 lands in the administration as a request that staff can assign, follow up and close, and
 notifies staff by email and WhatsApp.
 
-## Open questions
+## Decisions (2026-12-21)
 
-- Who publishes listings: only the office's staff, or owners and marketers too?
-- Map provider: Google Maps or OpenStreetMap.
-- How marketers earn: commission per closed deal, or per referred request.
-- Which starter features to remove or hide: the shop, cart and checkout, subscription
-  plans, the community and the Chrome extension.
+- **Listings:** only staff publish. Owners send a property through "List your property";
+  staff review it, then publish it as a listing (or reject it).
+- **Map:** Google Maps, for the list's map view and the property page. The API key is
+  entered in admin → Integrations (encrypted, like the other keys).
+- **Marketers:** earn per closed deal. A marketer shares their link or brings a client; when
+  a sale or rental closes, staff record the deal and the commission in the administration,
+  and the marketer sees it in the portal. Builds on the starter's partner program.
+- **Remove:** subscription plans (pricing, billing, usage limits), the community forum and
+  the Chrome extension.
+- **Keep:** the shop, cart and checkout stay for now.
 
-## Decisions
+## Build plan
 
-_None yet._
+1. **Clean up:** remove plans, community and extension; rebrand to real estate; fix the
+   tests that expect the starter's name.
+2. **Properties:** property model (sale or rent, type, city and district, price, area,
+   rooms, photos, location), admin screens to add and edit them, the list with filters
+   and the map view, sale and rent pages, the property page.
+3. **Requests:** viewing and interest on the property page, request a property, list your
+   property (with staff review into a listing), valuation request, all in one admin inbox
+   with email and WhatsApp alerts.
+4. **Marketers:** reshape the partner program into the marketer program, deals and
+   commissions, and the marketer portal.
+5. **Pages:** new home page, about, help, the policies and reviews with real estate
+   content, in English and Arabic.
