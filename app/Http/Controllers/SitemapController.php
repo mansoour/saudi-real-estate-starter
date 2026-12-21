@@ -105,8 +105,6 @@ class SitemapController extends Controller
             [route('home'), null], [route('about'), null],
             // Not the partner program: it is shared by invitation and kept out of search results.
             [route('contact'), null], [route('reviews.index'), null],
-            // The app's public start page (onboarding).
-            [route('dashboard', ['path' => 'start']), null],
         ];
 
         foreach (['help', 'privacy', 'terms', 'refunds', 'cookies'] as $name) {

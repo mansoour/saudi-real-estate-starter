@@ -43,18 +43,17 @@ use RuntimeException;
 class TelegramConversation
 {
     /** Commands, in the order the menu shows them. */
-    public const COMMANDS = ['start', 'help', 'app', 'tasks', 'me', 'settings', 'lang', 'unlink'];
+    public const COMMANDS = ['start', 'help', 'app', 'me', 'settings', 'lang', 'unlink'];
 
     /** Each command's emoji in /help (staff's own commands by their usual names; any other gets 📌). */
-    private const EMOJI = [
-        'tasks' => '✅', 'me' => '👤',
+    private const EMOJI = ['me' => '👤',
         'settings' => '🔔', 'unlink' => '🔓', 'lang' => '🌐', 'help' => '❓', 'contact' => '💬',
         'register' => '📝', 'refund' => '↩️', 'about' => 'ℹ️',
         'help_center' => '📚', 'blog' => '📰', 'faq' => '❔', 'app' => '📱',
     ];
 
     /** Commands that need a linked account. */
-    private const MEMBER_COMMANDS = ['me', 'tasks', 'settings', 'unlink'];
+    private const MEMBER_COMMANDS = ['me', 'settings', 'unlink'];
 
     private TelegramBot $bot;
 
@@ -288,7 +287,6 @@ class TelegramConversation
             'help', 'menu' => $this->reply($this->help(), $this->menu()),
             'me' => $this->account($this->person->user),
             'app' => $this->show($this->app->open('home')),
-            'tasks' => $this->show($this->app->open('tsk')),
             'settings' => $this->settings($this->person->user),
             'lang' => $this->reply(e(__('telegram.bot.choose_language')), [[['العربية', 'lang:ar'], ['English', 'lang:en']]]),
             'unlink' => $this->unlink($this->person->user),
@@ -432,7 +430,7 @@ class TelegramConversation
         $line = fn (string $command, string $text) => (self::EMOJI[$command] ?? '📌').' /'.$command.' — '.e($text);
         $own = fn (array $commands) => array_map(fn (string $command) => $line($command, __("telegram.bot.commands.{$command}")), $commands);
         $sections = [
-            'app' => $this->person->user ? $own(['app', 'tasks']) : [],
+            'app' => $this->person->user ? $own(['app']) : [],
             'account' => $this->person->user ? $own(['me', 'settings', 'unlink']) : [],
             'about' => TelegramAutoReply::query()->where('is_active', true)->whereNotNull('command')->orderBy('sort_order')->get()
                 ->map(fn (TelegramAutoReply $custom) => $line($custom->command, $custom->summary(App::getLocale())))->all(),
@@ -453,7 +451,7 @@ class TelegramConversation
         // The app first once linked.
         $rows = [];
         if ($this->person->user) {
-            $rows[] = [[__('telegram.bot.buttons.app'), 'a:home'], [__('telegram.bot.buttons.tasks'), 'a:tsk']];
+            $rows[] = [[__('telegram.bot.buttons.app'), 'a:home']];
             $rows[] = [[__('telegram.bot.buttons.me'), 'cmd:me'], [__('telegram.bot.buttons.settings'), 'cmd:settings']];
         } elseif ($this->channels->on(ChatContact::TELEGRAM, 'linking')) {
             $rows[] = [[__('telegram.bot.buttons.link'), $this->linkPage()]];

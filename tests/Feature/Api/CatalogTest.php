@@ -19,7 +19,7 @@ class CatalogTest extends TestCase
             ->assertJsonPath('data.locale', 'ar')
             ->assertJsonPath('data.direction', 'rtl')
             ->assertJsonPath('data.plural_forms', 6)
-            ->assertJsonPath('data.messages.app.home.signed_in_as', 'مسجل الدخول باسم {name}')
+            ->assertJsonPath('data.messages.app.home.welcome', 'أهلًا {name}')
             ->assertJsonPath('data.messages.errors.not_found', __('errors.not_found', [], 'ar'));
     }
 

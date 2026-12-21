@@ -51,16 +51,6 @@ class FollowUpsTest extends TestCase
         Notification::assertSentToTimes($user, QueuedVerifyEmail::class, 2);
     }
 
-    public function test_an_unfinished_start_gets_one_follow_up(): void
-    {
-        $user = User::factory()->create(['created_at' => now()->subDays(3)]);
-
-        $this->followUps();
-        $this->followUps();
-
-        $this->assertSame(1, $this->sentFollowUps($user, 'onboarding'));
-    }
-
     public function test_members_away_for_long_hear_once_and_switched_off_follow_ups_send_nothing(): void
     {
         $away = User::factory()->create(['created_at' => now()->subDays(90)]);
@@ -69,7 +59,7 @@ class FollowUpsTest extends TestCase
         $this->followUps();
         $this->assertSame(0, $this->sentFollowUps($away, 'inactive'), 'off until switched on');
 
-        app(SettingsService::class)->update(['follow_ups.inactive' => true, 'follow_ups.onboarding' => false], User::factory()->create());
+        app(SettingsService::class)->update(['follow_ups.inactive' => true, 'follow_ups.verify_email' => false], User::factory()->create());
         $this->followUps();
         $this->followUps();
         $this->assertSame(1, $this->sentFollowUps($away, 'inactive'));

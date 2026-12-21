@@ -9,7 +9,6 @@ use App\Models\Payment;
 use App\Models\ProductReview;
 use App\Models\SocialAccount;
 use App\Models\SupportConversation;
-use App\Models\Task;
 use App\Models\User;
 use App\Models\WishlistItem;
 use App\Services\Audit\AuditLogger;
@@ -45,8 +44,12 @@ class DataExportService
                 ->map(fn (SocialAccount $s) => ['provider' => $s->provider, 'email' => $s->email, 'linked_at' => $s->created_at?->toIso8601String()])->all(),
             'member_profile' => $user->memberProfile ? $strip($user->memberProfile, ['id', 'avatar_path']) : null,
             'onboarding' => $user->onboardingState?->only(['answers', 'current_step', 'completed_at']),
-            'tasks' => Task::query()->where('user_id', $user->id)->orderBy('id')->get()
-                ->map(fn (Task $t) => ['title' => $t->title, 'done' => $t->completed_at !== null, 'created_at' => $t->created_at?->toIso8601String(), 'completed_at' => $t->completed_at?->toIso8601String()])->all(),
+            // The properties the member keeps and the requests they sent (without staff notes).
+            'favorite_properties' => $user->favoriteProperties()->get()
+                ->map(fn ($property) => ['reference' => $property->reference(), 'title' => $property->localized('title'), 'saved_at' => $property->pivot->created_at?->toIso8601String()])->all(),
+            'property_requests' => $user->propertyRequests()->orderBy('id')->get()
+                ->map(fn ($request) => ['reference' => $request->reference(), 'kind' => $request->kind, 'status' => $request->status, 'name' => $request->name, 'phone' => $request->phone,
+                    'email' => $request->email, 'message' => $request->message, 'details' => $request->details, 'sent_at' => $request->created_at?->toIso8601String()])->all(),
             // The chat accounts linked to the account (Telegram, WhatsApp) and their chats (ADR-016).
             'chats' => ChatContact::query()->with('messages')->where('user_id', $user->id)->get()
                 ->map(fn (ChatContact $t) => [

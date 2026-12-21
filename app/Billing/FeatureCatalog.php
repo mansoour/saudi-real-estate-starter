@@ -2,7 +2,6 @@
 
 namespace App\Billing;
 
-use App\Models\Task;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -24,7 +23,6 @@ final class FeatureCatalog
     /** code => [group, core, meter, uses] */
     public const FEATURES = [
         'languages' => ['essentials', true, null, null],
-        'tasks' => ['workspace', false, 'count', null],
         'ai_basic' => ['assistance', false, 'monthly', null],
         'ai_writing' => ['assistance', false, 'monthly', null],
         'ai_review' => ['assistance', false, 'monthly', null],
@@ -41,9 +39,7 @@ final class FeatureCatalog
      *
      * @var array<string, class-string<Model>>
      */
-    public const COUNTED = [
-        'tasks' => Task::class,
-    ];
+    public const COUNTED = [];
 
     public static function has(string $code): bool
     {

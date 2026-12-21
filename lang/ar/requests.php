@@ -193,4 +193,12 @@ return [
         'delete_confirm' => 'حذف هذا الطلب وصوره؟',
         'delete' => 'حذف الطلب',
     ],
+    'member' => [
+        'statuses' => [
+            'new' => 'مستلم',
+            'in_progress' => 'قيد المتابعة',
+            'completed' => 'مكتمل',
+            'cancelled' => 'ملغى',
+        ],
+    ],
 ];

@@ -35,8 +35,9 @@ return [
     ],
     'tabs' => [
         'assistant' => 'AI Assistant',
-        'home' => 'Home',
-        'tasks' => 'Tasks',
+        'home' => 'Overview',
+        'favorites' => 'Favourites',
+        'requests' => 'My requests',
     ],
     'theme' => [
         'label' => 'Theme',
@@ -62,29 +63,37 @@ return [
         'reload' => 'I have verified it, reload',
     ],
     'home' => [
-        'welcome' => 'Welcome back, :name',
-        'title' => 'Your dashboard',
-        'guest_intro' => 'Answer a few questions to get started, then create an account to save your progress.',
-        'signed_in_as' => 'Signed in as :name',
-        'start' => 'Get started',
-        'tasks_open' => ':count open task|:count open tasks',
+        'welcome' => 'Welcome, :name',
+        'title' => 'Your account',
+        'intro' => 'The properties you keep and the requests you sent, in one place.',
+        'see_all' => 'See all',
+        'forms_title' => 'How can we help?',
+        'forms' => [
+            'wanted' => [
+                'title' => 'Request a property',
+                'body' => 'Tell us what you are looking for.',
+            ],
+            'listing' => [
+                'title' => 'List your property',
+                'body' => 'Sell or rent it out with us.',
+            ],
+            'valuation' => [
+                'title' => 'Valuation request',
+                'body' => 'Know what your property is worth.',
+            ],
+        ],
         'getting_started' => [
             'title' => 'Getting started',
             'progress' => ':done of :total done',
             'go' => 'Go',
             'items' => [
                 'verify_email' => 'Verify your email address',
-                'onboarding' => 'Answer the getting-started questions',
-                'first_task' => 'Add your first task',
+                'phone' => 'Add your mobile number',
                 'two_factor' => 'Turn on two-step sign-in',
             ],
         ],
-        'usage' => [
-            'title' => 'Your usage',
-            'of' => ':used of :limit',
-            'unlimited' => ':used, unlimited',
-            'none' => 'Nothing in your plan has a limit.',
-        ],
+        'favorites_count' => ':count favourite|:count favourites',
+        'requests_count' => ':count request, :open open|:count requests, :open open',
     ],
     'footer' => [
         'rights' => '© :year :brand. All rights reserved.',
@@ -186,10 +195,6 @@ return [
         'locked' => 'This is switched off at the moment.',
         'unlimited' => 'No monthly limit.',
     ],
-    'limit' => [
-        'resets' => 'Your allowance starts again on :date.',
-        'reached' => 'You have used all :limit available for now.',
-    ],
     'onboarding' => [
         'title' => 'Get started',
         'step_of' => 'Step :current of :total',
@@ -197,9 +202,6 @@ return [
         'next' => 'Continue',
         'skip' => 'Skip for now',
         'start' => 'Start',
-        'resume' => 'Continue where you left off',
-        'saving' => 'Saving…',
-        'guest_note' => 'Your answers stay in this browser tab until you create an account.',
         'steps' => [
             'welcome' => [
                 'title' => 'Welcome to :brand',
@@ -236,45 +238,6 @@ return [
                 'body' => 'Including you.',
             ],
         ],
-        'result' => [
-            'saved' => 'Your plan is saved in your account.',
-            'start_over' => 'Start over',
-            'start_over_confirm' => 'Clear all your answers and start over?',
-        ],
-        'summary' => [
-            'none' => 'Not answered',
-            'change' => 'Change',
-            'back' => 'Back to your answers',
-            'save' => 'Save',
-            'goal' => 'Goal',
-            'role' => 'Role',
-            'team' => 'Team size',
-        ],
-        'conflict' => [
-            'title' => 'Which answers should we keep?',
-            'body' => 'You answered on this device before signing in, and your account already has saved answers.',
-            'device' => 'This device\'s answers',
-            'saved' => 'My saved answers',
-        ],
-        'signup' => [
-            'title' => 'Create your free account to save your plan',
-            'intro' => 'Your answers are saved into your account, and you continue to your dashboard.',
-            'name' => 'Full name',
-            'email' => 'Email',
-            'password' => 'Password',
-            'password_confirmation' => 'Confirm password',
-            'agree' => 'I agree to the',
-            'terms' => 'Terms of use',
-            'and' => 'and have read the',
-            'privacy' => 'Privacy policy notice',
-            'marketing' => 'I agree to receive news, tips and offers from :brand by email (optional).',
-            'submit' => 'Create my free account and save my plan',
-        ],
-        'plan' => [
-            'have_account' => 'Already have an account?',
-            'log_in' => 'I already have an account',
-            'go_dashboard' => 'Go to my dashboard',
-        ],
         'choices' => [
             'goal' => [
                 'organize' => 'Organize my work',
@@ -304,21 +267,6 @@ return [
                 'other' => 'Somewhere else',
             ],
         ],
-        'attributes' => [
-            'goal' => 'goal',
-            'role' => 'role',
-            'team_size' => 'team size',
-            'product_updates' => 'product news',
-            'heard_from' => 'how you heard about us',
-        ],
-    ],
-    'social_login' => [
-        'google' => 'Continue with Google',
-        'apple' => 'Continue with Apple',
-        'or' => 'or with email',
-    ],
-    'once_dialog' => [
-        'ok' => 'Got it',
     ],
     'not_found' => [
         'title' => 'Page not found',
@@ -331,30 +279,8 @@ return [
         'meanwhile' => 'Not ready yet?',
         'browse' => 'Answer the getting-started questions',
     ],
-    'password' => [
-        'show' => 'Show password',
-        'hide' => 'Hide password',
-    ],
-    'tasks' => [
-        'title' => 'Tasks',
-        'intro' => 'Your task list. How many you can keep at once depends on your plan.',
-        'add' => 'Add a task',
-        'add_button' => 'Add',
-        'title_label' => 'Task',
-        'placeholder' => 'What needs doing?',
-        'allowance' => 'Tasks: :used of :limit',
-        'empty' => 'No tasks yet. Add your first one above.',
-        'open' => 'Open tasks',
-        'mark_done' => 'Mark ":title" as done',
-        'mark_open' => 'Mark ":title" as not done',
-        'delete' => 'Delete',
-        'delete_named' => 'Delete ":title"',
-        'delete_confirm' => 'Delete this task?',
-        'limit_reached' => 'You have reached the most tasks you can keep. Delete one to add another.',
-    ],
     'features' => [
         'languages' => 'Arabic and English',
-        'tasks' => 'Tasks',
         'ai_basic' => 'AI help',
         'ai_writing' => 'AI writing',
         'ai_review' => 'AI review',
@@ -362,4 +288,16 @@ return [
         'priority_support' => 'Priority support',
         'export' => 'Data export',
     ],
+    'favorites' => [
+        'intro' => 'Properties you saved with the heart, newest first.',
+        'empty' => 'You have not saved any property yet.',
+        'browse' => 'Browse properties',
+        'remove' => 'Remove',
+    ],
+    'requests' => [
+        'intro' => 'Viewings, interest, properties wanted or offered, and valuations you sent while signed in.',
+        'empty' => 'You have not sent any request yet.',
+        'sent_on' => 'Sent :date',
+    ],
+    'more' => 'Show more',
 ];

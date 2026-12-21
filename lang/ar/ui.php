@@ -33,7 +33,9 @@ return [
         'notifications' => 'الإشعارات',
         'partners' => 'صفحة الشريك',
         'account' => 'إعدادات الحساب',
-        'dashboard' => 'لوحة التحكم',
+        'dashboard' => 'حسابي',
+        'favorites' => 'المفضلة',
+        'requests' => 'طلباتي',
     ],
     'account_nav' => [
         'partners' => 'صفحة الشريك',
@@ -187,5 +189,10 @@ return [
     ],
     'fal' => [
         'label' => 'رخصة فال',
+    ],
+    'favorites' => [
+        'add' => 'أضف إلى المفضلة',
+        'remove' => 'أزل من المفضلة',
+        'sign_in' => 'سجّل الدخول لحفظه في المفضلة',
     ],
 ];

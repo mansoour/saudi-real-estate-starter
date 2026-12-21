@@ -9,11 +9,14 @@ export function createAppRouter(history: RouterHistory = createWebHistory('/app'
     const router = createRouter({
         history,
         routes: [
-            { path: '/', name: 'home', component: () => import('@/pages/HomePage.vue') },
-            { path: '/start', name: 'onboarding', component: () => import('@/pages/OnboardingPage.vue') },
-            // The example feature (docs/adding-a-feature.md).
-            { path: '/tasks', name: 'tasks', component: () => import('@/pages/TasksPage.vue'), meta: { auth: true } },
-            { path: '/assistant', name: 'assistant', component: () => import('@/pages/AssistantPage.vue'), meta: { auth: true } },
+            // The member's area: an overview, the properties they keep and the requests they sent.
+            { path: '/', name: 'home', component: () => import('@/pages/HomePage.vue'), meta: { auth: true } },
+            { path: '/favorites', name: 'favorites', component: () => import('@/pages/FavoritesPage.vue'), meta: { auth: true } },
+            { path: '/requests', name: 'requests', component: () => import('@/pages/RequestsPage.vue'), meta: { auth: true } },
+            // Old addresses of pages that are gone.
+            { path: '/start', redirect: { name: 'home' } },
+            { path: '/tasks', redirect: { name: 'home' } },
+            { path: '/assistant', redirect: { name: 'home' } },
             { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/NotFoundPage.vue') },
         ],
         // A new page starts at the top; changing only the filters in the address (same page) keeps the place.

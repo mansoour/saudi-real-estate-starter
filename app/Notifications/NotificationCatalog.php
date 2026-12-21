@@ -44,7 +44,6 @@ final class NotificationCatalog
         'partner_commission' => ['coins', true, false, 'partners', null],
         'partner_payout' => ['banknote', true, true, 'partners', null],
         // Follow-ups (App\Notifications\FollowUps, Admin → Settings → Follow-ups).
-        'follow_up_onboarding' => ['route', true, true, 'news', null],
         'follow_up_inactive' => ['hand-heart', false, true, 'news', null],
         'announcement' => ['megaphone', true, true, 'news', null],
         'review_approved' => ['star', true, true, 'account', null],

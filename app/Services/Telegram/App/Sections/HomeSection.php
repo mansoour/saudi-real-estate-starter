@@ -20,11 +20,10 @@ class HomeSection extends Section
      * @var list<array{0: string, 1: string, 2: string|null}>
      */
     private const LINKS = [
-        ['tsk', 'app.tabs.tasks', 'tasks'],
         ['ai', 'app.tabs.assistant', 'ai_basic'],
     ];
 
-    private const ICONS = ['tsk' => '✅', 'ai' => '✨'];
+    private const ICONS = ['ai' => '✨'];
 
     public function __construct(
         private readonly Entitlements $entitlements,
@@ -50,7 +49,7 @@ class HomeSection extends Section
     {
         if (! $this->user) {
             return $this->screen(__('telegram.app.home.title'), [e(__('telegram.app.home.guest'))], [
-                [[__('telegram.app.buttons.start'), $this->appPage('start')]],
+                [[__('telegram.app.buttons.start'), $this->page(route('properties.index'))]],
                 [[__('telegram.bot.buttons.link'), $this->page(route('telegram.connect'))]],
             ]);
         }

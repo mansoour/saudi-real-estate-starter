@@ -57,11 +57,11 @@ class TranslationWorkflowTest extends TestCase
     {
         $before = app(CatalogService::class)->version('ar');
 
-        $this->saveDraft($this->staff('translator'), 'ar', 'app', 'home.signed_in_as', 'أهلًا :name');
+        $this->saveDraft($this->staff('translator'), 'ar', 'app', 'home.welcome', 'مرحبًا بك يا :name');
         $this->actingAsStaff($this->staff('owner'))->post(route('admin.translations.publish', 'ar'));
 
         $this->getJson('/api/v1/catalogs/ar')
-            ->assertJsonPath('data.messages.app.home.signed_in_as', 'أهلًا {name}');
+            ->assertJsonPath('data.messages.app.home.welcome', 'مرحبًا بك يا {name}');
         $this->assertNotSame($before, $this->getJson('/api/v1/catalogs/ar')->json('data.version'));
     }
 
@@ -69,14 +69,14 @@ class TranslationWorkflowTest extends TestCase
     {
         $translator = $this->staff('translator');
 
-        $this->saveDraft($translator, 'ar', 'app', 'home.signed_in_as', 'مسجل الدخول')
-            ->assertSessionHasErrors('drafts.app.home.signed_in_as');
+        $this->saveDraft($translator, 'ar', 'app', 'home.welcome', 'مسجل الدخول')
+            ->assertSessionHasErrors('drafts.app.home.welcome');
 
         $this->saveDraft($translator, 'ar', 'app', 'home.saved_items', ':count عنصر|:count عناصر')
             ->assertSessionHasErrors('drafts.app.home.saved_items');
 
-        $this->saveDraft($translator, 'ar', 'app', 'home.signed_in_as', 'مرحبًا :Name')
-            ->assertSessionHasErrors('drafts.app.home.signed_in_as');
+        $this->saveDraft($translator, 'ar', 'app', 'home.welcome', 'مرحبًا :Name')
+            ->assertSessionHasErrors('drafts.app.home.welcome');
 
         $this->actingAsStaff($translator)->post(route('admin.translations.drafts', 'ar'), ['drafts' => ['not_a_group' => ['x' => 'y']]])
             ->assertSessionHasErrors('drafts');
@@ -117,7 +117,7 @@ class TranslationWorkflowTest extends TestCase
 
     public function test_a_draft_that_became_invalid_blocks_publishing(): void
     {
-        TranslationDraft::create(['locale' => 'ar', 'group' => 'app', 'key' => 'home.signed_in_as', 'value' => 'بدون عنصر نائب']);
+        TranslationDraft::create(['locale' => 'ar', 'group' => 'app', 'key' => 'home.welcome', 'value' => 'بدون عنصر نائب']);
 
         $this->actingAsStaff($this->staff('owner'))->post(route('admin.translations.publish', 'ar'))
             ->assertSessionHas('status', 'publish-blocked');
@@ -168,7 +168,7 @@ class TranslationWorkflowTest extends TestCase
         $this->assertSame('الرئيسية', $payload['groups']['ui']['nav.home']);
 
         $payload['groups']['ui']['nav.home'] = 'من الاستيراد';
-        $payload['groups']['app']['home.signed_in_as'] = 'بدون عنصر نائب'; // rejected
+        $payload['groups']['app']['home.welcome'] = 'بدون عنصر نائب'; // rejected
         $file = UploadedFile::fake()->createWithContent('ar.json', json_encode($payload));
 
         $this->actingAsStaff($translator)->from(route('admin.translations.edit', 'ar'))

@@ -75,6 +75,11 @@ class AppShellController extends Controller
                     'terms' => route('terms'),
                     'about' => $pages->url('about'),
                     'blog' => $pages->url('blog'),
+                    // The property list and the request forms (hidden ones have no address).
+                    'properties' => route('properties.index'),
+                    'wanted' => $pages->url('wanted'),
+                    'listing' => $pages->url('listing'),
+                    'valuation' => $pages->url('valuation'),
                 ],
             ],
         ]);

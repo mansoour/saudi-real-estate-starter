@@ -48,6 +48,10 @@ export interface AppBootstrap {
         terms: string;
         about?: string | null;
         blog?: string | null;
+        properties?: string;
+        wanted?: string | null;
+        listing?: string | null;
+        valuation?: string | null;
     };
 }
 

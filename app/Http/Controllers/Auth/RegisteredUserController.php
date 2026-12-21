@@ -86,7 +86,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        // The sign-up form at the end of onboarding stays on its page.
+        // A sign-up made from a script (JSON) stays on its page.
         if ($request->expectsJson()) {
             return response()->json(['data' => ['signed_in' => true, 'email_verification' => $user->email_verified_at === null]], 201);
         }

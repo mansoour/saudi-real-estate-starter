@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\MemberRequestResource;
+use App\Http\Resources\PropertyCardResource;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+
+/**
+ * The member's area (/app): the properties they keep and the requests they sent, only their own.
+ */
+class MemberPropertyController extends Controller
+{
+    public function favorites(Request $request): AnonymousResourceCollection
+    {
+        return PropertyCardResource::collection(
+            $request->user()->favoriteProperties()->with('images')->orderByPivot('created_at', 'desc')->paginate(24)
+        );
+    }
+
+    public function forget(Request $request, int $property): Response
+    {
+        $request->user()->favoriteProperties()->detach($property);
+
+        return response()->noContent();
+    }
+
+    public function requests(Request $request): AnonymousResourceCollection
+    {
+        return MemberRequestResource::collection(
+            $request->user()->propertyRequests()->with('property')->latest('id')->paginate(30)
+        );
+    }
+}

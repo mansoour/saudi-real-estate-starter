@@ -1316,6 +1316,8 @@ return [
             'orders_today' => 'طلبات اليوم',
             'sales_month' => 'مبيعات هذا الشهر',
             'to_prepare' => 'طلبات للتجهيز',
+            'properties' => 'العقارات المعروضة',
+            'requests' => 'الطلبات المفتوحة',
         ],
         'signups' => 'التسجيلات خلال آخر 14 يومًا',
         'signups_total' => ':count إجمالًا',

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Property;
+use App\Models\PropertyRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -21,8 +23,8 @@ class DataExportAndDeletionTest extends TestCase
         Sanctum::actingAs($this->user);
 
         // Fictional data across every member-owned area.
-        $this->putJson('/api/v1/onboarding/steps/goal', ['revision' => $this->getJson('/api/v1/onboarding')->json('data.revision'), 'goal' => 'organize']);
-        $this->postJson('/api/v1/tasks', ['title' => 'Fixture task'])->assertCreated();
+        $this->user->favoriteProperties()->attach(Property::factory()->create(['title' => ['en' => 'Fixture kept villa']]));
+        PropertyRequest::factory()->create(['user_id' => $this->user->id, 'name' => 'Fixture Member']);
         $this->user->createToken('fixture-extension');
     }
 
@@ -34,9 +36,9 @@ class DataExportAndDeletionTest extends TestCase
 
         $this->assertSame('saas-export-v1', $data['format']);
         $this->assertSame($this->user->email, $data['account']['email']);
-        $this->assertSame('organize', $data['onboarding']['answers']['goal']);
-        $this->assertSame('Fixture task', $data['tasks'][0]['title']);
-        $this->assertFalse($data['tasks'][0]['done']);
+        $this->assertSame('Fixture kept villa', $data['favorite_properties'][0]['title']);
+        $this->assertSame('Fixture Member', $data['property_requests'][0]['name']);
+        $this->assertArrayNotHasKey('staff_note', $data['property_requests'][0]);
 
         foreach (['password', 'remember_token', 'two_factor_secret', 'fixture-extension', 'user_id'] as $secret) {
             $this->assertStringNotContainsString($secret, $json);
@@ -55,8 +57,10 @@ class DataExportAndDeletionTest extends TestCase
         $this->app['auth']->shouldUse('web');
         $this->actingAs($this->user, 'web')->delete('/account', ['password' => 'Correct-Horse-9'])->assertRedirect('/');
 
-        foreach (['users', 'onboarding_states', 'tasks', 'personal_access_tokens'] as $table) {
+        foreach (['users', 'property_favorites', 'personal_access_tokens'] as $table) {
             $this->assertSame(0, DB::table($table)->count(), "{$table} should be empty");
         }
+        // The office keeps the request it followed up, no longer linked to an account.
+        $this->assertNull(DB::table('property_requests')->value('user_id'));
     }
 }

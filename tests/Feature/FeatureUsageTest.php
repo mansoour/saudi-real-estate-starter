@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Billing\FeatureUsage;
 use App\Exceptions\ApiException;
 use App\Models\Feature;
-use App\Models\Task;
+use App\Models\Property;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,19 +35,6 @@ class FeatureUsageTest extends TestCase
         }
 
         return null;
-    }
-
-    public function test_a_counted_limit_follows_what_the_member_keeps_now(): void
-    {
-        $member = User::factory()->create();
-        $this->allow('tasks', 2);
-
-        Task::factory()->count(2)->for($member)->create();
-        $this->assertSame(2, $this->usage()->used($member, 'tasks'));
-        $this->assertFalse($this->usage()->canUse($member, 'tasks'));
-
-        Task::query()->where('user_id', $member->id)->first()->delete();
-        $this->assertSame(1, $this->usage()->remaining($member, 'tasks'));
     }
 
     public function test_a_switched_off_feature_is_refused(): void
@@ -107,7 +94,7 @@ class FeatureUsageTest extends TestCase
     {
         $member = User::factory()->create();
         $this->allow('ai_basic', 1);
-        $task = Task::factory()->for($member)->create();
+        $task = Property::factory()->create();
 
         $this->usage()->record($member, 'ai_basic', $task);
         $this->usage()->record($member, 'ai_basic', $task);

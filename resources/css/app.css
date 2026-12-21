@@ -1529,3 +1529,10 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 /* Cities: tall photo cards with the name over a dark fade. */
 .city-card { position: relative; display: flex; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 1.75rem; background: rgb(var(--brand-fill-800)); box-shadow: 0 20px 40px -28px rgb(0 0 0 / .55); }
 .city-card:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }
+
+/* The heart on a property: white and round, filled gold once kept. */
+.favorite-button { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgb(255 255 255 / .95); color: rgb(var(--text)); box-shadow: 0 4px 14px -6px rgb(0 0 0 / .35); transition: color 150ms ease, transform 150ms ease; }
+.favorite-button:hover { transform: scale(1.06); color: rgb(var(--brand-700)); }
+.favorite-button.is-kept { color: rgb(var(--accent)); }
+.favorite-button.is-kept svg { fill: currentColor; }
+.favorite-button:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }

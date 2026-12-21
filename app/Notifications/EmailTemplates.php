@@ -41,7 +41,6 @@ class EmailTemplates
         'member.order_request_answered' => ['store', ['member', 'number', 'type', 'answer', 'note'], true],
         'member.cart_reminder' => ['store', ['member', 'count'], true],
         'member.review_reply' => ['store', ['member', 'product'], true],
-        'member.follow_up_onboarding' => ['account', ['member'], true],
         'member.follow_up_inactive' => ['account', ['member'], true],
         'member.announcement' => ['news', ['member', 'title', 'body'], true],
         'member.review_approved' => ['account', ['member', 'title', 'body'], true],

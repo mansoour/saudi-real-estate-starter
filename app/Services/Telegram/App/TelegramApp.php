@@ -32,7 +32,6 @@ class TelegramApp
     /** @var array<string, class-string<Section>> */
     public const SECTIONS = [
         'home' => Sections\HomeSection::class,
-        'tsk' => Sections\TasksSection::class,
         'ai' => Sections\AssistantSection::class,
     ];
 
@@ -213,7 +212,7 @@ class TelegramApp
         if ($user === null && ! $section->forGuests()) {
             return new Screen(
                 '<b>'.e(__('telegram.app.link.title')).'</b>'."\n\n".e(__('telegram.app.link.text')),
-                [[[__('telegram.bot.buttons.link'), $this->urls->for(route('telegram.connect'), app()->getLocale())]], [[__('telegram.app.buttons.start'), $this->urls->for(route('dashboard', ['path' => 'start']), app()->getLocale())]]],
+                [[[__('telegram.bot.buttons.link'), $this->urls->for(route('telegram.connect'), app()->getLocale())]], [[__('telegram.app.buttons.start'), $this->urls->for(route('properties.index'), app()->getLocale())]]],
                 __('telegram.app.link.title'),
             );
         }

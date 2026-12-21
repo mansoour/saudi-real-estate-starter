@@ -14,31 +14,31 @@ describe('generated catalogs', () => {
     it('render converted Laravel placeholders', () => {
         const { global } = createAppI18n('en', 'en', locales);
 
-        expect(global.t('app.home.signed_in_as', { name: 'Sara' })).toBe('Signed in as Sara');
+        expect(global.t('app.home.welcome', { name: 'Sara' })).toBe('Welcome, Sara');
 
         global.locale.value = 'ar';
-        expect(global.t('app.home.signed_in_as', { name: 'سارة' })).toBe('مسجل الدخول باسم سارة');
+        expect(global.t('app.home.welcome', { name: 'سارة' })).toBe('أهلًا سارة');
     });
 
     it('select English plural forms like Laravel (one|other)', () => {
         const { global } = createAppI18n('en', 'en', locales);
 
-        expect(global.t('app.home.tasks_open', { count: 1 }, 1)).toBe('1 open task');
-        expect(global.t('app.home.tasks_open', { count: 0 }, 0)).toBe('0 open tasks');
-        expect(global.t('app.home.tasks_open', { count: 5 }, 5)).toBe('5 open tasks');
+        expect(global.t('app.home.favorites_count', { count: 1 }, 1)).toBe('1 favourite');
+        expect(global.t('app.home.favorites_count', { count: 0 }, 0)).toBe('0 favourites');
+        expect(global.t('app.home.favorites_count', { count: 5 }, 5)).toBe('5 favourites');
     });
 
     it('select all six Arabic plural forms like Laravel (zero|one|two|few|many|other)', () => {
         const { global } = createAppI18n('ar', 'en', locales);
-        const forms = ar.messages.app.home.tasks_open.split(' | ');
-        const t = (n: number) => global.t('app.home.tasks_open', { count: n }, n);
+        const forms = ar.messages.app.home.favorites_count.split(' | ');
+        const t = (n: number) => global.t('app.home.favorites_count', { count: n }, n);
 
         expect(t(0)).toBe(forms[0]);
         expect(t(1)).toBe(forms[1]);
         expect(t(2)).toBe(forms[2]);
-        expect(t(3)).toBe('3 مهام مفتوحة');
-        expect(t(11)).toBe('11 مهمة مفتوحة');
-        expect(t(100)).toBe('100 مهمة مفتوحة');
+        expect(t(3)).toBe('3 عقارات مفضلة');
+        expect(t(11)).toBe('11 عقارًا مفضلًا');
+        expect(t(100)).toBe('100 عقار مفضل');
     });
 
     it('fall back to English for keys missing in Arabic', () => {

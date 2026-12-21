@@ -13,9 +13,10 @@ use App\Models\Payment;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductReview;
+use App\Models\Property;
+use App\Models\PropertyRequest;
 use App\Models\SitePresence;
 use App\Models\SupportConversation;
-use App\Models\Task;
 use App\Models\User;
 use App\Operations\HealthReport;
 use App\Services\Live\VisitCounter;
@@ -49,8 +50,8 @@ class DashboardController extends Controller
             'members' => ['value' => (clone $members)->count(), 'delta' => (clone $members)->where('created_at', '>=', $weekAgo)->count(), 'icon' => 'users'],
             'verified' => ['value' => (clone $members)->whereNotNull('email_verified_at')->count(), 'icon' => 'mail-check'],
             'online' => ['value' => SitePresence::query()->online()->count(), 'icon' => 'radio'],
-            'tasks' => ['value' => Task::query()->count(), 'delta' => Task::query()->where('created_at', '>=', $weekAgo)->count(), 'icon' => 'list-checks'],
-            'tasks_done' => ['value' => Task::query()->whereNotNull('completed_at')->count(), 'icon' => 'circle-check'],
+            'properties' => ['value' => Property::query()->listed()->count(), 'delta' => Property::query()->listed()->where('published_at', '>=', $weekAgo)->count(), 'icon' => 'building-2'],
+            'requests' => ['value' => PropertyRequest::query()->open()->count(), 'delta' => PropertyRequest::query()->where('created_at', '>=', $weekAgo)->count(), 'icon' => 'inbox'],
             'blog_posts' => ['value' => Post::query()->published()->count(), 'icon' => 'newspaper'],
             'blog_views' => ['value' => (int) Post::query()->sum('views'), 'icon' => 'book-open-check'],
         ];

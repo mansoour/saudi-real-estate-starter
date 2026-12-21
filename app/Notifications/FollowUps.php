@@ -15,7 +15,6 @@ use Illuminate\Support\Collection;
  * went).
  *
  *   verify_email   signed up, email not confirmed: the confirmation link again, a few times
- *   onboarding     confirmed, but the guided start not finished some days after sign-up
  *   inactive       no sign-in for many days (once per stretch away)
  *
  * Members may switch each one off in their notification settings, like any other email,
@@ -23,7 +22,7 @@ use Illuminate\Support\Collection;
  */
 final class FollowUps
 {
-    public const KINDS = ['verify_email', 'onboarding', 'inactive'];
+    public const KINDS = ['verify_email', 'inactive'];
 
     /** How far back a past occasion is still followed up (so switching one on never mails years of history). */
     private const WINDOW_DAYS = 7;
@@ -69,18 +68,6 @@ final class FollowUps
             });
 
         return $sent;
-    }
-
-    /** Confirmed, signed up some days ago, and the guided start not finished. */
-    private function onboarding(): int
-    {
-        $after = (int) $this->settings->get('follow_ups.onboarding_after_days');
-
-        return $this->each(
-            $this->confirmed()->whereBetween('created_at', [now()->subDays($after + self::WINDOW_DAYS), now()->subDays($after)])
-                ->whereDoesntHave('onboardingState', fn (Builder $q) => $q->whereNotNull('completed_at')),
-            'onboarding', fn () => 'account', fn (User $user) => [[], route('dashboard')],
-        );
     }
 
     /** No sign-in for many days: once per stretch away (the subject is the day they were last seen). */

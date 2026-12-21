@@ -32,7 +32,9 @@ return [
         'notifications' => 'Notifications',
         'partners' => 'Partner page',
         'account' => 'Account settings',
-        'dashboard' => 'Dashboard',
+        'dashboard' => 'My account',
+        'favorites' => 'Favourites',
+        'requests' => 'My requests',
     ],
     'account_nav' => [
         'partners' => 'Partner page',
@@ -186,5 +188,10 @@ return [
     ],
     'fal' => [
         'label' => 'FAL licence',
+    ],
+    'favorites' => [
+        'add' => 'Save to favourites',
+        'remove' => 'Remove from favourites',
+        'sign_in' => 'Sign in to save it to your favourites',
     ],
 ];

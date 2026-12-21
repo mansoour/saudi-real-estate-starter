@@ -5,6 +5,8 @@
         $theme ??= [];
         $items = [
             [route('dashboard'), 'layout-dashboard', 'ui.user_menu.dashboard'],
+            [route('dashboard', ['path' => 'favorites']), 'heart', 'ui.user_menu.favorites'],
+            [route('dashboard', ['path' => 'requests']), 'inbox', 'ui.user_menu.requests'],
             [route('notifications.index'), 'bell', 'ui.user_menu.notifications'],
         ];
     @endphp

@@ -7,7 +7,6 @@ use App\Billing\FeatureUsage;
 use App\Branding\Branding;
 use App\Localization\LocalizedUrls;
 use App\Models\KnowledgeChunk;
-use App\Models\Task;
 use App\Models\User;
 use App\Notifications\StaffAlerts;
 use App\Services\Ai\GeminiClient;
@@ -227,8 +226,7 @@ class KnowledgeAnswerer
     }
 
     /**
-     * What the personal assistant may know of the member: onboarding answers and open
-     * tasks. Never identity details (names, phone, address).
+     * What the personal assistant may know of the member: onboarding answers. Never identity details (names, phone, address).
      *
      * @return array<string, mixed>
      */
@@ -236,7 +234,6 @@ class KnowledgeAnswerer
     {
         return array_filter([
             'goals' => $member->onboardingState?->answers,
-            'open_tasks' => Task::query()->where('user_id', $member->id)->whereNull('completed_at')->orderBy('id')->limit(20)->pluck('title')->all(),
         ]);
     }
 

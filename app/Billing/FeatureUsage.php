@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Counts uses of metered features against their allowance (Admin → Features): AI requests
  * per calendar month (business timezone; each subject counts once a month), assistant
- * answers per day, and counted features (tasks) by how many exist.
+ * answers per day, and counted features by how many exist.
  */
 class FeatureUsage
 {
@@ -146,7 +146,7 @@ class FeatureUsage
         return $summary;
     }
 
-    /** Whether this subject (e.g. a task) already counts against the allowance. */
+    /** Whether this subject already counts against the allowance. */
     public function counted(User $user, string $featureCode, Model $subject): bool
     {
         return $this->uses($user, FeatureCatalog::allowanceOf($featureCode))

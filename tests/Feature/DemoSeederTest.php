@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Post;
-use App\Models\Task;
+use App\Models\Property;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,7 +22,7 @@ class DemoSeederTest extends TestCase
 
         $this->assertSame($users, User::query()->count());
         User::query()->each(fn (User $user) => $this->assertStringEndsWith('@demo.example.test', $user->email));
-        $this->assertGreaterThan(0, Task::query()->count());
+        $this->assertGreaterThan(0, Property::query()->count());
     }
 
     public function test_it_refuses_production(): void
@@ -37,12 +37,12 @@ class DemoSeederTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
         $member = User::factory()->create();
-        $task = Task::factory()->for($member)->create();
+        $property = Property::factory()->create(['title' => ['en' => 'Fixture real listing']]);
 
         $this->artisan('saas:remove-sample-data', ['--force' => true])->assertSuccessful();
 
         $this->assertSame([$member->id], User::query()->pluck('id')->all());
-        $this->assertSame([$task->id], Task::query()->pluck('id')->all());
+        $this->assertSame([$property->id], Property::query()->pluck('id')->all());
         $this->assertSame(0, Post::query()->count());
     }
 }

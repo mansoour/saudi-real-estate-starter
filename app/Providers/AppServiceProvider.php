@@ -16,6 +16,7 @@ use App\Services\Live\VisitCounter;
 use App\Settings\SecretStore;
 use App\Settings\SettingsService;
 use App\Support\CloudStorage;
+use App\Support\MemberFavorites;
 use App\Support\RealEstateCatalog;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -45,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SettingsService::class);
         $this->app->scoped(Branding::class);
         $this->app->scoped(RealEstateCatalog::class);
+        $this->app->scoped(MemberFavorites::class);
         // A page view noticed while the page is made is written after it is sent (TrackPresence).
         $this->app->scoped(VisitCounter::class);
         $this->app->scoped(VisitTracker::class);

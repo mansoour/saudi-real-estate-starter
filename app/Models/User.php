@@ -14,6 +14,7 @@ use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -154,9 +155,20 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->hasMany(Payment::class)->latest();
     }
 
-    public function tasks(): HasMany
+    /**
+     * Properties the member keeps (the heart on a property).
+     *
+     * @return BelongsToMany<Property, $this>
+     */
+    public function favoriteProperties(): BelongsToMany
     {
-        return $this->hasMany(Task::class);
+        return $this->belongsToMany(Property::class, 'property_favorites')->withTimestamps();
+    }
+
+    /** @return HasMany<PropertyRequest, $this> */
+    public function propertyRequests(): HasMany
+    {
+        return $this->hasMany(PropertyRequest::class);
     }
 
     public function onboardingState(): HasOne

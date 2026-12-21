@@ -88,14 +88,14 @@ class VisitsTest extends TestCase
         $this->travel(40)->seconds();
         $this->open('/about', ['User-Agent' => self::PHONE])->assertOk();
         $this->travel(20)->seconds();
-        $this->post(route('live.ping'), ['path' => '/app/tasks'], ['User-Agent' => self::PHONE])->assertNoContent();
+        $this->post(route('live.ping'), ['path' => '/app/favorites'], ['User-Agent' => self::PHONE])->assertNoContent();
         $this->travel(45)->seconds();
-        $this->post(route('live.ping'), ['path' => '/app/tasks'], ['User-Agent' => self::PHONE])->assertNoContent();
+        $this->post(route('live.ping'), ['path' => '/app/favorites'], ['User-Agent' => self::PHONE])->assertNoContent();
 
         $visit->refresh();
         $this->assertSame(3, $visit->page_views);
         $this->assertSame(105, $visit->duration);
-        $this->assertSame(['/about', '/app/tasks'], [$visit->landing_path, $visit->exit_path]);
+        $this->assertSame(['/about', '/app/favorites'], [$visit->landing_path, $visit->exit_path]);
         $this->assertSame([40, 20, 45], AnalyticsPageView::query()->orderBy('id')->pluck('seconds')->all());
         $this->assertSame(1, AnalyticsSession::query()->count(), 'one visit');
 
@@ -267,8 +267,8 @@ class VisitsTest extends TestCase
         $this->assertSame(__('auth.register.title'), app(PageTitles::class)->for('/register'));
         // Every app page by the name in the app's menu.
         $this->assertSame(__('app.tabs.home'), app(PageTitles::class)->for('/app'));
-        $this->assertSame(__('app.tabs.tasks'), app(PageTitles::class)->for('/app/tasks'));
-        $this->assertSame(__('app.tabs.assistant'), app(PageTitles::class)->for('/app/assistant'));
+        $this->assertSame(__('app.tabs.favorites'), app(PageTitles::class)->for('/app/favorites'));
+        $this->assertSame(__('app.tabs.requests'), app(PageTitles::class)->for('/app/requests'));
         $this->assertStringNotContainsString('ui.nav.', app(PageTitles::class)->for('/login'));
     }
 

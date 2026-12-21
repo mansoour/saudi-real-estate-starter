@@ -7,7 +7,6 @@ use App\Models\BlogCategory;
 use App\Models\MemberProfile;
 use App\Models\Post;
 use App\Models\Property;
-use App\Models\Task;
 use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -21,8 +20,7 @@ use RuntimeException;
 /**
  * DEMO DATA FOR LOCAL DEVELOPMENT AND SALES DEMOS ONLY.
  *
- * Everything here is fictional and labelled "(demo)": accounts on demo.example.test, a few
- * tasks, properties for sale and rent, blog posts, reviews and an announcement.
+ * Everything here is fictional and labelled "(demo)": accounts on demo.example.test, properties for sale and rent, blog posts, reviews and an announcement.
  * Refuses to run in production. Every row it creates is recorded under the `demo_data`
  * setting, so `php artisan saas:remove-sample-data` removes exactly these and nothing else.
  *
@@ -53,10 +51,6 @@ class DemoSeeder extends Seeder
         $admin->assignRole('owner');
         $member = $this->user('Demo Member (demo)', 'member@demo.example.test', 'demo_member');
         $other = $this->user('Sample Customer (demo)', 'customer@demo.example.test', 'sample_customer');
-
-        foreach (['Write the welcome email (demo)', 'Invite two teammates (demo)', 'Try the AI assistant (demo)'] as $index => $title) {
-            $this->keep(Task::query()->create(['user_id' => $member->id, 'title' => $title, 'completed_at' => $index === 0 ? now()->subDay() : null]));
-        }
 
         $this->blog($admin);
         $this->properties($admin);

@@ -13,15 +13,14 @@ use Throwable;
 
 /**
  * A visited page's title for staff, from its path ("/blog/getting-started" → the post's
- * title, "/app/tasks" → "Tasks"), in the current language. The site's own pages use their (admin-edited) titles; a path it does not know
+ * title, "/app/favorites" → "Favourites"), in the current language. The site's own pages use their (admin-edited) titles; a path it does not know
  * is shown as itself. Remembered per path for the request.
  */
 class PageTitles
 {
     /** App pages (/app/…) by their first segment => translation key: the names in the app's own menu (resources/app/src/router). */
     private const APP_PAGES = [
-        '' => 'app.tabs.home', 'start' => 'app.onboarding.title', 'tasks' => 'app.tabs.tasks',
-        'devices' => 'app.tabs.devices', 'assistant' => 'app.tabs.assistant',
+        '' => 'app.tabs.home', 'favorites' => 'app.tabs.favorites', 'requests' => 'app.tabs.requests',
     ];
 
     /** @var array<string, string> */

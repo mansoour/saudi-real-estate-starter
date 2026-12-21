@@ -31,7 +31,7 @@ class MeAndLocaleTest extends TestCase
                 'capabilities' => ['access_admin' => false],
                 // Every feature switched on, with the allowances staff set.
                 'features' => [
-                    'languages' => true, 'tasks' => true,
+                    'languages' => true,
                     'ai_basic' => true, 'ai_writing' => true, 'ai_review' => true, 'chat_assistant' => true,
                     'export' => true,
                 ],

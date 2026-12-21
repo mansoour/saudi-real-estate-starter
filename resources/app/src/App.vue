@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, CircleHelp, FileText, House, LayoutDashboard, ListChecks, LogIn, Menu, PanelLeftClose, PanelLeftOpen, ShieldCheck, Sparkles, X } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, CircleHelp, FileText, Heart, House, Inbox, LayoutDashboard, LogIn, Menu, PanelLeftClose, PanelLeftOpen, ShieldCheck, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { startSectionMotion } from '../../js/section-motion';
 import { useI18n } from 'vue-i18n';
@@ -17,9 +17,7 @@ const { api, bootstrap } = useAppContext();
 const { t, locale } = useI18n();
 const route = useRoute();
 // The verification badge (loaded for visitors) shows only on the app's public start page.
-watch(() => route.name, (name) => {
-    document.body.toggleAttribute('data-seal-off', String(name ?? '') !== 'onboarding');
-}, { immediate: true });
+document.body.toggleAttribute('data-seal-off', true);
 const session = useSessionStore();
 const errorCode = ref<string | null>(null);
 
@@ -30,12 +28,10 @@ const brandName = computed(() => bootstrap.brand?.names[locale.value] ?? bootstr
 // feature are hidden when it is switched off or not in the member's plan, and a group with
 // none left is dropped. Add a section here and in router/index.ts.
 const sectionGroups = computed<SectionGroup[]>(() => [
-    { key: 'workspace', links: [
+    { key: 'member', links: [
         { name: 'home', label: 'app.tabs.home', icon: House },
-        { name: 'tasks', label: 'app.tabs.tasks', icon: ListChecks, feature: 'tasks' },
-    ] },
-    { key: 'tools', links: [
-        { name: 'assistant', label: 'app.tabs.assistant', icon: Sparkles, feature: 'ai_basic' },
+        { name: 'favorites', label: 'app.tabs.favorites', icon: Heart },
+        { name: 'requests', label: 'app.tabs.requests', icon: Inbox },
     ] },
 ].map((group) => ({ ...group, links: (group.links as Array<SectionGroup['links'][number] & { feature?: string }>).filter((link) => !link.feature || session.hasFeature(link.feature)) }))
     .filter((group) => group.links.length > 0));

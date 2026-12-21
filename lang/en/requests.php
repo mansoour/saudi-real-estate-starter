@@ -193,4 +193,12 @@ return [
         'delete_confirm' => 'Delete this request and its pictures?',
         'delete' => 'Delete the request',
     ],
+    'member' => [
+        'statuses' => [
+            'new' => 'Received',
+            'in_progress' => 'In progress',
+            'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
+        ],
+    ],
 ];

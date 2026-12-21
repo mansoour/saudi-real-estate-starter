@@ -78,7 +78,6 @@ class ProductionSeeder extends Seeder
     {
         $features = [
             'languages' => [['en' => 'English and Arabic', 'ar' => 'العربية والإنجليزية'], null],
-            'tasks' => [['en' => 'Tasks', 'ar' => 'المهام'], null],
             'ai_basic' => [['en' => 'AI help: explain and translate', 'ar' => 'مساعدة الذكاء الاصطناعي: شرح وترجمة'], 30],
             'ai_writing' => [['en' => 'AI writing', 'ar' => 'الكتابة بالذكاء الاصطناعي'], 10],
             'ai_review' => [['en' => 'AI review', 'ar' => 'المراجعة بالذكاء الاصطناعي'], 10],

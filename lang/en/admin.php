@@ -1314,6 +1314,8 @@ return [
             'orders_today' => 'Orders today',
             'sales_month' => 'Sales this month',
             'to_prepare' => 'Orders to prepare',
+            'properties' => 'Properties listed',
+            'requests' => 'Open requests',
         ],
         'signups' => 'Sign-ups, last 14 days',
         'signups_total' => ':count in total',

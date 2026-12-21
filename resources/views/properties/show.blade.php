@@ -134,7 +134,10 @@
                         <span @class(['rounded-full px-2.5 py-0.5 text-xs font-semibold', 'bg-brand-700 text-white' => $property->purpose === 'sale', 'bg-accent text-brand-900' => $property->purpose === 'rent'])>{{ __('properties.purposes.'.$property->purpose) }}</span>
                         @if ($property->status !== 'available')<span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-800">{{ __('properties.statuses.'.$property->status) }}</span>@endif
                     </p>
-                    <h1 id="property-title" class="mt-3 font-display text-2xl font-bold text-gray-900">{{ $title }}</h1>
+                    <div class="mt-3 flex items-start justify-between gap-3">
+                        <h1 id="property-title" class="font-display text-2xl font-bold text-gray-900">{{ $title }}</h1>
+                        <x-favorite-button :property="$property" class="shrink-0" />
+                    </div>
                     <p class="mt-1 text-sm text-gray-600">{{ $property->locationLabel() }}</p>
                     <p class="mt-4 font-display text-3xl font-bold text-brand-800" data-test="property-price">{{ $property->priceLabel() }}</p>
                     @if ($property->negotiable)<p class="mt-1 text-xs font-medium text-gray-600">{{ __('properties.card.negotiable') }}</p>@endif

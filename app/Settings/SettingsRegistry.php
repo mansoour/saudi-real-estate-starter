@@ -69,8 +69,6 @@ class SettingsRegistry
             new SettingDefinition('follow_ups.verify_email_first_hours', 'integer', 24, ['min:1', 'max:168'], nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.verify_email_between_hours', 'integer', 48, ['min:1', 'max:336'], nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.verify_email_count', 'integer', 2, ['min:1', 'max:5'], nullable: false, group: 'follow_ups'),
-            new SettingDefinition('follow_ups.onboarding', 'boolean', true, nullable: false, group: 'follow_ups'),
-            new SettingDefinition('follow_ups.onboarding_after_days', 'integer', 2, ['min:1', 'max:30'], nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.inactive', 'boolean', false, nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.inactive_after_days', 'integer', 30, ['min:7', 'max:365'], nullable: false, group: 'follow_ups'),
 

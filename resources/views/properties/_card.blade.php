@@ -14,8 +14,9 @@
             </span>
         @endif
         <span class="absolute end-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-gray-900 shadow-sm">{{ __('properties.purposes.'.$property->purpose) }}</span>
+        <x-favorite-button :property="$property" class="absolute start-3 top-3" size="h-9 w-9" />
         @if ($property->is_featured || $property->status !== 'available')
-            <span class="absolute start-3 top-3 flex flex-wrap gap-1">
+            <span class="absolute bottom-3 start-3 flex flex-wrap gap-1">
                 @if ($property->is_featured)
                     <span class="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-on-accent">{{ __('properties.card.featured') }}</span>
                 @endif

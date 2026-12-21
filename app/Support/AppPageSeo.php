@@ -3,11 +3,10 @@
 namespace App\Support;
 
 /**
- * What search engines see on the app's public pages, which the browser draws: the start
- * page (onboarding's welcome step) gets its own title, description and structured data
- * (schema.org), and its heading as plain HTML that the app replaces once it starts. Pages
- * for members only get nothing here (the shell tells search engines not to index them).
- * Add a public app page here when you build one.
+ * What search engines see on the app's public pages, which the browser draws: a title,
+ * description, structured data (schema.org) and a plain HTML heading the app replaces once it
+ * starts. The member area (favourites, requests) has none: the shell tells search engines not
+ * to index it. Add a public app page here if you build one.
  */
 class AppPageSeo
 {
@@ -18,14 +17,8 @@ class AppPageSeo
     {
         $path = trim($path, '/');
 
-        if ($path === 'start') {
-            return [
-                'title' => __('app.onboarding.steps.welcome.title'),
-                'description' => __('app.onboarding.steps.welcome.body'),
-                'json_ld' => [StructuredData::breadcrumbs([[__('app.onboarding.steps.welcome.title'), route('dashboard', ['path' => 'start'])]])],
-                'heading' => ['title' => __('app.onboarding.steps.welcome.title'), 'intro' => __('app.onboarding.steps.welcome.body')],
-            ];
-        }
+        // The member area has no public pages: favourites and requests are the member's own.
+        unset($path);
 
         return null;
     }
