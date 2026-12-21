@@ -48,6 +48,13 @@
                             @foreach ($links as [$route, $label])
                                 <li><a href="{{ route($route) }}" class="footer-link" @if (request()->routeIs($route)) aria-current="page" @endif>{{ \App\Support\TitleCase::english(__($label)) }}</a></li>
                             @endforeach
+                            @if ($heading === 'ui.footer.support')
+                                @foreach (\App\Models\RequestForm::custom() as $formKey => $customForm)
+                                    @if ($customForm['enabled'])
+                                        <li><a href="{{ route('forms.show', $formKey) }}" class="footer-link" data-test="footer-form-{{ $formKey }}">{{ \App\Models\RequestForm::nameOf($formKey) }}</a></li>
+                                    @endif
+                                @endforeach
+                            @endif
                             @foreach ($footerPages->get(\Illuminate\Support\Str::afterLast($heading, '.')) ?? [] as $footerPage)
                                 <li><a href="{{ $footerPage->url() }}" class="footer-link" data-test="footer-page">{{ \App\Support\TitleCase::english($footerPage->localized('title')) }}</a></li>
                             @endforeach

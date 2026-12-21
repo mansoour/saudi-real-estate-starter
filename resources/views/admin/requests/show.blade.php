@@ -1,4 +1,4 @@
-<x-layouts.admin :title="__('requests.kinds.'.$item->kind).' '.$item->reference()">
+<x-layouts.admin :title="$item->kindLabel().' '.$item->reference()">
     @php
         $tz = config('saas.business_timezone');
         $currency = (string) config('saas.currency', 'SAR');
@@ -79,7 +79,7 @@
                 @if ($answers = $item->detail('answers'))
                     <dl class="mt-4 grid gap-3 border-t border-gray-100 pt-4 text-sm sm:grid-cols-2" data-test="request-answers">
                         @foreach ($answers as $answer)
-                            @php($pick = fn ($value) => is_array($value) ? ($value[app()->getLocale()] ?? $value['en'] ?? reset($value)) : $value)
+                            @php $pick = fn ($value) => is_array($value) ? ($value[app()->getLocale()] ?? $value['en'] ?? reset($value)) : $value; @endphp
                             <div><dt class="text-gray-500">{{ $pick($answer['label']) }}</dt><dd class="whitespace-pre-line font-medium text-gray-900">{{ $pick($answer['value']) }}</dd></div>
                         @endforeach
                     </dl>
@@ -102,7 +102,33 @@
                     </ul>
                 </section>
             @endif
+            {{-- Everything that happened, newest first. --}}
+            <section class="rounded-lg border border-gray-200 bg-white p-5" aria-labelledby="history-title" data-test="request-history">
+                <h2 id="history-title" class="font-semibold text-gray-900">{{ __('requests.manage.history') }}</h2>
+                <ol class="mt-3 space-y-3">
+                    @foreach ($item->events as $event)
+                        @php $d = $event->data ?? []; @endphp
+                        <li class="flex gap-3 text-sm">
+                            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600" aria-hidden="true"></span>
+                            <div class="min-w-0">
+                                <p class="text-gray-900">
+                                    @switch($event->type)
+                                        @case('created') {{ __('requests.manage.events.created') }} @break
+                                        @case('assigned') {{ $d['to'] ?? null ? __('requests.manage.events.assigned', ['name' => $d['to']]) : __('requests.manage.events.unassigned') }} @break
+                                        @case('note') {{ __('requests.manage.events.note') }} @break
+                                        @default {{ __('requests.manage.events.'.($d['action'] ?? 'start'), ['amount' => $d['amount'] ?? '']) }}
+                                    @endswitch
+                                    @if ($d['reference'] ?? null)<span class="font-mono text-xs text-gray-500" dir="ltr">· {{ $d['reference'] }}</span>@endif
+                                </p>
+                                @if ($d['message'] ?? null)<p class="mt-0.5 whitespace-pre-line text-gray-600">{{ $d['message'] }}</p>@endif
+                                <p class="mt-0.5 text-xs text-gray-500">{{ $event->created_at?->timezone($tz)->translatedFormat('j M Y, H:i') }}@if ($event->user) · {{ $event->user->name }}@endif @if ($d['notified'] ?? false) · {{ __('requests.manage.emailed') }}@endif</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
         </div>
+
 
         <aside class="space-y-4">
             @if ($item->kind === 'listing')
@@ -125,30 +151,113 @@
                 </section>
             @endif
 
+            @php
+                $currency = (string) config('saas.currency', 'SAR');
+                $open = in_array($item->status, ['new', 'in_progress'], true);
+                $statusActions = $open ? array_keys(array_filter(['start' => $item->status === 'new', 'complete' => true, 'close' => true, 'cancel' => true])) : ['reopen'];
+                $tone = ['new' => 'bg-amber-100 text-amber-900', 'in_progress' => 'bg-sky-100 text-sky-900', 'completed' => 'bg-green-100 text-green-900', 'closed' => 'bg-gray-200 text-gray-800', 'cancelled' => 'bg-gray-100 text-gray-700'];
+                $notify = $item->email ? true : false;
+            @endphp
+
+            {{-- Where it stands, and what to do next; a message can go to the visitor by email. --}}
+            <section class="rounded-lg border border-gray-200 bg-white p-5" data-test="request-actions">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="font-semibold text-gray-900">{{ __('requests.manage.title') }}</h2>
+                    <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $tone[$item->status] ?? '' }}" data-test="request-status">{{ __('requests.admin.statuses.'.$item->status) }}</span>
+                </div>
+                <form method="POST" action="{{ route('admin.requests.action', $item) }}" class="mt-4 space-y-3">
+                    @csrf
+                    <div>
+                        <x-input-label for="action_message" :value="__('requests.manage.message')" />
+                        <textarea id="action_message" name="message" rows="2" maxlength="2000" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm" placeholder="{{ __('requests.manage.message_hint') }}"></textarea>
+                    </div>
+                    @if ($notify)
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="notify" value="1" class="rounded border-gray-300 text-brand-600"> {{ __('requests.manage.notify', ['email' => $item->email]) }}</label>
+                    @endif
+                    <div class="flex flex-wrap gap-2">
+                        @foreach ($statusActions as $action)
+                            <button type="submit" name="action" value="{{ $action }}" @class([
+                                'rounded-md px-3 py-2 text-sm font-semibold',
+                                'bg-brand-800 text-white hover:bg-brand-900' => in_array($action, ['start', 'complete', 'reopen'], true),
+                                'text-gray-800 ring-1 ring-gray-300 hover:bg-gray-50' => $action === 'close',
+                                'text-red-700 ring-1 ring-red-200 hover:bg-red-50' => $action === 'cancel',
+                            ]) data-test="request-action-{{ $action }}">{{ __('requests.manage.actions.'.$action) }}</button>
+                        @endforeach
+                    </div>
+                </form>
+                @if ($item->handled_at)
+                    <p class="mt-3 text-xs text-gray-500">{{ __('requests.admin.handled', ['date' => $item->handled_at->timezone($tz)->translatedFormat('j F Y, H:i')]) }}</p>
+                @endif
+            </section>
+
+            {{-- A request that costs something: what is owed, paid and paid back. --}}
+            @if ($item->payment_status)
+                <section class="space-y-4 rounded-lg border border-gray-200 bg-white p-5" data-test="request-payment-admin">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="font-semibold text-gray-900">{{ __('requests.payment.what') }}</h2>
+                        <span class="rounded-full bg-sage px-2.5 py-0.5 text-xs font-semibold text-brand-900" data-test="request-payment-status">{{ __('requests.payment.statuses.'.$item->payment_status) }}</span>
+                    </div>
+                    <dl class="space-y-1.5 text-sm">
+                        <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.payment.modes.'.$item->payment_mode) }}</dt><dd class="font-medium">{{ \App\Billing\Money::amount((float) $item->payment_amount, $currency) }}</dd></div>
+                        @if ($item->paid_amount !== null)
+                            <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.paid') }}</dt><dd class="font-medium">{{ \App\Billing\Money::amount((float) $item->paid_amount, $currency) }}</dd></div>
+                        @endif
+                        @if ($item->payment_reference)
+                            <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.reference') }}</dt><dd class="font-mono text-xs" dir="ltr">{{ $item->payment_reference }}</dd></div>
+                        @endif
+                        @if ((float) $item->refunded_amount > 0)
+                            <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.refunded') }}</dt><dd class="font-medium text-red-700">{{ \App\Billing\Money::amount((float) $item->refunded_amount, $currency) }}</dd></div>
+                        @endif
+                    </dl>
+                    @if (in_array($item->payment_status, ['pending', 'waived'], true))
+                        <form method="POST" action="{{ route('admin.requests.action', $item) }}" class="space-y-2 border-t border-gray-100 pt-4" data-test="request-mark-paid">
+                            @csrf
+                            <input type="hidden" name="action" value="mark_paid">
+                            <div class="grid gap-2 sm:grid-cols-2">
+                                <div>
+                                    <x-input-label for="paid_amount" :value="__('requests.manage.amount', ['currency' => $currency])" />
+                                    <input id="paid_amount" name="amount" type="number" min="0.01" step="0.01" dir="ltr" value="{{ old('amount', $item->payment_amount) }}" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                                </div>
+                                <div>
+                                    <x-input-label for="paid_reference" :value="__('requests.manage.reference')" />
+                                    <input id="paid_reference" name="reference" maxlength="120" dir="ltr" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                                </div>
+                            </div>
+                            @if ($notify)<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="notify" value="1" class="rounded border-gray-300 text-brand-600"> {{ __('requests.manage.notify', ['email' => $item->email]) }}</label>@endif
+                            <div class="flex flex-wrap gap-2">
+                                <x-primary-button>{{ __('requests.manage.actions.mark_paid') }}</x-primary-button>
+                            </div>
+                        </form>
+                        @if ($item->payment_status === 'pending')
+                            <form method="POST" action="{{ route('admin.requests.action', $item) }}">
+                                @csrf
+                                <input type="hidden" name="action" value="waive">
+                                <button type="submit" class="text-sm font-medium text-gray-700 underline" data-test="request-waive">{{ __('requests.manage.actions.waive') }}</button>
+                            </form>
+                        @endif
+                    @endif
+                    @if ($item->refundable() > 0)
+                        <form method="POST" action="{{ route('admin.requests.action', $item) }}" class="space-y-2 border-t border-gray-100 pt-4" data-test="request-refund"
+                              onsubmit="return confirm(@js(__('requests.manage.refund_confirm')))">
+                            @csrf
+                            <input type="hidden" name="action" value="refund">
+                            <x-input-label for="refund_amount" :value="__('requests.manage.refund_amount', ['amount' => \App\Billing\Money::amount($item->refundable(), $currency)])" />
+                            <input id="refund_amount" name="amount" type="number" min="0.01" max="{{ $item->refundable() }}" step="0.01" dir="ltr" value="{{ old('amount', $item->refundable()) }}" class="block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                            <x-input-error :messages="$errors->get('amount')" />
+                            <textarea name="message" rows="2" maxlength="2000" class="block w-full rounded-md border-gray-300 text-sm shadow-sm" placeholder="{{ __('requests.manage.refund_note') }}"></textarea>
+                            @if ($notify)<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="notify" value="1" class="rounded border-gray-300 text-brand-600"> {{ __('requests.manage.notify', ['email' => $item->email]) }}</label>@endif
+                            <button type="submit" class="rounded-md px-3 py-2 text-sm font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50">{{ __('requests.manage.actions.refund') }}</button>
+                            <p class="text-xs text-gray-500">{{ __('requests.manage.refund_hint') }}</p>
+                        </form>
+                    @endif
+                </section>
+            @endif
+
             <section class="rounded-lg border border-gray-200 bg-white p-5">
                 <h2 class="font-semibold text-gray-900">{{ __('requests.admin.follow_up') }}</h2>
                 <form method="POST" action="{{ route('admin.requests.update', $item) }}" class="mt-3 space-y-4">
                     @csrf
                     @method('PUT')
-                    <div>
-                        <x-input-label for="status" :value="__('requests.admin.status')" />
-                        <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
-                            @foreach (config('real_estate.request_statuses') as $option)
-                                <option value="{{ $option }}" @selected(old('status', $item->status) === $option)>{{ __('requests.admin.statuses.'.$option) }}</option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('status')" class="mt-1" />
-                    </div>
-                    @if ($item->payment_status)
-                        <div data-test="request-payment-admin">
-                            <x-input-label for="payment_status" :value="__('requests.payment.status').' · '.__('requests.payment.modes.'.$item->payment_mode).' · '.\App\Billing\Money::amount((float) $item->payment_amount, (string) config('saas.currency', 'SAR'))" />
-                            <select id="payment_status" name="payment_status" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
-                                @foreach (['pending', 'paid', 'waived'] as $option)
-                                    <option value="{{ $option }}" @selected(old('payment_status', $item->payment_status) === $option)>{{ __('requests.payment.statuses.'.$option) }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @endif
                     <div>
                         <x-input-label for="assigned_to" :value="__('requests.admin.assigned_to')" />
                         <select id="assigned_to" name="assigned_to" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
@@ -165,9 +274,6 @@
                     </div>
                     <x-primary-button>{{ __('requests.admin.save') }}</x-primary-button>
                 </form>
-                @if ($item->handled_at)
-                    <p class="mt-3 text-xs text-gray-500">{{ __('requests.admin.handled', ['date' => $item->handled_at->timezone($tz)->translatedFormat('j F Y, H:i')]) }}</p>
-                @endif
             </section>
 
             <form method="POST" action="{{ route('admin.requests.destroy', $item) }}" onsubmit="return confirm(@js(__('requests.admin.delete_confirm')))">

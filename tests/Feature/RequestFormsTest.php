@@ -83,7 +83,7 @@ class RequestFormsTest extends TestCase
         $this->get(route('requests.payment', $request))->assertForbidden();
         $this->getJson('/api/v1/requests')->assertJsonPath('data.0.payment.status', 'pending');
 
-        $this->actingAsStaff($this->staff('property_manager'))->put(route('admin.requests.update', $request), ['status' => 'in_progress', 'payment_status' => 'paid'])->assertRedirect();
+        $this->actingAsStaff($this->staff('property_manager'))->post(route('admin.requests.action', $request), ['action' => 'mark_paid', 'amount' => '500', 'reference' => 'TRX-1'])->assertRedirect();
         $this->assertSame('paid', $request->fresh()->payment_status);
     }
 

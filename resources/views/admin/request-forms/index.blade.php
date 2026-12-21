@@ -4,7 +4,7 @@
         @foreach ($forms as $form)
             <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-4" data-test="request-form-{{ $form->key }}">
                 <div class="min-w-0">
-                    <p class="font-medium text-gray-900"><a href="{{ route('admin.request-forms.edit', $form) }}" class="hover:underline">{{ __('requests.forms.names.'.$form->key) }}</a></p>
+                    <p class="font-medium text-gray-900"><a href="{{ route('admin.request-forms.edit', $form) }}" class="hover:underline">{{ $form->label() }}</a>@if ($form->is_custom) <span class="ms-1 rounded-full bg-sage px-2 py-0.5 text-xs font-medium text-brand-800">{{ __('requests.forms.custom_badge') }}</span>@endif</p>
                     <p class="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
                         <span>{{ $form->requires_login ? __('requests.forms.login_needed') : __('requests.forms.anyone') }}</span>
                         <span>{{ $form->payment_mode === 'none' ? __('requests.forms.free') : __('requests.payment.modes.'.$form->payment_mode).' · '.\App\Billing\Money::amount((float) $form->payment_amount, (string) config('saas.currency', 'SAR')) }}</span>
@@ -18,4 +18,18 @@
             </li>
         @endforeach
     </ul>
+
+    @if (session('status') === 'deleted')
+        <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('places.admin.flash.deleted') }}</p>
+    @endif
+    <form method="POST" action="{{ route('admin.request-forms.store') }}" class="mt-6 rounded-lg border border-gray-200 bg-white p-5" data-test="request-form-create">
+        @csrf
+        <h2 class="font-semibold text-gray-900">{{ __('requests.forms.add_form') }}</h2>
+        <p class="mt-1 text-xs text-gray-500">{{ __('requests.forms.add_form_hint') }}</p>
+        <div class="mt-3">
+            <x-admin.localized-field name="name" :label="__('requests.forms.form_name')" :value="[]" required />
+        </div>
+        <x-input-error :messages="$errors->all()" class="mt-2" />
+        <x-primary-button class="mt-3">{{ __('places.admin.add') }}</x-primary-button>
+    </form>
 </x-layouts.admin>

@@ -10,10 +10,12 @@
         'options' => is_string($question['options'] ?? null) ? $question['options'] : collect($question['options'] ?? [])->map(fn ($option) => trim(($option['en'] ?? '').' | '.($option['ar'] ?? ''), ' |'))->implode("\n"),
     ])->all();
 @endphp
-<x-layouts.admin :title="__('requests.forms.names.'.$form->key)">
+<x-layouts.admin :title="$form->label()">
     <a href="{{ route('admin.request-forms.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">@svg('lucide-arrow-left', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true']) {{ __('requests.forms.title') }}</a>
-    @if (session('status') === 'saved')
-        <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('places.admin.flash.saved') }}</p>
+    @if (in_array(session('status'), ['saved', 'created'], true))
+        <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('places.admin.flash.'.session('status')) }}</p>
+    @elseif (session('status') === 'in-use')
+        <p role="status" class="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ __('requests.forms.in_use') }}</p>
     @endif
     <x-input-error :messages="$errors->all()" class="mt-4" />
 
@@ -21,6 +23,18 @@
           x-data="{ mode: @js(old('payment_mode', $form->payment_mode)), questions: @js($questions), add() { this.questions.push({ key: '', label: @js(array_fill_keys(array_keys($locales), '')), type: 'text', required: false, options: '' }); }, move(index, step) { const target = index + step; if (target < 0 || target >= this.questions.length) return; const [item] = this.questions.splice(index, 1); this.questions.splice(target, 0, item); } }">
         @csrf
         @method('PUT')
+
+        @if ($form->is_custom)
+            <section class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5" data-test="custom-form-texts">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-semibold">{{ __('requests.forms.page') }}</h2>
+                    <a href="{{ route('forms.show', $form->key) }}" target="_blank" rel="noopener" class="font-mono text-xs text-brand-700 underline" dir="ltr">{{ route('forms.show', $form->key) }}</a>
+                </div>
+                <x-admin.localized-field name="name" :label="__('requests.forms.form_name')" :value="$form->name ?? []" required />
+                <x-admin.localized-field name="intro" :label="__('requests.forms.form_intro')" :value="$form->intro ?? []" textarea :rows="2" />
+                <p class="text-xs text-gray-500">{{ __('requests.forms.page_hint') }}</p>
+            </section>
+        @endif
 
         <section class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
             <h2 class="font-semibold">{{ __('requests.forms.settings') }}</h2>
@@ -90,4 +104,12 @@
 
         <x-primary-button>{{ __('places.admin.save') }}</x-primary-button>
     </form>
+
+    @if ($form->is_custom)
+        <form method="POST" action="{{ route('admin.request-forms.destroy', $form) }}" class="mt-6" onsubmit="return confirm(@js(__('requests.forms.delete_confirm')))">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="text-sm font-medium text-red-700 underline" data-test="request-form-delete">{{ __('requests.forms.delete') }}</button>
+        </form>
+    @endif
 </x-layouts.admin>

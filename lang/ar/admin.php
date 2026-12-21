@@ -3054,10 +3054,6 @@ return [
                 'updated' => 'تعديل عقار',
                 'deleted' => 'حذف عقار',
             ],
-            'requests' => [
-                'updated' => 'تحديث طلب',
-                'deleted' => 'حذف طلب',
-            ],
             'property_types' => [
                 'created' => 'إضافة نوع عقار',
                 'updated' => 'تعديل نوع عقار',
@@ -3068,8 +3064,22 @@ return [
                 'updated' => 'تعديل مدينة أو حي',
                 'deleted' => 'حذف مدينة',
             ],
+            'requests' => [
+                'updated' => 'تحديث طلب',
+                'deleted' => 'حذف طلب',
+                'start' => 'بدء متابعة طلب',
+                'complete' => 'إكمال طلب',
+                'close' => 'إغلاق طلب',
+                'cancel' => 'إلغاء طلب',
+                'reopen' => 'إعادة فتح طلب',
+                'mark_paid' => 'تسجيل دفع طلب',
+                'waive' => 'إعفاء طلب من الدفع',
+                'refund' => 'استرداد مبلغ طلب',
+            ],
             'request_forms' => [
                 'updated' => 'تعديل نموذج طلب',
+                'created' => 'إضافة نموذج طلب',
+                'deleted' => 'حذف نموذج طلب',
             ],
         ],
         'counts' => [

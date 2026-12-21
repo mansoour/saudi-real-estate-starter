@@ -54,11 +54,11 @@
             @auth
                 <x-user-menu />
             @else
-                <a data-auth-open href="{{ route('login') }}" class="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 sm:inline-block">{{ __('ui.nav.log_in') }}</a>
+                {{-- One button for signing in and signing up: the sign-in window (phone or email code) does both. --}}
+                <a data-auth-open href="{{ route('login') }}" class="hidden items-center gap-2 whitespace-nowrap rounded-full bg-brand-800 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-900 sm:inline-flex" data-test="header-sign-in">
+                    @svg('lucide-user-round', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('ui.nav.sign_in') }}
+                </a>
             @endauth
-            <a href="{{ route('properties.index') }}" class="hidden items-center gap-2 whitespace-nowrap rounded-full bg-brand-800 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-900 sm:inline-flex xl:hidden 2xl:inline-flex" data-test="header-browse">
-                {{ __('ui.nav.browse') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])
-            </a>
 
             {{-- Small screens: animated menu button. --}}
             <button type="button" class="hamburger relative inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100 xl:hidden"
@@ -81,12 +81,8 @@
                 <x-locale-switcher />
                 <div class="flex items-center gap-2">
                     @guest
-                        <a data-auth-open href="{{ route('login') }}" class="rounded-full px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300">{{ __('ui.nav.log_in') }}</a>
-                        @if ($registrationOpen ?? true)
-                            <a data-auth-open href="{{ route('register') }}" class="rounded-full px-3 py-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300">{{ __('ui.nav.register') }}</a>
-                        @endif
+                        <a data-auth-open href="{{ route('login') }}" class="rounded-full bg-brand-800 px-4 py-2 text-sm font-medium text-white" data-test="mobile-sign-in">{{ __('ui.nav.sign_in') }}</a>
                     @endguest
-                    <a href="{{ route('properties.index') }}" class="rounded-full bg-brand-800 px-4 py-2 text-sm font-medium text-white sm:hidden">{{ __('ui.nav.browse') }}</a>
                 </div>
             </div>
         </div>

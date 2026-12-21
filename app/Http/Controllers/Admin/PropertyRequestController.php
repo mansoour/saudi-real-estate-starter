@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Billing\Money;
 use App\Http\Controllers\Controller;
+use App\Mail\PropertyRequestUpdatedMail;
 use App\Models\Property;
 use App\Models\PropertyRequest;
 use App\Models\PropertyRequestImage;
+use App\Models\RequestForm;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Support\OptimizedImage;
@@ -14,9 +17,11 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -27,20 +32,27 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class PropertyRequestController extends Controller
 {
+    /** What staff can do with a request (action()). */
+    public const ACTIONS = ['start', 'complete', 'close', 'cancel', 'reopen', 'mark_paid', 'waive', 'refund'];
+
     public function __construct(private readonly AuditLogger $audit) {}
 
     public function index(Request $request): View
     {
         $filters = $request->validate([
-            'kind' => ['nullable', Rule::in(config('real_estate.request_kinds'))],
+            'kind' => ['nullable', Rule::in([...config('real_estate.request_kinds'), ...array_keys(RequestForm::custom())])],
             'status' => ['nullable', Rule::in([...config('real_estate.request_statuses'), 'open', 'all'])],
             'q' => ['nullable', 'string', 'max:100'],
+            'payment' => ['nullable', Rule::in(config('real_estate.payment_statuses'))],
+            'mine' => ['nullable', 'boolean'],
         ]);
         $status = $filters['status'] ?? 'open';
         $search = trim((string) ($filters['q'] ?? ''));
 
         $requests = PropertyRequest::query()->with(['property', 'assignee'])
             ->when($filters['kind'] ?? null, fn ($q, $kind) => $q->where('kind', $kind))
+            ->when($filters['payment'] ?? null, fn ($q, $payment) => $q->where('payment_status', $payment))
+            ->when($filters['mine'] ?? false, fn ($q) => $q->where('assigned_to', $request->user()->id))
             ->when($status === 'open', fn ($q) => $q->open())
             ->when(! in_array($status, ['open', 'all'], true), fn ($q) => $q->where('status', $status))
             ->when($search !== '', function ($q) use ($search) {
@@ -72,29 +84,91 @@ class PropertyRequestController extends Controller
     public function show(PropertyRequest $request): View
     {
         return view('admin.requests.show', [
-            'item' => $request->load(['property', 'listedProperty', 'user', 'assignee', 'images']),
+            'item' => $request->load(['property', 'listedProperty', 'user', 'assignee', 'images', 'events.user']),
             'staff' => User::query()->permission('requests.manage')->orderBy('name')->get(['id', 'name'])
                 ->merge(User::role('owner')->orderBy('name')->get(['id', 'name']))->unique('id')->values(),
         ]);
     }
 
+    /** Who follows the request up, and the team's notes (staff only). */
     public function update(Request $httpRequest, PropertyRequest $request): RedirectResponse
     {
         $data = $httpRequest->validate([
-            'status' => ['required', Rule::in(config('real_estate.request_statuses'))],
             'assigned_to' => ['nullable', 'integer', Rule::exists('users', 'id')],
             'staff_note' => ['nullable', 'string', 'max:5000'],
-            // Only for a request that costs something: staff record a payment taken by hand, or waive it.
-            'payment_status' => [Rule::excludeIf($request->payment_status === null), 'nullable', Rule::in(['pending', 'paid', 'waived'])],
         ]);
-        $closed = in_array($data['status'], ['completed', 'cancelled'], true);
-        $request->fill([
-            ...$data,
-            'handled_at' => $closed ? ($request->handled_at ?? now()) : null,
-        ])->save();
+        $assignedBefore = $request->assigned_to;
+        $noteBefore = $request->staff_note;
+        $request->fill($data)->save();
+        if ($request->assigned_to !== $assignedBefore) {
+            $request->record('assigned', ['to' => $request->assignee?->name], $httpRequest->user());
+        }
+        if ($request->staff_note !== $noteBefore && filled($request->staff_note)) {
+            $request->record('note', [], $httpRequest->user());
+        }
         $this->audit->record('requests.updated', $request, ['reference' => $request->reference(), 'status' => $request->status]);
 
         return redirect()->route('admin.requests.show', $request)->with('status', 'saved');
+    }
+
+    /**
+     * What staff do with a request: start, complete, close, cancel or reopen it; and for one that
+     * costs something, record the payment (amount and receipt), waive it, or pay it back (in full or
+     * part). Each step goes in the request's history and can be told to the visitor by email.
+     */
+    public function action(Request $httpRequest, PropertyRequest $request): RedirectResponse
+    {
+        $action = $httpRequest->validate(['action' => ['required', Rule::in(self::ACTIONS)]])['action'];
+        $data = $httpRequest->validate([
+            'message' => ['nullable', 'string', 'max:2000'],
+            'notify' => ['nullable', 'boolean'],
+            'amount' => [Rule::requiredIf(in_array($action, ['mark_paid', 'refund'], true)), 'nullable', 'numeric', 'min:0.01', 'max:10000000'],
+            'reference' => ['nullable', 'string', 'max:120'],
+        ]);
+        $staff = $httpRequest->user();
+        $currency = (string) config('saas.currency', 'SAR');
+
+        if (in_array($action, ['mark_paid', 'waive', 'refund'], true) && $request->payment_status === null) {
+            abort(404);
+        }
+        if ($action === 'refund' && (float) $data['amount'] > $request->refundable() + 0.001) {
+            throw ValidationException::withMessages(['amount' => __('requests.manage.refund_too_much', ['amount' => Money::amount($request->refundable(), $currency)])]);
+        }
+
+        match ($action) {
+            'start' => $request->fill(['status' => 'in_progress', 'handled_at' => null]),
+            'complete' => $request->fill(['status' => 'completed', 'handled_at' => now()]),
+            'close' => $request->fill(['status' => 'closed', 'handled_at' => now()]),
+            'cancel' => $request->fill(['status' => 'cancelled', 'handled_at' => now()]),
+            'reopen' => $request->fill(['status' => 'in_progress', 'handled_at' => null]),
+            'mark_paid' => $request->fill(['payment_status' => 'paid', 'paid_amount' => $data['amount'], 'payment_reference' => $data['reference'] ?? null, 'paid_at' => now()]),
+            'waive' => $request->fill(['payment_status' => 'waived']),
+            'refund' => $request->fill([
+                'refunded_amount' => round((float) $request->refunded_amount + (float) $data['amount'], 2),
+                'refunded_at' => now(),
+            ]),
+        };
+        if ($action === 'refund') {
+            $request->payment_status = $request->refundable() < 0.01 ? 'refunded' : 'partly_refunded';
+        }
+        $request->save();
+
+        $request->record(in_array($action, ['mark_paid', 'waive', 'refund'], true) ? 'payment' : 'status', array_filter([
+            'action' => $action,
+            'status' => $request->status,
+            'payment' => $request->payment_status,
+            'amount' => isset($data['amount']) ? Money::amount((float) $data['amount'], $currency) : null,
+            'reference' => $data['reference'] ?? null,
+            'message' => $data['message'] ?? null,
+            'notified' => (bool) ($data['notify'] ?? false) && $request->email ? true : null,
+        ]), $staff);
+        $this->audit->record('requests.'.$action, $request, ['reference' => $request->reference()]);
+
+        if (($data['notify'] ?? false) && $request->email) {
+            Mail::to($request->email)->locale($request->locale ?: app()->getLocale())->queue(new PropertyRequestUpdatedMail($request, $action, $data['message'] ?? null));
+        }
+
+        return redirect()->route('admin.requests.show', $request)->with('status', 'action-done');
     }
 
     public function destroy(PropertyRequest $request): RedirectResponse

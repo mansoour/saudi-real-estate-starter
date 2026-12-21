@@ -5,7 +5,7 @@
 <x-layouts.public :title="__('requests.payment.title')">
     <section class="mx-auto max-w-2xl px-4 py-12 sm:px-6" data-test="request-payment">
         <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-gray-200/70 sm:p-8">
-            <p class="home-pill">{{ __('requests.kinds.'.$item->kind) }} · <span dir="ltr">{{ $item->reference() }}</span></p>
+            <p class="home-pill">{{ $item->kindLabel() }} · <span dir="ltr">{{ $item->reference() }}</span></p>
             <h1 class="mt-4 font-display text-3xl font-medium text-gray-900">{{ __('requests.payment.title') }}</h1>
             <p class="mt-2 text-gray-600">{{ __('requests.payment.intro') }}</p>
 

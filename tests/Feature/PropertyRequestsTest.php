@@ -157,8 +157,9 @@ class PropertyRequestsTest extends TestCase
         $this->actingAsStaff($manager)->get(route('admin.requests.show', $wanted))->assertOk()
             ->assertSee('tel:+966500000001', false)->assertSee('https://wa.me/966500000001', false);
 
-        $this->actingAsStaff($manager)->put(route('admin.requests.update', $wanted), ['status' => 'completed', 'assigned_to' => $manager->id, 'staff_note' => 'Called; sent three villas.'])
+        $this->actingAsStaff($manager)->put(route('admin.requests.update', $wanted), ['assigned_to' => $manager->id, 'staff_note' => 'Called; sent three villas.'])
             ->assertRedirect(route('admin.requests.show', $wanted));
+        $this->post(route('admin.requests.action', $wanted), ['action' => 'complete'])->assertRedirect(route('admin.requests.show', $wanted));
         $wanted->refresh();
         $this->assertSame(['completed', $manager->id, 'Called; sent three villas.'], [$wanted->status, $wanted->assigned_to, $wanted->staff_note]);
         $this->assertNotNull($wanted->handled_at);

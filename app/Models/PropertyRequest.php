@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\URL;
  * with pictures), or a valuation. What it is about is in `details`, by kind.
  */
 #[Fillable([
-    'kind', 'status', 'payment_status', 'payment_mode', 'payment_amount', 'property_id', 'user_id', 'name', 'phone', 'email', 'preferred_date', 'preferred_time',
+    'kind', 'status', 'payment_status', 'payment_mode', 'payment_amount', 'paid_amount', 'payment_reference', 'paid_at', 'refunded_amount', 'refunded_at', 'property_id', 'user_id', 'name', 'phone', 'email', 'preferred_date', 'preferred_time',
     'message', 'details', 'locale', 'assigned_to', 'staff_note', 'handled_at', 'listed_property_id',
 ])]
 class PropertyRequest extends Model
@@ -27,7 +27,10 @@ class PropertyRequest extends Model
 
     protected function casts(): array
     {
-        return ['details' => 'array', 'preferred_date' => 'date', 'handled_at' => 'datetime', 'payment_amount' => 'decimal:2'];
+        return [
+            'details' => 'array', 'preferred_date' => 'date', 'handled_at' => 'datetime', 'payment_amount' => 'decimal:2',
+            'paid_amount' => 'decimal:2', 'paid_at' => 'datetime', 'refunded_amount' => 'decimal:2', 'refunded_at' => 'datetime',
+        ];
     }
 
     /** @return BelongsTo<Property, $this> */
@@ -54,6 +57,24 @@ class PropertyRequest extends Model
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
+    /** @return HasMany<PropertyRequestEvent, $this> */
+    public function events(): HasMany
+    {
+        return $this->hasMany(PropertyRequestEvent::class)->latest('id');
+    }
+
+    /** Writes a line in the request's history. */
+    public function record(string $type, array $data = [], ?User $by = null): void
+    {
+        $this->events()->create(['type' => $type, 'data' => $data ?: null, 'user_id' => $by?->id, 'created_at' => now()]);
+    }
+
+    /** What can still be paid back: what was paid, less what was refunded already. */
+    public function refundable(): float
+    {
+        return max(0, (float) ($this->paid_amount ?? 0) - (float) ($this->refunded_amount ?? 0));
+    }
+
     /** @return HasMany<PropertyRequestImage, $this> */
     public function images(): HasMany
     {
@@ -74,6 +95,14 @@ class PropertyRequest extends Model
     public function paymentUrl(): ?string
     {
         return $this->payment_status ? URL::signedRoute('requests.payment', $this) : null;
+    }
+
+    /** What kind of request it is, in words: a built-in kind, or the name of a form staff made. */
+    public function kindLabel(): string
+    {
+        return in_array($this->kind, config('real_estate.request_kinds'), true)
+            ? __('requests.kinds.'.$this->kind)
+            : (RequestForm::nameOf($this->kind) ?? $this->kind);
     }
 
     /** A number to quote: R-00012. */

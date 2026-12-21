@@ -10,6 +10,7 @@ const tone: Record<MemberRequest['status'], string> = {
     new: 'bg-amber-100 text-amber-900',
     in_progress: 'bg-sky-100 text-sky-900',
     completed: 'bg-green-100 text-green-900',
+    closed: 'bg-gray-200 text-gray-800',
     cancelled: 'bg-gray-100 text-gray-700',
 };
 const sent = computed(() => (props.request.created_at ? new Date(props.request.created_at).toLocaleDateString(locale.value, { day: 'numeric', month: 'short', year: 'numeric' }) : ''));

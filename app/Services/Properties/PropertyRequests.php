@@ -223,6 +223,8 @@ final class PropertyRequests
             'locale' => app()->getLocale(),
         ]);
 
+        $request->record('created', ['payment' => $request->payment_status]);
+
         foreach (array_values($photos) as $position => $file) {
             $path = Storage::disk(Property::DISK)->putFileAs('requests/'.$request->id, $file, Str::lower(Str::random(24)).'.'.strtolower($file->extension() ?: 'jpg'));
             $request->images()->create(['path' => $path, 'sort_order' => $position + 1]);

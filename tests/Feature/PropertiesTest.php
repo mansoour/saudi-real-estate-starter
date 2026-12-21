@@ -205,9 +205,9 @@ class PropertiesTest extends TestCase
         $this->get(route('admin.integrations.index'))->assertSee('data-test="integration-maps"', false)->assertDontSee('AIzaFixtureMapsKey_0001');
     }
 
-    public function test_the_menu_leads_to_sale_rent_and_the_requests_and_the_header_button_to_the_list(): void
+    public function test_the_menu_leads_to_sale_rent_and_the_requests_and_guests_get_one_sign_in_button(): void
     {
-        $page = $this->get('/')->assertOk()->assertSee('data-test="header-browse"', false)->assertSee('href="'.route('properties.index').'"', false)->getContent();
+        $page = $this->get('/')->assertOk()->assertSee('data-test="header-sign-in"', false)->assertSee('href="'.route('properties.index').'"', false)->getContent();
         $menu = substr($page, strpos($page, 'data-test="site-menu"'), strpos($page, 'data-test="mobile-menu"') - strpos($page, 'data-test="site-menu"'));
         foreach (['properties.sale', 'properties.rent', 'requests.wanted', 'requests.listing', 'requests.valuation', 'contact'] as $route) {
             $this->assertStringContainsString('href="'.route($route).'"', $menu);

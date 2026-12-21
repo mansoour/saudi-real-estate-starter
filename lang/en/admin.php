@@ -3052,10 +3052,6 @@ return [
                 'updated' => 'Property changed',
                 'deleted' => 'Property deleted',
             ],
-            'requests' => [
-                'updated' => 'Request followed up',
-                'deleted' => 'Request deleted',
-            ],
             'property_types' => [
                 'created' => 'Property type added',
                 'updated' => 'Property type changed',
@@ -3066,8 +3062,22 @@ return [
                 'updated' => 'City or district changed',
                 'deleted' => 'City deleted',
             ],
+            'requests' => [
+                'updated' => 'Request followed up',
+                'deleted' => 'Request deleted',
+                'start' => 'Request follow-up started',
+                'complete' => 'Request completed',
+                'close' => 'Request closed',
+                'cancel' => 'Request cancelled',
+                'reopen' => 'Request reopened',
+                'mark_paid' => 'Request payment recorded',
+                'waive' => 'Request payment waived',
+                'refund' => 'Request refunded',
+            ],
             'request_forms' => [
                 'updated' => 'Request form changed',
+                'created' => 'Request form added',
+                'deleted' => 'Request form deleted',
             ],
         ],
         'counts' => [

@@ -82,6 +82,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BrandingMediaController;
 use App\Http\Controllers\CityPageController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\CustomRequestFormController;
 use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\HeroImageController;
@@ -167,6 +168,9 @@ Route::get('/cities/{city}', [CityPageController::class, 'show'])->where('city',
 Route::get('/cities/{city}/{district}', [CityPageController::class, 'district'])->where(['city' => '[a-z][a-z0-9_]*', 'district' => '[a-z][a-z0-9_]*'])->name('cities.district');
 Route::get('/media/cities/{city}', [CityController::class, 'image'])->whereNumber('city')->name('media.city');
 Route::post('/properties/{property:slug}/favorite', [FavoriteController::class, 'toggle'])->where('property', '[a-z0-9-]+')->middleware(['auth', 'throttle:60,1'])->name('properties.favorite');
+// Forms staff added (Admin > Properties > Request forms).
+Route::get('/forms/{key}', [CustomRequestFormController::class, 'show'])->where('key', '[a-z0-9-]+')->name('forms.show');
+Route::post('/forms/{key}', [CustomRequestFormController::class, 'store'])->where('key', '[a-z0-9-]+')->middleware('throttle:requests')->name('forms.store');
 Route::get('/requests/{request}/payment', [PropertyRequestController::class, 'payment'])->whereNumber('request')->middleware('signed')->name('requests.payment');
 Route::post('/properties/{property:slug}/requests', [PropertyRequestController::class, 'storeForProperty'])->where('property', '[a-z0-9-]+')->middleware('throttle:requests')->name('properties.requests.store');
 // Requests from visitors (App\Services\Properties\PropertyRequests), each to Admin > Requests.
@@ -722,14 +726,17 @@ Route::prefix('admin')
             });
             Route::middleware('can:'.Permission::RequestsManage->value)->prefix('request-forms')->name('request-forms.')->controller(AdminRequestFormController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
                 Route::get('/{form:key}/edit', 'edit')->name('edit');
                 Route::put('/{form:key}', 'update')->name('update');
+                Route::delete('/{form:key}', 'destroy')->name('destroy');
             });
             Route::middleware('can:'.Permission::RequestsManage->value)->prefix('requests')->name('requests.')->controller(AdminPropertyRequestController::class)->group(function () {
                 Route::get('/', 'index')->name('index');
                 Route::get('/images/{image}', 'image')->whereNumber('image')->name('image');
                 Route::get('/{request}', 'show')->whereNumber('request')->name('show');
                 Route::put('/{request}', 'update')->whereNumber('request')->name('update');
+                Route::post('/{request}/action', 'action')->whereNumber('request')->name('action');
                 Route::delete('/{request}', 'destroy')->whereNumber('request')->name('destroy');
                 Route::post('/{request}/convert', 'convert')->whereNumber('request')->name('convert');
             });

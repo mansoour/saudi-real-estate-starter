@@ -2,7 +2,7 @@
     @php
         $tz = config('saas.business_timezone');
         $kind = $filters['kind'] ?? null;
-        $tone = ['new' => 'bg-amber-100 text-amber-900', 'in_progress' => 'bg-sky-100 text-sky-900', 'completed' => 'bg-green-100 text-green-900', 'cancelled' => 'bg-gray-100 text-gray-700'];
+        $tone = ['new' => 'bg-amber-100 text-amber-900', 'in_progress' => 'bg-sky-100 text-sky-900', 'completed' => 'bg-green-100 text-green-900', 'closed' => 'bg-gray-200 text-gray-800', 'cancelled' => 'bg-gray-100 text-gray-700'];
         $pill = fn (bool $on) => $on ? 'rounded-full px-3 py-1 ring-1 bg-brand-700 text-white ring-brand-700' : 'rounded-full px-3 py-1 ring-1 bg-white text-gray-700 ring-gray-200 hover:bg-gray-50';
         $query = fn (array $change) => route('admin.requests.index', array_filter([...request()->only(['kind', 'status', 'q']), ...$change], fn ($v) => $v !== null && $v !== ''));
     @endphp
@@ -14,8 +14,8 @@
     {{-- Kinds, with how many are new in each. --}}
     <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{{ __('requests.admin.kind') }}">
         <a href="{{ $query(['kind' => null]) }}" class="{{ $pill($kind === null) }}" @if ($kind === null) aria-current="page" @endif>{{ __('requests.admin.all_kinds') }}@if (array_sum($counts)) · {{ array_sum($counts) }}@endif</a>
-        @foreach (config('real_estate.request_kinds') as $option)
-            <a href="{{ $query(['kind' => $option]) }}" class="{{ $pill($kind === $option) }}" @if ($kind === $option) aria-current="page" @endif data-test="request-kind-{{ $option }}">{{ __('requests.kinds.'.$option) }}@if ($counts[$option] ?? 0) · {{ $counts[$option] }}@endif</a>
+        @foreach ([...config('real_estate.request_kinds'), ...array_keys(\App\Models\RequestForm::custom())] as $option)
+            <a href="{{ $query(['kind' => $option]) }}" class="{{ $pill($kind === $option) }}" @if ($kind === $option) aria-current="page" @endif data-test="request-kind-{{ $option }}">{{ \App\Models\RequestForm::nameOf($option) ?? __('requests.kinds.'.$option) }}@if ($counts[$option] ?? 0) · {{ $counts[$option] }}@endif</a>
         @endforeach
     </nav>
 
@@ -30,6 +30,16 @@
                 @endforeach
             </select>
         </div>
+        <div>
+            <x-input-label for="payment" :value="__('requests.payment.status')" />
+            <select id="payment" name="payment" class="mt-1 rounded-md border-gray-300 text-sm shadow-sm">
+                <option value="">{{ __('requests.manage.any_payment') }}</option>
+                @foreach (config('real_estate.payment_statuses') as $option)
+                    <option value="{{ $option }}" @selected(($filters['payment'] ?? '') === $option)>{{ __('requests.payment.statuses.'.$option) }}</option>
+                @endforeach
+            </select>
+        </div>
+        <label class="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="mine" value="1" @checked($filters['mine'] ?? false) class="rounded border-gray-300 text-brand-600"> {{ __('requests.manage.mine') }}</label>
         <x-secondary-button type="submit">{{ __('requests.admin.filter') }}</x-secondary-button>
     </form>
 
@@ -51,7 +61,7 @@
                     @foreach ($requests as $item)
                         <tr @class(['bg-amber-50/40' => $item->status === 'new']) data-test="request-row">
                             <td class="px-3 py-2">
-                                <a href="{{ route('admin.requests.show', $item) }}" class="font-medium text-brand-700 hover:underline">{{ __('requests.kinds.'.$item->kind) }}</a>
+                                <a href="{{ route('admin.requests.show', $item) }}" class="font-medium text-brand-700 hover:underline">{{ $item->kindLabel() }}</a>
                                 <span class="block font-mono text-xs text-gray-500" dir="ltr">{{ $item->reference() }}</span>
                             </td>
                             <td class="px-3 py-2">

@@ -47,7 +47,11 @@ return [
     // Requests from visitors (App\Models\PropertyRequest): a viewing or interest on a property's
     // page, a property someone wants found, a property an owner offers, a valuation.
     'request_kinds' => ['viewing', 'interest', 'wanted', 'listing', 'valuation'],
-    'request_statuses' => ['new', 'in_progress', 'completed', 'cancelled'],
+    // new and in_progress are open; completed (done), closed (ended without an outcome) and
+    // cancelled are not.
+    'request_statuses' => ['new', 'in_progress', 'completed', 'closed', 'cancelled'],
+    // A request that costs something: waiting, paid, no payment needed, or (partly) paid back.
+    'payment_statuses' => ['pending', 'paid', 'waived', 'refunded', 'partly_refunded'],
     // When a viewing suits the visitor.
     'viewing_times' => ['morning', 'afternoon', 'evening'],
     // Why someone wants a valuation.

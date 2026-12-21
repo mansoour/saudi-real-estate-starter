@@ -26,12 +26,12 @@ export interface MemberRequest {
     reference: string;
     kind: 'viewing' | 'interest' | 'wanted' | 'listing' | 'valuation';
     kind_label: string;
-    status: 'new' | 'in_progress' | 'completed' | 'cancelled';
+    status: 'new' | 'in_progress' | 'completed' | 'closed' | 'cancelled';
     status_label: string;
     summary: string | null;
     preferred_date: string | null;
     property: { title: string; url: string | null } | null;
-    payment: { status: 'pending' | 'paid' | 'waived'; label: string; amount: string; url: string | null } | null;
+    payment: { status: 'pending' | 'paid' | 'waived' | 'refunded' | 'partly_refunded'; label: string; amount: string; url: string | null } | null;
     created_at: string | null;
 }
 

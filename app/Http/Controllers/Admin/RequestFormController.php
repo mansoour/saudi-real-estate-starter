@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\PropertyRequest;
 use App\Models\RequestForm;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Contracts\View\View;
@@ -23,7 +24,37 @@ class RequestFormController extends Controller
 
     public function index(): View
     {
-        return view('admin.request-forms.index', ['forms' => RequestForm::query()->get()->sortBy(fn (RequestForm $form) => array_search($form->key, RequestForm::KEYS, true))]);
+        return view('admin.request-forms.index', ['forms' => RequestForm::query()->orderBy('is_custom')->orderBy('sort_order')->orderBy('id')->get()
+            ->sortBy(fn (RequestForm $form) => $form->is_custom ? 100 + $form->sort_order : array_search($form->key, RequestForm::KEYS, true))]);
+    }
+
+    /** A new form of staff's own, switched off until its questions are ready. */
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([...RequestForm::localizedRules('name', max: 120)]);
+        $name = array_filter($data['name'], 'filled');
+        $base = Str::slug($name['en'] ?? '') ?: 'form';
+        $key = $base;
+        for ($n = 2; RequestForm::query()->where('key', $key)->exists() || in_array($key, [...RequestForm::KEYS, ...config('real_estate.request_kinds')], true); $n++) {
+            $key = $base.'-'.$n;
+        }
+        $form = RequestForm::query()->create(['key' => $key, 'is_custom' => true, 'name' => $name, 'is_enabled' => false, 'sort_order' => (int) RequestForm::query()->max('sort_order') + 1]);
+        $this->audit->record('request_forms.created', $form, ['form' => $key]);
+
+        return redirect()->route('admin.request-forms.edit', $form)->with('status', 'created');
+    }
+
+    /** A form staff added; one that has requests is switched off instead, so their history stays readable. */
+    public function destroy(RequestForm $form): RedirectResponse
+    {
+        abort_unless($form->is_custom, 404);
+        if (PropertyRequest::query()->where('kind', $form->key)->exists()) {
+            return redirect()->route('admin.request-forms.edit', $form)->with('status', 'in-use');
+        }
+        $form->delete();
+        $this->audit->record('request_forms.deleted', $form, ['form' => $form->key]);
+
+        return redirect()->route('admin.request-forms.index')->with('status', 'deleted');
     }
 
     public function edit(RequestForm $form): View
@@ -71,6 +102,10 @@ class RequestFormController extends Controller
             ];
         }
 
+        if ($form->is_custom) {
+            $texts = $request->validate([...RequestForm::localizedRules('name', max: 120), ...RequestForm::localizedRules('intro', required: false, max: 1000)]);
+            $form->fill(['name' => array_filter($texts['name'], 'filled'), 'intro' => array_filter((array) ($texts['intro'] ?? []), 'filled') ?: null]);
+        }
         $form->update([
             'is_enabled' => $request->boolean('is_enabled'),
             'requires_login' => $request->boolean('requires_login'),

@@ -30,7 +30,7 @@ class PropertyRequestReceivedMail extends Mailable implements ShouldQueue
         return new Content(markdown: 'mail.property-request-received', with: [
             'reference' => $this->request->reference(),
             'name' => $this->request->name,
-            'kindLabel' => __('requests.kinds.'.$this->request->kind),
+            'kindLabel' => $this->request->kindLabel(),
             'propertyTitle' => $property?->localized('title'),
             'propertyUrl' => $property?->isPublic() ? $property->url() : null,
         ]);

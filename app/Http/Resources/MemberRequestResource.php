@@ -30,7 +30,7 @@ class MemberRequestResource extends JsonResource
             'id' => $this->id,
             'reference' => $this->reference(),
             'kind' => $this->kind,
-            'kind_label' => __('requests.kinds.'.$this->kind),
+            'kind_label' => $this->kindLabel(),
             'status' => $this->status,
             'status_label' => __('requests.member.statuses.'.$this->status),
             'summary' => implode(__('properties.location_separator'), $summary) ?: null,

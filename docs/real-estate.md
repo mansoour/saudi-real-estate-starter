@@ -196,3 +196,15 @@ After deploying: run the migration, paste the `tk_live_` key in Admin > Integrat
 (the card shows On and Live), and test on a real Saudi mobile: sign up by phone, sign out,
 sign in again by phone, then by email. A `tk_test_` key only reaches the Tawked account
 owner's own phone.
+
+## Update round 3 (2026-12-22)
+
+- **Requests to the end:** Admin > Requests shows each request's status with actions (start,
+  complete, close, cancel, reopen), its payment (record it with the receipt reference, waive it,
+  refund in full or in part), who follows it up, team notes and a history of every step. Each
+  action can be emailed to the visitor. Filters: kind, status, payment, assigned to me. Any role
+  can be given the work: Admin > Roles, permission "Requests".
+- **Forms of staff's own:** Admin > Properties > Request forms > Add a form: a page at
+  `/forms/{address}` with its introduction, questions, sign-in and payment settings, listed in the
+  footer under Services while shown; its requests arrive under its name.
+- **Header:** one "Sign in" (دخول) button opens the sign-in window; the figures band is slimmer.
