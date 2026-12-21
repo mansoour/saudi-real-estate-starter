@@ -7,8 +7,8 @@
         @csrf
         @if ($coupon->exists) @method('PUT') @endif
         <section class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
-            <div><x-input-label for="code" :value="__('admin.promo_codes.fields.code')" /><x-text-input id="code" name="code" :value="old('code', $coupon->code)" required maxlength="40" dir="ltr" class="mt-1 block w-full font-mono uppercase" /><x-input-error :messages="$errors->get('code')" class="mt-1" /></div>
-            <div><x-input-label for="description" :value="__('admin.promo_codes.fields.description')" /><x-text-input id="description" name="description" :value="old('description', $coupon->description)" maxlength="255" class="mt-1 block w-full" /></div>
+            <div><x-input-label for="code" :value="__('admin.coupons.fields.code')" /><x-text-input id="code" name="code" :value="old('code', $coupon->code)" required maxlength="40" dir="ltr" class="mt-1 block w-full font-mono uppercase" /><x-input-error :messages="$errors->get('code')" class="mt-1" /></div>
+            <div><x-input-label for="description" :value="__('admin.coupons.fields.description')" /><x-text-input id="description" name="description" :value="old('description', $coupon->description)" maxlength="255" class="mt-1 block w-full" /></div>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <x-input-label for="type" :value="__('store.admin.coupons.type')" />
@@ -22,13 +22,13 @@
                 <div><x-input-label for="min_subtotal" :value="__('store.admin.coupons.min_subtotal')" /><x-text-input id="min_subtotal" name="min_subtotal" type="number" step="0.01" min="0" :value="old('min_subtotal', $coupon->min_subtotal)" class="mt-1 block w-full" /></div>
                 <div x-show="type === 'percent'"><x-input-label for="max_discount" :value="__('store.admin.coupons.max_discount')" /><x-text-input id="max_discount" name="max_discount" type="number" step="0.01" min="0" :value="old('max_discount', $coupon->max_discount)" class="mt-1 block w-full" /></div>
             </div>
-            <label class="flex items-center gap-2 text-sm"><input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $coupon->is_active)) class="rounded border-gray-300"> {{ __('admin.promo_codes.fields.is_active') }}</label>
+            <label class="flex items-center gap-2 text-sm"><input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $coupon->is_active)) class="rounded border-gray-300"> {{ __('admin.coupons.fields.is_active') }}</label>
         </section>
         <section class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5">
             <div class="grid gap-4 sm:grid-cols-2">
-                <div><x-input-label for="starts_at" :value="__('admin.promo_codes.fields.starts_at')" /><x-text-input id="starts_at" name="starts_at" type="datetime-local" :value="old('starts_at', $coupon->starts_at?->timezone($tz)->format('Y-m-d\TH:i'))" class="mt-1 block w-full" /></div>
-                <div><x-input-label for="ends_at" :value="__('admin.promo_codes.fields.ends_at')" /><x-text-input id="ends_at" name="ends_at" type="datetime-local" :value="old('ends_at', $coupon->ends_at?->timezone($tz)->format('Y-m-d\TH:i'))" class="mt-1 block w-full" /><x-input-error :messages="$errors->get('ends_at')" class="mt-1" /></div>
-                <div><x-input-label for="max_uses" :value="__('admin.promo_codes.fields.max_uses')" /><x-text-input id="max_uses" name="max_uses" type="number" min="1" :value="old('max_uses', $coupon->max_uses)" class="mt-1 block w-full" /></div>
+                <div><x-input-label for="starts_at" :value="__('admin.coupons.fields.starts_at')" /><x-text-input id="starts_at" name="starts_at" type="datetime-local" :value="old('starts_at', $coupon->starts_at?->timezone($tz)->format('Y-m-d\TH:i'))" class="mt-1 block w-full" /></div>
+                <div><x-input-label for="ends_at" :value="__('admin.coupons.fields.ends_at')" /><x-text-input id="ends_at" name="ends_at" type="datetime-local" :value="old('ends_at', $coupon->ends_at?->timezone($tz)->format('Y-m-d\TH:i'))" class="mt-1 block w-full" /><x-input-error :messages="$errors->get('ends_at')" class="mt-1" /></div>
+                <div><x-input-label for="max_uses" :value="__('admin.coupons.fields.max_uses')" /><x-text-input id="max_uses" name="max_uses" type="number" min="1" :value="old('max_uses', $coupon->max_uses)" class="mt-1 block w-full" /></div>
                 <div><x-input-label for="max_uses_per_customer" :value="__('store.admin.coupons.per_customer')" /><x-text-input id="max_uses_per_customer" name="max_uses_per_customer" type="number" min="1" :value="old('max_uses_per_customer', $coupon->max_uses_per_customer)" class="mt-1 block w-full" /></div>
             </div>
             <div>

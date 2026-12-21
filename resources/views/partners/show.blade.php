@@ -102,63 +102,6 @@
                     </form>
                 @endif
             </aside>
-                {{-- What you could earn: a plan, a period and how many customers; then a few examples. --}}
-                @if ($calculator !== [])
-                    @php($money = fn (float $amount) => \App\Billing\PlanPresenter::amount($amount, 'SAR'))
-                    <section class="public-surface-card rounded-3xl p-6" aria-labelledby="partners-calc" data-test="partners-calculator"
-                             x-data="{ plans: @js($calculator), plan: 0, period: @js(array_key_first($calculator[0]['periods'])), students: 10,
-                                       money: new Intl.NumberFormat(@js(app()->getLocale() === 'ar' ? 'ar-SA' : 'en'), { style: 'currency', currency: 'SAR', minimumFractionDigits: 0, maximumFractionDigits: 2 }),
-                                       get row() { return this.plans[this.plan].periods[this.period] ?? Object.values(this.plans[this.plan].periods)[0] } }">
-                        <h2 id="partners-calc" class="flex items-center gap-2 font-display text-lg font-bold text-gray-900">@svg('lucide-calculator', 'h-5 w-5 text-brand-700', ['aria-hidden' => 'true']){{ __('partners.calculator.title') }}</h2>
-                        <p class="mt-1 text-sm text-gray-600">{{ __('partners.calculator.intro', ['percent' => $percent]) }}</p>
-                        <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
-                            <label class="block">
-                                <span class="text-xs font-medium text-gray-700">{{ __('partners.calculator.plan') }}</span>
-                                <select x-model.number="plan" class="mt-1 block w-full rounded-lg border-gray-300 text-sm">
-                                    @foreach ($calculator as $index => $option)
-                                        <option value="{{ $index }}">{{ $option['name'] }}</option>
-                                    @endforeach
-                                </select>
-                            </label>
-                            <label class="block">
-                                <span class="text-xs font-medium text-gray-700">{{ __('partners.calculator.period') }}</span>
-                                <select x-model="period" class="mt-1 block w-full rounded-lg border-gray-300 text-sm">
-                                    @foreach (array_keys(\App\Models\Plan::PERIODS) as $option)
-                                        <option value="{{ $option }}" x-show="plans[plan].periods[@js($option)]">{{ __('billing.periods.'.$option) }}</option>
-                                    @endforeach
-                                </select>
-                            </label>
-                        </div>
-                        <label class="mt-4 block text-sm">
-                            <span class="flex items-center justify-between text-xs font-medium text-gray-700">{{ __('partners.calculator.students') }} <span class="font-display text-base font-bold text-brand-800" x-text="students"></span></span>
-                            <input type="range" min="1" max="100" x-model.number="students" class="mt-2 w-full accent-brand-700">
-                        </label>
-                        <dl class="mt-4 space-y-2 rounded-2xl bg-brand-50 p-4 text-sm">
-                            <div class="flex justify-between gap-3"><dt class="text-gray-600">{{ __('partners.calculator.student_pays') }}</dt><dd class="font-semibold text-gray-900" x-text="money.format(row.pays)"></dd></div>
-                            <div class="flex justify-between gap-3"><dt class="text-gray-600">{{ __('partners.calculator.each') }}</dt><dd class="font-semibold text-gray-900" x-text="money.format(row.earns)"></dd></div>
-                            <div class="flex items-baseline justify-between gap-3 border-t border-brand-100 pt-2"><dt class="font-semibold text-gray-900">{{ __('partners.calculator.total') }}</dt><dd class="font-display text-2xl font-bold text-brand-800" x-text="money.format(row.earns * students)" data-test="partners-calc-total"></dd></div>
-                        </dl>
-                        <p class="mt-2 text-xs text-gray-500">{{ __('partners.calculator.note') }}</p>
-
-                        {{-- A few examples, worked out with today's prices. --}}
-                        @php($first = $calculator[0])
-                        @php($last = $calculator[count($calculator) - 1])
-                        @php($examples = array_values(array_filter([
-                            [5, $first, 'month'],
-                            [10, $first, array_key_exists('half_year', $first['periods']) ? 'half_year' : 'month'],
-                            [20, $last, array_key_exists('year', $last['periods']) ? 'year' : array_key_last($last['periods'])],
-                        ], fn ($example) => isset($example[1]['periods'][$example[2]]))))
-                        <h3 class="mt-6 text-sm font-semibold text-gray-900">{{ __('partners.calculator.examples') }}</h3>
-                        <ul class="mt-2 space-y-2 text-sm" data-test="partners-examples">
-                            @foreach ($examples as [$count, $option, $period])
-                                <li class="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2">
-                                    <span class="text-gray-700">{{ __('partners.calculator.example', ['students' => $count, 'plan' => $option['name'], 'period' => __('billing.periods.'.$period)]) }}</span>
-                                    <span class="shrink-0 font-semibold text-brand-800">{{ $money(round($option['periods'][$period]['earns'] * $count, 2)) }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </section>
-                @endif
             </div>
         </div>
     </div>

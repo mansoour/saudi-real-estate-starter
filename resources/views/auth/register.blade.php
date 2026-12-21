@@ -67,13 +67,6 @@
             </label>
         </div>
 
-        {{-- The free plan's trial from sign-up (Settings → Trials). --}}
-        @if ($startsWithTrial ?? false)
-            <p class="flex items-start gap-2 rounded-xl bg-brand-100/50 px-3 py-2.5 text-sm text-gray-800 ring-1 ring-brand-300" data-test="register-trial">
-                @svg('lucide-gift', 'mt-0.5 h-4 w-4 shrink-0 text-brand-700', ['aria-hidden' => 'true'])
-                <span>{{ __('auth.register.trial', ['days' => (int) app(\App\Settings\SettingsService::class)->get('trials.free_days')]) }}</span>
-            </p>
-        @endif
 
         <x-recaptcha form="register" />
 

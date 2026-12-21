@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A member in the partner program: their application, their promo codes, the commissions they
- * earn and the payouts sent to their bank account. The IBAN is stored encrypted; staff see its
+ * A member in the partner program: their application, their code (in their share link), the
+ * commissions they earn and the payouts sent to their bank account. The IBAN is stored encrypted; staff see its
  * last four digits unless they reveal it (recorded in the audit log).
  */
-#[Fillable(['user_id', 'status', 'full_name', 'phone', 'channels', 'plan', 'payout_method', 'bank_name', 'account_holder', 'iban', 'iban_last4', 'payout_phone', 'payout_requested_at', 'terms_accepted_at', 'decided_at', 'decided_by', 'staff_note'])]
+#[Fillable(['user_id', 'status', 'code', 'full_name', 'phone', 'channels', 'plan', 'payout_method', 'bank_name', 'account_holder', 'iban', 'iban_last4', 'payout_phone', 'payout_requested_at', 'terms_accepted_at', 'decided_at', 'decided_by', 'staff_note'])]
 class Partner extends Model
 {
     public const STATUSES = ['pending', 'approved', 'rejected', 'suspended'];
@@ -25,6 +25,12 @@ class Partner extends Model
 
     protected $hidden = ['iban', 'payout_phone'];
 
+    /** A share-link code as people type it: upper case, letters, digits, - and _ only. */
+    public static function normalizeCode(string $code): string
+    {
+        return strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', $code) ?? '');
+    }
+
     protected function casts(): array
     {
         return ['iban' => 'encrypted', 'payout_phone' => 'encrypted', 'payout_requested_at' => 'datetime', 'terms_accepted_at' => 'datetime', 'decided_at' => 'datetime'];
@@ -34,12 +40,6 @@ class Partner extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    /** @return HasMany<PromoCode, $this> */
-    public function promoCodes(): HasMany
-    {
-        return $this->hasMany(PromoCode::class);
     }
 
     /** @return HasMany<PartnerCommission, $this> */

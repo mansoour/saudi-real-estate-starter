@@ -43,8 +43,6 @@ class SitemapController extends Controller
             'Disallow: /orders/',
             'Disallow: /downloads/',
             'Disallow: /notifications',
-            'Disallow: /billing',
-            'Disallow: /usage',
             'Disallow: /partners/dashboard',
             'Disallow: /newsletter/',
             // Cloudflare's own addresses (its email protection link), never pages of the site.
@@ -101,7 +99,7 @@ class SitemapController extends Controller
     private function pages(): array
     {
         $pages = [
-            [route('home'), null], [route('pricing'), null], [route('about'), null],
+            [route('home'), null], [route('about'), null],
             // Not the partner program: it is shared by invitation and kept out of search results.
             [route('contact'), null], [route('reviews.index'), null],
             // The app's public start page (onboarding).

@@ -7,14 +7,12 @@ use App\Models\BlogCategory;
 use App\Models\Coupon;
 use App\Models\LicenseKey;
 use App\Models\MemberProfile;
-use App\Models\Plan;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ShippingZone;
 use App\Models\StoreBrand;
 use App\Models\StoreCarrier;
 use App\Models\StoreCategory;
-use App\Models\Subscription;
 use App\Models\Task;
 use App\Models\Testimonial;
 use App\Models\User;
@@ -28,7 +26,7 @@ use RuntimeException;
  * DEMO DATA FOR LOCAL DEVELOPMENT AND SALES DEMOS ONLY.
  *
  * Everything here is fictional and labelled "(demo)": accounts on demo.example.test, a few
- * tasks, a Pro subscription, blog posts, reviews and an announcement.
+ * tasks, blog posts, reviews and an announcement.
  * Refuses to run in production. Every row it creates is recorded under the `demo_data`
  * setting, so `php artisan saas:remove-sample-data` removes exactly these and nothing else.
  *
@@ -62,14 +60,6 @@ class DemoSeeder extends Seeder
 
         foreach (['Write the welcome email (demo)', 'Invite two teammates (demo)', 'Try the AI assistant (demo)'] as $index => $title) {
             $this->keep(Task::query()->create(['user_id' => $member->id, 'title' => $title, 'completed_at' => $index === 0 ? now()->subDay() : null]));
-        }
-
-        if ($pro = Plan::query()->where('code', 'pro')->first()) {
-            $this->keep(Subscription::query()->create([
-                'user_id' => $other->id, 'plan_id' => $pro->id, 'status' => 'active', 'source' => 'manual', 'billing_period' => 'month',
-                'starts_at' => now()->subWeek(), 'ends_at' => now()->addMonths(1)->subWeek(), 'notes' => 'Demo subscription (fictional).',
-                'created_by' => $admin->id,
-            ]));
         }
 
         $this->blog($admin);
@@ -113,7 +103,15 @@ class DemoSeeder extends Seeder
         $category = BlogCategory::query()->where('slug', 'guides')->first();
         foreach ([
             ['getting-started-demo', 'Getting started in five minutes (demo)', "## Create your account\n\nSign up, confirm your email and answer a few short questions.\n\n## Add your first task\n\nOpen the app, choose Tasks and add one.\n\nThis is a sample article (demo data)."],
-            ['choosing-a-plan-demo', 'Choosing the right plan (demo)', "## Start free\n\nThe free plan covers the basics.\n\n## Upgrade when you need more\n\nPro and Team add room and AI help.\n\nThis is a sample article (demo data)."],
+            ['getting-in-touch-demo', 'How to get in touch (demo)', '## Write to us
+
+Use the contact page and we reply as soon as we can.
+
+## Chat with us
+
+WhatsApp and Telegram work too.
+
+This is a sample article (demo data).'],
         ] as [$slug, $title, $body]) {
             $this->keep(Post::query()->create([
                 'locale' => 'en', 'category_id' => $category?->id, 'slug' => $slug, 'title' => $title, 'body' => $body,

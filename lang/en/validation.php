@@ -226,7 +226,6 @@ return [
         'audience' => 'audience',
         'roles' => 'roles',
         'permissions' => 'permissions',
-        'plan_id' => 'plan',
         'price' => 'price',
         'currency' => 'currency',
         'website_url' => 'website',

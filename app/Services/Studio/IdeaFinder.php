@@ -4,7 +4,6 @@ namespace App\Services\Studio;
 
 use App\Models\Announcement;
 use App\Models\Post;
-use App\Models\PromoCode;
 use App\Models\SocialPost;
 use Illuminate\Database\Eloquent\Model;
 
@@ -33,13 +32,6 @@ class IdeaFinder
         Announcement::query()->whereNotNull('sent_at')->where('sent_at', '>=', now()->subDays(self::RECENT_DAYS))->get()
             ->each(function (Announcement $announcement) use (&$added, $locale) {
                 $added += $this->add('announcement', $announcement, (string) $announcement->localized('title', $locale));
-            });
-
-        PromoCode::query()->where('is_active', true)->whereNull('partner_id')
-            ->where(fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
-            ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))->get()
-            ->each(function (PromoCode $code) use (&$added, $locale) {
-                $added += $this->add('promotion', $code, __('studio.design.promo_headline', ['percent' => $code->discount_percent.'%'], $locale).' · '.$code->code);
             });
 
         return $added;

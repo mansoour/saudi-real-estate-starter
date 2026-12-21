@@ -2,14 +2,13 @@
 
 namespace App\Services\Analytics;
 
-use App\Models\Payment;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
  * What tagged visits brought in a period (Members → Campaign links), by their UTM tags
- * "source|medium|campaign": visits, visitors, the accounts made after such a visit, the checkouts
- * opened during one, those paid, and what was paid. Three grouped queries whatever the number of links.
+ * "source|medium|campaign": visits, visitors, the accounts made after such a visit, the shop orders
+ * that visitor's account placed after one, those paid, and what was paid. Three grouped queries whatever the number of links.
  */
 class CampaignReport
 {
@@ -44,12 +43,20 @@ class CampaignReport
             $add($row, ['signups' => (int) $row->signups]);
         }
 
-        // Checkouts opened during such a visit, those paid and what was paid.
-        foreach ($sessions()->join('checkout_attempts', 'checkout_attempts.visit_uuid', '=', 'analytics_sessions.uuid')
-            ->leftJoin('payments', fn ($join) => $join->on('payments.id', '=', 'checkout_attempts.payment_id')->where('payments.status', Payment::PAID))
-            ->selectRaw("{$this->select()}, count(*) as checkouts, sum(case when checkout_attempts.completed_at is not null then 1 else 0 end) as paid, coalesce(sum(payments.amount), 0) as revenue")
+        // Shop orders placed at or after such a visit by the same visitor's account, those paid and what was paid.
+        foreach ($sessions()->join('analytics_visitors', 'analytics_visitors.id', '=', 'analytics_sessions.visitor_id')
+            ->join('orders', 'orders.user_id', '=', 'analytics_visitors.user_id')->whereColumn('orders.created_at', '>=', 'analytics_sessions.started_at')
+            ->selectRaw("{$this->select()}, count(distinct orders.id) as checkouts, count(distinct case when orders.paid_at is not null then orders.id end) as paid")
             ->groupByRaw($tags)->get() as $row) {
-            $add($row, ['checkouts' => (int) $row->checkouts, 'paid' => (int) $row->paid, 'revenue' => (float) $row->revenue]);
+            $add($row, ['checkouts' => (int) $row->checkouts, 'paid' => (int) $row->paid]);
+        }
+        foreach ($sessions()->join('analytics_visitors', 'analytics_visitors.id', '=', 'analytics_sessions.visitor_id')
+            ->join('orders', 'orders.user_id', '=', 'analytics_visitors.user_id')->whereColumn('orders.created_at', '>=', 'analytics_sessions.started_at')
+            ->whereNotNull('orders.paid_at')
+            ->selectRaw("{$this->select()}, orders.id as order_id, orders.total as total")
+            ->distinct()->get()->groupBy(fn (object $row) => $key($row)) as $group) {
+            $first = $group->first();
+            $add($first, ['revenue' => (float) $group->unique('order_id')->sum('total')]);
         }
 
         return $rows;

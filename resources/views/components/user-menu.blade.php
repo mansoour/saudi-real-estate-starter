@@ -9,7 +9,6 @@
         ];
     @endphp
     <div x-data="{ open: false }" class="relative" @keydown.escape.window="open = false" @click.outside="open = false" data-test="user-menu">
-        @php($planName = app(\App\Billing\Entitlements::class)->planFor($user)?->localized('name'))
         <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-haspopup="true"
                 class="user-menu-trigger group flex items-center gap-2.5 rounded-full bg-white py-1 pe-1 ps-1 text-start shadow-sm ring-1 ring-gray-200 transition hover:-translate-y-px hover:shadow-md hover:ring-brand-300"
                 :class="open && 'ring-brand-400 shadow-md'" data-test="user-menu-button">
@@ -23,9 +22,6 @@
             </span>
             <span class="hidden min-w-0 leading-tight sm:block">
                 <span class="block max-w-[8rem] truncate text-sm font-semibold text-gray-900">{{ strtok($user->name, ' ') }}</span>
-                @if ($planName)
-                    <span class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-brand-700">@svg('lucide-crown', 'h-3 w-3', ['aria-hidden' => 'true']){{ $planName }}</span>
-                @endif
             </span>
             <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-50 text-gray-500 transition group-hover:bg-brand-50 group-hover:text-brand-700">
                 @svg('lucide-chevron-down', ['class' => 'h-4 w-4 transition-transform duration-200', ':class' => "open && 'rotate-180'", 'aria-hidden' => 'true'])
@@ -44,13 +40,6 @@
                     <p class="truncate text-start text-xs text-gray-500"><bdi dir="ltr">{{ $user->email }}</bdi></p>
                 </div>
             </div>
-            <a href="{{ route('billing.index') }}" role="menuitem" class="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand-800 via-brand-700 to-brand-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-110" data-test="user-menu-plan">
-                @svg('lucide-crown', 'h-5 w-5 text-accent', ['aria-hidden' => 'true'])
-                <span class="flex-1">{{ __('ui.user_menu.billing') }}</span>
-                @if ($planName)
-                    <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-brand-900">{{ $planName }}</span>
-                @endif
-            </a>
             <div class="user-menu-group">
                 @foreach ($items as [$url, $icon, $label])
                     <a href="{{ $url }}" role="menuitem" class="user-menu-item">@svg('lucide-'.$icon, ['aria-hidden' => 'true']) {{ __($label) }}</a>
@@ -58,7 +47,6 @@
             </div>
             <div class="user-menu-group">
                 <a href="{{ route('profile.edit') }}" role="menuitem" class="user-menu-item">@svg('lucide-settings', ['aria-hidden' => 'true']) {{ __('ui.user_menu.account') }}</a>
-                <a href="{{ route('usage.index') }}" role="menuitem" class="user-menu-item">@svg('lucide-gauge', ['aria-hidden' => 'true']) {{ __('ui.user_menu.usage') }}</a>
                 @if (\App\Models\Partner::query()->where('user_id', auth()->id())->exists())
                     <a href="{{ route('partners.dashboard') }}" role="menuitem" class="user-menu-item" data-test="user-menu-partners">@svg('lucide-handshake', ['aria-hidden' => 'true']) {{ __('ui.user_menu.partners') }}</a>
                 @endif

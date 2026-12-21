@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\AiCall;
 use App\Models\AnalyticsSession;
-use App\Models\CheckoutAttempt;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
 use App\Notifications\StaffAlerts;
@@ -33,8 +33,8 @@ class StaffDailyReportCommand extends Command
             'visitors' => (clone $visits)->distinct()->count('visitor_id'),
             'views' => (int) (clone $visits)->sum('page_views'),
             'members' => User::query()->whereBetween('created_at', [$from, $to])->count(),
-            'checkouts' => CheckoutAttempt::query()->whereBetween('started_at', [$from, $to])->count(),
-            'paid' => CheckoutAttempt::query()->whereBetween('completed_at', [$from, $to])->count(),
+            'checkouts' => Order::query()->whereBetween('created_at', [$from, $to])->count(),
+            'paid' => Order::query()->whereBetween('paid_at', [$from, $to])->count(),
             'payments' => (clone $paid)->count(),
             'amount' => number_format((float) (clone $paid)->sum('amount'), 2).' SAR',
             'ai_calls' => AiCall::query()->whereBetween('created_at', [$from, $to])->count(),

@@ -77,7 +77,7 @@ class AssistantSection extends Section
             return null;
         }
 
-        return $this->screen($this->toolName($tool), [e(__('app.assistant.locked'))], [[[__('telegram.bot.buttons.plans_page'), $this->page(route('pricing'))]], $this->nav($this->button(__('telegram.app.buttons.back')))]);
+        return $this->screen($this->toolName($tool), [e(__('app.assistant.locked'))], [$this->nav($this->button(__('telegram.app.buttons.back')))]);
     }
 
     private function tools(): Screen

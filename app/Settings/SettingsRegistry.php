@@ -17,7 +17,7 @@ use InvalidArgumentException;
 class SettingsRegistry
 {
     /** Sections of the settings page, in order. */
-    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'store', 'trials', 'follow_ups', 'blog', 'engagement', 'storage', 'live_cards', 'partners', 'checkouts', 'staff_alerts', 'telegram_posts'];
+    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'store', 'follow_ups', 'blog', 'engagement', 'storage', 'live_cards', 'partners', 'staff_alerts', 'telegram_posts'];
 
     /** @var array<string, SettingDefinition> */
     private array $definitions;
@@ -62,11 +62,6 @@ class SettingsRegistry
             new SettingDefinition('contact.hours', 'localized', ['en' => 'Sunday to Thursday, 9 am – 5 pm', 'ar' => 'من الأحد إلى الخميس، 9 صباحًا – 5 مساءً'], ['max:200'], group: 'contact'),
             new SettingDefinition('contact.map_url', 'url', null, ['max:500'], group: 'contact'),
 
-            // Free trials (App\Billing\Trials): the free plan's days from sign-up (0: its allowances never
-            // run out), and one trial of a paid plan per account or one per plan.
-            new SettingDefinition('trials.free_days', 'integer', 30, ['min:0', 'max:365'], nullable: false, group: 'trials'),
-            new SettingDefinition('trials.plan_trials', 'choice', 'once', nullable: false, group: 'trials', options: ['once', 'each_plan']),
-
             // Follow-up emails (App\Notifications\FollowUps): each on or off, with its timing.
             new SettingDefinition('follow_ups.verify_email', 'boolean', true, nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.verify_email_first_hours', 'integer', 24, ['min:1', 'max:168'], nullable: false, group: 'follow_ups'),
@@ -74,12 +69,6 @@ class SettingsRegistry
             new SettingDefinition('follow_ups.verify_email_count', 'integer', 2, ['min:1', 'max:5'], nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.onboarding', 'boolean', true, nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.onboarding_after_days', 'integer', 2, ['min:1', 'max:30'], nullable: false, group: 'follow_ups'),
-            new SettingDefinition('follow_ups.trial_ending', 'boolean', true, nullable: false, group: 'follow_ups'),
-            new SettingDefinition('follow_ups.trial_ending_days', 'integer', 3, ['min:1', 'max:14'], nullable: false, group: 'follow_ups'),
-            new SettingDefinition('follow_ups.trial_ended', 'boolean', true, nullable: false, group: 'follow_ups'),
-            new SettingDefinition('follow_ups.trial_ended_after_days', 'integer', 1, ['min:0', 'max:30'], nullable: false, group: 'follow_ups'),
-            new SettingDefinition('follow_ups.plan_ended', 'boolean', true, nullable: false, group: 'follow_ups'),
-            new SettingDefinition('follow_ups.plan_ended_after_days', 'integer', 3, ['min:0', 'max:60'], nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.inactive', 'boolean', false, nullable: false, group: 'follow_ups'),
             new SettingDefinition('follow_ups.inactive_after_days', 'integer', 30, ['min:7', 'max:365'], nullable: false, group: 'follow_ups'),
 
@@ -120,7 +109,7 @@ class SettingsRegistry
             new SettingDefinition('engagement.whatsapp_enabled', 'boolean', false, nullable: false, group: 'engagement'),
             new SettingDefinition('engagement.whatsapp_number', 'string', null, ['max:20', 'regex:/^\+?[1-9][0-9]{7,14}$/'], group: 'engagement'),
             // The pages it shows on: the verification seal's pages, plus the app for signed-in members.
-            new SettingDefinition('engagement.whatsapp_pages', 'choices', ['home', 'about', 'legal', 'pricing', 'help', 'contact', 'reviews', 'newsletter', 'start'], nullable: false, group: 'engagement', options: [...Footer::SEAL_PAGES, 'app']),
+            new SettingDefinition('engagement.whatsapp_pages', 'choices', ['home', 'about', 'legal', 'help', 'contact', 'reviews', 'newsletter', 'start'], nullable: false, group: 'engagement', options: [...Footer::SEAL_PAGES, 'app']),
             new SettingDefinition('engagement.whatsapp_message', 'localized', ['en' => 'Hi, I\'d like to ask about', 'ar' => 'مرحبًا، أرغب في السؤال عن'], ['max:200'], group: 'engagement'),
             new SettingDefinition('engagement.testimonials', 'boolean', true, nullable: false, group: 'engagement'),
 
@@ -178,14 +167,6 @@ class SettingsRegistry
             // The Telegram bot staff alerts come from (a bot id; empty: the members bot), on Admin → Staff alerts.
             new SettingDefinition('staff_alerts.telegram_bot', 'integer', null, ['min:1'], group: 'staff_alerts'),
 
-            // Reminders about checkouts left before paying: on Billing → Abandoned checkouts.
-            new SettingDefinition('checkouts.reminders', 'boolean', false, nullable: false, group: 'checkouts'),
-            new SettingDefinition('checkouts.reminder_count', 'integer', 2, ['min:1', 'max:5'], nullable: false, group: 'checkouts'),
-            new SettingDefinition('checkouts.first_after_hours', 'integer', 2, ['min:1', 'max:168'], nullable: false, group: 'checkouts'),
-            new SettingDefinition('checkouts.between_hours', 'integer', 24, ['min:1', 'max:336'], nullable: false, group: 'checkouts'),
-            new SettingDefinition('checkouts.stop_after_days', 'integer', 7, ['min:1', 'max:30'], nullable: false, group: 'checkouts'),
-            new SettingDefinition('checkouts.reminder_promo', 'string', null, ['max:40', 'alpha_dash'], group: 'checkouts'),
-
             new SettingDefinition('maintenance.enabled', 'boolean', false, nullable: false, group: 'maintenance'),
             new SettingDefinition('maintenance.message', 'localized', null, ['max:500'], group: 'maintenance'),
 
@@ -208,9 +189,6 @@ class SettingsRegistry
             new SettingDefinition('payments.methods', 'string', 'MADA,VISA,MASTER,APPLE_PAY,STC_PAY', ['max:100', 'regex:/^(VISA|MASTER|MADA|AMEX|STC_PAY|APPLE_PAY)(,(VISA|MASTER|MADA|AMEX|STC_PAY|APPLE_PAY))*$/'], nullable: false, group: 'payments'),
             new SettingDefinition('payments.bill_days', 'integer', 1, ['min:1', 'max:30'], nullable: false, group: 'payments'),
             new SettingDefinition('payments.include_vat', 'boolean', false, nullable: false, group: 'payments'),
-            // Recurring payments: off until Tuwaiq Pay supports them; then members can turn on auto-renewal.
-            new SettingDefinition('payments.recurring_enabled', 'boolean', false, nullable: false, group: 'payments'),
-            new SettingDefinition('payments.renewal_days', 'integer', 7, ['min:1', 'max:30'], nullable: false, group: 'payments'),
             // Bank transfer and wallets (Admin → Billing → Payment accounts): the hours staff take to confirm a
             // receipt (told to members) and the days a member has to upload it before the payment lapses.
             new SettingDefinition('payments.review_hours', 'integer', 6, ['min:1', 'max:72'], nullable: false, group: 'payments'),

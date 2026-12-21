@@ -18,7 +18,7 @@ class Homepage
     /** @var array<string, mixed>|null */
     private ?array $values = null;
 
-    public const SECTIONS = ['hero', 'categories', 'products', 'stats', 'features', 'steps', 'pricing', 'banner', 'testimonials', 'faq', 'final'];
+    public const SECTIONS = ['hero', 'categories', 'products', 'stats', 'features', 'steps', 'banner', 'testimonials', 'faq', 'final'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -33,7 +33,7 @@ class Homepage
     }
 
     /** The figures the stats section can show (counted live, see HomePageController). */
-    public const METRICS = ['members', 'posts', 'plans'];
+    public const METRICS = ['members', 'posts'];
 
     /**
      * How each statistic is shown: the live count from the database, a number staff set, or the
@@ -47,8 +47,6 @@ class Homepage
     /** Each section's own starting values: real reviews only. */
     private const SECTION_DEFAULTS = [
         'testimonials' => ['show_samples' => false],
-        // A store sells products first: plans stay available but are not on the homepage until switched on.
-        'pricing' => ['enabled' => false],
     ];
 
     /** @return array{enabled: bool, texts: array<string, array<string, string>>, animate: bool, metrics: list<string>, show_cta: bool, show_samples: bool} */
@@ -191,7 +189,6 @@ class Homepage
                 'stats' => str_starts_with($key, 'stats.'),
                 'features' => str_starts_with($key, 'features'),
                 'steps' => str_starts_with($key, 'steps_tools'),
-                'pricing' => str_starts_with($key, 'pricing_'),
                 'testimonials' => str_starts_with($key, 'testimonials_'),
                 'faq' => str_starts_with($key, 'faq_'),
                 'final' => str_starts_with($key, 'final_') || $key === 'notice',

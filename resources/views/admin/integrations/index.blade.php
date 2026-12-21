@@ -355,11 +355,6 @@
                                 <x-text-input id="payments-bill-days" name="bill_days" type="number" min="1" max="30" :value="$values['payments.bill_days']" class="mt-1 block w-32" />
                                 <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.payments.bill_days_hint') }}</p>
                             </div>
-                            <div>
-                                <x-input-label for="payments-renewal-days" :value="__('admin.integrations.payments.renewal_days')" />
-                                <x-text-input id="payments-renewal-days" name="renewal_days" type="number" min="1" max="30" :value="$values['payments.renewal_days']" class="mt-1 block w-32" />
-                                <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.payments.renewal_days_hint') }}</p>
-                            </div>
                         </div>
                         <fieldset>
                             <legend class="font-medium text-gray-700">{{ __('admin.integrations.payments.methods') }}</legend>
@@ -377,14 +372,6 @@
                             <input type="checkbox" name="include_vat" value="1" @checked($values['payments.include_vat']) class="rounded border-gray-300">
                             {{ __('admin.integrations.payments.include_vat') }}
                         </label>
-                        <div class="rounded-md border border-dashed border-gray-300 p-3">
-                            <label class="flex items-center gap-2 font-medium">
-                                <input type="hidden" name="recurring_enabled" value="0">
-                                <input type="checkbox" name="recurring_enabled" value="1" @checked($values['payments.recurring_enabled']) class="rounded border-gray-300">
-                                {{ __('admin.integrations.payments.recurring') }}
-                            </label>
-                            <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.payments.recurring_hint') }}</p>
-                        </div>
                         @foreach ($errors->getBag('payments')->all() as $message)
                             <p class="text-sm text-red-600">{{ $message }}</p>
                         @endforeach

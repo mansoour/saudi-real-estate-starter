@@ -2,9 +2,6 @@
     <section class="public-document-shell mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <x-public-page-heading page="contact" :title="__('public.contact.title')" :intro="__('public.contact.intro')" icon="mail" illustration="contact">
         <p class="mt-5 border-t border-gray-200 pt-5 text-sm leading-relaxed text-gray-500">{{ __('public.contact.official_note') }}</p>
-        @if ($priority ?? false)
-            <p class="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900" data-test="priority-note">{{ __('public.contact.priority') }}</p>
-        @endif
         <div class="public-heading-actions">
             @if (app(\App\Support\SitePages::class)->url('help'))
             <a href="{{ route('help') }}" class="public-heading-button public-heading-button--primary">{{ __('public.home.faq_help') }} @svg('lucide-arrow-right', 'button-arrow button-arrow--right h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</a>

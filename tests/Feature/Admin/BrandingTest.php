@@ -40,11 +40,11 @@ class BrandingTest extends TestCase
         $branding = app(Branding::class);
         Storage::disk(Branding::DISK)->assertExists($branding->path('logo'));
 
-        $this->get('/pricing')->assertOk()
+        $this->get('/about')->assertOk()
             ->assertSee('<title>', false)->assertSee('Fixture Brand')
             ->assertSee($branding->faviconUrl(), false)
             ->assertSee('data-test="brand-logo"', false);
-        $this->withSession(['locale' => 'ar'])->get('/pricing')->assertSee('علامة تجريبية');
+        $this->withSession(['locale' => 'ar'])->get('/about')->assertSee('علامة تجريبية');
 
         $this->get(route('media.branding', 'logo'))->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->get(route('media.branding', 'favicon'))->assertOk();
@@ -53,13 +53,13 @@ class BrandingTest extends TestCase
     public function test_shared_links_show_a_picture_made_from_the_current_logo(): void
     {
         // Without a logo: the picture shipped with the site.
-        $this->get('/pricing')->assertSee('<meta property="og:image" content="'.asset('images/share/share.png').'">', false);
+        $this->get('/about')->assertSee('<meta property="og:image" content="'.asset('images/share/share.png').'">', false);
 
         $owner = $this->staff('owner');
         $this->actingAsStaff($owner)->put(route('admin.branding.update'), $this->form(['logo' => UploadedFile::fake()->image('logo.png', 240, 60)]));
         $first = app(ShareImage::class)->url();
         $this->assertStringContainsString(route('branding.share-image'), $first);
-        $this->get('/pricing')->assertSee('<meta property="og:image" content="'.e($first).'">', false);
+        $this->get('/about')->assertSee('<meta property="og:image" content="'.e($first).'">', false);
 
         $response = $this->get($first)->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->assertSame([ShareImage::WIDTH, ShareImage::HEIGHT], array_slice(getimagesizefromstring($response->getContent()), 0, 2));
@@ -110,7 +110,7 @@ class BrandingTest extends TestCase
     public function test_the_cookie_notice_shows_by_default_until_accepted_or_switched_off(): void
     {
         // On by default, with the standard text and a link to the cookie policy.
-        $this->get('/pricing')->assertSee('data-test="cookie-notice"', false)->assertSee(__('ui.cookies.title'))->assertSee(route('cookies'), false);
+        $this->get('/about')->assertSee('data-test="cookie-notice"', false)->assertSee(__('ui.cookies.title'))->assertSee(route('cookies'), false);
 
         $this->actingAsStaff($this->staff('owner'))->put(route('admin.branding.update'), $this->form([
             'cookie_notice' => '1',
@@ -118,13 +118,13 @@ class BrandingTest extends TestCase
         ]));
         auth()->logout();
 
-        $this->get('/pricing')->assertSee('data-test="cookie-notice"', false)->assertSee('Fixture cookie text.')->assertSee(route('cookies'), false);
+        $this->get('/about')->assertSee('data-test="cookie-notice"', false)->assertSee('Fixture cookie text.')->assertSee(route('cookies'), false);
         $this->get('/app')->assertSee('data-test="cookie-notice"', false);
-        $this->withUnencryptedCookie('cookie_notice', 'accepted')->get('/pricing')->assertDontSee('data-test="cookie-notice"', false);
+        $this->withUnencryptedCookie('cookie_notice', 'accepted')->get('/about')->assertDontSee('data-test="cookie-notice"', false);
 
         $this->actingAsStaff($this->staff('owner'))->put(route('admin.branding.update'), $this->form(['cookie_notice' => '0']));
         auth()->logout();
-        $this->get('/pricing')->assertDontSee('data-test="cookie-notice"', false);
+        $this->get('/about')->assertDontSee('data-test="cookie-notice"', false);
     }
 
     public function test_english_pages_use_the_english_logo_and_arabic_keeps_the_default(): void
@@ -139,9 +139,9 @@ class BrandingTest extends TestCase
         $englishUrl = $branding->logoUrl('en');
         $arabicUrl = $branding->logoUrl('ar');
 
-        $this->withSession(['locale' => 'en'])->get('/pricing')->assertSee($englishUrl, false)->assertDontSee($arabicUrl, false);
+        $this->withSession(['locale' => 'en'])->get('/about')->assertSee($englishUrl, false)->assertDontSee($arabicUrl, false);
         $this->get('/app')->assertSee($englishUrl, false);
-        $this->withSession(['locale' => 'ar'])->get('/pricing')->assertSee($arabicUrl, false)->assertDontSee($englishUrl, false);
+        $this->withSession(['locale' => 'ar'])->get('/about')->assertSee($arabicUrl, false)->assertDontSee($englishUrl, false);
         $this->get(route('media.branding', 'logo_en'))->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->get(route('admin.branding.edit'))->assertSee('name="logo_en"', false);
     }
@@ -174,7 +174,7 @@ class BrandingTest extends TestCase
         Storage::disk(Branding::DISK)->assertExists($defaultPath);
         $this->assertNull($branding->path('logo_en'));
         $this->assertSame($branding->logoUrl('ar'), $branding->logoUrl('en'));
-        $this->withSession(['locale' => 'en'])->get('/pricing')->assertSee($branding->logoUrl('ar'), false);
+        $this->withSession(['locale' => 'en'])->get('/about')->assertSee($branding->logoUrl('ar'), false);
         $this->get(route('media.branding', 'logo_en'))->assertNotFound();
     }
 

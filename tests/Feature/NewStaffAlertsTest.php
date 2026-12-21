@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\ChatContact;
 use App\Models\Payment;
 use App\Models\Post;
-use App\Models\PromoCode;
 use App\Models\User;
 use App\Notifications\MemberNotification;
 use App\Notifications\StaffAlertSettings;
@@ -66,13 +65,11 @@ class NewStaffAlertsTest extends TestCase
         $this->assertSame('Fixture Article', $this->sent('staff_post_published')[0]->params['post']);
     }
 
-    public function test_a_promo_code_used_and_the_daily_report_reach_staff(): void
+    public function test_the_daily_report_reaches_staff(): void
     {
-        $this->on('staff_promo_used', 'staff_daily_report');
-        $promo = PromoCode::query()->create(['code' => 'FIXTURE10', 'discount_percent' => 10, 'is_active' => true]);
-        $payment = Payment::factory()->create(['promo_code_id' => $promo->id, 'customer_name' => 'Fixture Payer']);
+        $this->on('staff_daily_report');
+        $payment = Payment::factory()->create(['customer_name' => 'Fixture Payer']);
         $payment->update(['status' => Payment::PAID, 'paid_at' => now()]);
-        $this->assertSame(['FIXTURE10', 'Fixture Payer'], [$this->sent('staff_promo_used')[0]->params['code'], $this->sent('staff_promo_used')[0]->params['name']]);
 
         $this->travel(1)->days();
         $this->artisan('saas:staff-daily-report')->assertSuccessful();

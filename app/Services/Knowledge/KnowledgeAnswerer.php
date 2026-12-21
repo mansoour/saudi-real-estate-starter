@@ -3,13 +3,10 @@
 namespace App\Services\Knowledge;
 
 use App\Billing\Entitlements;
-use App\Billing\FeatureCatalog;
 use App\Billing\FeatureUsage;
-use App\Billing\PlanPresenter;
 use App\Branding\Branding;
 use App\Localization\LocalizedUrls;
 use App\Models\KnowledgeChunk;
-use App\Models\Plan;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\StaffAlerts;
@@ -41,13 +38,12 @@ class KnowledgeAnswerer
         - "general": %s
         - "personal": %s
         - "human": the person asks to talk to a person, to the team or support, or complains about {site}.
-        - "off_topic": not about {site}, its service, account, plans or the topics it covers.
+        - "off_topic": not about {site}, its service, account or the topics it covers.
         - "social": only thanks, a greeting, an acknowledgement ("ok", "تمام", "great") or small talk, with nothing to answer.
         - "opener": a greeting or an opening that says they want to ask something but does not ask it yet
           ("مرحبا أرغب في السؤال عن", "عندي استفسار", "I have a question", "can I ask about something?").
 
-        Questions about what {site} offers, its website and app sections, its plans and prices are "general":
-        the plans and their prices are in "live"."plans".
+        Questions about what {site} offers and its website and app sections are "general".
         If the message opens with a salam (السلام عليكم), start the answer with "وعليكم السلام" (in English: "Wa alaikum
         assalam").
 
@@ -190,7 +186,7 @@ class KnowledgeAnswerer
             return $reply('link_needed');
         }
         if (! $this->entitlements->allows($member, 'chat_assistant')) {
-            return $reply('not_in_plan');
+            return $reply('personal_off');
         }
         if (! $test && ! $this->usage->canUse($member, 'chat_assistant')) {
             return $reply('limit_daily');
@@ -212,7 +208,7 @@ class KnowledgeAnswerer
     }
 
     /**
-     * Facts that change with time, read now: today's date and the plans on sale.
+     * Facts that change with time, read now: the site's name and today's date.
      *
      * @return array<string, mixed>
      */
@@ -221,7 +217,6 @@ class KnowledgeAnswerer
         return [
             'site' => app(Branding::class)->name($locale),
             'today' => now(config('saas.business_timezone'))->toDateString(),
-            'plans' => $this->plans($locale),
         ];
     }
 
@@ -232,45 +227,14 @@ class KnowledgeAnswerer
     }
 
     /**
-     * The plans on sale as the pricing page shows them: name, prices (after any running
-     * discount) and what each includes, with its allowance (null: unlimited) and how it counts.
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function plans(string $locale): array
-    {
-        $previous = App::getLocale();
-        App::setLocale($locale);
-
-        try {
-            return Plan::query()->where('is_public', true)->where('on_sale', true)->with('features')->orderBy('sort_order')->get()
-                ->map(fn (Plan $plan) => [
-                    'plan' => $plan->localized('name', $locale),
-                    'price' => PlanPresenter::price($plan),
-                    'discount' => $plan->activeDiscount() ? ($plan->activeDiscount()['percent'] ?? null) : null,
-                    'includes' => PlanPresenter::listedFeatures($plan)->map(fn ($feature) => array_filter([
-                        'feature' => $feature->localized('name', $locale),
-                        'allowance' => $feature->pivot->allowance ?? 'unlimited',
-                        'counted' => FeatureCatalog::meter($feature->code),
-                    ], fn ($value) => $value !== null))->values()->all(),
-                ])->all();
-        } finally {
-            App::setLocale($previous);
-        }
-    }
-
-    /**
-     * What the personal assistant may know of the member: plan, onboarding answers and open
+     * What the personal assistant may know of the member: onboarding answers and open
      * tasks. Never identity details (names, phone, address).
      *
      * @return array<string, mixed>
      */
     private function member(User $member, string $locale): array
     {
-        $plan = $this->entitlements->planFor($member);
-
         return array_filter([
-            'plan' => $plan?->localized('name', $locale),
             'goals' => $member->onboardingState?->answers,
             'open_tasks' => Task::query()->where('user_id', $member->id)->whereNull('completed_at')->orderBy('id')->limit(20)->pluck('title')->all(),
         ]);

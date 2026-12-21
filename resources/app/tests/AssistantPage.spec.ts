@@ -12,7 +12,7 @@ const bootstrap: AppBootstrap = {
     locale: 'en', fallbackLocale: 'en', direction: 'ltr', catalogVersion: 'test',
     locales: [{ code: 'en', nativeName: 'English', direction: 'ltr' }],
     apiBase: '/api/v1',
-    urls: { home: '/', login: '/login', register: '/register', logout: '/logout', account: '/account', admin: '/admin', help: '/help', privacy: '/privacy', terms: '/terms', pricing: '/pricing' },
+    urls: { home: '/', login: '/login', register: '/register', logout: '/logout', account: '/account', admin: '/admin', help: '/help', privacy: '/privacy', terms: '/terms' },
 };
 
 function mountAssistant() {
@@ -56,11 +56,11 @@ describe('AssistantPage', () => {
         expect(session.user?.allowances?.ai_basic).toEqual({ used: 3, limit: 10 });
     });
 
-    it('shows which plans include the paid parts', async () => {
+    it('says when a part is switched off', async () => {
         const { wrapper } = mountAssistant();
         await wrapper.find('[data-test="assistant-tab-writing"]').trigger('click');
 
-        expect(wrapper.find('[data-test="assistant-locked"]').text()).toContain('paid plans');
+        expect(wrapper.find('[data-test="assistant-locked"]').text()).toContain('switched off');
         expect(wrapper.find('[data-test="assistant-writing"]').exists()).toBe(false);
     });
 });
@@ -156,19 +156,18 @@ describe('AssistantPage Ask the assistant', () => {
         expect(answer.text()).toContain('Our team will review');
     });
 
-    it('is open without a paid plan and words limits itself with a link to the plans', async () => {
-        const { wrapper } = mountAsk({ kind: 'not_in_plan', text: null, sources: [], question_id: null, allowance: null }, { chat_assistant: false });
+    it('stays open when personal answers are switched off and words that itself', async () => {
+        const { wrapper } = mountAsk({ kind: 'personal_off', text: null, sources: [], question_id: null, allowance: null }, { chat_assistant: false });
         await wrapper.find('[data-test="assistant-tab-ask"]').trigger('click');
 
         expect(wrapper.find('[data-test="assistant-locked"]').exists()).toBe(false);
-        expect(wrapper.find('[data-test="assistant-allowance"]').text()).toContain('in paid plans');
+        expect(wrapper.find('[data-test="assistant-allowance"]').text()).toContain('switched off');
 
         await wrapper.find('[data-test="assistant-ask-example"]').trigger('click');
         await flushPromises();
 
         const answer = wrapper.find('[data-test="assistant-ask-answer"]');
-        expect(answer.text()).toContain('not in your plan');
-        expect(answer.find('a[href="/pricing"]').exists()).toBe(true);
+        expect(answer.text()).toContain('switched off');
         expect(wrapper.find('[data-test="assistant-ask-down"]').exists()).toBe(false);
     });
 });

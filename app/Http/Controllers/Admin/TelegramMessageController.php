@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PromoCode;
 use App\Models\TelegramBroadcast;
 use App\Models\TelegramChat;
 use App\Models\TelegramPost;
 use App\Services\Audit\AuditLogger;
-use App\Services\Telegram\TelegramAnnouncer;
 use App\Services\Telegram\TelegramBroadcaster;
 use App\Services\Telegram\TelegramPostQueue;
 use App\Services\Telegram\TelegramTemplates;
@@ -266,14 +264,5 @@ class TelegramMessageController extends Controller
         $this->audit->record('telegram.post_written', metadata: ['chats' => $chats->count(), 'when' => $data['when']]);
 
         return redirect()->route('admin.telegram.posts')->with('status', 'post-written');
-    }
-
-    /** Admin → Promo codes: announce this code in the channels that receive promotions. */
-    public function promotion(Request $request, PromoCode $promoCode, TelegramAnnouncer $announcer): RedirectResponse
-    {
-        $count = $announcer->announce('promotion', $promoCode);
-        $this->audit->record('telegram.promotion_announced', $promoCode, ['posts' => $count]);
-
-        return back()->with('status', $count > 0 ? 'telegram-announced' : 'telegram-nothing')->with('telegram_count', $count);
     }
 }

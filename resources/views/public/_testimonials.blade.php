@@ -2,8 +2,7 @@
 @php
     $isSample = $testimonials->isEmpty();
     $reviews = $testimonials->map(fn ($review) => [
-        'author' => $review->displayName(), 'title' => $review->isMemberReview() ? ($review->planName() ? null : __('public.reviews.member')) : $review->localized('author_title'),
-        'plan' => $review->isMemberReview() && ($planName = $review->planName()) ? ['code' => $review->plan_code, 'name' => $planName] : null,
+        'author' => $review->displayName(), 'title' => $review->isMemberReview() ? __('public.reviews.member') : $review->localized('author_title'),
         'quote' => $review->localized('quote'), 'rating' => $review->rating, 'photo' => $review->photoUrl(),
     ]);
     if ($isSample && $homepage->section('testimonials')['show_samples']) {
@@ -11,7 +10,7 @@
             'author' => $homepage->text('public.home.testimonials_samples.'.$key.'.author'),
             'title' => $homepage->text('public.home.testimonials_samples.'.$key.'.title'),
             'quote' => $homepage->text('public.home.testimonials_samples.'.$key.'.quote'),
-            'rating' => null, 'photo' => null, 'plan' => null,
+            'rating' => null, 'photo' => null,
         ]);
     }
 @endphp
@@ -57,7 +56,6 @@
                                 <span class="min-w-0">
                                     <span class="block font-semibold text-gray-900">{{ $review['author'] }}</span>
                                     @if ($review['title'])<span class="mt-1 block text-sm text-gray-500">{{ $review['title'] }}</span>@endif
-                                    @if ($review['plan'])<span class="mt-1.5 block">@include('public._plan-badge', $review['plan'])</span>@endif
                                 </span>
                             </figcaption>
                         </figure>

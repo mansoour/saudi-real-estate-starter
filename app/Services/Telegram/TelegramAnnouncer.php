@@ -5,14 +5,12 @@ namespace App\Services\Telegram;
 use App\Localization\LocalizedUrls;
 use App\Models\Announcement;
 use App\Models\Post;
-use App\Models\PromoCode;
 use App\Models\TelegramChat;
 use App\Models\TelegramPost;
 use App\Services\Chats\ChatChannels;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Carbon;
 
 /**
  * Posts the site's news to the channels and groups that asked for it: one post per chat, in the
@@ -97,16 +95,9 @@ class TelegramAnnouncer
      */
     private function values(string $event, Model $subject, string $locale): array
     {
-        $date = fn (?CarbonInterface $day): ?string => $day ? Carbon::parse($day)->locale($locale)->translatedFormat('j F Y') : null;
-
         return match (true) {
             $subject instanceof Announcement => ['title' => $subject->localized('title', $locale), 'body' => $subject->localized('body', $locale)],
             $subject instanceof Post => ['title' => $subject->title, 'summary' => $subject->seoDescription()],
-            $subject instanceof PromoCode => [
-                'code' => $subject->code,
-                'discount' => $subject->discount_percent.'%',
-                'ends_on' => $date($subject->ends_at),
-            ],
             default => [],
         } + ['link' => $this->link($event, $subject, $locale)];
     }
@@ -117,7 +108,6 @@ class TelegramAnnouncer
         $url = match (true) {
             $subject instanceof Announcement => $subject->url ?: null,
             $subject instanceof Post => $subject->url(),
-            $subject instanceof PromoCode => route('pricing'),
             default => null,
         };
 

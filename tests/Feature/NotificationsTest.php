@@ -54,10 +54,10 @@ class NotificationsTest extends TestCase
     public function test_a_notification_is_read_once_its_page_is_opened_directly(): void
     {
         $member = User::factory()->create();
-        $this->notifyNow($member, 'team_message', ['subject' => 'Fixture subject', 'message' => 'Fixture message.'], route('billing.index').'?lang=ar#history');
+        $this->notifyNow($member, 'team_message', ['subject' => 'Fixture subject', 'message' => 'Fixture message.'], route('account.security').'?lang=ar#history');
         $this->notifyNow($member, 'review_approved', [], route('profile.edit'));
 
-        $this->actingAs($member)->get(route('billing.index'))->assertOk()->assertSee('data-test="unread-count"', false);
+        $this->actingAs($member)->get(route('account.security'))->assertOk()->assertSee('data-test="unread-count"', false);
         $this->assertSame([route('profile.edit')], $member->unreadNotifications()->get()->pluck('data.url')->all(), 'its own page, whatever the language or section; not the others');
 
         // In the app, the bell says which page is open.
@@ -86,7 +86,7 @@ class NotificationsTest extends TestCase
         $label = fn (string $type) => __("notifications.preferences.types.{$type}.label");
 
         $page = $this->actingAs($member)->get(route('notifications.settings'))->assertOk()
-            ->assertSeeInOrder([__('notifications.preferences.groups.security'), __('notifications.preferences.groups.billing'), $label('payment_received')])
+            ->assertSeeInOrder([__('notifications.preferences.groups.security'), __('notifications.preferences.groups.orders'), $label('order_paid')])
             ->assertDontSee($label('partner_status'))->assertDontSee($label('welcome'));
         $this->assertSame(['database', 'mail'], NotificationCatalog::channels($member, 'welcome'), 'on whatever was saved before');
         $this->assertSame(['database', 'mail'], NotificationCatalog::channels($member, 'review_approved'));
@@ -163,7 +163,7 @@ class NotificationsTest extends TestCase
         $profile = MemberProfile::factory()->create(['username' => 'fixture_member']);
         $member = $profile->user;
 
-        foreach (['profile.edit', 'account.security', 'billing.index', 'usage.index', 'notifications.settings', 'member-profile.edit', 'account.privacy'] as $page) {
+        foreach (['profile.edit', 'account.security', 'notifications.settings', 'member-profile.edit', 'account.privacy'] as $page) {
             $this->actingAs($member)->get(route($page))->assertOk()->assertSee('data-test="account-nav"', false);
         }
         // The notifications list is reached from the bell, not the account menu.

@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Plan;
-use App\Models\User;
 use App\Notifications\MemberNotification;
 use App\Notifications\NotificationCatalog;
 use App\Notifications\StaffAlertSettings;
@@ -57,21 +55,19 @@ class StaffAlertsTest extends TestCase
     {
         Notification::fake();
         $owner = $this->staff();
-        $this->actingAsStaff($owner)->put(route('admin.staff-alerts.update'), $this->form(['staff_new_subscription' => ['enabled' => 0]]))->assertRedirect();
+        $this->actingAsStaff($owner)->put(route('admin.staff-alerts.update'), $this->form(['staff_health_failing' => ['enabled' => 0]]))->assertRedirect();
 
-        $this->actingAsStaff($owner)->post(route('admin.members.subscribe', User::factory()->create()), ['plan_id' => Plan::query()->where('code', 'pro')->sole()->id])->assertRedirect();
+        $this->mock(HealthReport::class, fn ($mock) => $mock->shouldReceive('failing')->andReturn([['check' => 'queue', 'status' => 'failed', 'message' => 'stuck', 'params' => []]]));
+        auth()->logout();
+        $this->artisan('saas:send-health-alerts')->assertSuccessful();
 
-        Notification::assertNotSentTo($owner, MemberNotification::class, fn ($n) => $n->type === 'staff_new_subscription');
+        Notification::assertNotSentTo($owner, MemberNotification::class, fn ($n) => $n->type === 'staff_health_failing');
     }
 
-    public function test_new_applications_subscribers_and_failing_health_reach_staff(): void
+    public function test_failing_health_reaches_staff(): void
     {
         Notification::fake();
         $owner = $this->staff();
-        $billing = $this->staff('billing');
-
-        $this->actingAsStaff($owner)->post(route('admin.members.subscribe', $member = User::factory()->create()), ['plan_id' => Plan::query()->where('code', 'pro')->sole()->id]);
-        Notification::assertSentTo($billing, MemberNotification::class, fn ($n) => $n->type === 'staff_new_subscription' && $n->params['name'] === $member->name);
 
         $this->mock(HealthReport::class, fn ($mock) => $mock->shouldReceive('failing')->andReturn([['check' => 'queue', 'status' => 'failed', 'message' => 'stuck', 'params' => []]]));
         // The scheduler checks health with nobody signed in.

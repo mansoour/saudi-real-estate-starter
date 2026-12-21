@@ -19,7 +19,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 class TelegramStarterPostsCommand extends Command
 {
     /** The posts about the site (the bot's launch first), two a day from tomorrow (their words in lang/*\/telegram.php, starter). */
-    public const IDEAS = ['bot', 'start', 'plans', 'tasks', 'assistant', 'blog'];
+    public const IDEAS = ['bot', 'start', 'tasks', 'assistant', 'blog'];
 
     /** Posting hours, business timezone. */
     private const IDEA_HOURS = [13, 19];
@@ -104,7 +104,6 @@ class TelegramStarterPostsCommand extends Command
         return match ($idea) {
             'bot' => 'https://t.me/'.(TelegramBot::forMembers()?->username ?? 'example_bot'),
             'start' => url('/app/start'),
-            'plans' => route('pricing'),
             'tasks' => url('/app/tasks'),
             'assistant' => url('/app/assistant'),
             default => route('blog.index'),

@@ -1,6 +1,6 @@
 {{--
-    Live cards (Settings → Engagement). Real ones: something a member did after this page opened (a plan
-    started), checked every few seconds and shown once as it happens, never who did it.
+    Live cards (Settings → Engagement). Real ones: something a member did after this page opened (an order
+    placed), checked every few seconds and shown once as it happens, never who did it.
     Sample ones, when switched on: a sample name, every few minutes (a little earlier or later each time). Each card slides in, stays a few seconds and slides away. Plain script, so it also works on
     the Vue page.
 --}}
@@ -27,7 +27,7 @@
          data-sample="{{ $samples ? (int) $settings->get('engagement.activity_sample_minutes') * 60000 : 0 }}"
          class="activity-card fixed bottom-4 start-4 z-30 flex w-80 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-xl">
         <span class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-800 text-accent" aria-hidden="true">
-            <span data-icon="plan_started">@svg('lucide-badge-dollar-sign', 'h-5 w-5')</span>
+            <span data-icon="order_placed">@svg('lucide-shopping-bag', 'h-5 w-5')</span>
             <span class="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white"></span>
         </span>
         <p class="min-w-0 flex-1 text-sm">
@@ -77,7 +77,7 @@
                 // Somewhere between half and one and a half times the chosen interval.
                 timers.push(setTimeout(function () {
                     var name = sample.names[Math.floor(Math.random() * sample.names.length)];
-                    queue.push({ type: 'plan_started', text: sample.text.replace(':name', name) });
+                    queue.push({ type: 'order_placed', text: sample.text.replace(':name', name) });
                     next();
                     scheduleSample();
                 }, every * (0.5 + Math.random())));

@@ -196,7 +196,7 @@ class StudioController extends Controller
     public function template(string $template, PostWriter $writer, Templates $templates): View
     {
         abort_unless(in_array($template, Templates::names(), true), 404);
-        $sample = SocialPost::query()->whereIn('kind', ['promotion', 'blog_post'])->latest('id')->first();
+        $sample = SocialPost::query()->whereIn('kind', ['announcement', 'blog_post'])->latest('id')->first();
         $defaults = $sample ? ['ar' => $writer->design($sample, 'ar'), 'en' => $writer->design($sample, 'en')] : $templates->sample();
 
         return view('admin.studio.design', ['idea' => null, 'defaults' => $defaults, 'brand' => $templates->brand(), 'templates' => $templates->all(), 'template' => $template]);

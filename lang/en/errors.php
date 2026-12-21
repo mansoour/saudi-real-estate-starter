@@ -16,7 +16,7 @@ return [
     'request_failed' => 'The request could not be completed.',
     'server_error' => 'Something went wrong on our side. Please try again later.',
     'network' => 'We could not reach :brand. Check your connection and try again.',
-    'feature_unavailable' => 'This feature is not available on your plan right now.',
-    'plan_limit_reached' => 'You have reached your plan\'s limit of :limit. Remove one to add another.',
     'ai_unavailable' => 'Smart matching is not available right now. Fill the remaining fields yourself or try again later.',
+    'limit_reached' => 'You have reached the limit of :limit. Remove one to add another.',
+    'feature_unavailable' => 'This feature is switched off at the moment.',
 ];

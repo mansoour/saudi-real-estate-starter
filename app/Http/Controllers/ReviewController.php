@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Billing\Entitlements;
 use App\Models\Testimonial;
 use App\Notifications\StaffAlerts;
 use Illuminate\Contracts\View\View;
@@ -10,7 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * The public reviews page, and members' own review: stars, their words, their plan, shown
+ * The public reviews page, and members' own review: stars and their words, shown
  * with their name or anonymously. Every new or changed review waits for staff approval.
  */
 class ReviewController extends Controller
@@ -27,7 +26,7 @@ class ReviewController extends Controller
         ]);
     }
 
-    public function store(Request $request, Entitlements $entitlements): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $user = $request->user();
         $data = $request->validate([
@@ -45,7 +44,6 @@ class ReviewController extends Controller
         $review = Testimonial::query()->firstOrNew(['user_id' => $user->id]);
         $isNew = ! $review->exists;
         $review->fill([
-            'plan_code' => $entitlements->planFor($user)?->code,
             'author_name' => $user->name,
             'show_name' => $request->boolean('show_name'),
             'quote' => [app()->getLocale() => trim($data['quote'])],

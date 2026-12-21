@@ -63,7 +63,7 @@ return [
         'links' => 'روابط مفيدة',
         'page' => [
         ],
-        'pricing' => 'الباقات والأسعار',
+        'contact' => 'تواصل معنا',
     ],
     'status' => [
         'blog-idea-added' => 'أُضيفت الفكرة.',

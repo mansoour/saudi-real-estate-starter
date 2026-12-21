@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Billing\Entitlements;
 use App\Http\Requests\ContactMessageRequest;
 use App\Models\SupportConversation;
 use App\Services\Inbox\Inbox;
@@ -19,17 +18,15 @@ class ContactController extends Controller
     {
         return view('public.contact', [
             'topics' => SupportConversation::TOPICS,
-            'priority' => auth()->check() && app(Entitlements::class)->allows(auth()->user(), 'priority_support'),
         ]);
     }
 
     public function store(ContactMessageRequest $request): RedirectResponse
     {
-        // Priority support is a plan feature: these conversations are answered first.
         app(Inbox::class)->fromContactForm(
             $request->safe()->only(['name', 'email', 'topic', 'message']),
             $request->user(),
-            $request->user() !== null && app(Entitlements::class)->allows($request->user(), 'priority_support'),
+            false,
         );
 
         return redirect()->route('contact')->with('status', 'contact-sent');

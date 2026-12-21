@@ -116,8 +116,8 @@
     --}}
     <section aria-labelledby="stats-title" class="relative z-10 border-b border-gray-100 bg-white">
         <h2 id="stats-title" class="sr-only">{{ $homepage->text('public.home.stats.title') }}</h2>
-        <ul data-reveal class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8" data-test="home-stats">
-            @foreach (array_intersect_key(['members' => 'users', 'posts' => 'newspaper', 'plans' => 'badge-dollar-sign'], array_flip(array_diff($homepage->section('stats')['metrics'], app(\App\Support\SitePages::class)->url('blog') ? [] : ['posts']))) as $stat => $icon)
+        <ul data-reveal class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-2 lg:px-8" data-test="home-stats">
+            @foreach (array_intersect_key(['members' => 'users', 'posts' => 'newspaper'], array_flip(array_diff($homepage->section('stats')['metrics'], app(\App\Support\SitePages::class)->url('blog') ? [] : ['posts']))) as $stat => $icon)
                 <li class="flex items-center gap-3">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">@svg('lucide-'.$icon, 'h-5 w-5', ['aria-hidden' => 'true'])</span>
                     <div>
@@ -137,10 +137,6 @@
 
     @if ($homepage->enabled('steps'))
         @include('public._journey-tools')
-    @endif
-
-    @if ($homepage->enabled('pricing') && $plans->isNotEmpty())
-        @include('public._plans')
     @endif
 
     @if ($banner)

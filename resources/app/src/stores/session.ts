@@ -8,18 +8,15 @@ export interface CurrentUser {
     email_verified: boolean;
     /** The profile photo, or null for the initial. */
     avatar_url?: string | null;
-    plan?: string | null;
     locale: string;
     preferred_locale: string | null;
     capabilities: {
         access_admin: boolean;
     };
-    /** Feature code => whether this member may use it (switched on and in their plan). */
+    /** Feature code => whether this member may use it (switched on). */
     features?: Record<string, boolean>;
-    /** Metered features: uses so far and the plan's limit (null: no limit). */
+    /** Metered features: uses so far and the limit (null: no limit). */
     allowances?: Record<string, { used: number; limit: number | null }>;
-    /** The member's trial: a paid plan's (with its name) or the free plan's; the day it ends and whether it has. */
-    trial?: { ends_on: string | null; ended: boolean; plan?: string | null } | null;
 }
 
 type Status = 'idle' | 'loading' | 'ready' | 'error';

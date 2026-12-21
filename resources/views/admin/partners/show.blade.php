@@ -2,7 +2,7 @@
     <x-admin.section-tabs section="marketing" />
     <a href="{{ route('admin.partners.index') }}" class="text-sm text-gray-600 underline">{{ __('admin.common.back') }}</a>
     @php
-        $money = fn (array $totals) => collect($totals)->map(fn ($amount, $currency) => \App\Billing\PlanPresenter::amount($amount, $currency))->implode(' · ') ?: \App\Billing\PlanPresenter::amount(0, 'SAR');
+        $money = fn (array $totals) => collect($totals)->map(fn ($amount, $currency) => \App\Billing\Money::amount($amount, $currency))->implode(' · ') ?: \App\Billing\Money::amount(0, 'SAR');
         $date = fn ($value) => $value?->timezone(config('saas.business_timezone'))->translatedFormat('j M Y');
         $manage = auth()->user()->can(\App\Enums\Permission::BillingManage->value);
     @endphp
@@ -54,19 +54,14 @@
                 @endif
             </section>
 
-            {{-- Codes --}}
-            <section class="rounded-2xl border border-gray-200 bg-white p-5">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="flex items-center gap-2 font-semibold text-gray-900">@svg('lucide-ticket-percent', 'h-5 w-5 text-brand-700', ['aria-hidden' => 'true']){{ __('partners.dashboard.codes') }}</h2>
-                    @if ($manage)<a href="{{ route('admin.promo-codes.create', ['partner' => $partner->id]) }}" class="text-sm font-medium text-brand-700 underline">{{ __('admin.promo_codes.create') }}</a>@endif
-                </div>
-                <ul class="mt-3 flex flex-wrap gap-2">
-                    @forelse ($partner->promoCodes as $code)
-                        <li><a href="{{ $manage ? route('admin.promo-codes.edit', $code) : '#' }}" class="inline-flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-1.5 text-sm text-brand-800 ring-1 ring-brand-100"><span class="font-mono font-bold">{{ $code->code }}</span><span class="text-xs">{{ $code->discount_percent }}% / {{ $code->commissionPercent() }}%</span>@unless ($code->is_active)<span class="text-xs text-gray-500">({{ __('admin.promo_codes.inactive') }})</span>@endunless</a></li>
-                    @empty
-                        <li class="text-sm text-gray-500">{{ __('partners.dashboard.no_codes') }}</li>
-                    @endforelse
-                </ul>
+            {{-- Share link --}}
+            <section class="rounded-2xl border border-gray-200 bg-white p-5" data-test="partner-code">
+                <h2 class="flex items-center gap-2 font-semibold text-gray-900">@svg('lucide-link', 'h-5 w-5 text-brand-700', ['aria-hidden' => 'true']){{ __('partners.dashboard.link_title') }}</h2>
+                @if ($partner->code)
+                    <p class="mt-3 text-sm"><span class="font-mono font-bold text-brand-800" dir="ltr">{{ $partner->code }}</span> · <code class="text-xs" dir="ltr">{{ route('partners.link', $partner->code) }}</code></p>
+                @else
+                    <p class="mt-3 text-sm text-gray-500">{{ __('partners.dashboard.no_link') }}</p>
+                @endif
             </section>
 
             {{-- Earnings --}}
@@ -84,9 +79,9 @@
                                 @endphp
                                 <tr>
                                     <td class="px-4 py-2 text-gray-600">{{ $date($commission->created_at) }}</td>
-                                    <td class="px-4 py-2">@if ($commission->payment)<a href="{{ route('admin.payments.show', $commission->payment) }}" class="text-brand-700 underline">{{ $commission->payment->reference() }}</a>@else<span class="text-xs text-gray-500">{{ __('partners.dashboard.refund_adjustment') }}</span>@endif <span class="text-xs text-gray-500">{{ $commission->promoCode?->code }}</span></td>
-                                    <td class="px-4 py-2 tabular-nums">{{ \App\Billing\PlanPresenter::amount((float) $commission->base_amount, $commission->currency) }}</td>
-                                    <td class="px-4 py-2 font-semibold tabular-nums">{{ \App\Billing\PlanPresenter::amount((float) $commission->amount, $commission->currency) }} <span class="text-xs font-normal text-gray-500">{{ $commission->percent }}%</span></td>
+                                    <td class="px-4 py-2">@if ($commission->payment)<a href="{{ route('admin.payments.show', $commission->payment) }}" class="text-brand-700 underline">{{ $commission->payment->reference() }}</a>@else<span class="text-xs text-gray-500" dir="auto">{{ $commission->note ?? ($commission->amount < 0 ? __('partners.dashboard.refund_adjustment') : '—') }}</span>@endif</td>
+                                    <td class="px-4 py-2 tabular-nums">{{ \App\Billing\Money::amount((float) $commission->base_amount, $commission->currency) }}</td>
+                                    <td class="px-4 py-2 font-semibold tabular-nums">{{ \App\Billing\Money::amount((float) $commission->amount, $commission->currency) }} <span class="text-xs font-normal text-gray-500">{{ $commission->percent }}%</span></td>
                                     <td class="px-4 py-2 text-xs">{{ __("partners.dashboard.states.{$state}") }}@if ($state === 'pending') · {{ $date($commission->available_at) }}@endif</td>
                                 </tr>
                             @endforeach
@@ -133,7 +128,7 @@
             <section class="rounded-2xl border border-gray-200 bg-white p-5">
                 <h2 class="flex items-center gap-2 font-semibold text-gray-900">@svg('lucide-banknote', 'h-5 w-5 text-brand-700', ['aria-hidden' => 'true']){{ __('partners.dashboard.payouts') }}</h2>
                 @forelse ($partner->payouts as $payout)
-                    <div class="mt-3 flex items-center justify-between gap-2 text-sm"><span><span class="font-semibold tabular-nums">{{ \App\Billing\PlanPresenter::amount((float) $payout->amount, $payout->currency) }}</span><span class="block text-xs text-gray-500" dir="auto">{{ $payout->reference }}</span>@if ($payout->receipt_path)<a href="{{ route('admin.partners.receipt', $payout) }}" target="_blank" rel="noopener" class="text-xs text-brand-700 underline">{{ __('partners.dashboard.receipt') }}</a>@endif</span><span class="text-xs text-gray-500">{{ $date($payout->paid_at) }}</span></div>
+                    <div class="mt-3 flex items-center justify-between gap-2 text-sm"><span><span class="font-semibold tabular-nums">{{ \App\Billing\Money::amount((float) $payout->amount, $payout->currency) }}</span><span class="block text-xs text-gray-500" dir="auto">{{ $payout->reference }}</span>@if ($payout->receipt_path)<a href="{{ route('admin.partners.receipt', $payout) }}" target="_blank" rel="noopener" class="text-xs text-brand-700 underline">{{ __('partners.dashboard.receipt') }}</a>@endif</span><span class="text-xs text-gray-500">{{ $date($payout->paid_at) }}</span></div>
                 @empty
                     <p class="mt-2 text-sm text-gray-500">{{ __('partners.dashboard.no_payouts') }}</p>
                 @endforelse

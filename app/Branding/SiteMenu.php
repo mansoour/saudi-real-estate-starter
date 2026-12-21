@@ -24,7 +24,7 @@ class SiteMenu
 
     /** Site pages an item can open, with their built-in names. */
     public const PAGES = [
-        'home' => 'ui.nav.home', 'shop' => 'ui.nav.shop', 'about' => 'ui.nav.about', 'pricing' => 'ui.nav.pricing', 'reviews' => 'ui.nav.reviews',
+        'home' => 'ui.nav.home', 'shop' => 'ui.nav.shop', 'about' => 'ui.nav.about', 'reviews' => 'ui.nav.reviews',
         'blog' => 'ui.nav.blog', 'help' => 'ui.nav.help', 'contact' => 'ui.nav.contact',
         'newsletter' => 'ui.nav.newsletter', 'partners' => 'ui.nav.partners', 'privacy' => 'ui.nav.privacy',
         'terms' => 'ui.nav.terms', 'refunds' => 'ui.nav.refunds', 'cookies' => 'ui.nav.cookies',

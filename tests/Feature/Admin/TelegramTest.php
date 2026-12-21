@@ -3,7 +3,6 @@
 namespace Tests\Feature\Admin;
 
 use App\Jobs\SendTelegramPost;
-use App\Models\PromoCode;
 use App\Models\TelegramBot;
 use App\Models\TelegramBroadcast;
 use App\Models\TelegramChat;
@@ -179,17 +178,6 @@ class TelegramTest extends TestCase
         Queue::assertPushed(SendTelegramPost::class, 1);
         // Rejecting it again does not apply; it can be sent again (see the test on rescheduling).
         $this->actingAsStaff($owner)->post(route('admin.telegram.posts.decide', $rejected), ['decision' => 'reject'])->assertNotFound();
-    }
-
-    public function test_staff_announce_a_promo_code_in_the_chats_that_receive_promotions(): void
-    {
-        Queue::fake([SendTelegramPost::class]);
-        $chat = TelegramChat::factory()->create(['events' => ['promotion'], 'approved_at' => now()->subDay()]);
-        $code = PromoCode::query()->create(['code' => 'FIXTURE20', 'discount_percent' => 20, 'is_active' => true, 'ends_at' => now()->addWeek()]);
-
-        $this->actingAsStaff($this->staff('owner'))->post(route('admin.telegram.promotions', $code))->assertSessionHas('status', 'telegram-announced');
-
-        $this->assertStringContainsString('خصم 20% برمز FIXTURE20', $chat->posts()->sole()->text);
     }
 
     public function test_staff_write_a_post_for_now_later_or_the_next_slot_and_can_cancel_it(): void

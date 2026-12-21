@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Plan;
 use App\Models\SignInDevice;
-use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\Channels\TelegramChannel;
 use App\Notifications\Channels\WhatsAppChannel;
@@ -53,30 +51,14 @@ class FollowUpsTest extends TestCase
         Notification::assertSentToTimes($user, QueuedVerifyEmail::class, 2);
     }
 
-    public function test_an_unfinished_start_and_a_trial_about_to_end_each_get_one_follow_up(): void
+    public function test_an_unfinished_start_gets_one_follow_up(): void
     {
-        $user = User::factory()->create(['created_at' => now()->subDays(3), 'trial_ends_at' => now()->addDays(2)]);
+        $user = User::factory()->create(['created_at' => now()->subDays(3)]);
 
         $this->followUps();
         $this->followUps();
 
         $this->assertSame(1, $this->sentFollowUps($user, 'onboarding'));
-        $this->assertSame(1, $this->sentFollowUps($user, 'trial_ending'));
-    }
-
-    public function test_an_ended_trial_and_an_ended_paid_plan_bring_the_member_back(): void
-    {
-        $pro = Plan::query()->where('code', 'pro')->firstOrFail();
-        $tried = User::factory()->create(['created_at' => now()->subDays(20)]);
-        $lapsed = User::factory()->create(['created_at' => now()->subDays(60)]);
-        Subscription::query()->create(['user_id' => $tried->id, 'plan_id' => $pro->id, 'status' => Subscription::ACTIVE, 'source' => Subscription::TRIAL, 'starts_at' => now()->subDays(9), 'ends_at' => now()->subDays(2)]);
-        Subscription::query()->create(['user_id' => $lapsed->id, 'plan_id' => $pro->id, 'status' => Subscription::ACTIVE, 'source' => 'tuwaiqpay', 'starts_at' => now()->subDays(40), 'ends_at' => now()->subDays(4)]);
-
-        $this->followUps();
-
-        $this->assertSame(1, $this->sentFollowUps($tried, 'trial_ended'));
-        $this->assertSame(0, $this->sentFollowUps($tried, 'plan_ended'), 'a trial is not a paid plan');
-        $this->assertSame(1, $this->sentFollowUps($lapsed, 'plan_ended'));
     }
 
     public function test_members_away_for_long_hear_once_and_switched_off_follow_ups_send_nothing(): void
@@ -99,7 +81,7 @@ class FollowUpsTest extends TestCase
         $onTelegram = ['database', 'mail', TelegramChannel::class];
         $this->assertTrue(NotificationCatalog::chatReplacesEmail('follow_up_onboarding', $onTelegram));
         $this->assertTrue(NotificationCatalog::chatReplacesEmail('announcement', ['database', 'mail', WhatsAppChannel::class]));
-        $this->assertFalse(NotificationCatalog::chatReplacesEmail('payment_received', $onTelegram), 'payments are still emailed');
+        $this->assertFalse(NotificationCatalog::chatReplacesEmail('order_paid', $onTelegram), 'orders are still emailed');
         $this->assertFalse(NotificationCatalog::chatReplacesEmail('security', $onTelegram));
         $this->assertFalse(NotificationCatalog::chatReplacesEmail('announcement', ['database', 'mail']), 'no chat channel: email stays');
 

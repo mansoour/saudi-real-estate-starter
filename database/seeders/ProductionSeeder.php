@@ -7,8 +7,6 @@ use App\Enums\Permission;
 use App\Models\BlogCategory;
 use App\Models\Faq;
 use App\Models\Feature;
-use App\Models\Plan;
-use App\Models\UsagePack;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission as PermissionModel;
@@ -17,10 +15,10 @@ use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Everything a fresh installation needs, safe to run in production and to run again (it
- * only adds what is missing): languages, roles and permissions, the plan features and the
- * starter plans, extra-use packs, blog categories, starter common questions
- * and who receives each staff alert. Prices and texts are
- * placeholders: change them in administration (Plans, FAQs, …) for your product.
+ * only adds what is missing): languages, roles and permissions, the features and their
+ * allowances, blog categories, starter common questions
+ * and who receives each staff alert. Allowances and texts are
+ * placeholders: change them in administration (Features, FAQs, …) for your product.
  */
 class ProductionSeeder extends Seeder
 {
@@ -29,7 +27,7 @@ class ProductionSeeder extends Seeder
         'owner' => null,
         'content_editor' => ['admin.access', 'blog.manage', 'pages.manage', 'faqs.manage', 'knowledge.manage', 'testimonials.manage'],
         'support' => ['admin.access', 'chats.inbox', 'support.access', 'users.activity', 'users.live', 'users.view'],
-        'billing' => ['admin.access', 'billing.manage', 'billing.view', 'plans.manage'],
+        'billing' => ['admin.access', 'billing.manage', 'billing.view', 'features.manage'],
         'translator' => ['admin.access', 'translations.edit'],
         'store_manager' => ['admin.access', 'store.view', 'store.orders', 'store.refunds', 'store.products', 'store.setup', 'billing.view'],
         'fulfilment' => ['admin.access', 'store.view', 'store.orders'],
@@ -40,8 +38,6 @@ class ProductionSeeder extends Seeder
         $this->locales();
         $this->rolesAndPermissions();
         $this->features();
-        $this->plans();
-        $this->usagePacks();
         $this->categories();
         $this->faqs();
         $this->staffAlerts();
@@ -73,99 +69,31 @@ class ProductionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
-    /** Every feature in App\Billing\FeatureCatalog, with its name and the price of one extra use. */
+    /**
+     * Every feature in App\Billing\FeatureCatalog, with its name and each member's allowance
+     * (null: unlimited); staff change them in Admin → Features.
+     */
     private function features(): void
     {
         $features = [
             'languages' => [['en' => 'English and Arabic', 'ar' => 'العربية والإنجليزية'], null],
             'tasks' => [['en' => 'Tasks', 'ar' => 'المهام'], null],
-            'ai_basic' => [['en' => 'AI help: explain and translate', 'ar' => 'مساعدة الذكاء الاصطناعي: شرح وترجمة'], 0.50],
-            'ai_writing' => [['en' => 'AI writing', 'ar' => 'الكتابة بالذكاء الاصطناعي'], null],
-            'ai_review' => [['en' => 'AI review', 'ar' => 'المراجعة بالذكاء الاصطناعي'], null],
-            'chat_assistant' => [['en' => 'Personal assistant in chat', 'ar' => 'المساعد الشخصي في المحادثة'], 0.30],
-            'priority_support' => [['en' => 'Priority support', 'ar' => 'دعم بأولوية'], null],
+            'ai_basic' => [['en' => 'AI help: explain and translate', 'ar' => 'مساعدة الذكاء الاصطناعي: شرح وترجمة'], 30],
+            'ai_writing' => [['en' => 'AI writing', 'ar' => 'الكتابة بالذكاء الاصطناعي'], 10],
+            'ai_review' => [['en' => 'AI review', 'ar' => 'المراجعة بالذكاء الاصطناعي'], 10],
+            'chat_assistant' => [['en' => 'Personal assistant in chat', 'ar' => 'المساعد الشخصي في المحادثة'], 10],
             'export' => [['en' => 'Download your data', 'ar' => 'تنزيل بياناتك'], null],
         ];
 
         $order = 0;
         foreach (array_keys(FeatureCatalog::FEATURES) as $code) {
-            [$name, $price] = $features[$code] ?? [['en' => $code, 'ar' => $code], null];
+            [$name, $allowance] = $features[$code] ?? [['en' => $code, 'ar' => $code], null];
             Feature::query()->firstOrCreate(['code' => $code], [
                 'name' => $name,
                 'is_enabled' => true,
-                'sort_order' => ++$order,
-                'extra_use_price' => $price,
-            ]);
-        }
-    }
-
-    /**
-     * Free (the default, with a one-month trial of its allowances), Pro (featured) and Team.
-     * Allowances: null is unlimited; a feature left out is not in the plan.
-     */
-    private function plans(): void
-    {
-        $currency = (string) config('saas.currency', 'SAR');
-        $plans = [
-            'free' => [
-                'name' => ['en' => 'Free', 'ar' => 'مجاني'],
-                'description' => ['en' => 'Everything you need to get started.', 'ar' => 'كل ما تحتاجه للبدء.'],
-                'is_free' => true, 'is_default' => true, 'is_featured' => false, 'prices' => null,
-                'features' => ['languages' => null, 'tasks' => 20, 'ai_basic' => 5, 'chat_assistant' => 3, 'export' => null],
-            ],
-            'pro' => [
-                'name' => ['en' => 'Pro', 'ar' => 'برو'],
-                'description' => ['en' => 'More room and AI help for people who use it every day.', 'ar' => 'مساحة أكبر ومساعدة ذكية لمن يستخدمه كل يوم.'],
-                'is_free' => false, 'is_default' => false, 'is_featured' => true,
-                'prices' => ['month' => ['price' => 19, 'active' => true], 'half_year' => ['price' => 99, 'active' => false], 'year' => ['price' => 179, 'active' => true]],
-                'features' => ['languages' => null, 'tasks' => 500, 'ai_basic' => 100, 'ai_writing' => 30, 'ai_review' => 30, 'chat_assistant' => 30, 'export' => null],
-            ],
-            'team' => [
-                'name' => ['en' => 'Team', 'ar' => 'الفريق'],
-                'description' => ['en' => 'No limits on tasks, the most AI help and priority support.', 'ar' => 'مهام بلا حدود وأكبر قدر من المساعدة الذكية ودعم بأولوية.'],
-                'is_free' => false, 'is_default' => false, 'is_featured' => false,
-                'prices' => ['month' => ['price' => 49, 'active' => true], 'half_year' => ['price' => 259, 'active' => false], 'year' => ['price' => 469, 'active' => true]],
-                'features' => ['languages' => null, 'tasks' => null, 'ai_basic' => 300, 'ai_writing' => 100, 'ai_review' => 100, 'chat_assistant' => 100, 'priority_support' => null, 'export' => null],
-            ],
-        ];
-
-        $order = 0;
-        foreach ($plans as $code => $definition) {
-            $plan = Plan::query()->firstOrCreate(['code' => $code], [
-                ...collect($definition)->except('features')->all(),
-                'currency' => $currency,
-                'is_public' => true,
-                'on_sale' => true,
+                'allowance' => $allowance,
                 'sort_order' => ++$order,
             ]);
-            if ($plan->wasRecentlyCreated) {
-                $features = Feature::query()->whereIn('code', array_keys($definition['features']))->pluck('id', 'code');
-                $plan->features()->sync(collect($definition['features'])->mapWithKeys(fn (?int $allowance, string $code) => [$features[$code] => ['allowance' => $allowance]])->all());
-            }
-        }
-    }
-
-    /** Three packs of extra uses for every feature that can have them, cheaper per use in bulk. */
-    private function usagePacks(): void
-    {
-        if (UsagePack::query()->exists()) {
-            return;
-        }
-
-        $currency = (string) config('saas.currency', 'SAR');
-        $prices = Feature::query()->whereIn('code', FeatureCatalog::packable())->pluck('extra_use_price', 'code');
-        foreach (FeatureCatalog::packable() as $code) {
-            $unit = (float) ($prices[$code] ?? 0);
-            if ($unit <= 0) {
-                continue;
-            }
-            foreach ([[10, 0], [50, 10], [200, 20]] as $index => [$amount, $discount]) {
-                UsagePack::query()->create([
-                    'feature_code' => $code, 'amount' => $amount, 'discount_percent' => $discount,
-                    'price' => round($amount * $unit * (100 - $discount) / 100, 2), 'currency' => $currency,
-                    'is_active' => true, 'sort_order' => $index + 1,
-                ]);
-            }
         }
     }
 
@@ -207,9 +135,9 @@ class ProductionSeeder extends Seeder
     {
         $alerts = [
             'staff_support_message' => [['owner', 'support'], true],
-            'staff_new_member' => [['owner', 'support'], false], 'staff_new_subscription' => [['owner', 'billing'], true],
+            'staff_new_member' => [['owner', 'support'], false],
             'staff_partner_application' => [['owner', 'billing'], true], 'staff_partner_payout_request' => [['owner', 'billing'], true],
-            'staff_payment_receipt' => [['owner', 'billing', 'store_manager'], true], 'staff_cancellation_request' => [['owner', 'billing'], true],
+            'staff_payment_receipt' => [['owner', 'billing', 'store_manager'], true],
             'staff_blog_comment' => [['owner', 'content_editor'], true],
             'staff_email_failed' => [['owner'], false],
             'staff_health_failing' => [['owner'], true], 'staff_new_review' => [['owner', 'content_editor'], true],

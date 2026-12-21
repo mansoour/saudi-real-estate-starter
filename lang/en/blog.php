@@ -57,5 +57,5 @@ return [
         'pending' => 'Thanks! Your comment will appear once it has been reviewed.',
         'published' => 'Thanks! Your comment has been posted.',
     ],
-    'cta_pricing' => 'See plans',
+    'cta_contact' => 'Contact us',
 ];

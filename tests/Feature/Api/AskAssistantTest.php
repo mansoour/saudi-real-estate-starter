@@ -6,8 +6,6 @@ use App\Models\Faq;
 use App\Models\Feature;
 use App\Models\KnowledgeChunk;
 use App\Models\KnowledgeQuestion;
-use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -50,12 +48,10 @@ class AskAssistantTest extends TestCase
         $this->assertSame(1, $question->fresh()->down_votes);
     }
 
-    public function test_personal_questions_use_the_plans_daily_allowance(): void
+    public function test_personal_questions_use_the_daily_allowance(): void
     {
         $member = User::factory()->create();
-        $plus = Plan::query()->where('code', 'pro')->sole();
-        Subscription::query()->create(['user_id' => $member->id, 'plan_id' => $plus->id, 'starts_at' => now()->subDay()]);
-        $plus->features()->updateExistingPivot(Feature::query()->where('code', 'chat_assistant')->value('id'), ['allowance' => 1]);
+        Feature::query()->where('code', 'chat_assistant')->update(['allowance' => 1]);
         Sanctum::actingAs($member);
 
         $this->geminiAnswers(['type' => 'personal', 'found' => true, 'answer' => '', 'used' => []], 'Fixture advice for your applications.');

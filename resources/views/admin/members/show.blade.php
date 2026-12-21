@@ -26,7 +26,6 @@
         <div><dt class="text-gray-500">{{ __('admin.members.joined') }}</dt><dd>{{ $member->created_at?->timezone(config('saas.business_timezone'))->format('Y-m-d') }}</dd></div>
         <div data-test="signup-method"><dt class="text-gray-500">{{ __('admin.members.signup.label') }}</dt><dd>{{ __("admin.members.signup.methods.{$member->signup_method}") }}</dd></div>
         <div><dt class="text-gray-500">{{ __('admin.members.verified') }}</dt><dd>{{ $member->email_verified_at ? __('admin.members.yes') : __('admin.members.no') }}</dd></div>
-        <div><dt class="text-gray-500">{{ __('admin.members.plan_now') }}</dt><dd class="font-medium" data-test="current-plan">{{ $plan?->localized('name') ?? '—' }}</dd></div>
         <div><dt class="text-gray-500">{{ __('admin.members.terms_accepted') }}</dt><dd>{{ $member->terms_accepted_at?->timezone(config('saas.business_timezone'))->format('Y-m-d') ?? '—' }}</dd></div>
         <div data-test="referral-source"><dt class="text-gray-500">{{ __('admin.members.referral') }}</dt><dd>{{ $member->referral_source ? __("auth.register.referral.options.{$member->referral_source}") : '—' }}</dd></div>
         <div data-test="newsletter-consent"><dt class="text-gray-500">{{ __('admin.members.newsletter') }}</dt><dd>{{ $member->marketing_opt_in ? __('admin.members.newsletter_since', ['date' => $member->marketing_opt_in_at?->timezone(config('saas.business_timezone'))->format('Y-m-d') ?? '—']) : __('admin.members.no') }}</dd></div>
@@ -44,7 +43,6 @@
                         <th class="py-2 pe-4 text-start font-medium">{{ __('admin.members.usage.used') }}</th>
                         <th class="py-2 pe-4 text-start font-medium">{{ __('admin.members.usage.limit') }}</th>
                         <th class="py-2 pe-4 text-start font-medium">{{ __('admin.members.usage.left') }}</th>
-                        <th class="py-2 pe-4 text-start font-medium">{{ __('admin.members.usage.extra') }}</th>
                         <th class="py-2 text-start font-medium">{{ __('admin.members.usage.resets') }}</th>
                     </tr>
                 </thead>
@@ -53,12 +51,11 @@
                         <tr data-test="usage-{{ $row['code'] }}">
                             <td class="py-2 pe-4">{{ $row['name'] }}</td>
                             @if (! $row['included'])
-                                <td colspan="5" class="py-2 text-gray-500">{{ __('admin.members.usage.not_included') }}</td>
+                                <td colspan="4" class="py-2 text-gray-500">{{ __('admin.members.usage.not_included') }}</td>
                             @else
                                 <td class="py-2 pe-4">{{ $row['used'] }}</td>
                                 <td class="py-2 pe-4">{{ $row['limit'] ?? __('admin.members.usage.unlimited') }}</td>
                                 <td class="py-2 pe-4 font-medium" data-test="usage-left">{{ $row['limit'] === null ? __('admin.members.usage.unlimited') : max(0, $row['limit'] - $row['used']) }}</td>
-                                <td class="py-2 pe-4">{{ $row['extra'] ? __('admin.members.usage.extra_until', ['count' => $row['extra'], 'date' => $row['extra_until'] ?? __('admin.members.open_ended')]) : '—' }}</td>
                                 <td class="py-2" dir="ltr">{{ $row['resets_on'] ?? '—' }}</td>
                             @endif
                         </tr>
@@ -67,24 +64,6 @@
             </table>
         </div>
 
-        @if ($credits->isNotEmpty())
-            <h3 class="mt-5 text-sm font-semibold text-gray-900">{{ __('admin.members.usage.credits') }}</h3>
-            <ul class="mt-2 space-y-1 text-sm" data-test="member-credits">
-                @foreach ($credits as $credit)
-                    <li class="rounded-md bg-gray-50 px-3 py-2">
-                        <span class="font-medium">{{ __('admin.members.usage.credit_line', ['count' => $credit->amount, 'feature' => $featureNames[$credit->feature_code] ?? $credit->feature_code]) }}</span>
-                        <span class="text-xs text-gray-500">
-                            · {{ $credit->payment_id ? __('admin.members.usage.bought') : __('admin.members.usage.given_by', ['name' => $credit->giver?->name ?? '—']) }}
-                            · <span dir="ltr">{{ $credit->granted_at->timezone($zone)->format('Y-m-d') }} – {{ $credit->expires_at?->timezone($zone)->format('Y-m-d') ?? __('admin.members.open_ended') }}</span>
-                            @if ($credit->expires_at?->isPast()) · {{ __('admin.members.usage.ended') }} @endif
-                        </span>
-                        @if ($credit->note)
-                            <p class="mt-1 text-xs text-gray-600" dir="auto">{{ $credit->note }}</p>
-                        @endif
-                    </li>
-                @endforeach
-            </ul>
-        @endif
 
         <div class="mt-5 flex flex-wrap items-end justify-between gap-3">
             <h3 class="text-sm font-semibold text-gray-900">{{ __('admin.members.usage.log') }}</h3>
@@ -115,91 +94,6 @@
     </section>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
-        <section class="rounded-lg border border-gray-200 bg-white p-4" aria-labelledby="plan-title">
-            <h2 id="plan-title" class="font-semibold text-gray-900">{{ __('admin.members.plan_history') }}</h2>
-            <ul class="mt-3 space-y-2 text-sm">
-                @forelse ($member->subscriptions as $subscription)
-                    @php($current = $subscription->status === 'active' && $subscription->starts_at->isPast() && (! $subscription->ends_at || $subscription->ends_at->isFuture()))
-                    @php($state = $current ? 'current' : ($subscription->status !== 'active' ? $subscription->status : ($subscription->starts_at->isFuture() ? 'upcoming' : 'ended')))
-                    <li class="flex flex-wrap items-center justify-between gap-2 rounded-md bg-gray-50 px-3 py-2" data-test="subscription">
-                        <span>
-                            <span class="font-medium">{{ $subscription->plan->localized('name') }}</span>
-                            <span class="text-xs text-gray-500">{{ $subscription->starts_at->timezone(config('saas.business_timezone'))->format('Y-m-d') }} – {{ $subscription->ends_at?->timezone(config('saas.business_timezone'))->format('Y-m-d') ?? __('admin.members.open_ended') }} · <span data-test="subscription-state">{{ __('admin.members.statuses.'.$state) }}</span></span>
-                        </span>
-                        @if ($current)
-                            @can(\App\Enums\Permission::BillingManage->value)
-                                <form method="POST" action="{{ route('admin.members.subscriptions.cancel', [$member, $subscription]) }}" onsubmit="return confirm(@js(__('admin.members.cancel_confirm')))">
-                                    @csrf
-                                    <button type="submit" class="text-xs text-red-700 underline">{{ __('admin.members.cancel') }}</button>
-                                </form>
-                            @endcan
-                        @endif
-                    </li>
-                @empty
-                    <li class="text-gray-500">{{ __('admin.members.no_subscriptions') }}</li>
-                @endforelse
-            </ul>
-
-            @can(\App\Enums\Permission::BillingManage->value)
-                <form method="POST" action="{{ route('admin.members.subscribe', $member) }}" class="mt-4 grid gap-3 border-t border-gray-100 pt-4 text-sm sm:grid-cols-3" data-test="subscribe">
-                    @csrf
-                    <div class="sm:col-span-3">
-                        <x-input-label for="plan_id" :value="__('admin.members.put_on_plan')" />
-                        <select id="plan_id" name="plan_id" required class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
-                            @foreach ($plans as $option)
-                                <option value="{{ $option->id }}">{{ $option->localized('name') }} · {{ \App\Billing\PlanPresenter::price($option) }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <x-input-label for="starts_at" :value="__('admin.members.starts')" />
-                        <x-text-input id="starts_at" name="starts_at" type="date" :value="now(config('saas.business_timezone'))->format('Y-m-d')" class="mt-1 block w-full" />
-                    </div>
-                    <div>
-                        <x-input-label for="ends_at" :value="__('admin.members.ends')" />
-                        <x-text-input id="ends_at" name="ends_at" type="date" class="mt-1 block w-full" />
-                        <x-input-error :messages="$errors->get('ends_at')" class="mt-1" />
-                    </div>
-                    <div class="sm:col-span-3">
-                        <x-input-label for="notes" :value="__('admin.members.notes')" />
-                        <x-text-input id="notes" name="notes" maxlength="1000" class="mt-1 block w-full" />
-                    </div>
-                    <div class="sm:col-span-3"><x-primary-button>{{ __('admin.members.save_plan') }}</x-primary-button></div>
-                </form>
-
-                <form method="POST" action="{{ route('admin.members.extra-uses', $member) }}" class="mt-4 grid gap-3 border-t border-gray-100 pt-4 text-sm sm:grid-cols-3" data-test="give-uses">
-                    @csrf
-                    <p class="font-medium text-gray-900 sm:col-span-3">{{ __('admin.members.gift.title') }}</p>
-                    <p class="-mt-2 text-xs text-gray-500 sm:col-span-3">{{ __('admin.members.gift.hint') }}</p>
-                    <div class="sm:col-span-2">
-                        <x-input-label for="feature_code" :value="__('admin.members.usage.feature')" />
-                        <select id="feature_code" name="feature_code" required class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
-                            @foreach ($usage as $row)
-                                @if ($row['included'])
-                                    <option value="{{ $row['code'] }}" @selected(old('feature_code') === $row['code'])>{{ $row['name'] }}</option>
-                                @endif
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('feature_code')" class="mt-1" />
-                    </div>
-                    <div>
-                        <x-input-label for="amount" :value="__('admin.members.gift.amount')" />
-                        <x-text-input id="amount" name="amount" type="number" min="1" max="1000" required :value="old('amount', 5)" class="mt-1 block w-full" />
-                        <x-input-error :messages="$errors->get('amount')" class="mt-1" />
-                    </div>
-                    <div>
-                        <x-input-label for="until" :value="__('admin.members.gift.until')" />
-                        <x-text-input id="until" name="until" type="date" :value="old('until')" class="mt-1 block w-full" />
-                        <x-input-error :messages="$errors->get('until')" class="mt-1" />
-                    </div>
-                    <div class="sm:col-span-2">
-                        <x-input-label for="gift-note" :value="__('admin.members.gift.note')" />
-                        <x-text-input id="gift-note" name="note" maxlength="500" :value="old('note')" class="mt-1 block w-full" />
-                    </div>
-                    <div class="sm:col-span-3"><x-primary-button>{{ __('admin.members.gift.submit') }}</x-primary-button></div>
-                </form>
-            @endcan
-        </section>
 
         <div class="space-y-6">
         @can(\App\Enums\Permission::UsersManage->value)

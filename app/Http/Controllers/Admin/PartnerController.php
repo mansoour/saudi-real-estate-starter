@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Partner;
 use App\Models\PartnerCommission;
 use App\Models\PartnerPayout;
-use App\Models\PromoCode;
 use App\Notifications\MemberNotification;
 use App\Services\Audit\AuditLogger;
 use App\Settings\SettingsRegistry;
@@ -21,8 +20,8 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The partner program for staff: applications, approving (with a first promo code), pausing,
- * each partner's codes, earnings and bank details, and recording the payouts sent to them.
+ * The partner program for staff: applications, approving (with the partner's share-link code),
+ * pausing, each partner's earnings and bank details, and recording the payouts sent to them.
  */
 class PartnerController extends Controller
 {
@@ -34,7 +33,7 @@ class PartnerController extends Controller
         $available = PartnerCommission::query()->where('status', 'earned')->where('available_at', '<=', now());
 
         return view('admin.partners.index', [
-            'partners' => Partner::query()->with(['user:id,name,email', 'promoCodes:id,partner_id,code'])
+            'partners' => Partner::query()->with(['user:id,name,email'])
                 ->when($status, fn ($q) => $q->where('status', $status))
                 ->orderByRaw('payout_requested_at is null')->orderByRaw("status = 'pending' desc")->latest('id')->paginate(30)->withQueryString(),
             'status' => $status,
@@ -53,8 +52,8 @@ class PartnerController extends Controller
     public function show(Partner $partner): View
     {
         return view('admin.partners.show', [
-            'partner' => $partner->load(['user', 'promoCodes', 'payouts' => fn ($q) => $q->latest('paid_at')]),
-            'commissions' => $partner->commissions()->with(['payment:id,user_id,plan_id,amount,currency,paid_at', 'promoCode:id,code'])->latest('id')->paginate(25),
+            'partner' => $partner->load(['user', 'payouts' => fn ($q) => $q->latest('paid_at')]),
+            'commissions' => $partner->commissions()->latest('id')->paginate(25),
             'balances' => $partner->balances(),
             'iban' => session('reveal-iban') === $partner->id ? ($partner->usesWallet() ? $partner->payout_phone : $partner->iban) : null,
         ]);
@@ -63,16 +62,11 @@ class PartnerController extends Controller
     public function decide(Request $request, Partner $partner): RedirectResponse
     {
         $data = $request->validate(['status' => ['required', Rule::in(['approved', 'rejected', 'suspended'])], 'staff_note' => ['nullable', 'string', 'max:1000']]);
-        $first = $data['status'] === 'approved' && ! $partner->promoCodes()->exists();
-
-        DB::transaction(function () use ($partner, $data, $request, $first) {
-            $partner->update(['status' => $data['status'], 'staff_note' => $data['staff_note'] ?? $partner->staff_note, 'decided_at' => now(), 'decided_by' => $request->user()->id]);
-            // Their first code on approval: the default percentage, as discount and commission.
-            if ($first) {
-                $percent = (int) $this->settings->get('partners.default_percent');
-                PromoCode::query()->create(['code' => $this->suggestCode($partner), 'description' => $partner->full_name, 'discount_percent' => $percent, 'partner_id' => $partner->id, 'commission_percent' => $percent, 'max_uses_per_member' => 1, 'is_active' => true, 'created_by' => $request->user()->id]);
-            }
-        });
+        $partner->update([
+            'status' => $data['status'], 'staff_note' => $data['staff_note'] ?? $partner->staff_note, 'decided_at' => now(), 'decided_by' => $request->user()->id,
+            // Their share-link code, given on first approval.
+            'code' => $partner->code ?? ($data['status'] === 'approved' ? $this->suggestCode($partner) : null),
+        ]);
         $this->audit->record('partners.'.$data['status'], $partner);
 
         $partner->user?->notify(new MemberNotification('partner_status', [
@@ -133,8 +127,8 @@ class PartnerController extends Controller
     private function suggestCode(Partner $partner): string
     {
         $base = Str::upper(Str::limit(preg_replace('/[^A-Za-z0-9]/', '', Str::ascii(strtok($partner->full_name, ' ') ?: 'PARTNER')) ?: 'PARTNER', 10, ''));
-        $code = $base.(int) $this->settings->get('partners.default_percent');
-        while (PromoCode::query()->where('code', $code)->exists()) {
+        $code = $base;
+        while (Partner::query()->where('code', $code)->exists()) {
             $code = $base.random_int(10, 99);
         }
 

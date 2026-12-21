@@ -19,11 +19,11 @@ const bootstrap: AppBootstrap = {
         { code: 'ar', nativeName: 'العربية', direction: 'rtl' },
     ],
     apiBase: '/api/v1',
-    urls: { home: '/', login: '/login', register: '/register', logout: '/logout', account: '/account', admin: '/admin', help: '/help', privacy: '/privacy', terms: '/terms', pricing: '/pricing' },
+    urls: { home: '/', login: '/login', register: '/register', logout: '/logout', account: '/account', admin: '/admin', help: '/help', privacy: '/privacy', terms: '/terms' },
 };
 
 const dashboard: Dashboard = {
-    onboarding: { completed: true, current_step: 'plan', suggested_plan: null },
+    onboarding: { completed: true, current_step: 'plan' },
     getting_started: [
         { key: 'verify_email', done: true },
         { key: 'onboarding', done: true },
@@ -81,14 +81,4 @@ describe('HomePage (member dashboard)', () => {
         expect(wrapper.text()).toContain('3 مهام مفتوحة');
     });
 
-    it('tells a member on the free plan until when their free month runs, or that it ended', async () => {
-        const running = mountHome('en', true, { locale: 'en', trial: { ends_on: '2099-01-15', ended: false } });
-        await flushPromises();
-        expect(running.find('[data-test="trial-active"]').text()).toContain('2099-01-15');
-
-        const ended = mountHome('en', true, { locale: 'en', trial: { ends_on: '2020-01-15', ended: true } });
-        await flushPromises();
-        expect(ended.find('[data-test="trial-ended"]').exists()).toBe(true);
-        expect(ended.find('[data-test="trial-ended"] a').attributes('href')).toBe('/pricing');
-    });
 });

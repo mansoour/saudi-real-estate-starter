@@ -15,17 +15,16 @@ use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\BlogTransferController;
 use App\Http\Controllers\Admin\BrandingController;
 use App\Http\Controllers\Admin\CampaignLinkController;
-use App\Http\Controllers\Admin\CancellationRequestController as AdminCancellationController;
 use App\Http\Controllers\Admin\ChatAnswerController;
 use App\Http\Controllers\Admin\ChatChannelController;
 use App\Http\Controllers\Admin\ChatContactController;
 use App\Http\Controllers\Admin\ChatInboxController;
-use App\Http\Controllers\Admin\CheckoutAttemptController;
 use App\Http\Controllers\Admin\CoverStudioController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmailLogController;
 use App\Http\Controllers\Admin\EmailTemplateController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\FeatureController;
 use App\Http\Controllers\Admin\FooterController;
 use App\Http\Controllers\Admin\HealthController;
 use App\Http\Controllers\Admin\HeroController;
@@ -41,8 +40,6 @@ use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Admin\PaymentAccountController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
-use App\Http\Controllers\Admin\PlanController;
-use App\Http\Controllers\Admin\PromoCodeController;
 use App\Http\Controllers\Admin\ReferralStatsController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -64,7 +61,6 @@ use App\Http\Controllers\Admin\Store\StoreCategoryController as AdminStoreCatego
 use App\Http\Controllers\Admin\Store\StoreSettingsController as AdminStoreSettingsController;
 use App\Http\Controllers\Admin\StudioController;
 use App\Http\Controllers\Admin\StylingController;
-use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
 use App\Http\Controllers\Admin\SupportInboxController;
 use App\Http\Controllers\Admin\TelegramBotController;
 use App\Http\Controllers\Admin\TelegramChatController;
@@ -72,14 +68,11 @@ use App\Http\Controllers\Admin\TelegramMessageController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\TwoFactorController;
-use App\Http\Controllers\Admin\UsagePackController;
 use App\Http\Controllers\Admin\VisitsController;
 use App\Http\Controllers\AppShellController;
 use App\Http\Controllers\Auth\SocialLoginController;
-use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BrandingMediaController;
-use App\Http\Controllers\CancellationRequestController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\HeroImageController;
@@ -111,7 +104,6 @@ use App\Http\Controllers\TelegramAccountController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\TuwaiqPayWebhookController;
 use App\Http\Controllers\TwoFactorSettingsController;
-use App\Http\Controllers\UsageController;
 use App\Http\Controllers\WhatsAppAccountController;
 use App\Http\Controllers\YCloudWebhookController;
 use App\Http\Middleware\KeepFlashMessages;
@@ -125,11 +117,6 @@ Route::get('/indexnow-key.txt', [SitemapController::class, 'indexNowKey'])->name
 Route::get('/about', AboutPageController::class)->name('about');
 // The former "How it works" page is now a section of About us.
 Route::permanentRedirect('/how-it-works', '/about#how-it-works')->name('how-it-works');
-Route::view('/pricing', 'public.pricing')->name('pricing');
-// Checkout is open to visitors: they choose and fill everything, then sign up or sign in to pay.
-Route::get('/checkout/{plan:code}', [BillingController::class, 'checkout'])->name('billing.checkout');
-Route::post('/checkout/{plan:code}/continue', [BillingController::class, 'continueAsGuest'])->middleware('throttle:20,1')->name('billing.checkout.continue');
-Route::post('/checkout-activity', [BillingController::class, 'checkoutActivity'])->middleware('throttle:120,1')->name('billing.checkout.activity');
 // The partner program: shared by link only (not in menus; kept out of search results).
 Route::get('/partners', [PartnerProgramController::class, 'show'])->name('partners.show');
 // A campaign link's short address (Members → Campaign links).
@@ -271,37 +258,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/social/{provider}/link', [SocialLoginController::class, 'startLink'])->whereIn('provider', ['google', 'apple'])->middleware(['password.confirm', 'throttle:10,1'])->name('social.link');
     Route::delete('/account/social/{provider}', [SocialLoginController::class, 'unlink'])->whereIn('provider', ['google', 'apple'])->name('social.unlink');
 
-    // What the member has used of their plan.
-    Route::get('/usage', [UsageController::class, 'index'])->name('usage.index');
-    // Extra uses for the features the plan limits, priced like plans.
-    Route::get('/extra-uses', [BillingController::class, 'packs'])->name('packs.index');
-
     Route::post('/partners/apply', [PartnerProgramController::class, 'apply'])->middleware('throttle:5,1')->name('partners.apply');
     Route::get('/partners/dashboard', [PartnerProgramController::class, 'dashboard'])->name('partners.dashboard');
     Route::put('/partners/bank', [PartnerProgramController::class, 'bank'])->middleware('throttle:10,1')->name('partners.bank');
     Route::post('/partners/payout-request', [PartnerProgramController::class, 'requestPayout'])->middleware('throttle:5,1')->name('partners.request-payout');
     Route::get('/partners/payouts/{payout}/receipt', [PartnerProgramController::class, 'receipt'])->name('partners.receipt');
-
-    Route::prefix('billing')->name('billing.')->controller(BillingController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::put('/auto-renew', 'autoRenew')->name('auto-renew');
-        Route::post('/checkout/{plan:code}', 'pay')->middleware('throttle:10,1')->name('pay');
-        // A paid plan's free trial, started from its card on the pricing page.
-        Route::post('/trial/{plan:code}', 'startTrial')->middleware('throttle:5,1')->name('trial');
-        Route::get('/payments/{payment}', 'payment')->name('payment');
-        Route::get('/payments/{payment}/status', 'status')->middleware('throttle:60,1')->name('status');
-        Route::get('/payments/{payment}/receipt', 'receipt')->name('receipt');
-        Route::get('/payments/{payment}/invoice', 'invoice')->middleware('throttle:30,1')->name('invoice');
-        Route::post('/payments/{payment}/transfer-receipt', 'transferReceipt')->middleware('throttle:10,1')->name('transfer-receipt');
-        Route::post('/payments/{payment}/cancel', 'cancel')->middleware('throttle:10,1')->name('cancel');
-        // Extra uses for a feature the plan limits.
-        Route::get('/packs', 'packsCheckout')->name('packs.checkout');
-        Route::post('/packs', 'payPack')->middleware('throttle:10,1')->name('packs.pay');
-        Route::get('/packs/{pack}', 'pack')->name('packs.show');
-    });
-    // Asking for a refund while the refund policy allows it.
-    Route::post('/billing/refund', [CancellationRequestController::class, 'store'])->middleware('throttle:5,1')->name('billing.refund.store');
-    Route::delete('/billing/refund/{cancellation}', [CancellationRequestController::class, 'destroy'])->middleware('throttle:10,1')->name('billing.refund.destroy');
 
     Route::prefix('account/two-factor')->name('two-factor.')->controller(TwoFactorSettingsController::class)->group(function () {
         Route::get('/setup', 'setup')->name('setup');
@@ -382,21 +343,14 @@ Route::prefix('admin')
             });
             Route::middleware('can:'.Permission::BillingView->value)->group(function () {
                 Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
-                Route::get('/abandoned-checkouts', [CheckoutAttemptController::class, 'index'])->name('checkouts.index');
                 Route::get('/payments/{payment}', [AdminPaymentController::class, 'show'])->name('payments.show');
                 Route::get('/payments/{payment}/transfer-receipt', [AdminPaymentController::class, 'transferReceipt'])->name('payments.transfer-receipt');
-                Route::get('/payments/{payment}/invoice', [AdminPaymentController::class, 'invoice'])->middleware('throttle:60,1')->name('payments.invoice');
-                Route::get('/subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
-                Route::get('/cancellations', [AdminCancellationController::class, 'index'])->name('cancellations.index');
-                Route::get('/cancellations/{cancellation}', [AdminCancellationController::class, 'show'])->name('cancellations.show');
-                Route::get('/promo-codes', [PromoCodeController::class, 'index'])->name('promo-codes.index');
                 Route::get('/partners', [AdminPartnerController::class, 'index'])->name('partners.index');
                 Route::get('/partners/{partner}', [AdminPartnerController::class, 'show'])->name('partners.show');
                 Route::get('/partner-payouts/{payout}/receipt', [AdminPartnerController::class, 'receipt'])->name('partners.receipt');
             });
             Route::middleware('can:'.Permission::BillingManage->value)->group(function () {
                 Route::post('/payments/{payment}/check', [AdminPaymentController::class, 'check'])->middleware('throttle:20,1')->name('payments.check');
-                Route::post('/payments/{payment}/refund', [AdminPaymentController::class, 'refund'])->name('payments.refund');
                 Route::post('/payments/{payment}/approve', [AdminPaymentController::class, 'approve'])->name('payments.approve');
                 Route::post('/payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->name('payments.reject');
                 Route::get('/payment-accounts', [PaymentAccountController::class, 'index'])->name('payment-accounts.index');
@@ -405,23 +359,9 @@ Route::prefix('admin')
                 Route::delete('/payment-accounts/{paymentAccount}', [PaymentAccountController::class, 'destroy'])->name('payment-accounts.destroy');
                 Route::put('/payment-accounts-settings', [PaymentAccountController::class, 'settings'])->name('payment-accounts.settings');
                 Route::put('/payment-methods', [PaymentAccountController::class, 'methods'])->name('payment-accounts.methods');
-                Route::post('/cancellations/{cancellation}', [AdminCancellationController::class, 'handle'])->name('cancellations.handle');
-                Route::get('/usage-packs', [UsagePackController::class, 'index'])->name('usage-packs.index');
-                Route::put('/usage-packs-prices', [UsagePackController::class, 'prices'])->name('usage-packs.prices');
-                Route::post('/usage-packs', [UsagePackController::class, 'store'])->name('usage-packs.store');
-                Route::put('/usage-packs/{usagePack}', [UsagePackController::class, 'update'])->name('usage-packs.update');
-                Route::delete('/usage-packs/{usagePack}', [UsagePackController::class, 'destroy'])->name('usage-packs.destroy');
-                Route::get('/promo-codes/create', [PromoCodeController::class, 'create'])->name('promo-codes.create');
-                Route::post('/promo-codes', [PromoCodeController::class, 'store'])->name('promo-codes.store');
-                Route::get('/promo-codes/{promoCode}/edit', [PromoCodeController::class, 'edit'])->name('promo-codes.edit');
-                Route::put('/promo-codes/{promoCode}', [PromoCodeController::class, 'update'])->name('promo-codes.update');
-                Route::delete('/promo-codes/{promoCode}', [PromoCodeController::class, 'destroy'])->name('promo-codes.destroy');
                 Route::post('/partners/{partner}/decide', [AdminPartnerController::class, 'decide'])->name('partners.decide');
                 Route::post('/partners/{partner}/payout', [AdminPartnerController::class, 'payout'])->name('partners.payout');
                 Route::post('/partners/{partner}/reveal-iban', [AdminPartnerController::class, 'revealIban'])->name('partners.reveal-iban');
-                Route::post('/members/{member}/subscriptions', [MemberController::class, 'subscribe'])->name('members.subscribe');
-                Route::post('/members/{member}/extra-uses', [MemberController::class, 'giveUses'])->name('members.extra-uses');
-                Route::post('/members/{member}/subscriptions/{subscription}/cancel', [MemberController::class, 'cancel'])->name('members.subscriptions.cancel');
             });
             Route::post('/members/{member}/message', [MemberController::class, 'message'])
                 ->middleware(['can:'.Permission::UsersManage->value, 'throttle:20,1'])
@@ -586,7 +526,6 @@ Route::prefix('admin')
                 Route::post('/posts/bulk', [TelegramMessageController::class, 'bulkPosts'])->middleware('throttle:30,1')->name('posts.bulk');
                 Route::put('/posts/{post}', [TelegramMessageController::class, 'updatePost'])->name('posts.update');
                 Route::post('/posts/{post}', [TelegramMessageController::class, 'decide'])->name('posts.decide');
-                Route::post('/promotions/{promoCode}', [TelegramMessageController::class, 'promotion'])->middleware('throttle:10,1')->name('promotions');
             });
 
             // Chats on every channel (ADR-016): the inbox and contacts, auto-replies, and the channel switches.
@@ -720,18 +659,8 @@ Route::prefix('admin')
                 Route::delete('/blog/{post}', [BlogPostController::class, 'destroy'])->name('blog.destroy');
             });
 
-            Route::get('/plans', [PlanController::class, 'index'])->middleware('can:'.Permission::BillingView->value)->name('plans.index');
-            Route::middleware('can:'.Permission::PlansManage->value)->group(function () {
-                Route::get('/plans/create', [PlanController::class, 'create'])->name('plans.create');
-                Route::post('/plans', [PlanController::class, 'store'])->name('plans.store');
-                Route::get('/plans/{plan}/edit', [PlanController::class, 'edit'])->name('plans.edit');
-                Route::put('/plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
-                Route::delete('/plans/{plan}', [PlanController::class, 'destroy'])->name('plans.destroy');
-                Route::post('/features', [PlanController::class, 'storeFeature'])->name('features.store');
-                Route::put('/features/{feature}', [PlanController::class, 'updateFeature'])->name('features.update');
-                Route::patch('/features/{feature}/switch', [PlanController::class, 'switchFeature'])->name('features.switch');
-                Route::delete('/features/{feature}', [PlanController::class, 'destroyFeature'])->name('features.destroy');
-            });
+            Route::get('/features', [FeatureController::class, 'index'])->middleware('can:'.Permission::FeaturesManage->value)->name('features.index');
+            Route::put('/features/{feature}', [FeatureController::class, 'update'])->middleware('can:'.Permission::FeaturesManage->value)->name('features.update');
 
             Route::middleware('can:'.Permission::SupportAccess->value)->prefix('support')->name('support.')->group(function () {
                 Route::get('/', [SupportInboxController::class, 'index'])->name('index');

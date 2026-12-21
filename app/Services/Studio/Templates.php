@@ -146,8 +146,7 @@ class Templates
 
     /** The template each kind of idea starts with. */
     public const FOR_KIND = [
-        'blog_post' => 'card', 'announcement' => 'headline', 'promotion' => 'number',
-        'plan' => 'list_check', 'custom' => 'classic',
+        'blog_post' => 'card', 'announcement' => 'headline', 'custom' => 'classic',
     ];
 
     public function __construct(private readonly AuditLogger $audit) {}
@@ -258,7 +257,7 @@ class Templates
     {
         return array_map(function (string $locale) {
             $lines = explode("\n", __('studio.templates.sample_lines', [], $locale));
-            $badge = __('studio.design.badges.promotion', [], $locale);
+            $badge = __('studio.design.badges.announcement', [], $locale);
             $headline = __('studio.templates.sample_headline', [], $locale);
 
             return [

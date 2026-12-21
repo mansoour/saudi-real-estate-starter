@@ -2,8 +2,8 @@
 
 namespace App\Store;
 
+use App\Billing\Money;
 use App\Billing\Payments\Checkout;
-use App\Billing\PlanPresenter;
 use App\Settings\SettingsService;
 use App\Store\Orders\InstalmentPayments;
 
@@ -34,7 +34,7 @@ class Store
 
     public function money(float|string|null $amount): string
     {
-        return PlanPresenter::amount((float) $amount, $this->currency());
+        return Money::amount((float) $amount, $this->currency());
     }
 
     public function taxPercent(): float

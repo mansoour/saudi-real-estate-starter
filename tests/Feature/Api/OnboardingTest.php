@@ -100,7 +100,7 @@ class OnboardingTest extends TestCase
         $this->postJson('/api/v1/onboarding/import', ['answers' => ['goal' => 'learn'], 'replace' => true])->assertJsonPath('data.answers.goal', 'learn');
     }
 
-    public function test_visitors_see_a_suggested_plan_without_anything_being_stored(): void
+    public function test_visitors_preview_their_answers_without_anything_being_stored(): void
     {
         $this->app['auth']->forgetGuards();
 
@@ -108,11 +108,7 @@ class OnboardingTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.answers.goal', 'organize')
             ->assertJsonMissingPath('data.answers.role')
-            ->assertJsonPath('data.suggested_plan.code', 'free')
-            ->assertJsonPath('data.suggested_plan.is_free', true);
-
-        // A team is offered the featured plan.
-        $this->postJson('/api/v1/onboarding/preview', ['answers' => ['team_size' => 'small']])->assertJsonPath('data.suggested_plan.code', 'pro');
+            ->assertJsonMissingPath('data.suggested_plan');
 
         $this->assertDatabaseCount('onboarding_states', 0);
         $this->getJson('/api/v1/onboarding')->assertUnauthorized();

@@ -68,7 +68,7 @@ class LiveController extends Controller
                 'type' => $event['type'],
             ], $events),
             'samples' => $samples ? [
-                'text' => __('ui.live.plan_started', ['name' => ':name']),
+                'text' => __('ui.live.order_placed', ['name' => ':name']),
                 'names' => $activity->sampleNames(),
             ] : null,
         ]);

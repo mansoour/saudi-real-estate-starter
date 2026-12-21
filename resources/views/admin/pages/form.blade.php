@@ -35,7 +35,7 @@
             </div>
             <div class="flex items-end gap-4">
                 <div>
-                    <x-input-label for="sort_order" :value="__('admin.plans.fields.sort_order')" />
+                    <x-input-label for="sort_order" :value="__('admin.common.sort_order')" />
                     <x-text-input id="sort_order" name="sort_order" type="number" min="0" :value="old('sort_order', $page->sort_order ?? 0)" class="mt-1 block w-20" />
                 </div>
                 <label class="flex items-center gap-2 pb-2 text-sm">

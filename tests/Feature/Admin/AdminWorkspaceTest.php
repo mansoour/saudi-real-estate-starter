@@ -47,7 +47,7 @@ class AdminWorkspaceTest extends TestCase
     public function test_visits_are_counted_once_a_day_per_visitor_and_shown_on_the_overview(): void
     {
         $this->get(route('home'))->assertOk();
-        $this->get(route('pricing'))->assertOk();
+        $this->get(route('about'))->assertOk();
         $this->withHeader('User-Agent', 'Googlebot/2.1')->get(route('home'));
 
         $today = now(config('saas.business_timezone'))->toDateString();

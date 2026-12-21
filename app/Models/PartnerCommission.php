@@ -7,12 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * What a partner earns on one paid payment made with their code. "earned": counted, and payable
- * once the refund window has passed (available_at); "paid": included in a payout; "reversed": the
- * payment was refunded before the payout. A refund after the payout adds a negative "earned"
- * row, taken off the next payout.
+ * What a partner earns, recorded by staff. "earned": counted, and payable once the hold has
+ * passed (available_at); "paid": included in a payout; "reversed": cancelled before the payout.
+ * A correction after the payout is a negative "earned" row, taken off the next payout.
  */
-#[Fillable(['partner_id', 'payment_id', 'promo_code_id', 'base_amount', 'percent', 'amount', 'currency', 'status', 'available_at', 'payout_id', 'note'])]
+#[Fillable(['partner_id', 'payment_id', 'base_amount', 'percent', 'amount', 'currency', 'status', 'available_at', 'payout_id', 'note'])]
 class PartnerCommission extends Model
 {
     protected function casts(): array
@@ -30,12 +29,6 @@ class PartnerCommission extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
-    }
-
-    /** @return BelongsTo<PromoCode, $this> */
-    public function promoCode(): BelongsTo
-    {
-        return $this->belongsTo(PromoCode::class);
     }
 
     /** The state people see: waiting for the refund window, ready to pay, paid or cancelled. */

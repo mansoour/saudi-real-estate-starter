@@ -64,7 +64,7 @@ class SignInAndSecuritySettingsTest extends TestCase
         $this->post('/register', ['name' => 'Fixture', 'email' => 'fixture@example.test', 'password' => 'password-123', 'password_confirmation' => 'password-123', 'terms' => 1])
             ->assertRedirect(route('login'));
         $this->assertDatabaseMissing('users', ['email' => 'fixture@example.test']);
-        $this->get('/pricing')->assertDontSee(route('register').'"', false);
+        $this->get('/about')->assertDontSee(route('register').'"', false);
     }
 
     public function test_an_account_locks_after_the_set_number_of_wrong_passwords_and_staff_can_unlock_it(): void

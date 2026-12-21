@@ -16,11 +16,10 @@ class AdminSectionsTest extends TestCase
     {
         $owner = $this->staff('owner');
 
-        // Marketing: discounts, partners, tracked links and the newsletter together.
+        // Marketing: partners, tracked links and the newsletter together.
         $this->actingAsStaff($owner)->get(route('admin.newsletter.index'))
             ->assertOk()
             ->assertSee('data-test="section-tabs"', false)
-            ->assertSee(route('admin.promo-codes.index'))
             ->assertSee(route('admin.partners.index'))
             ->assertSee(route('admin.campaign-links.index'));
 

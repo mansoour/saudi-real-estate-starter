@@ -28,7 +28,6 @@ class ReviewsTest extends TestCase
         $this->actingAs($member)->post(route('reviews.store'), $this->review())->assertRedirect(route('reviews.index'))->assertSessionHas('review', 'submitted');
         $review = Testimonial::query()->sole();
         $this->assertSame(['pending', false, $member->id], [$review->status, $review->is_published, $review->user_id]);
-        $this->assertNotNull($review->plan_code);
         Notification::assertSentTo($staff, MemberNotification::class, fn ($n) => $n->type === 'staff_new_review');
 
         // Waiting: not among the published reviews (the member still sees it in their own form).

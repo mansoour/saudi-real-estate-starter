@@ -3,16 +3,14 @@
 namespace App\Services\Telegram;
 
 use App\Billing\Entitlements;
+use App\Billing\FeatureCatalog;
 use App\Billing\FeatureUsage;
-use App\Billing\PlanPresenter;
-use App\Billing\UsageReport;
 use App\Branding\Branding;
 use App\Localization\LocalizedUrls;
 use App\Models\ChatContact;
 use App\Models\ChatMessage;
+use App\Models\Feature;
 use App\Models\KnowledgeQuestion;
-use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\TelegramAutoReply;
 use App\Models\TelegramBot;
 use App\Models\TelegramChat;
@@ -26,7 +24,6 @@ use App\Services\Knowledge\KnowledgeLibrary;
 use App\Services\Telegram\App\Screen;
 use App\Services\Telegram\App\TelegramApp;
 use App\Settings\SettingsService;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -34,8 +31,8 @@ use RuntimeException;
 
 /**
  * A private chat with a bot (ADR-015): the commands and buttons, answered in the person's
- * language. Anyone can see the plans and ask questions; a linked member also sees their
- * account, plan and usage, and switches their Telegram notifications. Questions in plain words
+ * language. Anyone can ask questions; a linked member also sees their account and usage, and
+ * switches their Telegram notifications. Questions in plain words
  * get a staff auto-reply, else an answer from the knowledge base (ADR-016). The member's app
  * (/app) is here too (TelegramApp): its sections seen, filled in and changed in the chat. Everything said, both ways, is
  * logged for staff, except what is typed into the app's forms and what its screens show.
@@ -46,12 +43,12 @@ use RuntimeException;
 class TelegramConversation
 {
     /** Commands, in the order the menu shows them. */
-    public const COMMANDS = ['start', 'help', 'app', 'tasks', 'plans', 'me', 'settings', 'lang', 'unlink'];
+    public const COMMANDS = ['start', 'help', 'app', 'tasks', 'me', 'settings', 'lang', 'unlink'];
 
     /** Each command's emoji in /help (staff's own commands by their usual names; any other gets 📌). */
     private const EMOJI = [
-        'tasks' => '✅', 'plans' => '🚀', 'me' => '👤',
-        'settings' => '🔔', 'unlink' => '🔓', 'lang' => '🌐', 'help' => '❓', 'pricing' => '💳', 'contact' => '💬',
+        'tasks' => '✅', 'me' => '👤',
+        'settings' => '🔔', 'unlink' => '🔓', 'lang' => '🌐', 'help' => '❓', 'contact' => '💬',
         'register' => '📝', 'refund' => '↩️', 'about' => 'ℹ️',
         'help_center' => '📚', 'blog' => '📰', 'faq' => '❔', 'app' => '📱',
     ];
@@ -292,7 +289,6 @@ class TelegramConversation
             'me' => $this->account($this->person->user),
             'app' => $this->show($this->app->open('home')),
             'tasks' => $this->show($this->app->open('tsk')),
-            'plans' => $this->plans(),
             'settings' => $this->settings($this->person->user),
             'lang' => $this->reply(e(__('telegram.bot.choose_language')), [[['العربية', 'lang:ar'], ['English', 'lang:en']]]),
             'unlink' => $this->unlink($this->person->user),
@@ -349,8 +345,6 @@ class TelegramConversation
         $buttons = array_map(fn (array $source) => [['📄 '.Str::limit($source['title'], 40), $source['url']]], array_slice($answer->sources, 0, 2));
         $buttons[] = match ($answer->kind) {
             'link_needed' => [[__('telegram.bot.buttons.link'), $this->linkPage()]],
-            'not_in_plan' => [[__('telegram.bot.buttons.plans_page'), $this->page(route('pricing'))]],
-            'limit_daily' => [[__('telegram.bot.buttons.extra_answers'), $this->page(route('usage.index')).'#packs']],
             'verified', 'general', 'personal' => $this->knowledge->asksForFeedback($answer, $this->person->key())
                 ? [['👍', 'fb:up:'.$logged->id], ['👎', 'fb:down:'.$logged->id], [__('telegram.bot.buttons.menu'), 'cmd:menu']]
                 : [[__('telegram.bot.buttons.menu'), 'cmd:menu']],
@@ -430,7 +424,7 @@ class TelegramConversation
 
     /**
      * What the bot can do, in sections with a line between them: the app (once linked), the
-     * plans, the member's own account, staff's own commands (Telegram → Auto-replies) and the
+     * member's own account, staff's own commands (Telegram → Auto-replies) and the
      * rest, an emoji to each.
      */
     private function help(): string
@@ -438,7 +432,7 @@ class TelegramConversation
         $line = fn (string $command, string $text) => (self::EMOJI[$command] ?? '📌').' /'.$command.' — '.e($text);
         $own = fn (array $commands) => array_map(fn (string $command) => $line($command, __("telegram.bot.commands.{$command}")), $commands);
         $sections = [
-            'app' => $own($this->person->user ? ['app', 'tasks', 'plans'] : ['plans']),
+            'app' => $this->person->user ? $own(['app', 'tasks']) : [],
             'account' => $this->person->user ? $own(['me', 'settings', 'unlink']) : [],
             'about' => TelegramAutoReply::query()->where('is_active', true)->whereNotNull('command')->orderBy('sort_order')->get()
                 ->map(fn (TelegramAutoReply $custom) => $line($custom->command, $custom->summary(App::getLocale())))->all(),
@@ -456,11 +450,10 @@ class TelegramConversation
     /** @return list<list<array{0: string, 1: string}>> */
     private function menu(): array
     {
-        // The app first once linked; the plans for everyone.
-        $rows = [$this->person->user
-            ? [[__('telegram.bot.buttons.app'), 'a:home'], [__('telegram.bot.buttons.tasks'), 'a:tsk']]
-            : [[__('telegram.bot.buttons.plans'), 'cmd:plans']]];
+        // The app first once linked.
+        $rows = [];
         if ($this->person->user) {
+            $rows[] = [[__('telegram.bot.buttons.app'), 'a:home'], [__('telegram.bot.buttons.tasks'), 'a:tsk']];
             $rows[] = [[__('telegram.bot.buttons.me'), 'cmd:me'], [__('telegram.bot.buttons.settings'), 'cmd:settings']];
         } elseif ($this->channels->on(ChatContact::TELEGRAM, 'linking')) {
             $rows[] = [[__('telegram.bot.buttons.link'), $this->linkPage()]];
@@ -509,29 +502,24 @@ class TelegramConversation
 
     private function account(User $user): void
     {
-        $plan = app(Entitlements::class)->planFor($user);
-        $trial = app(FeatureUsage::class)->trial($user);
-        $subscription = Subscription::query()->where('user_id', $user->id)->current()->latest('starts_at')->first();
+        $entitlements = app(Entitlements::class);
+        $usage = app(FeatureUsage::class);
 
-        $lines = ['<b>'.e($user->name).'</b>', e($user->email), ''];
-        $lines[] = e(__('telegram.bot.account.plan', ['plan' => $plan?->localized('name') ?? '—']));
-        if ($trial && $trial['ends']) {
-            $lines[] = e(__($trial['ended'] ? 'telegram.bot.account.trial_ended' : 'telegram.bot.account.trial_until', ['date' => $this->date($trial['ends'])]));
-        } elseif ($subscription?->ends_at) {
-            $lines[] = e(__('telegram.bot.account.until', ['date' => $this->date($subscription->ends_at)]));
-        }
-
-        $usage = array_filter(app(UsageReport::class)->rows($user), fn (array $row) => $row['included']);
-        if ($usage !== []) {
+        $lines = ['<b>'.e($user->name).'</b>', e($user->email)];
+        $metered = array_filter(array_keys(FeatureCatalog::FEATURES), fn (string $code) => FeatureCatalog::isMetered($code) && $entitlements->allows($user, $code));
+        if ($metered !== []) {
             $lines[] = '';
             $lines[] = '<b>'.e(__('telegram.bot.account.usage')).'</b>';
-            foreach ($usage as $row) {
-                $lines[] = '• '.e($row['name']).': '.($row['limit'] === null ? e(__('telegram.bot.account.unlimited', ['used' => $row['used']])) : $row['used'].' / '.$row['limit']);
+            foreach ($metered as $code) {
+                $name = (string) (Feature::query()->where('code', $code)->first()?->localized('name') ?? $code);
+                $limit = $usage->limit($user, $code);
+                $used = $usage->used($user, $code);
+                $lines[] = '• '.e($name).': '.($limit === null ? e(__('telegram.bot.account.unlimited', ['used' => $used])) : $used.' / '.$limit);
             }
         }
 
         $this->reply(implode("\n", $lines), [
-            [[__('telegram.bot.buttons.usage_page'), $this->page(route('usage.index'))], [__('telegram.bot.buttons.account_page'), $this->page(route('profile.edit'))]],
+            [[__('telegram.bot.buttons.account_page'), $this->page(route('profile.edit'))]],
             [[__('telegram.bot.buttons.menu'), 'cmd:menu']],
         ]);
     }
@@ -548,17 +536,6 @@ class TelegramConversation
         $rows[] = [[__('telegram.bot.buttons.language'), 'cmd:lang'], [__('telegram.bot.buttons.menu'), 'cmd:menu']];
 
         $this->reply('<b>'.e(__('telegram.bot.settings.title')).'</b>'."\n".e(__('telegram.bot.settings.intro')), $rows);
-    }
-
-    /** The public plans with their prices, and the pricing page. */
-    private function plans(): void
-    {
-        $lines = ['<b>'.e(__('telegram.bot.plans.title')).'</b>'];
-        foreach (Plan::query()->where('is_public', true)->ordered()->get() as $plan) {
-            $lines[] = '• <b>'.e((string) $plan->localized('name')).'</b> — '.e(PlanPresenter::price($plan));
-        }
-
-        $this->reply(implode("\n", $lines), [[[__('telegram.bot.buttons.plans_page'), $this->page(route('pricing'))], [__('telegram.bot.buttons.menu'), 'cmd:menu']]]);
     }
 
     private function togglePreference(string $type): void
@@ -690,10 +667,5 @@ class TelegramConversation
     private function linkPage(): string
     {
         return $this->page(route('telegram.connect'));
-    }
-
-    private function date(mixed $day): string
-    {
-        return Carbon::parse($day)->timezone(config('saas.business_timezone'))->locale(App::getLocale())->translatedFormat('j F Y');
     }
 }

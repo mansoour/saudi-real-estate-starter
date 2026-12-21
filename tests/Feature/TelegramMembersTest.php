@@ -103,13 +103,10 @@ class TelegramMembersTest extends TestCase
         $this->assertNull($person->fresh()->user_id);
     }
 
-    public function test_anyone_sees_the_plans_but_account_commands_need_a_link(): void
+    public function test_account_commands_need_a_link(): void
     {
         $this->say('/me');
         $this->assertStringContainsString(e(__('telegram.bot.needs_link', [], 'ar')), $this->lastReply());
-
-        $this->say('/plans');
-        $this->assertStringContainsString(__('telegram.bot.plans.title', [], 'ar'), $this->lastReply());
 
         $this->assertDatabaseCount('telegram_chats', 0);
         $this->assertSame(1, ChatContact::query()->count());
@@ -117,16 +114,16 @@ class TelegramMembersTest extends TestCase
 
     public function test_help_lists_the_commands_in_sections_with_the_account_ones_once_linked(): void
     {
-        TelegramAutoReply::factory()->create(['command' => 'pricing', 'reply_ar' => "الباقات: مجانية وبرو.\nتفاصيل أكثر.", 'is_active' => true]);
+        TelegramAutoReply::factory()->create(['command' => 'contact', 'reply_ar' => "التواصل: واتساب وبريد.\nتفاصيل أكثر.", 'is_active' => true]);
 
         $this->say('/help');
         $help = $this->lastReply();
-        $this->assertStringContainsString(__('telegram.bot.commands.plans', [], 'ar'), $help);
-        $this->assertStringContainsString('💳 /pricing — الباقات
+        $this->assertStringContainsString(__('telegram.bot.commands.help', [], 'ar'), $help);
+        $this->assertStringContainsString('💬 /contact — التواصل
 ', $help, 'its reply up to the first colon');
-        TelegramAutoReply::query()->where('command', 'pricing')->update(['description_ar' => 'الباقات والأسعار']);
+        TelegramAutoReply::query()->where('command', 'contact')->update(['description_ar' => 'التواصل مع الفريق']);
         $this->say('/help');
-        $this->assertStringContainsString('💳 /pricing — الباقات والأسعار', $this->lastReply(), 'or the description staff wrote');
+        $this->assertStringContainsString('💬 /contact — التواصل مع الفريق', $this->lastReply(), 'or the description staff wrote');
         $this->assertStringNotContainsString('/app ', $help, 'the whole app once linked');
 
         // Asking for something that needs an account: the same way to link as from the website.

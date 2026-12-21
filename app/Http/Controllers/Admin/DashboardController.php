@@ -14,7 +14,6 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\SitePresence;
-use App\Models\Subscription;
 use App\Models\SupportConversation;
 use App\Models\Task;
 use App\Models\User;
@@ -47,7 +46,6 @@ class DashboardController extends Controller
             'visits' => ['value' => $visits['total'], 'delta' => $visits['week'], 'icon' => 'globe'],
             'visits_today' => ['value' => $visits['today'], 'icon' => 'calendar-check'],
             'page_views' => ['value' => $visits['page_views'], 'icon' => 'mouse-pointer-click'],
-            'subscribers' => ['value' => Subscription::query()->current()->paid()->whereHas('plan', fn ($q) => $q->where('is_free', false))->count(), 'icon' => 'badge-dollar-sign'],
             'members' => ['value' => (clone $members)->count(), 'delta' => (clone $members)->where('created_at', '>=', $weekAgo)->count(), 'icon' => 'users'],
             'verified' => ['value' => (clone $members)->whereNotNull('email_verified_at')->count(), 'icon' => 'mail-check'],
             'online' => ['value' => SitePresence::query()->online()->count(), 'icon' => 'radio'],
@@ -96,7 +94,7 @@ class DashboardController extends Controller
             'chart' => $can(Permission::UsersView) ? $chart : [],
             'attention' => $attention,
             'latestMembers' => $can(Permission::UsersView) ? User::query()->with('memberProfile')->latest()->limit(6)->get() : collect(),
-            'latestPayments' => $can(Permission::BillingView) ? Payment::query()->with(['user', 'plan'])->latest('id')->limit(6)->get() : collect(),
+            'latestPayments' => $can(Permission::BillingView) ? Payment::query()->with(['user', 'order:id,number'])->latest('id')->limit(6)->get() : collect(),
             'audit' => $can(Permission::AuditView) ? AuditLog::query()->with('actor')->latest('id')->limit(8)->get() : collect(),
             'localeCount' => count($locales->active()),
         ]);

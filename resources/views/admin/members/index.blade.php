@@ -19,13 +19,6 @@
             <label for="search" class="sr-only">{{ __('admin.members.search') }}</label>
             <x-text-input id="search" name="search" type="search" :value="$filters['search']" :placeholder="__('admin.members.search')" class="block w-full" />
         </div>
-        <label for="plan-filter" class="sr-only">{{ __('admin.members.plan') }}</label>
-        <select id="plan-filter" name="plan" class="rounded-md border-gray-300 text-sm shadow-sm">
-            <option value="">{{ __('admin.members.any_plan') }}</option>
-            @foreach ($plans as $plan)
-                <option value="{{ $plan->code }}" @selected($filters['plan'] === $plan->code)>{{ $plan->localized('name') }}</option>
-            @endforeach
-        </select>
         <label for="role-filter" class="sr-only">{{ __('admin.members.role') }}</label>
         <select id="role-filter" name="role" class="rounded-md border-gray-300 text-sm shadow-sm">
             <option value="">{{ __('admin.members.anyone') }}</option>
@@ -59,7 +52,6 @@
                 <thead class="bg-gray-50 text-xs font-medium uppercase text-gray-500">
                     <tr>
                         <th scope="col" class="px-3 py-2 text-start">{{ __('admin.members.member') }}</th>
-                        <th scope="col" class="px-3 py-2 text-start">{{ __('admin.members.plan') }}</th>
                         <th scope="col" class="px-3 py-2 text-start">{{ __('admin.members.role') }}</th>
                         <th scope="col" class="px-3 py-2 text-start">{{ __('admin.members.joined') }}</th>
                         <th scope="col" class="px-3 py-2"><span class="sr-only">{{ __('admin.translations.actions') }}</span></th>
@@ -67,7 +59,6 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @foreach ($members as $member)
-                        @php($subscription = $member->subscriptions->first())
                         <tr data-test="member-row">
                             <td class="px-3 py-2">
                                 <span class="block font-medium text-gray-900">{{ $member->name }}</span>
@@ -75,12 +66,6 @@
                                 @unless ($member->email_verified_at)
                                     <span class="text-xs text-amber-700">{{ __('admin.members.unverified') }}</span>
                                 @endunless
-                            </td>
-                            <td class="px-3 py-2">
-                                {{ $subscription?->plan->localized('name') ?? $defaultPlan?->localized('name') ?? '—' }}
-                                @if ($subscription?->ends_at)
-                                    <span class="block text-xs text-gray-500">{{ __('admin.members.until', ['date' => $subscription->ends_at->timezone(config('saas.business_timezone'))->format('Y-m-d')]) }}</span>
-                                @endif
                             </td>
                             <td class="px-3 py-2 text-xs">
                                 @forelse ($member->roles as $role)

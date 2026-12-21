@@ -10,8 +10,6 @@ use App\Models\Feature;
 use App\Models\KnowledgeChunk;
 use App\Models\KnowledgeNote;
 use App\Models\KnowledgeQuestion;
-use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\TelegramBot;
 use App\Models\User;
 use App\Notifications\MemberNotification;
@@ -139,15 +137,14 @@ class KnowledgeBaseTest extends TestCase
         $this->assertSame(2, $question->fresh()->asked_count);
     }
 
-    public function test_personal_questions_need_a_link_and_the_plans_daily_allowance(): void
+    public function test_personal_questions_need_a_link_and_the_daily_allowance(): void
     {
         $this->geminiAnswers(['type' => 'personal', 'found' => true, 'answer' => '', 'used' => []]);
         $this->say('Which plan fits my team?');
         $this->assertStringContainsString('اربط حسابك', $this->lastSent()['text']);
 
         $member = User::factory()->create();
-        Subscription::query()->create(['user_id' => $member->id, 'plan_id' => $plus = Plan::query()->where('code', 'pro')->sole()->id, 'starts_at' => now()->subDay()]);
-        Plan::query()->find($plus)->features()->updateExistingPivot(Feature::query()->where('code', 'chat_assistant')->value('id'), ['allowance' => 1]);
+        Feature::query()->where('code', 'chat_assistant')->update(['allowance' => 1]);
         ChatContact::query()->where('external_id', (string) self::PERSON)->update(['user_id' => $member->id, 'linked_at' => now()]);
 
         $this->geminiAnswers(['type' => 'personal', 'found' => true, 'answer' => '', 'used' => []], 'Fixture personal advice for you.');
@@ -191,8 +188,8 @@ class KnowledgeBaseTest extends TestCase
         $this->say('Fixture question during the pause');
         $this->assertSame($sent, count(Http::recorded()), 'no automatic answer while staff talk with them');
 
-        $this->say('/plans');
-        $this->assertStringContainsString(__('telegram.bot.plans.title', [], 'ar'), $this->lastSent()['text']);
+        $this->say('/help');
+        $this->assertStringContainsString(__('telegram.bot.help_title', [], 'ar'), $this->lastSent()['text']);
     }
 
     public function test_staff_write_notes_test_questions_without_saving_them_and_need_the_permission(): void
@@ -427,17 +424,6 @@ class KnowledgeBaseTest extends TestCase
         // Answered by staff: off the count.
         $this->actingAsStaff($owner)->post(route('admin.knowledge.questions.verify', $question), ['answer_ar' => 'إجابة معتمدة.']);
         $this->assertArrayNotHasKey('knowledge', AdminBadges::for($owner));
-    }
-
-    public function test_the_assistant_reads_the_plans_on_sale_live(): void
-    {
-        Plan::query()->where('code', 'pro')->sole()->update(['prices' => ['month' => ['price' => 39, 'active' => true]], 'is_public' => true, 'on_sale' => true]);
-        $this->geminiAnswers(['type' => 'general', 'found' => true, 'answer' => 'Fixture price answer.', 'used' => []]);
-
-        $this->say('كم سعر باقة برو؟');
-
-        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'generateContent')
-            && str_contains($json = json_encode($request->data(), JSON_UNESCAPED_UNICODE), '\"plans\"') && str_contains($json, 'برو') && str_contains($json, '٣٩'));
     }
 
     public function test_the_sync_embeds_answers_staff_wrote_without_a_chat_so_they_are_reused(): void

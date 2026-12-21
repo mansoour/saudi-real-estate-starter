@@ -37,7 +37,7 @@
                     <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" class="mt-2" onsubmit="return confirm(@js(__('admin.roles_admin.delete_confirm')))">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-sm text-red-700 underline">{{ __('admin.plans.delete') }}</button>
+                        <button type="submit" class="text-sm text-red-700 underline">{{ __('admin.common.delete') }}</button>
                     </form>
                 @endif
             </article>

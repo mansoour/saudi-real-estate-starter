@@ -21,7 +21,7 @@ class SocialPost extends Model
     public const CHANNELS = ['x', 'telegram'];
 
     /** What an idea is about. */
-    public const KINDS = ['blog_post', 'announcement', 'promotion', 'plan', 'custom'];
+    public const KINDS = ['blog_post', 'announcement', 'custom'];
 
     /** Picture sizes in pixels: square and portrait (Instagram, Facebook), wide (X, LinkedIn), story (Snapchat, TikTok, stories). */
     public const SIZES = ['square' => [1080, 1080], 'portrait' => [1080, 1350], 'wide' => [1200, 675], 'story' => [1080, 1920]];

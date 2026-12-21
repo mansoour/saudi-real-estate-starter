@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\Payment;
-use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -20,9 +19,7 @@ class PaymentFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'plan_id' => fn () => Plan::query()->where('code', 'pro')->value('id'),
             'provider' => 'tuwaiqpay',
-            'period' => 'month',
             'amount' => 29,
             'currency' => 'SAR',
             'status' => Payment::PENDING,

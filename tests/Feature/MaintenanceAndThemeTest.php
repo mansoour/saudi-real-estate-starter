@@ -29,7 +29,7 @@ class MaintenanceAndThemeTest extends TestCase
         $this->get('/login')->assertOk();
 
         $this->get('/')->assertStatus(503)->assertSee('Fixture: back at noon.');
-        $this->withSession(['locale' => 'ar'])->get('/pricing')->assertStatus(503)->assertSee('تجريبي: نعود ظهرًا.');
+        $this->withSession(['locale' => 'ar'])->get('/about')->assertStatus(503)->assertSee('تجريبي: نعود ظهرًا.');
         $this->actingAs(User::factory()->create())->get('/app')->assertStatus(503);
         $this->getJson('/api/v1/catalogs/en')->assertStatus(503)->assertJsonPath('error.code', 'maintenance');
     }

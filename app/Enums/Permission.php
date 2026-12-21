@@ -20,7 +20,7 @@ enum Permission: string
     case LocalesManage = 'locales.manage';
     case BillingView = 'billing.view';
     case BillingManage = 'billing.manage';
-    case PlansManage = 'plans.manage';
+    case FeaturesManage = 'features.manage';
     case SupportAccess = 'support.access';
     case SettingsManage = 'settings.manage';
     case BrandingManage = 'branding.manage';
@@ -54,7 +54,7 @@ enum Permission: string
             self::AdminAccess => 'general',
             self::StoreView, self::OrdersManage, self::RefundsManage, self::ProductsManage, self::StoreSetup => 'store',
             self::UsersView, self::UsersManage, self::UsersLive, self::UsersActivity, self::AiCostsView, self::RolesManage,
-            self::BillingView, self::BillingManage, self::PlansManage => 'members',
+            self::BillingView, self::BillingManage, self::FeaturesManage => 'members',
             self::PagesManage, self::BlogManage, self::TestimonialsManage,
             self::FaqsManage, self::TranslationsEdit, self::TranslationsPublish, self::LocalesManage, self::KnowledgeManage => 'content',
             self::AnnouncementsSend, self::SupportAccess, self::EmailTemplatesManage, self::EmailsView, self::NoticesManage, self::TelegramManage, self::ChatsInbox, self::ChatsManage => 'messages',

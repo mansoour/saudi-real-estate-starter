@@ -25,7 +25,7 @@ class FooterTest extends TestCase
     public function test_the_verification_badge_shows_only_on_the_pages_chosen(): void
     {
         $this->actingAsStaff($this->staff())->put(route('admin.branding.footer.update'), $this->form([
-            'seal_enabled' => '1', 'seal_token' => 'Rml4dHVyZVNlYWxUb2tlbjEyMzQ=', 'seal_pages' => ['about', 'pricing'], 'seal_mobile' => '1', 'seal_desktop' => '0',
+            'seal_enabled' => '1', 'seal_token' => 'Rml4dHVyZVNlYWxUb2tlbjEyMzQ=', 'seal_pages' => ['about', 'help'], 'seal_mobile' => '1', 'seal_desktop' => '0',
         ]))->assertSessionHasNoErrors();
         $this->app['auth']->forgetGuards();
 
@@ -39,19 +39,18 @@ class FooterTest extends TestCase
     public function test_on_phones_the_badge_floats_where_people_pay_and_sits_in_the_footer_elsewhere(): void
     {
         $this->actingAsStaff($this->staff())->put(route('admin.branding.footer.update'), $this->form([
-            'seal_enabled' => '1', 'seal_token' => 'Rml4dHVyZVNlYWxUb2tlbjEyMzQ=', 'seal_pages' => ['about', 'pricing', 'start'], 'seal_mobile' => '1', 'seal_desktop' => '1',
+            'seal_enabled' => '1', 'seal_token' => 'Rml4dHVyZVNlYWxUb2tlbjEyMzQ=', 'seal_pages' => ['about', 'help', 'start'], 'seal_mobile' => '1', 'seal_desktop' => '1',
         ]))->assertSessionHasNoErrors();
         $this->app['auth']->forgetGuards();
 
-        $this->get(route('pricing'))->assertSee('data-phone="float"', false)->assertDontSee('data-seal-hide-mobile', false);
-        $this->assertSame('float', app(Footer::class)->sealOnPhone('billing.checkout', true));
+        $this->assertSame('float', app(Footer::class)->sealOnPhone('store.checkout', true));
         $this->get(route('about'))->assertSee('data-phone="footer"', false)->assertSee("removeAttribute('data-position')", false);
         // The visitors' finder is in the app, which has no footer for it.
         $this->get(route('dashboard'))->assertSee('data-test="footer-sbc-seal"', false)->assertSee('data-seal-hide-mobile', false);
 
         $this->actingAsStaff($this->staff())->put(route('admin.branding.footer.update'), $this->form(['seal_enabled' => '1', 'seal_token' => 'Rml4dHVyZVNlYWxUb2tlbjEyMzQ=', 'seal_mobile' => '0']))->assertSessionHasNoErrors();
         $this->app['auth']->forgetGuards();
-        $this->get(route('pricing'))->assertSee('data-phone="off"', false)->assertSee('data-seal-hide-mobile', false);
+        $this->get(route('about'))->assertSee('data-phone="off"', false)->assertSee('data-seal-hide-mobile', false);
     }
 
     public function test_footer_settings_are_localized_escaped_and_independent_of_identity(): void
@@ -97,7 +96,7 @@ class FooterTest extends TestCase
         $this->actingAsStaff($this->staff())->put(route('admin.branding.footer.update'), $settings)->assertSessionHasNoErrors();
 
         $this->assertCount(12, app(Footer::class)->all()['socials']);
-        $this->get('/pricing')->assertSee('aria-label="Fixture social 12"', false)
+        $this->get('/about')->assertSee('aria-label="Fixture social 12"', false)
             ->assertSee('data-test="footer-store-chrome"', false)->assertSee('data-test="footer-store-apple"', false)->assertSee('data-test="footer-store-android"', false);
         $settings['socials'] = [];
         foreach ($settings['stores'] as &$store) {

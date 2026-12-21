@@ -225,17 +225,17 @@ class TelegramApp
             );
         }
         if ($user && ($feature = $section->feature()) && ! $this->entitlements->allows($user, $feature)) {
-            return $this->notInPlan();
+            return $this->switchedOff();
         }
 
         return null;
     }
 
-    private function notInPlan(): Screen
+    private function switchedOff(): Screen
     {
         return new Screen(
             '<b>'.e(__('telegram.app.plan.title')).'</b>'."\n\n".e(__('telegram.app.plan.text')),
-            [[[__('telegram.bot.buttons.plans_page'), $this->urls->for(route('pricing'), app()->getLocale())]], [[__('telegram.app.buttons.menu'), 'a:home']]],
+            [[[__('telegram.app.buttons.menu'), 'a:home']]],
             __('telegram.app.plan.title'),
         );
     }
@@ -253,7 +253,7 @@ class TelegramApp
         } catch (ApiException $exception) {
             $message = (string) __('errors.'.$exception->errorCode, $exception->params);
             if (in_array($exception->errorCode, ['feature_unavailable'], true)) {
-                return $this->notInPlan();
+                return $this->switchedOff();
             }
             if ($flow !== null && $this->field($flow) !== null) {
                 return $this->ask($flow, $message);

@@ -36,19 +36,19 @@ class VisitsTest extends TestCase
 
     public function test_pages_ai_assistants_read_are_counted_by_assistant_and_why_and_shown(): void
     {
-        $this->withHeader('User-Agent', 'Mozilla/5.0 AppleWebKit/537.36; compatible; ChatGPT-User/1.0; +https://openai.com/bot')->get('/pricing')->assertOk();
-        $this->withHeader('User-Agent', 'Mozilla/5.0 AppleWebKit/537.36; compatible; ChatGPT-User/1.0; +https://openai.com/bot')->get('/pricing')->assertOk();
-        $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; PerplexityBot/1.0)')->get('/pricing')->assertOk();
+        $this->withHeader('User-Agent', 'Mozilla/5.0 AppleWebKit/537.36; compatible; ChatGPT-User/1.0; +https://openai.com/bot')->get('/about')->assertOk();
+        $this->withHeader('User-Agent', 'Mozilla/5.0 AppleWebKit/537.36; compatible; ChatGPT-User/1.0; +https://openai.com/bot')->get('/about')->assertOk();
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; PerplexityBot/1.0)')->get('/about')->assertOk();
         $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; ClaudeBot/1.0)')->get('/about')->assertOk();
 
         $this->assertSame(0, AnalyticsSession::query()->count(), 'readers are not visits');
-        $this->assertDatabaseHas('ai_page_reads', ['assistant' => 'chatgpt', 'kind' => 'person', 'path' => '/pricing', 'hits' => 2]);
-        $this->assertDatabaseHas('ai_page_reads', ['assistant' => 'perplexity', 'kind' => 'search', 'path' => '/pricing', 'hits' => 1]);
+        $this->assertDatabaseHas('ai_page_reads', ['assistant' => 'chatgpt', 'kind' => 'person', 'path' => '/about', 'hits' => 2]);
+        $this->assertDatabaseHas('ai_page_reads', ['assistant' => 'perplexity', 'kind' => 'search', 'path' => '/about', 'hits' => 1]);
 
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.visits.index'))->assertOk()
             ->assertSee('data-test="ai-reads"', false)
             ->assertSeeInOrder([__('admin.visits.ai_reads.assistants.chatgpt'), '2'])
-            ->assertSee(__('public.pricing.title'));
+            ->assertSee(__('public.about.title', ['brand' => 'Starter']));
     }
 
     public function test_only_a_web_address_is_kept_as_where_a_visit_came_from(): void
@@ -65,7 +65,7 @@ class VisitsTest extends TestCase
         // Each a new visit: half an hour apart.
         $this->open('/?utm_source=chatgpt.com');
         $this->travel(31)->minutes();
-        $this->open('/pricing?utm_source=ig&utm_medium=social', ['Referer' => 'https://l.instagram.com/']);
+        $this->open('/about?utm_source=ig&utm_medium=social', ['Referer' => 'https://l.instagram.com/']);
         $this->travel(31)->minutes();
         $this->open('/about', ['Referer' => 'https://www.perplexity.ai/search']);
 
@@ -78,7 +78,7 @@ class VisitsTest extends TestCase
     public function test_a_visit_records_where_it_came_from_its_country_device_pages_and_length(): void
     {
         $this->freezeTime();
-        $this->open('/pricing?utm_source=fixture-newsletter&utm_campaign=fixture-launch', ['CF-IPCountry' => 'KW', 'User-Agent' => self::PHONE, 'Referer' => 'https://www.google.com/search', 'Accept-Language' => 'ar-SA,ar;q=0.9'])->assertOk()
+        $this->open('/about?utm_source=fixture-newsletter&utm_campaign=fixture-launch', ['CF-IPCountry' => 'KW', 'User-Agent' => self::PHONE, 'Referer' => 'https://www.google.com/search', 'Accept-Language' => 'ar-SA,ar;q=0.9'])->assertOk()
             ->assertCookie(VisitTracker::COOKIE);
         $visit = AnalyticsSession::query()->sole();
         $this->assertSame(['campaign', 'google.com', 'fixture-launch', 'KW', 'mobile', 'Safari', 'iOS', 'ar', false],
@@ -95,7 +95,7 @@ class VisitsTest extends TestCase
         $visit->refresh();
         $this->assertSame(3, $visit->page_views);
         $this->assertSame(105, $visit->duration);
-        $this->assertSame(['/pricing', '/app/tasks'], [$visit->landing_path, $visit->exit_path]);
+        $this->assertSame(['/about', '/app/tasks'], [$visit->landing_path, $visit->exit_path]);
         $this->assertSame([40, 20, 45], AnalyticsPageView::query()->orderBy('id')->pluck('seconds')->all());
         $this->assertSame(1, AnalyticsSession::query()->count(), 'one visit');
 
@@ -108,7 +108,7 @@ class VisitsTest extends TestCase
 
     public function test_bots_and_the_administration_are_not_counted(): void
     {
-        $this->get('/pricing', ['User-Agent' => 'Googlebot/2.1 (+http://www.google.com/bot.html)'])->assertOk();
+        $this->get('/about', ['User-Agent' => 'Googlebot/2.1 (+http://www.google.com/bot.html)'])->assertOk();
         $this->actingAsStaff($this->staff())->get(route('admin.visits.index'))->assertOk();
 
         $this->assertSame(0, AnalyticsSession::query()->count());
@@ -137,7 +137,7 @@ class VisitsTest extends TestCase
         // The visitor signs up: the journey is theirs. Opening the plan again starts nothing new.
         $member = User::factory()->create();
         $this->actingAs($member);
-        $this->open('/pricing');
+        $this->open('/about');
         $this->assertSame($member->id, $journey->fresh()->user_id);
         $this->post(route('live.journey'), ['step' => 'plan']);
         $this->assertSame(1, AnalyticsJourney::query()->count());
@@ -186,7 +186,7 @@ class VisitsTest extends TestCase
 
     public function test_staff_see_visits_by_period_and_filters_the_journey_funnel_and_who_is_online(): void
     {
-        $this->open('/pricing', ['CF-IPCountry' => 'KW', 'Referer' => 'https://t.co/fixture']);
+        $this->open('/about', ['CF-IPCountry' => 'KW', 'Referer' => 'https://t.co/fixture']);
         $this->post(route('live.journey'), ['step' => 'welcome']);
         $this->post(route('live.journey'), ['step' => 'team', 'answers' => ['team_size' => 'small']]);
         AnalyticsSession::query()->create([
@@ -249,12 +249,12 @@ class VisitsTest extends TestCase
 
     public function test_pages_show_by_their_title_and_open_the_page_and_the_journey_tab_comes_last(): void
     {
-        $this->open('/pricing');
+        $this->open('/about');
         $this->open('/about');
 
         $html = $this->actingAsStaff($this->staff('owner'))->get(route('admin.visits.index'))->assertOk()
-            ->assertSee(__('public.pricing.title'))
-            ->assertSee('href="'.url('/pricing').'"', false)
+            ->assertSee(__('public.about.title', ['brand' => 'Starter']))
+            ->assertSee('href="'.url('/about').'"', false)
             ->assertSee(app(PageTitles::class)->for('/about'))
             ->getContent();
 

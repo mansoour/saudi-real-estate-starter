@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import PasswordInput from '@/components/PasswordInput.vue';
-import { Gift } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SocialButtons from '@/components/SocialButtons.vue';
@@ -132,10 +131,6 @@ const control = 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:bo
             <p v-if="errors.recaptcha_token" class="text-xs text-red-600">{{ errors.recaptcha_token[0] }}</p>
         </div>
 
-        <!-- The free plan's trial from sign-up (Settings → Trials). -->
-        <p v-if="bootstrap.freeTrial" class="flex items-start gap-2 rounded-xl bg-brand-50 px-3 py-2.5 text-sm text-gray-800 ring-1 ring-brand-300" data-test="signup-trial">
-            <Gift class="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />{{ t('app.onboarding.signup.trial', { days: bootstrap.freeTrialDays ?? 0 }) }}
-        </p>
 
         <button type="submit" :disabled="busy" class="w-full rounded-md bg-brand-600 px-5 py-2.5 font-medium text-on-primary hover:bg-brand-700 disabled:opacity-50" data-test="signup-submit">
             {{ busy ? t('app.onboarding.saving') : t('app.onboarding.signup.submit') }}

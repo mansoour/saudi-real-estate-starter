@@ -23,7 +23,7 @@ class PagesTest extends TestCase
         ])->assertRedirect(route('admin.pages.index'));
 
         $this->get('/pages/fixture-productivity-tips')->assertOk()->assertSee('Fixture Tips')->assertSee('<h2>Start early</h2>', false)->assertSee('<li>Gather documents</li>', false);
-        $this->get('/pricing')->assertSee('Fixture Tips'); // in the footer
+        $this->get('/about')->assertSee('Fixture Tips'); // in the footer
         $this->withSession(['locale' => 'ar'])->get('/pages/fixture-productivity-tips')->assertSee('نصائح تجريبية');
     }
 
@@ -38,7 +38,7 @@ class PagesTest extends TestCase
         $this->assertSame(count(SitePages::PAGES), preg_match_all('/data-test="site-page-[a-z-]+"/', $html));
         // Every page has a name, never a raw translation key.
         $this->assertStringNotContainsString('admin.pages.', $html);
-        $this->assertStringContainsString(e(route('admin.translations.edit', ['locale' => 'ar', 'search' => 'public.pricing.'])), $html);
+        $this->assertStringContainsString(e(route('admin.translations.edit', ['locale' => 'ar', 'search' => 'public.contact.'])), $html);
 
         $this->actingAsStaff($owner)->patch(route('admin.pages.publish', $page))->assertRedirect(route('admin.pages.index'));
         $this->assertTrue($page->fresh()->is_published);

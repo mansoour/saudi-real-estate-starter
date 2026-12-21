@@ -227,7 +227,6 @@ return [
         'audience' => 'الجمهور',
         'roles' => 'الأدوار',
         'permissions' => 'الصلاحيات',
-        'plan_id' => 'الخطة',
         'price' => 'السعر',
         'currency' => 'العملة',
         'website_url' => 'الموقع الإلكتروني',

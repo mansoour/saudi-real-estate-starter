@@ -30,7 +30,7 @@ class MeteredAssistant
     {
         if (! $this->usage->canUse($user, $feature)) {
             throw $this->entitlements->allows($user, $feature)
-                ? new ApiException('plan_limit_reached', 403, $this->usage->limitParams($user, $feature))
+                ? new ApiException('limit_reached', 403, $this->usage->limitParams($user, $feature))
                 : new ApiException('feature_unavailable', 403, ['feature' => $feature]);
         }
 

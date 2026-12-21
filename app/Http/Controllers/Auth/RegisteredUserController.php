@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Billing\FeatureUsage;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Security\Recaptcha;
@@ -23,13 +22,13 @@ class RegisteredUserController extends Controller
     /**
      * Display the registration view.
      */
-    public function create(FeatureUsage $usage): View|RedirectResponse
+    public function create(): View|RedirectResponse
     {
         if (! $this->open()) {
             return redirect()->route('login')->with('status', __('auth.register.closed'));
         }
 
-        return view('auth.register', ['startsWithTrial' => $usage->newAccountsStartWithTrial()]);
+        return view('auth.register');
     }
 
     /**

@@ -25,7 +25,6 @@ class DashboardController extends Controller
             'onboarding' => [
                 'completed' => $state->completed_at !== null,
                 'current_step' => $state->current_step,
-                'suggested_plan' => $onboarding->suggestedPlan($state->answers),
             ],
             'getting_started' => $gettingStarted->for($user),
             'tasks' => [

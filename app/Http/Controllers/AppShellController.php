@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Billing\FeatureUsage;
 use App\Branding\Branding;
 use App\Branding\SiteMenu;
 use App\Localization\CatalogService;
@@ -40,9 +39,6 @@ class AppShellController extends Controller
                     'logoSize' => $branding->logoSize(),
                 ],
                 'registrationOpen' => (bool) $settings->get('security.registration_open'),
-                // New accounts start on the free plan's one-month trial (said on the sign-up form).
-                'freeTrial' => app(FeatureUsage::class)->newAccountsStartWithTrial(),
-                'freeTrialDays' => (int) app(SettingsService::class)->get('trials.free_days'),
                 // Continue with Google / Apple: the providers whose keys are set.
                 'socialLogin' => collect(app(SocialProviders::class)->enabled())->mapWithKeys(fn (string $provider) => [$provider => route('social.redirect', $provider)])->all(),
                 'aiDisclaimer' => (bool) $settings->get('ai.disclaimer'),
@@ -73,13 +69,10 @@ class AppShellController extends Controller
                     // Pages hidden under Admin → Pages have no address, so the app leaves their links out.
                     'help' => $pages->url('help'),
                     'notifications' => route('notifications.index'),
-                    'billing' => route('billing.index'),
-                    'usage' => route('usage.index'),
                     // Only for members in the partner program.
                     'partners' => auth()->check() && Partner::query()->where('user_id', auth()->id())->exists() ? route('partners.dashboard') : null,
                     'privacy' => route('privacy'),
                     'terms' => route('terms'),
-                    'pricing' => route('pricing'),
                     'about' => $pages->url('about'),
                     'blog' => $pages->url('blog'),
                 ],

@@ -117,7 +117,6 @@ onMounted(load);
                 </p>
                 <p v-if="atLimit" class="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200" role="status" data-test="task-limit">
                     {{ t('app.tasks.limit_reached') }}
-                    <a :href="bootstrap.urls.pricing" class="font-semibold underline">{{ t('app.tasks.see_plans') }}</a>
                 </p>
                 <p v-if="actionError" role="alert" class="mt-2 text-sm text-red-700">{{ t(`errors.${actionError}`) }}</p>
             </AppPanel>

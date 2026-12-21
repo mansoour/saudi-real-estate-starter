@@ -36,7 +36,6 @@ return new class extends Migration
             $table->json('admin_seen')->nullable();
             $table->rememberToken();
             $table->timestamps();
-            $table->dateTime('trial_ends_at')->nullable();
             $table->unique('email');
             $table->index('marketing_opt_in');
             $table->index('signup_method');

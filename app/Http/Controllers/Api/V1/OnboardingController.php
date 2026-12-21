@@ -61,7 +61,6 @@ class OnboardingController extends Controller
         return new JsonResponse(['data' => [
             'answers' => (object) $sanitized['answers'],
             'notices' => $sanitized['notices'],
-            'suggested_plan' => $this->onboarding->suggestedPlan($sanitized['answers']),
         ]]);
     }
 

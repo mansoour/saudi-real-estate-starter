@@ -9,7 +9,7 @@
         <x-skip-link />
         <x-maintenance-banner />
         <x-locale-suggestion />
-        @php($accountPage = auth()->check() && request()->routeIs('profile.edit', 'account.security', 'account.privacy', 'billing.*', 'usage.*', 'notifications.settings', 'member-profile.edit', 'partners.dashboard'))
+        @php($accountPage = auth()->check() && request()->routeIs('profile.edit', 'account.security', 'account.privacy', 'notifications.settings', 'member-profile.edit', 'partners.dashboard'))
         <div @class(['min-h-screen bg-gray-100', 'account-canvas' => $accountPage])>
             <x-site-notices position="above" />
             @include('layouts.navigation')

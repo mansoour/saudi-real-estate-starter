@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Api;
 
-use App\Billing\Entitlements;
 use App\Models\User;
 use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,19 +26,16 @@ class MeAndLocaleTest extends TestCase
                 'email' => $user->email,
                 'email_verified' => true,
                 'avatar_url' => null,
-                'plan' => app(Entitlements::class)->planFor($user)?->localized('name', 'ar'),
                 'locale' => 'ar',
                 'preferred_locale' => 'ar',
                 'capabilities' => ['access_admin' => false],
-                // The free plan: tasks, basic AI and the assistant.
+                // Every feature switched on, with the allowances staff set.
                 'features' => [
                     'languages' => true, 'tasks' => true,
-                    'ai_basic' => true, 'ai_writing' => false, 'ai_review' => false, 'chat_assistant' => true,
-                    'priority_support' => false, 'export' => true,
+                    'ai_basic' => true, 'ai_writing' => true, 'ai_review' => true, 'chat_assistant' => true,
+                    'export' => true,
                 ],
-                'allowances' => ['ai_basic' => ['used' => 0, 'limit' => 5]],
-                // The free plan's one-month trial from sign-up.
-                'trial' => ['ends_on' => $user->trial_ends_at->timezone(config('saas.business_timezone'))->format('Y-m-d'), 'ended' => false, 'plan' => null],
+                'allowances' => ['ai_basic' => ['used' => 0, 'limit' => 30], 'ai_writing' => ['used' => 0, 'limit' => 10], 'ai_review' => ['used' => 0, 'limit' => 10]],
             ]]);
     }
 

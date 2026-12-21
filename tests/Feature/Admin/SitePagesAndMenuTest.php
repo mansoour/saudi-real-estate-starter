@@ -38,35 +38,34 @@ class SitePagesAndMenuTest extends TestCase
     {
         $staff = $this->actingAsStaff($this->staff('owner'));
 
-        foreach (['pricing', 'privacy', 'checkout', 'home', 'contact'] as $key) {
+        foreach (['privacy', 'terms', 'sign-in', 'home', 'contact'] as $key) {
             $staff->patch(route('admin.pages.visibility', $key))->assertNotFound();
         }
-        $this->get('/pricing')->assertOk();
+        $this->get('/terms')->assertOk();
     }
 
-    public function test_a_custom_version_replaces_a_pages_text_and_keeps_its_plans(): void
+    public function test_a_custom_version_replaces_a_pages_text_and_keeps_its_form(): void
     {
         $staff = $this->actingAsStaff($this->staff('owner'));
-        $staff->get(route('admin.pages.create', ['slug' => 'pricing']))->assertOk()->assertSee('data-test="custom-version-note"', false);
+        $staff->get(route('admin.pages.create', ['slug' => 'contact']))->assertOk()->assertSee('data-test="custom-version-note"', false);
 
         // Only the title is needed: the page's own text is optional here.
-        $staff->post(route('admin.pages.store'), ['slug' => 'pricing', 'title' => ['en' => 'Fixture plans'], 'summary' => ['en' => 'Fixture intro.'], 'body' => ['en' => ''], 'is_published' => '0'])
+        $staff->post(route('admin.pages.store'), ['slug' => 'contact', 'title' => ['en' => 'Fixture contact'], 'summary' => ['en' => 'Fixture intro.'], 'body' => ['en' => ''], 'is_published' => '0'])
             ->assertSessionHasNoErrors();
-        $this->get('/pricing')->assertSee(__('public.pricing.subscriptions.title')); // a draft changes nothing
+        $this->get('/contact')->assertDontSee('Fixture intro.'); // a draft changes nothing
 
-        Page::query()->where('slug', 'pricing')->update(['is_published' => true, 'body' => json_encode(['en' => '## Fixture terms'])]);
-        $this->get('/pricing')->assertOk()
-            ->assertSee('Fixture plans')->assertSee('Fixture intro.')->assertSee('<h2>Fixture terms</h2>', false)
-            ->assertDontSee(__('public.pricing.intro'))->assertDontSee(__('public.pricing.subscriptions.title'))
-            ->assertSee('data-test="plan-cards"', false);
-        // It shows on the pricing page only.
-        $this->get('/pages/pricing')->assertNotFound();
+        Page::query()->where('slug', 'contact')->update(['is_published' => true, 'body' => json_encode(['en' => '## Fixture terms'])]);
+        $this->get('/contact')->assertOk()
+            ->assertSee('Fixture contact')->assertSee('Fixture intro.')->assertSee('<h2>Fixture terms</h2>', false)
+            ->assertSee('name="message"', false);
+        // It shows on the contact page only.
+        $this->get('/pages/contact')->assertNotFound();
     }
 
     public function test_pages_that_work_as_they_are_have_no_custom_version(): void
     {
         $this->actingAsStaff($this->staff('owner'))
-            ->post(route('admin.pages.store'), ['slug' => 'checkout', 'title' => ['en' => 'Fixture'], 'body' => ['en' => 'Fixture'], 'is_published' => '1'])
+            ->post(route('admin.pages.store'), ['slug' => 'sign-in', 'title' => ['en' => 'Fixture'], 'body' => ['en' => 'Fixture'], 'is_published' => '1'])
             ->assertSessionHasErrors('slug');
     }
 
@@ -78,7 +77,7 @@ class SitePagesAndMenuTest extends TestCase
         $this->actingAsStaff($owner)->get(route('admin.pages.menu'))->assertOk()->assertSee('data-test="site-menu-form"', false);
         $this->actingAsStaff($owner)->put(route('admin.pages.menu.update'), ['items' => [
             ['target' => 'page:about', 'label' => ['en' => 'Our story', 'ar' => 'قصتنا'], 'enabled' => '1'],
-            ['target' => 'page:pricing', 'label' => ['en' => 'Pricing', 'ar' => ''], 'enabled' => '1'],
+            ['target' => 'page:help', 'label' => ['en' => 'Support', 'ar' => ''], 'enabled' => '1'],
             ['target' => 'page:blog', 'label' => ['en' => '', 'ar' => ''], 'enabled' => '0'],
             ['target' => 'link', 'url' => 'https://example.test/guide', 'label' => ['en' => 'Fixture guide', 'ar' => 'دليل تجريبي'], 'enabled' => '1'],
         ]])->assertRedirect(route('admin.pages.menu'))->assertSessionHas('status', 'menu-saved');
@@ -87,16 +86,16 @@ class SitePagesAndMenuTest extends TestCase
         $menu = $this->get('/')->assertOk()->getContent();
         $start = strpos($menu, 'data-test="site-menu"');
         $menu = substr($menu, $start, strpos($menu, 'data-test="mobile-menu"') - $start);
-        $this->assertLessThan(strpos($menu, 'Pricing'), strpos($menu, 'Our story'));
+        $this->assertLessThan(strpos($menu, 'Support'), strpos($menu, 'Our story'));
         $this->assertMatchesRegularExpression('#href="https://example.test/guide"\s+target="_blank"#', $menu);
         $this->assertStringNotContainsString(__('ui.nav.blog'), $menu); // switched off
-        $this->assertStringNotContainsString(__('ui.nav.pricing'), $menu); // renamed
+        $this->assertStringNotContainsString('>'.__('ui.nav.help').'<', $menu); // renamed
         // Arabic: its own name, or the built-in one when left empty.
-        $this->withSession(['locale' => 'ar'])->get('/')->assertSee('قصتنا')->assertSee(__('ui.nav.pricing', [], 'ar'))->assertSee('دليل تجريبي');
+        $this->withSession(['locale' => 'ar'])->get('/')->assertSee('قصتنا')->assertSee(__('ui.nav.help', [], 'ar'))->assertSee('دليل تجريبي');
 
         // The app's header gets the same menu, with every language's name.
         $items = $this->appBootstrap()['siteMenu'];
-        $this->assertSame(['about', 'pricing'], array_column(array_slice($items, 0, 2), 'key'));
+        $this->assertSame(['about', 'help'], array_column(array_slice($items, 0, 2), 'key'));
         $this->assertEquals(['ar' => 'قصتنا', 'en' => 'Our story'], $items[0]['labels']);
 
         // A hidden page's item is left out; the built-in menu can be brought back.

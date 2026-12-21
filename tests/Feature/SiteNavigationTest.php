@@ -18,7 +18,7 @@ class SiteNavigationTest extends TestCase
 
     public function test_public_sign_in_and_account_pages_share_one_menu(): void
     {
-        foreach (['/', '/pricing', '/login', '/register'] as $page) {
+        foreach (['/', '/about', '/login', '/register'] as $page) {
             $this->get($page)->assertOk()->assertSeeInOrder($this->sections());
         }
 
@@ -29,7 +29,6 @@ class SiteNavigationTest extends TestCase
     {
         $this->get('/app/universities')->assertOk()
             ->assertSee(route('about'), false)
-            ->assertSee(route('pricing'), false)
             ->assertSee(route('help'), false);
     }
 }

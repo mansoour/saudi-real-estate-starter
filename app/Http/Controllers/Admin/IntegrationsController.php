@@ -73,7 +73,7 @@ class IntegrationsController extends Controller
     ];
 
     /** The Tuwaiq Pay options saved from the payments card (settings group "payments"). */
-    private const PAYMENT_SETTINGS = ['payments.enabled', 'payments.environment', 'payments.username_type', 'payments.methods', 'payments.bill_days', 'payments.include_vat', 'payments.recurring_enabled', 'payments.renewal_days'];
+    private const PAYMENT_SETTINGS = ['payments.enabled', 'payments.environment', 'payments.username_type', 'payments.methods', 'payments.bill_days', 'payments.include_vat'];
 
     public function index(SettingsService $settings, SecretStore $secrets, CloudStorage $cloud, TuwaiqPayClient $tuwaiqPay, PaymobClient $paymob, SocialProviders $socialProviders): View
     {
@@ -146,7 +146,6 @@ class IntegrationsController extends Controller
                         'payments_status' => $tuwaiqPay->enabled() ? __('admin.integrations.on') : __('admin.integrations.off'),
                         'payments_environment' => __('admin.integrations.payments.environments.'.$tuwaiqPay->environment()),
                         'payments_webhook' => filled($secrets->get('tuwaiqpay_webhook_token')) ? __('admin.integrations.payments.webhook_set') : __('admin.integrations.payments.webhook_missing'),
-                        'payments_recurring' => $settings->get('payments.recurring_enabled') ? __('admin.integrations.on') : __('admin.integrations.off'),
                     ],
                 ],
                 'social' => [
@@ -300,7 +299,7 @@ class IntegrationsController extends Controller
 
     /**
      * Tuwaiq Pay options: on/off, test or live environment, login type, payment methods,
-     * how long a bill stays payable, VAT, and the recurring-payments switch for later.
+     * how long a bill stays payable and VAT.
      */
     public function savePayments(Request $request, SettingsService $settings): RedirectResponse
     {
@@ -312,8 +311,6 @@ class IntegrationsController extends Controller
             'methods.*' => ['in:'.implode(',', TuwaiqPayClient::METHODS)],
             'bill_days' => ['required', 'integer', 'min:1', 'max:30'],
             'include_vat' => ['boolean'],
-            'recurring_enabled' => ['boolean'],
-            'renewal_days' => ['required', 'integer', 'min:1', 'max:30'],
         ]);
 
         $settings->update([
@@ -323,8 +320,6 @@ class IntegrationsController extends Controller
             'payments.methods' => implode(',', array_values(array_intersect(TuwaiqPayClient::METHODS, $data['methods']))),
             'payments.bill_days' => (int) $data['bill_days'],
             'payments.include_vat' => $request->boolean('include_vat'),
-            'payments.recurring_enabled' => $request->boolean('recurring_enabled'),
-            'payments.renewal_days' => (int) $data['renewal_days'],
         ], $request->user());
 
         return back()->with('status', 'payments-saved');

@@ -31,7 +31,7 @@ class TaskController extends Controller
         $user = $request->user();
 
         if (! $this->usage->canUse($user, 'tasks')) {
-            throw new ApiException('plan_limit_reached', 403, $this->usage->limitParams($user, 'tasks'));
+            throw new ApiException('limit_reached', 403, $this->usage->limitParams($user, 'tasks'));
         }
 
         Task::query()->create(['user_id' => $user->id, 'title' => trim($request->string('title'))]);

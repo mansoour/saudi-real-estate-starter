@@ -22,7 +22,6 @@ class TelegramTemplates
     public const PLACEHOLDERS = [
         'announcement' => ['title', 'body', 'link'],
         'blog_post' => ['title', 'summary', 'link'],
-        'promotion' => ['code', 'discount', 'ends_on', 'link'],
         'studio' => ['text', 'link'],
     ];
 

@@ -16,7 +16,7 @@ class Footer
     public const STORES = ['chrome' => 'chrome', 'apple' => 'apple', 'android' => 'smartphone'];
 
     /** Pages the verification badge can show on (chosen in Branding → Footer). */
-    public const SEAL_PAGES = ['home', 'about', 'legal', 'pricing', 'help', 'contact', 'reviews', 'newsletter', 'blog', 'account', 'start'];
+    public const SEAL_PAGES = ['home', 'about', 'legal', 'help', 'contact', 'reviews', 'newsletter', 'blog', 'account', 'start'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -34,7 +34,7 @@ class Footer
             'socials' => [],
             'assets' => [],
             'seal_enabled' => false, 'seal_token' => '',
-            'seal_pages' => ['home', 'about', 'legal', 'pricing', 'help', 'contact', 'reviews', 'newsletter'], 'seal_mobile' => true, 'seal_desktop' => true,
+            'seal_pages' => ['home', 'about', 'legal', 'help', 'contact', 'reviews', 'newsletter'], 'seal_mobile' => true, 'seal_desktop' => true,
             'stores' => array_map(fn (): array => ['enabled' => false, 'url' => ''], array_combine(array_keys(self::STORES), array_keys(self::STORES))),
         ];
     }
@@ -74,7 +74,6 @@ class Footer
             $route === 'home' => 'home',
             $route === 'about' => 'about',
             in_array($route, ['privacy', 'terms', 'refunds', 'cookies'], true) => 'legal',
-            $route === 'pricing' => 'pricing',
             $route === 'help' => 'help',
             str_starts_with($route, 'contact') => 'contact',
             str_starts_with($route, 'reviews') => 'reviews',
@@ -82,14 +81,14 @@ class Footer
             str_starts_with($route, 'blog') => 'blog',
             str_starts_with($route, 'member-profile') => 'account',
             $route === 'dashboard' => $signedIn ? null : 'start',
-            in_array($route, ['profile.edit', 'account.security', 'account.privacy', 'notifications.settings'], true) || str_starts_with($route, 'billing') || str_starts_with($route, 'usage') => 'account',
+            in_array($route, ['profile.edit', 'account.security', 'account.privacy', 'notifications.settings'], true) => 'account',
             default => null,
         };
     }
 
     /**
-     * Where the badge sits on a phone: floating where people pay (pricing, checkout and the billing
-     * pages), in the footer on the site's other pages so it does not cover what is being read, and
+     * Where the badge sits on a phone: floating where people pay (the shop's checkout), in the
+     * footer on the site's other pages so it does not cover what is being read, and
      * nowhere without a footer to hold it (the app) or when phones are switched off in Branding → Footer.
      *
      * @return 'float'|'footer'|'off'
@@ -98,7 +97,7 @@ class Footer
     {
         return match (true) {
             ! $this->all()['seal_mobile'] => 'off',
-            $route === 'pricing' || str_starts_with((string) $route, 'billing') => 'float',
+            str_starts_with((string) $route, 'store.checkout') => 'float',
             $hasFooter => 'footer',
             default => 'off',
         };

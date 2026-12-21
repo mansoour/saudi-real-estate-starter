@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Branding\Homepage;
 use App\Localization\CatalogService;
 use App\Localization\LocaleRegistry;
 use App\Models\Locale;
@@ -37,14 +36,12 @@ class TranslationWorkflowTest extends TestCase
 
     public function test_drafts_are_not_live_until_published(): void
     {
-        // A store's homepage leaves plans out until staff switch the section on.
-        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
         $translator = $this->staff('translator');
         $owner = $this->staff('owner');
 
-        $this->saveDraft($translator, 'ar', 'public', 'home.cta_start', 'ابدأ رحلتك الآن')->assertSessionHas('status', 'drafts-saved');
-        $this->assertDatabaseHas('translation_drafts', ['locale' => 'ar', 'group' => 'public', 'key' => 'home.cta_start']);
-        $this->assertSame('ابدأ الآن', $this->freshTranslation('public.home.cta_start', 'ar'));
+        $this->saveDraft($translator, 'ar', 'public', 'home.faq_title', 'ابدأ رحلتك الآن')->assertSessionHas('status', 'drafts-saved');
+        $this->assertDatabaseHas('translation_drafts', ['locale' => 'ar', 'group' => 'public', 'key' => 'home.faq_title']);
+        $this->assertNotSame('ابدأ رحلتك الآن', $this->freshTranslation('public.home.faq_title', 'ar'));
 
         $this->actingAsStaff($owner)->post(route('admin.translations.publish', 'ar'))->assertSessionHas('status', 'published');
 
@@ -194,8 +191,6 @@ class TranslationWorkflowTest extends TestCase
 
     public function test_a_third_language_goes_from_hidden_to_translated_to_active_without_code_changes(): void
     {
-        // A store's homepage leaves plans out until staff switch the section on.
-        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
         $owner = $this->staff('owner');
         $translator = $this->staff('translator');
 
@@ -215,7 +210,7 @@ class TranslationWorkflowTest extends TestCase
         $this->get('/')
             ->assertSee('<html lang="fr" dir="ltr">', false)
             ->assertSee('Ce que vous pouvez faire aujourd’hui')
-            ->assertSee(__('public.home.cta_start', [], 'en')); // untranslated keys fall back to English
+            ->assertSee(__('public.home.features_title', [], 'en')); // untranslated keys fall back to English
     }
 
     public function test_translation_staff_can_preview_a_hidden_language(): void

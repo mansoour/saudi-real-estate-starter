@@ -41,6 +41,7 @@
         ],
         'system' => [
             ['admin.settings.edit', 'admin.settings.*', 'admin.nav.settings', $P::SettingsManage, 'settings'],
+            ['admin.features.index', 'admin.features.*', 'admin.nav.features', $P::FeaturesManage, 'toggle-right'],
             ['admin.integrations.index', 'admin.integrations.*', 'admin.nav.integrations', $P::IntegrationsManage, 'plug'],
             ['admin.health.index', 'admin.health.*', 'admin.nav.health', $P::HealthView, 'activity'],
             ['admin.audit.index', 'admin.audit.*', 'admin.nav.audit', $P::AuditView, 'scroll-text'],

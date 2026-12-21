@@ -96,6 +96,6 @@ class RoleController extends Controller
                 Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($role?->id)],
             'permissions' => ['array'],
             'permissions.*' => [Rule::in(array_map(fn (Permission $p) => $p->value, Permission::cases()))],
-        ], ['name.regex' => __('admin.plans.code_invalid')]);
+        ], ['name.regex' => __('admin.common.code_invalid')]);
     }
 }

@@ -13,8 +13,8 @@
     <x-admin.stats class="mt-4" :items="[
         ['label' => __('admin.partners_admin.counts.pending'), 'value' => $counts['pending'], 'icon' => 'inbox', 'tone' => 'amber'],
         ['label' => __('admin.partners_admin.counts.approved'), 'value' => $counts['approved'], 'icon' => 'handshake', 'tone' => 'brand'],
-        ['label' => __('admin.partners_admin.counts.available'), 'value' => \App\Billing\PlanPresenter::amount($counts['available'], 'SAR'), 'icon' => 'wallet', 'tone' => 'accent'],
-        ['label' => __('admin.partners_admin.counts.paid'), 'value' => \App\Billing\PlanPresenter::amount($counts['paid'], 'SAR'), 'icon' => 'banknote', 'tone' => 'accent'],
+        ['label' => __('admin.partners_admin.counts.available'), 'value' => \App\Billing\Money::amount($counts['available'], 'SAR'), 'icon' => 'wallet', 'tone' => 'accent'],
+        ['label' => __('admin.partners_admin.counts.paid'), 'value' => \App\Billing\Money::amount($counts['paid'], 'SAR'), 'icon' => 'banknote', 'tone' => 'accent'],
     ]" />
 
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -37,7 +37,7 @@
                                 </span>
                                 <span class="flex flex-wrap items-center gap-2 text-xs">
                                     @if ($partner->payout_requested_at)<span class="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">{{ __('admin.partners_admin.request_badge') }}</span>@endif
-                                    @foreach ($partner->promoCodes as $code)<span class="rounded-md bg-brand-50 px-2 py-0.5 font-mono text-brand-800">{{ $code->code }}</span>@endforeach
+                                    @if ($partner->code)<span class="rounded-md bg-brand-50 px-2 py-0.5 font-mono text-brand-800">{{ $partner->code }}</span>@endif
                                     <span @class(['rounded-full px-2 py-0.5 font-semibold', 'bg-amber-100 text-amber-800' => $partner->status === 'pending', 'bg-brand-100 text-brand-900' => $partner->status === 'approved', 'bg-gray-100 text-gray-600' => in_array($partner->status, ['rejected', 'suspended'], true)])>{{ __('partners.statuses.'.$partner->status) }}</span>
                                 </span>
                             </a>

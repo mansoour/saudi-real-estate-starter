@@ -18,10 +18,6 @@ export interface AppBootstrap {
     };
     /** False while new sign-ups are paused (Settings → Security). */
     registrationOpen?: boolean;
-    /** New accounts start on the free plan's trial, this many days long. */
-    freeTrialDays?: number;
-    /** New accounts start on the free plan's trial. */
-    freeTrial?: boolean;
     /** Continue with Google / Apple: provider => where signing in starts. */
     socialLogin?: Record<string, string>;
     /** False when the note under AI answers is switched off (Settings → General). */
@@ -47,12 +43,9 @@ export interface AppBootstrap {
         admin: string;
         help: string | null;
         notifications?: string;
-        billing?: string;
-        usage?: string;
         partners?: string | null;
         privacy: string;
         terms: string;
-        pricing?: string;
         about?: string | null;
         blog?: string | null;
     };

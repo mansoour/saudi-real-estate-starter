@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Billing\Payments\Checkout;
-use App\Billing\Promos;
 use App\Models\Partner;
 use App\Models\PartnerPayout;
-use App\Models\Plan;
-use App\Models\PromoCode;
+use App\Models\User;
 use App\Notifications\StaffAlerts;
 use App\Services\Audit\AuditLogger;
 use App\Settings\SettingsService;
@@ -22,23 +19,25 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The partner program for members: an unlisted page (shared by link only, never in menus or
  * search results) with the program and its terms and the application; the partner's own page
- * with their codes, earnings, payouts and bank details; and short share links that carry a code
- * to checkout.
+ * with their share link, earnings, payouts and bank details; and the share link itself, which
+ * remembers the partner who sent the visitor.
  */
 class PartnerProgramController extends Controller
 {
-    /** How long a code from a share link waits for the visitor to buy. */
-    private const LINK_DAYS = 30;
+    /** How long a share link remembers the partner who sent the visitor. */
+    public const LINK_DAYS = 30;
 
-    public function __construct(private readonly SettingsService $settings, private readonly Promos $promos) {}
+    /** The cookie (and session key) holding that partner's code. */
+    public const REFERRAL = 'partner_ref';
 
-    public function show(Request $request, Checkout $checkout): View
+    public function __construct(private readonly SettingsService $settings) {}
+
+    public function show(Request $request): View
     {
         $percent = (int) $this->settings->get('partners.default_percent');
 
         return view('partners.show', [
-            'calculator' => $this->calculator($checkout, $percent),
-            'partner' => $request->user() ? $this->promos->partnerOf($request->user()) : null,
+            'partner' => $request->user() ? $this->partnerOf($request->user()) : null,
             'open' => (bool) $this->settings->get('partners.open'),
             'percent' => $percent,
             'holdDays' => (int) $this->settings->get('partners.hold_days'),
@@ -50,7 +49,7 @@ class PartnerProgramController extends Controller
     public function apply(Request $request, AuditLogger $audit): RedirectResponse
     {
         abort_unless($this->settings->get('partners.open'), 403);
-        abort_if($this->promos->partnerOf($request->user()) !== null, 409);
+        abort_if($this->partnerOf($request->user()) !== null, 409);
 
         $request->merge(['phone' => preg_replace('/\s+/', '', (string) $request->input('phone'))]);
         $data = $request->validate([
@@ -69,16 +68,16 @@ class PartnerProgramController extends Controller
 
     public function dashboard(Request $request): View|RedirectResponse
     {
-        $partner = $this->promos->partnerOf($request->user());
+        $partner = $this->partnerOf($request->user());
         if (! $partner) {
             return redirect()->route('partners.show');
         }
 
         return view('partners.dashboard', [
             'partner' => $partner,
-            'codes' => $partner->promoCodes()->latest('id')->get()->map(fn (PromoCode $code) => ['code' => $code, 'stats' => $this->promos->stats($code)]),
+            'link' => $partner->code ? route('partners.link', $partner->code) : null,
             'balances' => $partner->balances(),
-            'commissions' => $partner->commissions()->with(['promoCode:id,code', 'payment:id,plan_id,period,amount,currency,paid_at', 'payment.plan:id,name'])->latest('id')->paginate(20),
+            'commissions' => $partner->commissions()->latest('id')->paginate(20),
             'payouts' => $partner->payouts()->latest('paid_at')->get(),
             'holdDays' => (int) $this->settings->get('partners.hold_days'),
             'minPayout' => (int) $this->settings->get('partners.min_payout'),
@@ -88,7 +87,7 @@ class PartnerProgramController extends Controller
 
     public function bank(Request $request, AuditLogger $audit): RedirectResponse
     {
-        $partner = $this->promos->partnerOf($request->user());
+        $partner = $this->partnerOf($request->user());
         abort_unless($partner !== null, 404);
         $request->merge([
             'iban' => strtoupper(preg_replace('/\s+/', '', (string) $request->input('iban')) ?? ''),
@@ -117,7 +116,7 @@ class PartnerProgramController extends Controller
     /** The partner asks for their ready balance; staff transfer it within the promised days. */
     public function requestPayout(Request $request, AuditLogger $audit): RedirectResponse
     {
-        $partner = $this->promos->partnerOf($request->user());
+        $partner = $this->partnerOf($request->user());
         abort_unless($partner?->isApproved(), 404);
         $ready = (float) ($partner->balances()['available']['SAR'] ?? 0);
         if (! $partner->hasBankDetails() || $ready < (int) $this->settings->get('partners.min_payout') || $partner->payout_requested_at) {
@@ -138,43 +137,20 @@ class PartnerProgramController extends Controller
         return app(UploadStorage::class)->response($payout->receipt_path, $payout->receipt_type ?? 'image/jpeg');
     }
 
-    /** A partner's share link: keeps the code for checkout (in this visit and for 30 days), then shows the plans. */
+    /** A partner's share link: remembers the partner (in this visit and for 30 days), then shows the home page. */
     public function link(Request $request, string $code): RedirectResponse
     {
-        $promo = $this->promos->find($code);
-        if (! $promo || ! $promo->is_active) {
-            return redirect()->route('pricing');
+        $partner = Partner::query()->where('code', Partner::normalizeCode($code))->where('status', 'approved')->first();
+        if ($partner) {
+            $request->session()->put(self::REFERRAL, $partner->code);
+            Cookie::queue(self::REFERRAL, $partner->code, self::LINK_DAYS * 24 * 60);
         }
-        $request->session()->put('promo', $promo->code);
-        Cookie::queue('promo', $promo->code, self::LINK_DAYS * 24 * 60);
 
-        return redirect()->route('pricing', ['promo' => $promo->code]);
+        return redirect()->route('home');
     }
 
-    /**
-     * What a customer pays with a partner's code and what the partner earns, for each public
-     * paid plan and period on sale: the plan's own sale first, then the code's discount (never
-     * more than the most a promo may take off together), the commission on what is paid.
-     *
-     * @return list<array{code: string, name: string, periods: array<string, array{pays: float, earns: float}>}>
-     */
-    private function calculator(Checkout $checkout, int $percent): array
+    private function partnerOf(User $user): ?Partner
     {
-        return Plan::query()->where('is_public', true)->where('is_free', false)->ordered()->get()
-            ->map(function (Plan $plan) use ($checkout, $percent) {
-                $sale = (int) ($plan->activeDiscount()['percent'] ?? 0);
-                $off = min($percent, max(0, PromoCode::MAX_PERCENT - $sale));
-                $periods = [];
-                foreach (array_keys(Plan::PERIODS) as $period) {
-                    $price = $checkout->saleAmount($plan, $period);
-                    if ($price !== null) {
-                        $pays = round($price * (100 - $off) / 100, 2);
-                        $periods[$period] = ['pays' => $pays, 'earns' => round($pays * $percent / 100, 2)];
-                    }
-                }
-
-                return ['code' => $plan->code, 'name' => (string) $plan->localized('name'), 'periods' => $periods];
-            })
-            ->filter(fn (array $plan) => $plan['periods'] !== [])->values()->all();
+        return Partner::query()->where('user_id', $user->id)->first();
     }
 }

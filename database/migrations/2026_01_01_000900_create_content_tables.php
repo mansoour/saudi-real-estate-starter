@@ -40,7 +40,6 @@ return new class extends Migration
         Schema::create('testimonials', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->string('plan_code', 40)->nullable();
             $table->string('status', 12)->default('approved');
             $table->string('author_name', 80);
             $table->boolean('show_name')->default(true);

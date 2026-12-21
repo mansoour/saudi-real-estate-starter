@@ -6,38 +6,35 @@ use App\Models\Task;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Every feature the application checks, by its stable code, grouped for plan cards and the
- * admin. Plans include them (Admin -> Plans) and each can be switched off for everyone,
- * except core features: they are what every account has, and data download is a member's right.
+ * Every feature the application checks, by its stable code. Each can be switched off for
+ * everyone and given one allowance per member (Admin → Features), except core features:
+ * they are what every account has, and data download is a member's right.
  *
- * - core: always on and in every plan
- * - meter: how the plan's allowance is counted:
+ * - core: always on
+ * - meter: how the allowance is counted:
  *     count    the most records a member may keep at once (the model is in COUNTED)
- *     lifetime uses per paid plan period (a new period, renewed or upgraded, starts them again)
- *     monthly  uses per plan month (each subject counts once a month)
- *     daily    uses per day (business timezone), e.g. personal answers in chat (ADR-016); no extra-use packs
+ *     monthly  uses per calendar month (each subject counts once a month)
+ *     daily    uses per day (business timezone), e.g. personal answers in chat (ADR-016)
  * - uses: the feature whose allowance this one draws from
- * - planned: not built yet, so including it changes nothing today
  *
  * Adding a feature: docs/adding-a-feature.md.
  */
 final class FeatureCatalog
 {
-    /** code => [group, core, meter, planned, uses] */
+    /** code => [group, core, meter, uses] */
     public const FEATURES = [
-        'languages' => ['essentials', true, null, false, null],
-        'tasks' => ['workspace', false, 'count', false, null],
-        'ai_basic' => ['assistance', false, 'monthly', false, null],
-        'ai_writing' => ['assistance', false, 'monthly', false, null],
-        'ai_review' => ['assistance', false, 'monthly', false, null],
-        'chat_assistant' => ['assistance', false, 'daily', false, null],
-        'priority_support' => ['essentials', false, null, false, null],
-        'export' => ['essentials', true, null, false, null],
+        'languages' => ['essentials', true, null, null],
+        'tasks' => ['workspace', false, 'count', null],
+        'ai_basic' => ['assistance', false, 'monthly', null],
+        'ai_writing' => ['assistance', false, 'monthly', null],
+        'ai_review' => ['assistance', false, 'monthly', null],
+        'chat_assistant' => ['assistance', false, 'daily', null],
+        'export' => ['essentials', true, null, null],
     ];
 
     public const GROUPS = ['workspace', 'assistance', 'essentials'];
 
-    public const METERS = ['count', 'lifetime', 'monthly', 'daily'];
+    public const METERS = ['count', 'monthly', 'daily'];
 
     /**
      * For "count" features: the model whose rows (by user_id) fill the allowance.
@@ -47,15 +44,6 @@ final class FeatureCatalog
     public const COUNTED = [
         'tasks' => Task::class,
     ];
-
-    /**
-     * Basics every account has. They stay fully on, but plan cards don't list them: they
-     * aren't what anyone chooses a plan for.
-     */
-    public const NOT_ON_PLAN_CARDS = ['languages', 'export'];
-
-    /** Allowances counted in something more specific than operations (feature => public.pricing.allowance.* key). */
-    private const ALLOWANCE_UNITS = ['tasks' => 'tasks'];
 
     public static function has(string $code): bool
     {
@@ -82,12 +70,6 @@ final class FeatureCatalog
         return self::meter($code) !== null;
     }
 
-    /** The public.pricing.allowance.* label for a feature's allowance. */
-    public static function allowanceLabel(string $code): string
-    {
-        return 'public.pricing.allowance.'.(self::ALLOWANCE_UNITS[$code] ?? self::meter($code) ?? 'count');
-    }
-
     /**
      * The model a "count" feature counts, or null.
      *
@@ -98,28 +80,11 @@ final class FeatureCatalog
         return self::COUNTED[$code] ?? null;
     }
 
-    public static function isPlanned(string $code): bool
-    {
-        return self::FEATURES[$code][3] ?? false;
-    }
-
     /**
      * The feature whose allowance a use counts against: itself, or the one it draws from.
      */
     public static function allowanceOf(string $code): string
     {
-        return self::FEATURES[$code][4] ?? $code;
-    }
-
-    /**
-     * Features extra uses can be sold for: every limited feature with an allowance of its
-     * own (for a list size, extra places in the list).
-     *
-     * @return list<string>
-     */
-    public static function packable(): array
-    {
-        return array_values(array_filter(array_keys(self::FEATURES),
-            fn (string $code) => self::meter($code) !== null && self::allowanceOf($code) === $code));
+        return self::FEATURES[$code][3] ?? $code;
     }
 }

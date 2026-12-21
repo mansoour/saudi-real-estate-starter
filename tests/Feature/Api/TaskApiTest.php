@@ -3,7 +3,6 @@
 namespace Tests\Feature\Api;
 
 use App\Models\Feature;
-use App\Models\Plan;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,6 +18,7 @@ class TaskApiTest extends TestCase
 
     public function test_members_add_finish_rename_and_delete_their_tasks(): void
     {
+        Feature::query()->where('code', 'tasks')->update(['allowance' => 20]);
         Sanctum::actingAs($member = User::factory()->create());
 
         $this->postJson('/api/v1/tasks', ['title' => '  Fixture task  '])->assertCreated()
@@ -34,14 +34,14 @@ class TaskApiTest extends TestCase
         $this->assertSame(0, Task::query()->where('user_id', $member->id)->count());
     }
 
-    public function test_the_plan_limits_how_many_tasks_a_member_keeps(): void
+    public function test_the_allowance_limits_how_many_tasks_a_member_keeps(): void
     {
-        Plan::default()->features()->updateExistingPivot(Feature::query()->where('code', 'tasks')->value('id'), ['allowance' => 1]);
+        Feature::query()->where('code', 'tasks')->update(['allowance' => 1]);
         Sanctum::actingAs(User::factory()->create());
 
         $this->postJson('/api/v1/tasks', ['title' => 'First fixture task'])->assertCreated();
         $this->postJson('/api/v1/tasks', ['title' => 'Second fixture task'])->assertForbidden()
-            ->assertJsonPath('error.code', 'plan_limit_reached')->assertJsonPath('error.params.limit', 1);
+            ->assertJsonPath('error.code', 'limit_reached')->assertJsonPath('error.params.limit', 1);
 
         // Deleting one makes room again.
         $this->deleteJson('/api/v1/tasks/'.Task::query()->value('id'))->assertNoContent();

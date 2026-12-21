@@ -10,7 +10,6 @@ import { createAppRouter } from '@/router';
 import { useSessionStore } from '@/stores/session';
 import type { AppBootstrap } from '@/bootstrap';
 
-const suggested = { code: 'pro', name: 'Pro', price: '19 SAR / month', is_free: false };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 /** The saved state a signed-in member's answers produce (fixture). */
@@ -25,7 +24,7 @@ async function mountOnboarding(opts: { signedIn: boolean }) {
     const fetchImpl = vi.fn(async (url: string, init: RequestInit = {}) => {
         const body = init.body ? JSON.parse(String(init.body)) : null;
         calls.push({ url, method: init.method ?? 'GET', body });
-        if (url === '/api/v1/onboarding/preview') return json({ data: { answers: body.answers, notices: [], suggested_plan: suggested } });
+        if (url === '/api/v1/onboarding/preview') return json({ data: { answers: body.answers, notices: [] } });
         if (url === '/api/v1/onboarding') return json(state(saved, revision, 'welcome'));
         if (url.startsWith('/api/v1/onboarding/steps/')) {
             const { revision: _ignored, ...answers } = body;
@@ -52,7 +51,7 @@ async function mountOnboarding(opts: { signedIn: boolean }) {
     await router.push('/start');
     await router.isReady();
 
-    const bootstrap = { urls: { register: '/register', login: '/login', terms: '/terms', privacy: '/privacy', pricing: '/pricing' }, locales: [] } as unknown as AppBootstrap;
+    const bootstrap = { urls: { register: '/register', login: '/login', terms: '/terms', privacy: '/privacy' }, locales: [] } as unknown as AppBootstrap;
     const wrapper = mount(OnboardingPage, {
         global: { plugins: [pinia, i18n, router], provide: { [appContextKey as symbol]: { api, bootstrap, i18n } } },
     });
@@ -79,7 +78,7 @@ afterEach(() => {
 });
 
 describe('OnboardingPage', () => {
-    it('walks a visitor through the questions and suggests a plan without saving anything', async () => {
+    it('walks a visitor through the questions without saving anything', async () => {
         const { wrapper, calls } = await mountOnboarding({ signedIn: false });
 
         expect(wrapper.text()).toContain('Welcome to');
@@ -90,7 +89,7 @@ describe('OnboardingPage', () => {
         await choose(wrapper, 'small');
         await next(wrapper); // preferences are optional
 
-        expect(wrapper.find('[data-test="suggested-plan"]').text()).toContain('Pro');
+        expect(wrapper.find('[data-test="result-hero"]').exists()).toBe(true);
         const preview = calls.filter((c) => c.url === '/api/v1/onboarding/preview').at(-1);
         expect(preview?.body).toMatchObject({ answers: { goal: 'collaborate', role: 'manager', team_size: 'small' } });
         expect(calls.some((c) => c.url.startsWith('/api/v1/onboarding/steps/'))).toBe(false);

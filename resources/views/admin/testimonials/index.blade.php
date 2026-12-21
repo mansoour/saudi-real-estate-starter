@@ -34,7 +34,7 @@
                             </p>
                             <p class="text-xs text-gray-500">
                                 {{ $testimonial->isMemberReview() ? __('admin.testimonials.member_review') : __('admin.testimonials.staff_review') }}
-                                @if ($plan = $testimonial->planName()) · {{ $plan }} @endif
+                               
                                 @if ($testimonial->isMemberReview() && ! $testimonial->show_name) · {{ __('admin.testimonials.anonymous_choice') }} @endif
                             </p>
                         </div>

@@ -5,7 +5,7 @@
     </x-slot>
 
     @php
-        $money = fn (array $totals) => collect($totals)->map(fn ($amount, $currency) => \App\Billing\PlanPresenter::amount($amount, $currency))->implode(' · ') ?: \App\Billing\PlanPresenter::amount(0, 'SAR');
+        $money = fn (array $totals) => collect($totals)->map(fn ($amount, $currency) => \App\Billing\Money::amount($amount, $currency))->implode(' · ') ?: \App\Billing\Money::amount(0, 'SAR');
         $date = fn ($value) => $value?->timezone(config('saas.business_timezone'))->translatedFormat('j M Y');
     @endphp
 
@@ -40,31 +40,18 @@
                 @endif
             </div>
 
-            {{-- Codes and their share links --}}
-            <section class="rounded-2xl border border-gray-200 bg-white p-5" data-test="partner-codes">
-                <h2 class="flex items-center gap-2 font-semibold text-gray-900">@svg('lucide-ticket-percent', 'h-5 w-5 text-brand-700', ['aria-hidden' => 'true']){{ __('partners.dashboard.codes') }}</h2>
-                @forelse ($codes as ['code' => $code, 'stats' => $stats])
-                    <div class="mt-4 rounded-xl border border-gray-100 bg-cream p-4" x-data="{ copied: false }">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <p class="font-mono text-xl font-bold tracking-wider text-brand-800" dir="ltr">{{ $code->code }}</p>
-                            <div class="flex flex-wrap gap-2 text-xs">
-                                <span class="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-800">{{ __('partners.dashboard.discount', ['percent' => $code->discount_percent]) }}</span>
-                                <span class="rounded-full bg-brand-100 px-2.5 py-1 font-semibold text-brand-900">{{ __('partners.dashboard.commission', ['percent' => $code->commissionPercent()]) }}</span>
-                                @unless ($code->is_active)<span class="rounded-full bg-gray-200 px-2.5 py-1 text-gray-700">{{ __('partners.dashboard.inactive') }}</span>@endunless
-                            </div>
-                        </div>
-                        <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                            <span class="text-gray-500">{{ __('partners.dashboard.share') }}</span>
-                            <code class="rounded-lg bg-white px-2 py-1 text-xs ring-1 ring-gray-200" dir="ltr">{{ route('partners.link', $code->code) }}</code>
-                            <button type="button" class="rounded-lg bg-brand-800 px-2.5 py-1 text-xs font-semibold text-white" @click="navigator.clipboard?.writeText(@js(route('partners.link', $code->code))); copied = true; setTimeout(() => copied = false, 1500)" x-text="copied ? @js(__('partners.dashboard.copied')) : @js(__('partners.dashboard.copy'))">{{ __('partners.dashboard.copy') }}</button>
-                            <span x-data="{ copied: false }"><button type="button" class="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-xs font-semibold text-brand-800 ring-1 ring-gray-200 hover:bg-gray-50" data-test="copy-code"
-                                        @click="navigator.clipboard?.writeText(@js($code->code)); copied = true; setTimeout(() => copied = false, 1500)">@svg('lucide-copy', 'h-3.5 w-3.5', ['aria-hidden' => 'true'])<span x-text="copied ? @js(__('partners.dashboard.copied')) : @js(__('partners.dashboard.copy_code'))">{{ __('partners.dashboard.copy_code') }}</span></button></span>
-                        </div>
-                        <p class="mt-2 text-xs text-gray-600">{{ trans_choice('partners.dashboard.uses', $stats['uses'], ['count' => $stats['uses']]) }} · {{ __('partners.dashboard.earned') }}: {{ $money($stats['commission']) }}</p>
+            {{-- The partner's share link --}}
+            <section class="rounded-2xl border border-gray-200 bg-white p-5" data-test="partner-link">
+                <h2 class="flex items-center gap-2 font-semibold text-gray-900">@svg('lucide-link', 'h-5 w-5 text-brand-700', ['aria-hidden' => 'true']){{ __('partners.dashboard.link_title') }}</h2>
+                @if ($link)
+                    <div class="mt-3 flex flex-wrap items-center gap-2 text-sm" x-data="{ copied: false }">
+                        <code class="rounded-lg bg-cream px-2 py-1 text-xs ring-1 ring-gray-200" dir="ltr">{{ $link }}</code>
+                        <button type="button" class="rounded-lg bg-brand-800 px-2.5 py-1 text-xs font-semibold text-white" @click="navigator.clipboard?.writeText(@js($link)); copied = true; setTimeout(() => copied = false, 1500)" x-text="copied ? @js(__('partners.dashboard.copied')) : @js(__('partners.dashboard.copy'))">{{ __('partners.dashboard.copy') }}</button>
                     </div>
-                @empty
-                    <p class="mt-3 text-sm text-gray-500">{{ __('partners.dashboard.no_codes') }}</p>
-                @endforelse
+                    <p class="mt-2 text-xs text-gray-600">{{ __('partners.dashboard.link_hint') }}</p>
+                @else
+                    <p class="mt-3 text-sm text-gray-500">{{ __('partners.dashboard.no_link') }}</p>
+                @endif
             </section>
 
             <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -81,11 +68,10 @@
                                 @endphp
                                 <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                                     <span>
-                                        <span class="font-semibold tabular-nums text-gray-900">{{ \App\Billing\PlanPresenter::amount((float) $commission->amount, $commission->currency) }}</span>
-                                        <span class="ms-2 text-xs text-gray-500">{{ $commission->amount < 0 ? __('partners.dashboard.refund_adjustment') : ($commission->promoCode?->code.' · '.$commission->percent.'%') }} · {{ $date($commission->created_at) }}</span>
-                                        {{-- What was bought (never who bought it). --}}
-                                        @if ($commission->payment)
-                                            <span class="mt-0.5 block text-xs text-gray-600" data-test="earning-purchase">{{ __('partners.dashboard.purchase', ['plan' => $commission->payment->plan?->localized('name'), 'period' => __('billing.periods.'.$commission->payment->period), 'amount' => \App\Billing\PlanPresenter::amount((float) $commission->payment->amount, $commission->payment->currency)]) }}</span>
+                                        <span class="font-semibold tabular-nums text-gray-900">{{ \App\Billing\Money::amount((float) $commission->amount, $commission->currency) }}</span>
+                                        <span class="ms-2 text-xs text-gray-500">{{ $commission->amount < 0 ? __('partners.dashboard.refund_adjustment') : $commission->percent.'%' }} · {{ $date($commission->created_at) }}</span>
+                                        @if ($commission->note)
+                                            <span class="mt-0.5 block text-xs text-gray-600" dir="auto">{{ $commission->note }}</span>
                                         @endif
                                     </span>
                                     <span @class(['rounded-full px-2.5 py-0.5 text-xs font-semibold', 'bg-amber-100 text-amber-800' => $state === 'pending', 'bg-brand-100 text-brand-900' => $state === 'available', 'bg-brand-50 text-brand-800' => $state === 'paid', 'bg-gray-100 text-gray-600' => $state === 'reversed'])>
@@ -148,7 +134,7 @@
                         <h2 class="flex items-center gap-2 font-semibold text-gray-900">@svg('lucide-banknote', 'h-5 w-5 text-brand-700', ['aria-hidden' => 'true']){{ __('partners.dashboard.payouts') }}</h2>
                         @forelse ($payouts as $payout)
                             <div class="mt-3 flex items-center justify-between gap-2 text-sm">
-                                <span><span class="font-semibold tabular-nums">{{ \App\Billing\PlanPresenter::amount((float) $payout->amount, $payout->currency) }}</span><span class="block text-xs text-gray-500" dir="auto">{{ __('partners.dashboard.reference', ['reference' => $payout->reference]) }}</span>@if ($payout->receipt_path)<a href="{{ route('partners.receipt', $payout) }}" target="_blank" rel="noopener" class="text-xs text-brand-700 underline">{{ __('partners.dashboard.receipt') }}</a>@endif</span>
+                                <span><span class="font-semibold tabular-nums">{{ \App\Billing\Money::amount((float) $payout->amount, $payout->currency) }}</span><span class="block text-xs text-gray-500" dir="auto">{{ __('partners.dashboard.reference', ['reference' => $payout->reference]) }}</span>@if ($payout->receipt_path)<a href="{{ route('partners.receipt', $payout) }}" target="_blank" rel="noopener" class="text-xs text-brand-700 underline">{{ __('partners.dashboard.receipt') }}</a>@endif</span>
                                 <span class="text-xs text-gray-500">{{ $date($payout->paid_at) }}</span>
                             </div>
                         @empty

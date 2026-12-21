@@ -16,7 +16,7 @@
                 <x-input-error :messages="$errors->get('slug')" class="mt-1" />
             </div>
             <div>
-                <x-input-label for="sort_order" :value="__('admin.plans.fields.sort_order')" />
+                <x-input-label for="sort_order" :value="__('admin.common.sort_order')" />
                 <x-text-input id="sort_order" name="sort_order" type="number" min="0" max="999" :value="old('sort_order', $category->sort_order ?? 0)" class="mt-1 block w-24" />
             </div>
             <label class="flex items-center gap-2 self-end pb-2 text-sm">

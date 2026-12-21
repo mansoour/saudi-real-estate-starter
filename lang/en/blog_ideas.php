@@ -61,7 +61,7 @@ return [
         'links' => 'Useful links',
         'page' => [
         ],
-        'pricing' => 'Plans and pricing',
+        'contact' => 'Contact us',
     ],
     'status' => [
         'blog-idea-added' => 'Idea added.',

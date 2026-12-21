@@ -33,7 +33,6 @@
                 {{-- The form beside a live preview of the review as it will show. --}}
                 @php($member = auth()->user())
                 @php($photo = $member->avatarUrl())
-                @php($plan = app(\App\Billing\Entitlements::class)->planFor($member))
                 @php($quote = (string) old('quote', $mine?->localized('quote')))
                 @php($showName = (string) old('show_name', $mine ? (int) $mine->show_name : 1) === '1')
                 <form method="POST" action="{{ route('reviews.store') }}" class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]" novalidate data-test="review-form"
@@ -115,9 +114,6 @@
                                         @svg('lucide-star', ['class' => 'h-4 w-4', ':class' => "rating >= {$n} ? 'fill-current text-amber-500' : 'text-gray-300'", 'aria-hidden' => 'true'])
                                     @endforeach
                                 </span>
-                                @if ($plan && ! $plan->is_free)
-                                    @include('public._plan-badge', ['code' => $plan->code, 'name' => $plan->localized('name')])
-                                @endif
                             </div>
                             <blockquote class="mt-4 min-h-[4.5rem] whitespace-pre-line break-words leading-relaxed text-gray-700" dir="auto">
                                 “<span x-text="quote.trim() || @js(__('public.reviews.preview_empty'))"></span>”
@@ -167,9 +163,6 @@
                                 <div class="flex items-center justify-between gap-3">
                                     @if ($review->rating)
                                         <span class="flex gap-0.5" aria-label="{{ __('public.home.rating', ['stars' => $review->rating]) }}">{!! $stars($review->rating) !!}</span>
-                                    @endif
-                                    @if ($plan = $review->planName())
-                                        @include('public._plan-badge', ['code' => $review->plan_code, 'name' => $plan])
                                     @endif
                                 </div>
                                 <blockquote class="mt-4 flex-1 leading-relaxed text-gray-700" dir="auto">“{{ $review->localized('quote') }}”</blockquote>

@@ -125,7 +125,7 @@
                         <li class="flex items-center justify-between gap-3 py-2 text-sm">
                             <a href="{{ route('admin.payments.show', $payment) }}" class="min-w-0 hover:underline">
                                 <span class="block truncate font-medium">{{ $payment->user?->name ?? '—' }}</span>
-                                <span class="block truncate text-xs text-gray-500">{{ $payment->plan?->localized('name') }}</span>
+                                <span class="block truncate text-xs text-gray-500">{{ $payment->itemLabel() }}</span>
                             </a>
                             <span class="shrink-0 text-end">
                                 <span class="block font-medium tabular-nums" dir="ltr">{{ number_format((float) $payment->amount, 2) }} {{ $payment->currency }}</span>

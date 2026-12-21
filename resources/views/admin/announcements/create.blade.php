@@ -20,9 +20,6 @@
                 <option value="all" @selected(old('audience') === 'all')>{{ __('admin.announcements.audiences.all') }}</option>
                 <option value="newsletter" @selected(old('audience') === 'newsletter')>{{ __('admin.announcements.audiences.newsletter') }}</option>
                 <option value="staff" @selected(old('audience') === 'staff')>{{ __('admin.announcements.audiences.staff') }}</option>
-                @foreach ($plans as $plan)
-                    <option value="plan:{{ $plan->code }}" @selected(old('audience') === 'plan:'.$plan->code)>{{ __('admin.announcements.audiences.plan', ['plan' => $plan->localized('name')]) }}</option>
-                @endforeach
             </select>
             <p class="mt-1 text-xs text-gray-500">{{ __('admin.announcements.audience_hint') }}</p>
             <x-input-error :messages="$errors->get('audience')" class="mt-1" />

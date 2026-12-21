@@ -176,7 +176,7 @@
             <p class="font-display text-xl font-bold text-gray-900">{{ __('blog.cta_title', ['brand' => $branding->name()]) }}</p>
             <p class="mt-2 text-gray-600">{{ __('blog.cta_body') }}</p>
             <div class="mt-4 flex flex-wrap justify-center gap-3">
-                <a href="{{ route('pricing') }}" class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-on-primary hover:bg-brand-700">{{ __('blog.cta_pricing') }}</a>
+                <a href="{{ route('contact') }}" class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-on-primary hover:bg-brand-700">{{ __('blog.cta_contact') }}</a>
                 @guest
                     <a href="{{ route('register') }}" class="rounded-md border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">{{ __('blog.cta_register') }}</a>
                 @endguest

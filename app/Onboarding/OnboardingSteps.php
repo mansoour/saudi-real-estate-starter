@@ -5,7 +5,7 @@ namespace App\Onboarding;
 use Illuminate\Validation\Rule;
 
 /**
- * The guided onboarding survey: one short question per step, ending with a suggested plan.
+ * The guided onboarding survey: one short question per step, ending with a summary of the answers.
  * Answers are preferences only (why they came, their role, team size, what they want to
  * hear about), never identity data. Change the steps here and in the Vue app's
  * OnboardingPage; the stored answers are a plain JSON object, so no migration is needed.

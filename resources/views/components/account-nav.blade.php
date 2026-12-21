@@ -1,7 +1,7 @@
 {{-- Sub-menu across the member's account pages, with the page open marked. --}}
 @php
     $items = [
-        // Your orders first, then you, keeping the account safe and in touch, the plan, then your data.
+        // Your orders first, then you, keeping the account safe and in touch, then your data.
         ['orders.index', 'orders.*', 'shopping-bag', 'ui.account_nav.orders'],
         ['downloads.index', 'downloads.index', 'download', 'ui.account_nav.downloads'],
         ['addresses.index', 'addresses.*', 'map-pin', 'ui.account_nav.addresses'],
@@ -10,8 +10,6 @@
         ['member-profile.edit', 'member-profile.edit', 'id-card', 'ui.account_nav.member_profile'],
         ['account.security', 'account.security', 'shield-check', 'ui.account_nav.security'],
         ['notifications.settings', 'notifications.settings', 'bell-ring', 'ui.account_nav.notification_settings'],
-        ['billing.index', 'billing.*', 'credit-card', 'ui.account_nav.billing'],
-        ['usage.index', 'usage.*', 'gauge', 'ui.account_nav.usage'],
         ['account.privacy', 'account.privacy', 'database', 'ui.account_nav.privacy'],
     ];
     if (! app(\App\Settings\SettingsService::class)->get('store.wishlist')) {

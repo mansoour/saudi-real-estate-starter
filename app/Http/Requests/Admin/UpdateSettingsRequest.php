@@ -20,7 +20,7 @@ class UpdateSettingsRequest extends FormRequest
      * @return array<string, mixed>
      */
     /** Setting groups this form may write. */
-    private const GROUPS = ['general', 'search', 'contact', 'security', 'blog', 'storage', 'engagement', 'maintenance', 'appearance', 'live_cards', 'partners', 'checkouts', 'telegram_posts'];
+    private const GROUPS = ['general', 'search', 'contact', 'security', 'blog', 'storage', 'engagement', 'maintenance', 'appearance', 'live_cards', 'partners', 'telegram_posts'];
 
     public function rules(): array
     {

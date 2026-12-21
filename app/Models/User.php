@@ -7,7 +7,6 @@ use App\Localization\LocalizedUrls;
 use App\Newsletter\NewsletterList;
 use App\Notifications\QueuedResetPassword;
 use App\Notifications\QueuedVerifyEmail;
-use App\Settings\SettingsService;
 use App\Support\UploadStorage;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -78,7 +77,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'terms_accepted_at' => 'datetime',
             'marketing_opt_in' => 'boolean',
             'marketing_opt_in_at' => 'datetime',
-            'trial_ends_at' => 'datetime',
         ];
     }
 
@@ -94,12 +92,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     protected static function booted(): void
     {
-        // The free plan's trial from sign-up, as long as set in Settings → Trials (0: no end).
-        static::creating(function (User $user): void {
-            $days = (int) app(SettingsService::class)->get('trials.free_days');
-            $user->trial_ends_at ??= $days > 0 ? now()->addDays($days) : null;
-        });
-
         // API tokens are polymorphic (no foreign key), so remove them with the account.
         // Everything else the member owns is removed by database cascades.
         static::deleting(function (User $user) {
@@ -160,11 +152,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class)->latest();
-    }
-
-    public function subscriptions(): HasMany
-    {
-        return $this->hasMany(Subscription::class)->latest('starts_at');
     }
 
     public function tasks(): HasMany

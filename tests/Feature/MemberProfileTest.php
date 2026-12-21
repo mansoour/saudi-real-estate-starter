@@ -44,7 +44,7 @@ class MemberProfileTest extends TestCase
         $photo = $member->fresh()->avatarUrl();
 
         $this->assertNotNull($photo);
-        $this->actingAs($member)->get(route('pricing'))->assertOk()->assertSee('data-test="user-menu-photo"', false)->assertSee($photo, false);
+        $this->actingAs($member)->get(route('about'))->assertOk()->assertSee('data-test="user-menu-photo"', false)->assertSee($photo, false);
         $this->actingAs($member)->getJson('/api/v1/me')->assertJsonPath('data.avatar_url', $photo);
 
         // Their review shows it, unless they post it without their name.

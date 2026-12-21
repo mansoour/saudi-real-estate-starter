@@ -19,16 +19,7 @@ return [
         ],
         'welcome' => [
             'title' => 'Welcome to :brand',
-            'body' => 'Start with your plan: answer a few questions and see the steps that fit you.',
-            'trial' => 'Your free trial runs until :date: the AI assistant and the trial allowances work until then. After it, choose a paid plan to keep using them.',
-        ],
-        'plan_changed' => [
-            'title' => 'Your plan is now :plan',
-            'body' => 'See what it includes on the Plans and pricing page.',
-        ],
-        'payment_received' => [
-            'title' => 'Payment received: :plan is active',
-            'body' => 'You paid :amount. Your plan runs until :until.',
+            'body' => 'Start here: answer a few questions and see the steps that fit you.',
         ],
         'partner_status' => [
             'title' => 'Your partner application: :status',
@@ -46,26 +37,9 @@ return [
             'title' => ':name applied to the partner program',
             'body' => 'Review the application.',
         ],
-        'payment_rejected' => [
-            'title' => 'We could not confirm your transfer (:reference)',
-            'body' => ':note',
-        ],
-        'pack_received' => [
-            'title' => 'Extra uses added: :pack',
-            'body' => 'You paid :amount. They count in this period.',
-        ],
-        'uses_gifted' => [
-            'title' => 'A gift from :brand: :amount extra uses of :feature',
-            'body' => ':note',
-            'default_body' => 'They are added to your plan now. See them on your usage page.',
-        ],
         'team_message' => [
             'title' => ':subject',
             'body' => ':message',
-        ],
-        'staff_cancellation_request' => [
-            'title' => ':name asked for a refund',
-            'body' => ':amount, :reference. Reason: :reason.',
         ],
         'staff_payment_receipt' => [
             'title' => ':name sent a transfer receipt',
@@ -75,18 +49,6 @@ return [
             'title' => ':name asked for a transfer',
             'body' => ':amount is ready to transfer.',
         ],
-        'checkout_reminder' => [
-            'title' => 'Your :plan subscription is waiting',
-            'body' => 'You were one step away from :plan (:period). Your choices are saved: finish whenever you are ready. :offer',
-        ],
-        'renewal_invoice' => [
-            'title' => 'Your :plan renewal is ready to pay',
-            'body' => ':amount. Your plan ends on :date; pay before then to keep it without a gap.',
-        ],
-        'subscription_ending' => [
-            'title' => 'Your :plan plan ends on :date',
-            'body' => 'Renew from Plan and billing to keep its features.',
-        ],
         'staff_support_message' => [
             'title' => 'New support message from :name',
             'body' => 'Topic: :topic.',
@@ -94,10 +56,6 @@ return [
         'staff_new_member' => [
             'title' => 'New member: :name',
             'body' => ':email · signed up with :method.',
-        ],
-        'staff_new_subscription' => [
-            'title' => ':name is now on :plan',
-            'body' => 'A member was put on a plan.',
         ],
         'review_approved' => [
             'title' => 'Your review is now public',
@@ -123,18 +81,6 @@ return [
             'title' => 'AI task done: :feature',
             'body' => ':model · :tokens tokens · $:cost · :name',
         ],
-        'staff_payment_started' => [
-            'title' => ':name started a payment',
-            'body' => ':item · :amount · :method',
-        ],
-        'staff_checkout_opened' => [
-            'title' => 'Checkout opened: :plan',
-            'body' => ':name · :period',
-        ],
-        'staff_promo_used' => [
-            'title' => 'Promo code :code used',
-            'body' => ':name paid :amount.',
-        ],
         'staff_post_published' => [
             'title' => 'Published: :post',
             'body' => 'On the blog now.',
@@ -151,7 +97,7 @@ return [
             'title' => 'Daily report: :date',
             'body' => 'Visits: :visits (:visitors visitors, :views pages)
 New members: :members
-Checkouts: :checkouts opened, :paid paid
+Orders: :checkouts placed, :paid paid
 Payments: :payments (:amount)
 AI: :ai_calls tasks, $:ai_cost',
         ],
@@ -169,18 +115,6 @@ AI: :ai_calls tasks, $:ai_cost',
         ],
         'announcement' => [
             'title' => 'Announcement',
-        ],
-        'follow_up_trial_ending' => [
-            'title' => 'Your free trial ends on :date',
-            'body' => 'Choose a plan before then to keep everything you use now, without a break.',
-        ],
-        'follow_up_trial_ended' => [
-            'title' => 'Your free trial has ended',
-            'body' => 'Pick a plan to get the AI assistant and the higher allowances back. Everything you added is still here.',
-        ],
-        'follow_up_plan_ended' => [
-            'title' => 'Your :plan plan has ended',
-            'body' => 'Your tasks and settings are kept. Renew from the pricing page to get its features back.',
         ],
         'follow_up_onboarding' => [
             'title' => 'Finish getting started',
@@ -263,20 +197,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'body' => ':name gave :rating out of 5.',
         ],
     ],
-    'cancellation' => [
-        'refunded' => [
-            'title' => 'Your refund request is approved',
-            'body' => 'We have sent the amount back to the payment method you used; it may take a few working days to show in your account, depending on your bank. Your paid subscription has stopped and your account is now on the free plan; you can subscribe again any time. :note',
-        ],
-        'ended' => [
-            'title' => 'Your paid subscription has stopped',
-            'body' => 'Your account is now on the free plan; you can subscribe again any time. :note',
-        ],
-        'declined' => [
-            'title' => 'Our answer to your refund request',
-            'body' => 'We reviewed your request and could not accept it; your subscription continues as it is. :note',
-        ],
-    ],
     'security' => [
         'password_changed' => [
             'title' => 'Your password was changed',
@@ -352,7 +272,6 @@ AI: :ai_calls tasks, $:ai_cost',
         ],
         'groups' => [
             'security' => 'Security and sign-in',
-            'billing' => 'Subscription and payments',
             'partners' => 'Partner program',
             'account' => 'Account',
             'news' => 'News',
@@ -367,10 +286,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'welcome' => [
                 'label' => 'Welcome',
                 'hint' => 'When your account is created.',
-            ],
-            'payment_received' => [
-                'label' => 'Payments',
-                'hint' => 'A payment is confirmed and your plan starts.',
             ],
             'partner_status' => [
                 'label' => 'Partner program',
@@ -388,29 +303,9 @@ AI: :ai_calls tasks, $:ai_cost',
                 'label' => 'Partner applications',
                 'hint' => 'Someone applies to the partner program.',
             ],
-            'payment_rejected' => [
-                'label' => 'Transfers not confirmed',
-                'hint' => 'Staff could not confirm a bank or wallet transfer you made.',
-            ],
-            'pack_received' => [
-                'label' => 'Extra uses',
-                'hint' => 'Extra uses you bought are added.',
-            ],
-            'uses_gifted' => [
-                'label' => 'Extra uses from :brand',
-                'hint' => 'The :brand team gives you extra uses.',
-            ],
             'team_message' => [
                 'label' => 'Messages from the team',
                 'hint' => 'A message the :brand team writes to you.',
-            ],
-            'cancellation_answered' => [
-                'label' => 'Refund requests',
-                'hint' => 'We answer your refund request.',
-            ],
-            'staff_cancellation_request' => [
-                'label' => 'Refund requests',
-                'hint' => 'A member asks for a refund under the refund policy.',
             ],
             'staff_payment_receipt' => [
                 'label' => 'Transfer receipts',
@@ -420,22 +315,6 @@ AI: :ai_calls tasks, $:ai_cost',
                 'label' => 'Partner transfer requests',
                 'hint' => 'A partner asks for their ready balance.',
             ],
-            'renewal_invoice' => [
-                'label' => 'Renewal bills',
-                'hint' => 'With automatic renewal: your next bill, before your plan ends.',
-            ],
-            'checkout_reminder' => [
-                'label' => 'Checkout reminders',
-                'hint' => 'You left checkout before paying.',
-            ],
-            'subscription_ending' => [
-                'label' => 'Plan ending',
-                'hint' => 'A reminder before your paid plan ends.',
-            ],
-            'plan_changed' => [
-                'label' => 'Plan changes',
-                'hint' => 'Your plan is changed.',
-            ],
             'staff_support_message' => [
                 'label' => 'Support messages',
                 'hint' => 'A message arrives: through the contact form or by email to the support inbox.',
@@ -443,10 +322,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'staff_new_member' => [
                 'label' => 'New members',
                 'hint' => 'Someone creates an account.',
-            ],
-            'staff_new_subscription' => [
-                'label' => 'New subscribers',
-                'hint' => 'A member is put on a plan.',
             ],
             'review_approved' => [
                 'label' => 'Reviews',
@@ -471,18 +346,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'staff_ai_task' => [
                 'label' => 'AI tasks and cost',
                 'hint' => 'Each AI task done, with its cost (not the searches behind it).',
-            ],
-            'staff_payment_started' => [
-                'label' => 'Payments started',
-                'hint' => 'A member starts paying (online or by transfer).',
-            ],
-            'staff_checkout_opened' => [
-                'label' => 'Checkouts opened',
-                'hint' => 'A member or visitor opens checkout for a plan.',
-            ],
-            'staff_promo_used' => [
-                'label' => 'Promo codes used',
-                'hint' => 'A payment with a promo code is paid.',
             ],
             'staff_journey_completed' => [
                 'label' => 'Onboarding completed',
@@ -523,18 +386,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'security' => [
                 'label' => 'Security notices',
                 'hint' => 'Changes to your password or sign-in.',
-            ],
-            'follow_up_trial_ending' => [
-                'label' => 'Trial ending soon',
-                'hint' => 'A reminder a few days before your free trial ends.',
-            ],
-            'follow_up_trial_ended' => [
-                'label' => 'Trial ended',
-                'hint' => 'A note after your free trial ends, with the plans.',
-            ],
-            'follow_up_plan_ended' => [
-                'label' => 'Plan ended',
-                'hint' => 'A note after a paid plan ends without a renewal.',
             ],
             'follow_up_onboarding' => [
                 'label' => 'Getting started',

@@ -22,7 +22,7 @@ return [
     'live' => [
         'close' => 'Hide these updates',
         'just_now' => 'Just now',
-        'plan_started' => 'Someone started the :name plan',
+        'order_placed' => 'Someone just ordered :name',
     ],
     'whatsapp' => [
         'label' => 'Chat with us on WhatsApp',
@@ -30,8 +30,6 @@ return [
     ],
     'user_menu' => [
         'notifications' => 'Notifications',
-        'billing' => 'Plan and billing',
-        'usage' => 'My usage',
         'partners' => 'Partner page',
         'account' => 'Account settings',
         'dashboard' => 'Dashboard',
@@ -42,8 +40,6 @@ return [
         'account' => 'Account settings',
         'security' => 'Security and sign-in',
         'privacy' => 'Data and privacy',
-        'billing' => 'Plan and billing',
-        'usage' => 'Usage',
         'notification_settings' => 'Notification settings',
         'member_profile' => 'Your profile',
         'orders' => 'Orders',
@@ -88,7 +84,6 @@ return [
         'open_menu' => 'Open menu',
         'user_menu' => 'Account menu',
         'about' => 'About us',
-        'pricing' => 'Plans and pricing',
         'help' => 'Help',
         'contact' => 'Contact',
         'privacy' => 'Privacy policy',

@@ -23,7 +23,7 @@ return [
     'live' => [
         'close' => 'إخفاء هذه التحديثات',
         'just_now' => 'الآن',
-        'plan_started' => 'اشترك أحدهم في باقة :name',
+        'order_placed' => 'طلب أحدهم :name للتو',
     ],
     'whatsapp' => [
         'label' => 'تحدث معنا عبر واتساب',
@@ -31,8 +31,6 @@ return [
     ],
     'user_menu' => [
         'notifications' => 'الإشعارات',
-        'billing' => 'الباقة والفواتير',
-        'usage' => 'استخدامي',
         'partners' => 'صفحة الشريك',
         'account' => 'إعدادات الحساب',
         'dashboard' => 'لوحة التحكم',
@@ -43,8 +41,6 @@ return [
         'account' => 'إعدادات الحساب',
         'security' => 'الأمان وتسجيل الدخول',
         'privacy' => 'البيانات والخصوصية',
-        'billing' => 'الباقة والفواتير',
-        'usage' => 'الاستخدام',
         'notification_settings' => 'إعدادات الإشعارات',
         'member_profile' => 'ملفك الشخصي',
         'orders' => 'الطلبات',
@@ -89,7 +85,6 @@ return [
         'open_menu' => 'فتح القائمة',
         'user_menu' => 'قائمة الحساب',
         'about' => 'من نحن',
-        'pricing' => 'الخطط والأسعار',
         'help' => 'المساعدة',
         'contact' => 'تواصل معنا',
         'privacy' => 'سياسة الخصوصية',

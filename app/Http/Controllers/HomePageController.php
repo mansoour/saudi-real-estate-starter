@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Branding\Hero;
 use App\Branding\Homepage;
-use App\Models\Plan;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\StoreCategory;
@@ -16,7 +15,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * The home page: the animated hero (or the plain introduction when it is off), what the
- * product does, live counts, how it works, plans, reviews and common
+ * product does, live counts, how it works, reviews and common
  * questions. Each section can be switched off and reworded in Admin -> Homepage.
  */
 class HomePageController extends Controller
@@ -36,12 +35,10 @@ class HomePageController extends Controller
                 ? StoreCategory::query()->where('is_active', true)->whereNull('parent_id')->ordered()->limit(8)->get() : collect(),
             'featuredProducts' => $homepage->enabled('products') && app(Store::class)->enabled()
                 ? Product::query()->visible()->with(['images', 'variants' => fn ($q) => $q->where('is_active', true)])->orderByDesc('is_featured')->orderByDesc('sold_count')->orderByDesc('id')->limit(8)->get() : collect(),
-            'plans' => $homepage->enabled('pricing') ? Plan::query()->where('is_public', true)->ordered()->with('features')->get() : collect(),
             'testimonials' => $homepage->enabled('testimonials') ? Testimonial::query()->onHome()->with('user.memberProfile')->limit(Testimonial::HOME_LIMIT)->get() : collect(),
             'stats' => $homepage->enabled('stats') ? Cache::remember('saas.home.stats.v1', self::STATS_SECONDS, fn (): array => [
                 'members' => User::query()->whereDoesntHave('roles')->count(),
                 'posts' => Post::query()->published()->count(),
-                'plans' => Plan::query()->where('is_public', true)->count(),
             ]) : [],
         ]);
     }

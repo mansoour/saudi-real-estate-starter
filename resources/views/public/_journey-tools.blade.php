@@ -4,7 +4,6 @@
         'tasks' => 'list-checks',
         'assistant' => 'bot',
         'notifications' => 'bell',
-        'billing' => 'credit-card',
         'languages' => 'languages',
         'security' => 'shield-check',
     ];

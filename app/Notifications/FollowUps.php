@@ -2,27 +2,20 @@
 
 namespace App\Notifications;
 
-use App\Billing\Entitlements;
 use App\Models\MemberFollowUp;
-use App\Models\Plan;
 use App\Models\SignInDevice;
-use App\Models\Subscription;
 use App\Models\User;
 use App\Settings\SettingsService;
-use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
  * Follow-up emails, so no one who started is lost (Admin → Settings → Follow-ups). Each kind
  * can be switched off and timed; each is sent once per occasion (MemberFollowUp keeps what
- * went). Reminders of an unpaid checkout are set in Billing → Abandoned checkouts.
+ * went).
  *
  *   verify_email   signed up, email not confirmed: the confirmation link again, a few times
  *   onboarding     confirmed, but the guided start not finished some days after sign-up
- *   trial_ending   the free plan's trial, or a paid plan's trial, ends within some days
- *   trial_ended    a trial ended some days ago and no paid plan was chosen
- *   plan_ended     a paid plan ended some days ago without a renewal (a win-back)
  *   inactive       no sign-in for many days (once per stretch away)
  *
  * Members may switch each one off in their notification settings, like any other email,
@@ -30,12 +23,12 @@ use Illuminate\Support\Collection;
  */
 final class FollowUps
 {
-    public const KINDS = ['verify_email', 'onboarding', 'trial_ending', 'trial_ended', 'plan_ended', 'inactive'];
+    public const KINDS = ['verify_email', 'onboarding', 'inactive'];
 
     /** How far back a past occasion is still followed up (so switching one on never mails years of history). */
     private const WINDOW_DAYS = 7;
 
-    public function __construct(private readonly SettingsService $settings, private readonly Entitlements $entitlements) {}
+    public function __construct(private readonly SettingsService $settings) {}
 
     /** @return array<string, int> how many of each kind went */
     public function run(): array
@@ -88,59 +81,6 @@ final class FollowUps
                 ->whereDoesntHave('onboardingState', fn (Builder $q) => $q->whereNotNull('completed_at')),
             'onboarding', fn () => 'account', fn (User $user) => [[], route('dashboard')],
         );
-    }
-
-    /** The free plan's trial or a paid plan's trial ends within some days. */
-    private function trialEnding(): int
-    {
-        $days = (int) $this->settings->get('follow_ups.trial_ending_days');
-        $sent = $this->each(
-            $this->confirmed()->whereBetween('trial_ends_at', [now(), now()->addDays($days)]),
-            'trial_ending', fn () => 'free', fn (User $user) => $this->onFreePlan($user) ? [['date' => $this->date($user->trial_ends_at, $user), 'plan' => ''], route('pricing')] : null,
-        );
-
-        foreach ($this->trials()->whereBetween('ends_at', [now(), now()->addDays($days)])->get() as $trial) {
-            $sent += $this->send($trial->user, 'trial_ending', 'trial:'.$trial->id, ['date' => $this->date($trial->ends_at, $trial->user), 'plan' => $this->planName($trial->plan, $trial->user)], route('billing.checkout', $trial->plan));
-        }
-
-        return $sent;
-    }
-
-    /** A trial ended some days ago and no paid plan was chosen. */
-    private function trialEnded(): int
-    {
-        $after = (int) $this->settings->get('follow_ups.trial_ended_after_days');
-        $window = [now()->subDays($after + self::WINDOW_DAYS), now()->subDays($after)];
-        $sent = $this->each(
-            $this->confirmed()->whereBetween('trial_ends_at', $window),
-            'trial_ended', fn () => 'free', fn (User $user) => $this->onFreePlan($user) ? [['plan' => ''], route('pricing')] : null,
-        );
-
-        foreach ($this->trials()->where('status', Subscription::ACTIVE)->whereBetween('ends_at', $window)->get() as $trial) {
-            if ($trial->user && $this->onFreePlan($trial->user)) {
-                $sent += $this->send($trial->user, 'trial_ended', 'trial:'.$trial->id, ['plan' => $this->planName($trial->plan, $trial->user)], route('billing.checkout', $trial->plan));
-            }
-        }
-
-        return $sent;
-    }
-
-    /** A paid plan ended some days ago, not renewed: back to the plans. */
-    private function planEnded(): int
-    {
-        $after = (int) $this->settings->get('follow_ups.plan_ended_after_days');
-        $sent = 0;
-        Subscription::query()->paid()->with(['user', 'plan'])->where('status', Subscription::ACTIVE)
-            ->whereHas('plan', fn (Builder $q) => $q->where('is_free', false))
-            ->whereBetween('ends_at', [now()->subDays($after + self::WINDOW_DAYS), now()->subDays($after)])
-            ->get()
-            ->each(function (Subscription $subscription) use (&$sent): void {
-                if ($subscription->user?->hasVerifiedEmail() && $this->onFreePlan($subscription->user)) {
-                    $sent += $this->send($subscription->user, 'plan_ended', 'subscription:'.$subscription->id, ['plan' => $this->planName($subscription->plan, $subscription->user)], route('pricing'));
-                }
-            });
-
-        return $sent;
     }
 
     /** No sign-in for many days: once per stretch away (the subject is the day they were last seen). */
@@ -213,29 +153,5 @@ final class FollowUps
     private function confirmed(): Builder
     {
         return User::query()->whereNotNull('email_verified_at');
-    }
-
-    /** @return Builder<Subscription> */
-    private function trials(): Builder
-    {
-        return Subscription::query()->where('source', Subscription::TRIAL)->with(['user', 'plan'])
-            ->whereHas('user', fn (Builder $q) => $q->whereNotNull('email_verified_at'));
-    }
-
-    private function onFreePlan(User $user): bool
-    {
-        $this->entitlements->forget($user);
-
-        return (bool) $this->entitlements->planFor($user)?->is_free;
-    }
-
-    private function date(CarbonInterface $date, User $user): string
-    {
-        return $date->timezone(config('saas.business_timezone'))->locale((string) $user->preferredLocale())->translatedFormat('j F Y');
-    }
-
-    private function planName(?Plan $plan, User $user): string
-    {
-        return (string) $plan?->localized('name', $user->preferredLocale());
     }
 }

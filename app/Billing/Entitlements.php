@@ -3,32 +3,17 @@
 namespace App\Billing;
 
 use App\Models\Feature;
-use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\User;
 
 /**
- * What a member may use: the plan of their current subscription, else the default plan,
- * and only features switched on (Admin → Plans). The only place the application asks
- * about plans, features and allowances.
+ * What a member may use: every feature switched on (Admin → Features), each with one
+ * allowance for every member (null: unlimited). The only place the application asks about
+ * features and allowances.
  */
 class Entitlements
 {
-    /** @var array<int, Plan|null> */
-    private array $plans = [];
-
-    /** @var array<string, bool>|null code => switched on */
-    private ?array $switches = null;
-
-    public function planFor(User $user): ?Plan
-    {
-        if (! array_key_exists($user->id, $this->plans)) {
-            $subscription = Subscription::query()->current()->where('user_id', $user->id)->with('plan.features')->latest('starts_at')->first();
-            $this->plans[$user->id] = $subscription?->plan ?? Plan::query()->with('features')->where('is_default', true)->first();
-        }
-
-        return $this->plans[$user->id];
-    }
+    /** @var array<string, array{enabled: bool, allowance: int|null}>|null code => switch and allowance */
+    private ?array $features = null;
 
     /**
      * Whether a feature is switched on for everyone. Core features always are; a catalog
@@ -40,28 +25,13 @@ class Entitlements
             return true;
         }
 
-        $this->switches ??= Feature::query()->pluck('is_enabled', 'code')->map(fn ($on) => (bool) $on)->all();
-
-        return $this->switches[$featureCode] ?? FeatureCatalog::has($featureCode);
+        return $this->features()[$featureCode]['enabled'] ?? FeatureCatalog::has($featureCode);
     }
 
-    /**
-     * Whether the member may use a feature: switched on, and included in their plan. With
-     * no plan at all (none set as default), nothing is limited by plan.
-     */
+    /** Whether the member (or a visitor) may use a feature: it is switched on. */
     public function allows(?User $user, string $featureCode): bool
     {
-        if (! $this->enabled($featureCode)) {
-            return false;
-        }
-
-        if ($user === null || FeatureCatalog::isCore($featureCode)) {
-            return true;
-        }
-
-        $plan = $this->planFor($user);
-
-        return $plan === null || $plan->features->contains('code', $featureCode);
+        return $this->enabled($featureCode);
     }
 
     /**
@@ -79,20 +49,24 @@ class Entitlements
         return $summary;
     }
 
-    /**
-     * The allowance of a feature on the member's plan: null when unlimited or not included
-     * (check allows() first).
-     */
+    /** A feature's allowance for each member: null when unlimited (check allows() first). */
     public function allowance(User $user, string $featureCode): ?int
     {
-        $feature = $this->planFor($user)?->features->firstWhere('code', $featureCode);
-
-        return $feature?->pivot->allowance === null ? null : (int) $feature->pivot->allowance;
+        return $this->features()[$featureCode]['allowance'] ?? null;
     }
 
-    public function forget(User $user): void
+    public function forget(?User $user = null): void
     {
-        unset($this->plans[$user->id]);
-        $this->switches = null;
+        $this->features = null;
+    }
+
+    /** @return array<string, array{enabled: bool, allowance: int|null}> */
+    private function features(): array
+    {
+        return $this->features ??= Feature::query()->get(['code', 'is_enabled', 'allowance'])
+            ->mapWithKeys(fn (Feature $feature) => [$feature->code => [
+                'enabled' => (bool) $feature->is_enabled,
+                'allowance' => $feature->allowance === null ? null : (int) $feature->allowance,
+            ]])->all();
     }
 }

@@ -2,19 +2,14 @@
 
 namespace App\Notifications;
 
-use App\Billing\Invoices\InvoicePdf;
-use App\Branding\Styling;
 use App\Localization\LocalizedUrls;
-use App\Models\Payment;
 use App\Models\User;
 use App\Store\Orders\OrderMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
-use Throwable;
 
 /**
  * One member notification: a type from NotificationCatalog, the values its text needs,
@@ -96,8 +91,6 @@ class MemberNotification extends Notification implements ShouldQueue
             'body' => $text['body'],
         ], $this->url);
 
-        $this->attachInvoice($mail, $notifiable);
-
         // An order email: what was bought, the amounts, and any delivery or tracking.
         if (str_starts_with($this->type, 'order_') && isset($this->params['order'])) {
             app(OrderMail::class)->append($mail, (int) $this->params['order'], $this->type);
@@ -111,33 +104,5 @@ class MemberNotification extends Notification implements ShouldQueue
         }
 
         return $mail;
-    }
-
-    /**
-     * A paid subscription or packs: the invoice comes with the email as a PDF in its language, with
-     * a button to download it again. The email still goes if the PDF cannot be made.
-     */
-    private function attachInvoice(MailMessage $mail, User $notifiable): void
-    {
-        if (! in_array($this->type, ['payment_received', 'pack_received'], true) || ! isset($this->params['payment'])) {
-            return;
-        }
-        $payment = Payment::query()->where('user_id', $notifiable->id)->find($this->params['payment']);
-        if (! $payment?->hasInvoice()) {
-            return;
-        }
-        $locale = app()->getLocale() === 'en' ? 'en' : 'ar';
-        $invoices = app(InvoicePdf::class);
-        $url = route('billing.invoice', [$payment, 'in' => $locale, 'download' => 1]);
-        $color = app(Styling::class)->all()['light']['primary'] ?? '#4F46E5';
-
-        $mail->line(__('billing.invoice.email_line'));
-        $mail->line(new HtmlString('<a href="'.e($url).'" style="display:inline-block;background:'.e($color).';color:#ffffff;padding:10px 18px;border-radius:8px;font-weight:600;text-decoration:none">'.e(__('billing.invoice.email_button')).' · '.e((string) $payment->invoice_number).'</a>'));
-
-        try {
-            $mail->attachData($invoices->render($payment, $locale), $invoices->filename($payment, $locale), ['mime' => 'application/pdf']);
-        } catch (Throwable $exception) {
-            Log::warning('Invoice not attached', ['payment' => $payment->id, 'error' => $exception->getMessage()]);
-        }
     }
 }

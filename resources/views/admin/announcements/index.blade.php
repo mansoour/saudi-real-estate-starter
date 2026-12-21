@@ -31,9 +31,7 @@
                                 <span class="line-clamp-2 block text-xs text-gray-600">{{ $announcement->localized('body') }}</span>
                             </td>
                             <td class="px-3 py-2">
-                                {{ str_starts_with($announcement->audience, 'plan:')
-                                    ? __('admin.announcements.audiences.plan', ['plan' => $plans->firstWhere('code', substr($announcement->audience, 5))?->localized('name') ?? substr($announcement->audience, 5)])
-                                    : __('admin.announcements.audiences.'.$announcement->audience) }}
+                                {{ __('admin.announcements.audiences.'.$announcement->audience) }}
                                 @if ($announcement->send_email)
                                     <span class="ms-1 inline-flex items-center gap-1 text-xs text-gray-500">@svg('lucide-mail', 'h-3 w-3', ['aria-hidden' => 'true']) {{ __('admin.announcements.with_email') }}</span>
                                 @endif

@@ -45,7 +45,7 @@ const usedShare = (which: Tab) => {
 const busy = ref(false);
 const error = ref<string | null>(null);
 /** The plan's limit was reached: when it starts again, and a way to get more. */
-const limit = ref<{ resets_on?: string; trial_ended?: boolean } | null>(null);
+const limit = ref<{ resets_on?: string } | null>(null);
 
 /** Asking is open to every member: only its personal answers are a plan feature. */
 const allowed = (which: Tab) => which === 'ask' || session.hasFeature(FEATURES[which]);
@@ -99,9 +99,9 @@ async function run<T extends { allowance: Allowance }>(which: Tab, call: () => P
 
         return result;
     } catch (e) {
-        if (e instanceof ApiError && e.code === 'plan_limit_reached') {
-            limit.value = { resets_on: typeof e.params.resets_on === 'string' ? e.params.resets_on : undefined, trial_ended: e.params.trial_ended === true };
-            error.value = limit.value.trial_ended ? t('app.limit.trial_ended') : t('app.limit.reached', { limit: e.params.limit ?? 0 });
+        if (e instanceof ApiError && e.code === 'limit_reached') {
+            limit.value = { resets_on: typeof e.params.resets_on === 'string' ? e.params.resets_on : undefined };
+            error.value = t('app.limit.reached', { limit: e.params.limit ?? 0 });
 
             return null;
         }
@@ -168,8 +168,6 @@ const askExamples = computed(() => [1, 2, 3].map((n) => t(`app.assistant.ask_ass
 /** Where to go next after a reply the app words itself, when that page exists. */
 function askLink(kind: string): { url: string; label: string } | null {
     const links: Record<string, { url: string | null | undefined; label: string }> = {
-        not_in_plan: { url: bootstrap.urls.pricing, label: 'app.limit.see_plans' },
-        limit_daily: { url: bootstrap.urls.usage ? bootstrap.urls.usage + '#packs' : bootstrap.urls.pricing, label: 'app.limit.more' },
         human: { url: bootstrap.urls.help, label: 'app.assistant.ask_assistant.contact' },
     };
     const link = links[kind];
@@ -248,12 +246,11 @@ const button = 'mx-auto flex w-fit items-center gap-2 rounded-xl bg-brand-600 px
             </button>
         </div>
 
-        <!-- Not in the member's plan: say which plans include it. -->
+        <!-- Switched off by staff. -->
         <div v-if="!allowed(tab)" class="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900" data-test="assistant-locked">
             <Lock class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div class="space-y-2">
                 <p class="font-medium">{{ t('app.assistant.locked') }}</p>
-                <a v-if="bootstrap.urls.pricing" :href="bootstrap.urls.pricing" class="font-medium underline">{{ t('app.limit.see_plans') }}</a>
             </div>
         </div>
 
@@ -267,8 +264,6 @@ const button = 'mx-auto flex w-fit items-center gap-2 rounded-xl bg-brand-600 px
             <div v-if="error" role="alert" class="space-y-1 rounded-md bg-red-50 p-3 text-sm text-red-800" data-test="assistant-error">
                 <p>{{ error }}</p>
                 <p v-if="limit?.resets_on">{{ t('app.limit.resets', { date: limit.resets_on }) }}</p>
-                <a v-if="limit?.trial_ended && bootstrap.urls.pricing" :href="bootstrap.urls.pricing" class="font-medium underline" data-test="assistant-trial-plans">{{ t('app.limit.see_plans') }}</a>
-                <a v-else-if="limit && bootstrap.urls.usage" :href="bootstrap.urls.usage + '#packs'" class="font-medium underline" data-test="assistant-limit-more">{{ t('app.limit.more') }}</a>
             </div>
             <div v-if="progress !== null" class="space-y-1.5 rounded-2xl border border-gray-200 bg-surface p-4 shadow-sm" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(progress)" :aria-label="t('app.assistant.progress')" data-test="assistant-progress">
                 <div class="flex items-center justify-between gap-3 text-xs font-medium text-gray-600">

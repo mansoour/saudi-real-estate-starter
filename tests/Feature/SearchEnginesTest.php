@@ -23,9 +23,9 @@ class SearchEnginesTest extends TestCase
         $main = rtrim(config('app.url'), '/');
         $www = 'www.'.parse_url($main, PHP_URL_HOST);
 
-        $this->get('http://'.$www.'/pricing?lang=en')->assertStatus(301)->assertRedirect($main.'/pricing?lang=en');
+        $this->get('http://'.$www.'/about?lang=en')->assertStatus(301)->assertRedirect($main.'/about?lang=en');
         $this->post('http://'.$www.'/contact')->assertStatus(308)->assertRedirect($main.'/contact');
-        $this->get($main.'/pricing')->assertOk();
+        $this->get($main.'/about')->assertOk();
     }
 
     public function test_a_page_without_its_own_description_is_described_by_its_intro(): void

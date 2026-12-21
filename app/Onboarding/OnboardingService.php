@@ -2,10 +2,8 @@
 
 namespace App\Onboarding;
 
-use App\Billing\PlanPresenter;
 use App\Exceptions\ApiException;
 use App\Models\OnboardingState;
-use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -117,27 +115,6 @@ class OnboardingService
         }
 
         return ['answers' => $clean, 'notices' => []];
-    }
-
-    /**
-     * The plan the answers point to: the featured plan for a team, the default plan for one
-     * person (or when nothing fits). Null when no plan is public.
-     *
-     * @param  array<string, mixed>  $answers
-     * @return array{code: string, name: string, price: string, is_free: bool}|null
-     */
-    public function suggestedPlan(array $answers): ?array
-    {
-        $team = in_array($answers['team_size'] ?? null, ['small', 'medium', 'large'], true);
-        $plans = Plan::query()->where('is_public', true)->ordered()->get();
-        $plan = ($team ? $plans->firstWhere('is_featured', true) : null) ?? Plan::default() ?? $plans->first();
-
-        return $plan ? [
-            'code' => (string) $plan->code,
-            'name' => (string) $plan->localized('name'),
-            'price' => PlanPresenter::price($plan),
-            'is_free' => (bool) $plan->is_free,
-        ] : null;
     }
 
     /**

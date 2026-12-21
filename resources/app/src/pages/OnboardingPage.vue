@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import AppLoader from '@/components/AppLoader.vue';
-import { ArrowLeft, ArrowRight, BadgeCheck, Briefcase, CheckCheck, PencilLine, RotateCcw, Sparkles, Users } from 'lucide-vue-next';
+import { ArrowLeft, ArrowRight, Briefcase, CheckCheck, PencilLine, RotateCcw, Sparkles, Users } from 'lucide-vue-next';
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ApiError } from '@/api/client';
-import type { SuggestedPlan } from '@/api/dashboard';
 import { GOALS, onboardingApi, pick, ROLES, SOURCES, STEPS, TEAM_SIZES, type Answers, type StepName } from '@/api/onboarding';
 import OnboardingSignup from '@/components/OnboardingSignup.vue';
 import { useAppContext } from '@/context';
@@ -14,7 +13,7 @@ import { trackJourneyStep } from '@/onboarding/journeyTracking';
 import { useSessionStore } from '@/stores/session';
 
 /**
- * The start journey (/app/start): a few short questions, one per step, then a suggested plan.
+ * The start journey (/app/start): a few short questions, one per step, then a summary.
  * Visitors answer without an account (kept in this browser, ADR-006) and sign up at the end;
  * members' answers are saved step by step. Change the questions here and in
  * App\Onboarding\OnboardingSteps; Admin -> Visits -> Start journey shows how far visitors get.
@@ -29,7 +28,6 @@ const answers = reactive<Answers>({});
 const step = ref<StepName>('welcome');
 const revision = ref(1);
 const completed = ref(false);
-const suggestedPlan = ref<SuggestedPlan | null>(null);
 const errorCode = ref<string | null>(null);
 const busy = ref(false);
 const ready = ref(false);
@@ -99,7 +97,7 @@ async function loadPlan() {
         if (!signedIn.value) {
             writeGuestProgress({ answers: { ...answers }, step: 'plan' });
         }
-        suggestedPlan.value = (await onboarding.preview({ ...answers })).data.suggested_plan;
+        await onboarding.preview({ ...answers });
     } catch (error) {
         fail(error);
     } finally {
@@ -203,7 +201,6 @@ async function startOver() {
         clearGuestProgress();
         apply({});
         completed.value = false;
-        suggestedPlan.value = null;
         await goTo('goal');
     } catch (error) {
         fail(error);
@@ -352,7 +349,7 @@ const option = 'group relative flex cursor-pointer items-center gap-3 rounded-2x
                             </div>
                         </fieldset>
 
-                        <!-- The result: the answers and the plan they point to -->
+                        <!-- The result: the answers, and signing up or going to the dashboard -->
                         <template v-else-if="step === 'plan'">
                             <header class="relative overflow-hidden rounded-3xl bg-primary p-6 text-on-primary shadow-lg sm:p-8" data-test="result-hero">
                                 <div class="pointer-events-none absolute -end-16 -top-16 h-64 w-64 rounded-full bg-accent/20 blur-2xl" aria-hidden="true" />
@@ -372,19 +369,7 @@ const option = 'group relative flex cursor-pointer items-center gap-3 rounded-2x
                                 </dl>
                             </header>
 
-                            <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
-                                <section class="rounded-3xl border border-gray-200 bg-surface p-6 shadow-sm" data-test="suggested-plan">
-                                    <AppLoader v-if="busy" small />
-                                    <template v-else-if="suggestedPlan">
-                                        <p class="flex items-center gap-2 text-sm font-semibold text-brand-700"><BadgeCheck class="h-5 w-5" aria-hidden="true" />{{ t('app.onboarding.plan.suggested') }}</p>
-                                        <p class="mt-2 font-display text-2xl font-bold text-gray-900">{{ suggestedPlan.name }}</p>
-                                        <p class="mt-1 text-gray-700">{{ suggestedPlan.price }}</p>
-                                        <p class="mt-3 text-sm text-gray-600">{{ t(suggestedPlan.is_free ? 'app.onboarding.plan.why_free' : 'app.onboarding.plan.why_paid') }}</p>
-                                        <a v-if="bootstrap.urls.pricing" :href="bootstrap.urls.pricing" class="app-btn-soft mt-4">{{ t('app.onboarding.plan.compare_plans') }}<ArrowRight class="h-4 w-4 rtl:rotate-180" aria-hidden="true" /></a>
-                                    </template>
-                                    <p v-else class="text-gray-700">{{ t('app.onboarding.plan.no_plan') }}</p>
-                                </section>
-
+                            <div class="mx-auto max-w-md">
                                 <aside class="space-y-3">
                                     <template v-if="!signedIn">
                                         <OnboardingSignup @created="accountCreated" />

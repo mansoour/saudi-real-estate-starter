@@ -20,8 +20,8 @@
         <aside class="space-y-3 xl:sticky xl:top-20">
             <p class="text-sm font-semibold text-gray-900">{{ __('admin.live_cards.preview') }}</p>
             <div class="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-xl">
-                <span class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-800 text-accent" aria-hidden="true">@svg('lucide-badge-dollar-sign', 'h-5 w-5')<span class="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white"></span></span>
-                <p class="min-w-0 flex-1 text-sm"><span class="block font-medium text-gray-800">{{ __('ui.live.plan_started', ['name' => __('admin.live_cards.sample_name')]) }}</span><span class="block text-xs text-gray-500">{{ __('ui.live.just_now') }}</span></p>
+                <span class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-800 text-accent" aria-hidden="true">@svg('lucide-shopping-bag', 'h-5 w-5')<span class="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white"></span></span>
+                <p class="min-w-0 flex-1 text-sm"><span class="block font-medium text-gray-800">{{ __('ui.live.order_placed', ['name' => __('admin.live_cards.sample_name')]) }}</span><span class="block text-xs text-gray-500">{{ __('ui.live.just_now') }}</span></p>
             </div>
             <p class="text-xs leading-relaxed text-gray-500">{{ __('admin.live_cards.how') }}</p>
         </aside>

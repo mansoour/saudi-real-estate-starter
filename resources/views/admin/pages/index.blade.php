@@ -128,7 +128,7 @@
                                 <form method="POST" action="{{ route('admin.pages.destroy', $page) }}" class="ms-3 inline" onsubmit="return confirm(@js(__('admin.pages.delete_confirm')))">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-700 underline">{{ __('admin.plans.delete') }}</button>
+                                    <button type="submit" class="text-red-700 underline">{{ __('admin.common.delete') }}</button>
                                 </form>
                             </td>
                         </tr>

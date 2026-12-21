@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Plan;
 use App\Models\SignInDevice;
 use App\Models\User;
 use App\Notifications\MemberNotification;
@@ -86,21 +85,11 @@ class NotificationTypesTest extends TestCase
     public function test_staff_alerts_appear_in_settings_only_for_staff_who_receive_them(): void
     {
         $member = User::factory()->create();
-        $this->actingAs($member)->get(route('notifications.settings'))->assertSee('data-test="notification-group-billing"', false)->assertDontSee('data-test="notification-group-staff"', false);
+        $this->actingAs($member)->get(route('notifications.settings'))->assertSee('data-test="notification-group-orders"', false)->assertDontSee('data-test="notification-group-staff"', false);
 
         $support = $this->staff('support');
         $this->actingAsStaff($support)->get(route('notifications.settings'))->assertSee('data-test="notification-group-staff"', false)
             ->assertSee(__('notifications.preferences.types.staff_support_message.label'))
             ->assertDontSee(__('notifications.preferences.types.staff_health_failing.label'));
-    }
-
-    public function test_members_hear_when_staff_change_their_plan(): void
-    {
-        Notification::fake();
-        $member = User::factory()->create();
-
-        $this->actingAsStaff($this->staff())->post(route('admin.members.subscribe', $member), ['plan_id' => Plan::query()->where('code', 'pro')->sole()->id])->assertRedirect();
-
-        Notification::assertSentTo($member, MemberNotification::class, fn ($n) => $n->type === 'plan_changed' && $n->params['plan'] === 'Pro');
     }
 }

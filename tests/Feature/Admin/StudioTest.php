@@ -18,11 +18,11 @@ class StudioTest extends TestCase
     public function test_staff_set_the_default_template_and_the_list_order_and_each_idea_can_choose_its_own(): void
     {
         $owner = $this->staff('owner');
-        $idea = SocialPost::query()->create(['kind' => 'promotion', 'label' => 'Fixture idea', 'status' => 'idea']);
+        $idea = SocialPost::query()->create(['kind' => 'announcement', 'label' => 'Fixture idea', 'status' => 'idea']);
         $designed = fn (string $query = '') => $this->actingAsStaff($owner)->get(route('admin.studio.design', $idea).$query)->assertOk()->viewData('template');
 
         // Until a default is chosen, each kind starts with its own template.
-        $this->assertSame(Templates::FOR_KIND['promotion'], $designed());
+        $this->assertSame(Templates::FOR_KIND['announcement'], $designed());
 
         $this->actingAsStaff($owner)->put(route('admin.studio.templates.options'), ['default' => 'poster', 'order' => ['card', 'poster', 'card', 'nothing']])
             ->assertSessionHasErrors('order.3');

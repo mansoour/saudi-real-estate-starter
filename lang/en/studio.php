@@ -49,8 +49,6 @@ return [
         'blog_post' => 'New article',
         'custom' => 'Your idea',
         'announcement' => 'Announcement',
-        'promotion' => 'Promotion',
-        'plan' => 'Plan',
     ],
     'platforms' => [
         'x' => 'X',
@@ -123,13 +121,9 @@ return [
         'badges' => [
             'blog_post' => 'New article',
             'custom' => ':brand',
-            'promotion' => 'Special offer',
             'announcement' => 'Announcement',
-            'plan' => 'New plan',
         ],
         'ends' => 'Ends :date',
-        'promo_code' => 'Code: :code',
-        'promo_headline' => ':percent off any paid plan',
         'slides' => [
             'overview' => 'Overview',
             'requirements' => 'Details',

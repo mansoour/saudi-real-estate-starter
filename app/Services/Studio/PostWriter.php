@@ -5,9 +5,7 @@ namespace App\Services\Studio;
 use App\Branding\Branding;
 use App\Localization\LocalizedUrls;
 use App\Models\Announcement;
-use App\Models\Plan;
 use App\Models\Post;
-use App\Models\PromoCode;
 use App\Models\SocialPost;
 use App\Services\Ai\GeminiClient;
 
@@ -71,7 +69,6 @@ class PostWriter
         $url = match (true) {
             $source instanceof Post => $source->url(),
             $source instanceof Announcement => $source->url ?: $this->urls->for(route('home'), $locale),
-            $source instanceof PromoCode, $source instanceof Plan => $this->urls->for(route('pricing'), $locale),
             default => null,
         };
         if ($url === null || $platform === null) {
@@ -115,24 +112,10 @@ class PostWriter
     public function design(SocialPost $idea, string $locale): array
     {
         $source = $idea->source;
-        $date = fn ($day) => $day ? $day->locale($locale)->translatedFormat('j F Y') : null;
 
         [$headline, $lines, $photo] = match (true) {
             $source instanceof Post => [$source->title, [$source->excerpt ?: $source->meta_description], $source->coverUrl()],
             $source instanceof Announcement => [$source->localized('title', $locale), [mb_substr(strip_tags((string) $source->localized('body', $locale)), 0, 160)], null],
-            $source instanceof PromoCode => [
-                __('studio.design.promo_headline', ['percent' => '*'.$source->discount_percent.'%*'], $locale),
-                [
-                    __('studio.design.promo_code', ['code' => $source->code], $locale),
-                    $source->ends_at ? __('studio.design.ends', ['date' => $date($source->ends_at)], $locale) : null,
-                ],
-                null,
-            ],
-            $source instanceof Plan => [
-                $source->localized('name', $locale),
-                [$source->localized('description', $locale)],
-                null,
-            ],
             default => [$idea->label, [], null],
         };
 
@@ -153,16 +136,10 @@ class PostWriter
         ];
     }
 
-    /** The figure a number template shows big: a promotion's discount, or a plan's lowest price. */
+    /** The figure a number template shows big: none of the current kinds of idea has one. */
     private function number(SocialPost $idea): string
     {
-        $source = $idea->source;
-
-        return match (true) {
-            $source instanceof PromoCode => $source->discount_percent.'%',
-            $source instanceof Plan => ($price = collect($source->offeredPrices())->min()) ? number_format((float) $price).' '.$source->currency : '',
-            default => '',
-        };
+        return '';
     }
 
     /**
@@ -197,18 +174,6 @@ class PostWriter
             $source instanceof Announcement => [
                 'announcement' => $both(fn (string $locale) => $source->localized('title', $locale)),
                 'details' => $both(fn (string $locale) => mb_substr(strip_tags((string) $source->localized('body', $locale)), 0, 600)),
-            ],
-            $source instanceof PromoCode => [
-                'promo_code' => $source->code,
-                'discount_percent' => $source->discount_percent,
-                'ends' => $source->ends_at?->toDateString(),
-                'first_payment_only' => $source->first_payment_only,
-            ],
-            $source instanceof Plan => [
-                'plan' => $both(fn (string $locale) => $source->localized('name', $locale)),
-                'description' => $both(fn (string $locale) => $source->localized('description', $locale)),
-                'prices' => $source->offeredPrices(),
-                'currency' => $source->currency,
             ],
             default => ['idea' => $idea->label],
         }], fn ($value) => $value !== null && $value !== '' && $value !== []);

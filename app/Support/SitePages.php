@@ -35,7 +35,6 @@ class SitePages
         'home' => ['home', 'public.home.', 'homepage', false, []],
         'shop' => ['shop.index', 'store.shop.', 'text', true, ['shop.*', 'cart.*', 'store.checkout*', 'wishlist.*']],
         'about' => ['about', 'public.about.', 'replace', true, ['about', 'how-it-works']],
-        'pricing' => ['pricing', 'public.pricing.', 'text', false, []],
         'reviews' => ['reviews.index', 'public.reviews.', 'text', true, ['reviews.*']],
         'blog' => ['blog.index', 'blog.', 'text', true, ['blog.*']],
         'help' => ['help', 'public.help.', 'replace', true, ['help']],
@@ -47,11 +46,7 @@ class SitePages
         'refunds' => ['refunds', 'legal.refunds.', 'replace', false, []],
         'cookies' => ['cookies', 'legal.cookies.', 'replace', false, []],
         'not-found' => [null, 'ui.error_pages.', 'replace', false, []],
-        'extra-uses' => ['packs.index', 'billing.packs.', null, false, []],
-        'checkout' => ['pricing', 'billing.checkout.', null, false, []],
         'sign-in' => ['login', 'auth.', null, false, []],
-        'billing' => ['billing.index', 'billing.index.', null, false, []],
-        'usage' => ['usage.index', 'billing.usage.', null, false, []],
     ];
 
     /** @var array<string, Page|null> */

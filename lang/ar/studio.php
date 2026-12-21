@@ -50,8 +50,6 @@ return [
         'blog_post' => 'مقال جديد',
         'custom' => 'فكرتك',
         'announcement' => 'إعلان',
-        'promotion' => 'عرض',
-        'plan' => 'باقة',
     ],
     'platforms' => [
         'x' => 'X',
@@ -124,13 +122,9 @@ return [
         'badges' => [
             'blog_post' => 'مقال جديد',
             'custom' => ':brand',
-            'promotion' => 'عرض خاص',
             'announcement' => 'إعلان',
-            'plan' => 'باقة جديدة',
         ],
         'ends' => 'ينتهي :date',
-        'promo_code' => 'الكود: :code',
-        'promo_headline' => 'خصم :percent على أي باقة مدفوعة',
         'slides' => [
             'overview' => 'نظرة عامة',
             'requirements' => 'التفاصيل',

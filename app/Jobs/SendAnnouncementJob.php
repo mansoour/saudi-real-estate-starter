@@ -5,7 +5,6 @@ namespace App\Jobs;
 use App\Mail\NewsletterIssueMail;
 use App\Models\Announcement;
 use App\Models\NewsletterSubscriber;
-use App\Models\Plan;
 use App\Models\User;
 use App\Notifications\MemberNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -80,14 +79,6 @@ class SendAnnouncementJob implements ShouldQueue
         // Members who chose news and offers by email (at sign-up or in their notifications).
         if ($audience === 'newsletter') {
             return $query->where('marketing_opt_in', true);
-        }
-
-        if (str_starts_with($audience, 'plan:')) {
-            $code = substr($audience, 5);
-            $default = Plan::default();
-
-            return $query->where(fn ($w) => $w->whereHas('subscriptions', fn ($s) => $s->current()->whereHas('plan', fn ($p) => $p->where('code', $code)))
-                ->when($default?->code === $code, fn ($none) => $none->orWhereDoesntHave('subscriptions', fn ($s) => $s->current())));
         }
 
         return $query;

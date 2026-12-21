@@ -29,7 +29,7 @@ class TelegramChat extends Model
     public const REMOVED = 'removed';
 
     /** Events a chat can receive, in the order staff see them. */
-    public const EVENTS = ['announcement', 'blog_post', 'promotion', 'studio'];
+    public const EVENTS = ['announcement', 'blog_post', 'studio'];
 
     /** ar, en, or both (Arabic, then English, in one post). */
     public const LANGUAGES = ['ar', 'en', 'both'];

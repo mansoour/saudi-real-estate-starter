@@ -16,7 +16,7 @@ class StylingTest extends TestCase
 
     public function test_defaults_use_the_shipped_heading_and_text_fonts_and_the_saas_palette_on_every_surface(): void
     {
-        foreach (['/', '/login', '/app', '/pricing'] as $url) {
+        foreach (['/', '/login', '/app', '/about'] as $url) {
             $this->get($url)->assertOk()
                 ->assertSee('--primary: 79 70 229;', false)
                 ->assertSee('--accent: 14 165 233;', false)

@@ -16,7 +16,7 @@
             </label>
         @endforeach
         <p class="rounded-md bg-gray-50 px-3 py-2 text-xs text-gray-600">{{ __('knowledge.admin.settings.plans_note') }}
-            @can(\App\Enums\Permission::PlansManage->value)<a href="{{ route('admin.plans.index') }}" class="font-medium text-brand-700 underline">{{ __('knowledge.admin.settings.plans_link') }}</a>@endcan
+            @can(\App\Enums\Permission::FeaturesManage->value)<a href="{{ route('admin.features.index') }}" class="font-medium text-brand-700 underline">{{ __('knowledge.admin.settings.plans_link') }}</a>@endcan
         </p>
 
         <div class="grid gap-4 sm:grid-cols-3">

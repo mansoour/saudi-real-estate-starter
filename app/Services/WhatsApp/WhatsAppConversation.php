@@ -142,8 +142,6 @@ class WhatsAppConversation
         }
         $reply .= match ($answer->kind) {
             'link_needed' => "\n\n".$this->page(route('notifications.settings')).'#whatsapp',
-            'not_in_plan' => "\n\n".$this->page(route('pricing')),
-            'limit_daily' => "\n\n".$this->page(route('usage.index')).'#packs',
             default => '',
         };
         if (in_array($answer->kind, ['general', 'personal'], true) && app(SettingsService::class)->get('ai.disclaimer')) {

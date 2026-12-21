@@ -8,7 +8,6 @@ use App\Models\BlogCategory;
 use App\Models\BlogIdea;
 use App\Models\Faq;
 use App\Models\KnowledgeQuestion;
-use App\Models\Plan;
 use App\Models\Post;
 use App\Services\Ai\GeminiClient;
 use Illuminate\Support\Facades\DB;
@@ -163,11 +162,6 @@ class IdeaArticleWriter
         return array_filter([
             'site' => $this->branding->name($locale),
             'topic' => $idea->label,
-            'plans' => Plan::query()->ordered()->where('is_public', true)->get()->map(fn (Plan $plan) => array_filter([
-                'name' => $plan->localized('name', $locale),
-                'prices' => $plan->offeredPrices(),
-                'currency' => $plan->currency,
-            ]))->values()->all(),
             'common_questions' => Faq::query()->shown()->take(12)->get()
                 ->map(fn (Faq $faq) => ['question' => $faq->localized('question', $locale), 'answer' => $faq->localized('answer', $locale)])->all(),
             ...$more,
@@ -272,13 +266,10 @@ class IdeaArticleWriter
         ];
     }
 
-    /** @return list<array{0: string, 1: string}> the site's pages for the topic: the plans */
+    /** @return list<array{0: string, 1: string}> the site's pages for the topic: how to get in touch */
     private function links(BlogIdea $idea, string $locale): array
     {
-        $links = [];
-        $links[] = [__('blog_ideas.article.pricing', [], $locale), $this->urls->for(route('pricing'), $locale)];
-
-        return $links;
+        return [[__('blog_ideas.article.contact', [], $locale), $this->urls->for(route('contact'), $locale)]];
     }
 
     /** @param  array<string, mixed>  $article */

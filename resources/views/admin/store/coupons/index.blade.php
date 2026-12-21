@@ -24,13 +24,13 @@
                             <td class="px-4 py-3">{{ match ($coupon->type) { 'percent' => __('store.admin.coupons.percent_off', ['percent' => (float) $coupon->value]), 'fixed' => __('store.admin.coupons.amount_off', ['amount' => $store->money($coupon->value)]), default => __('store.admin.coupons.types.free_shipping') } }}</td>
                             <td class="px-4 py-3 text-xs text-gray-600">
                                 @if ($coupon->min_subtotal){{ __('store.admin.coupons.min_short', ['amount' => $store->money($coupon->min_subtotal)]) }}<br>@endif
-                                @if ($coupon->max_uses){{ __('admin.promo_codes.max_uses', ['count' => $coupon->max_uses]) }}<br>@endif
-                                @if ($coupon->ends_at){{ __('admin.promo_codes.until', ['date' => $coupon->ends_at->timezone(config('saas.business_timezone'))->translatedFormat('j M Y')]) }}<br>@endif
+                                @if ($coupon->max_uses){{ __('admin.coupons.max_uses', ['count' => $coupon->max_uses]) }}<br>@endif
+                                @if ($coupon->ends_at){{ __('admin.coupons.until', ['date' => $coupon->ends_at->timezone(config('saas.business_timezone'))->translatedFormat('j M Y')]) }}<br>@endif
                                 @if ($coupon->isLimited()){{ __('store.admin.coupons.limited') }}@endif
                             </td>
                             <td class="px-4 py-3 tabular-nums">{{ $uses[$coupon->id] ?? 0 }}</td>
                             <td class="px-4 py-3 tabular-nums">{{ $store->money($discounts[$coupon->id] ?? 0) }}</td>
-                            <td class="px-4 py-3"><span @class(['rounded-full px-2 py-0.5 text-xs font-semibold', 'bg-brand-100 text-brand-900' => $coupon->is_active, 'bg-gray-100 text-gray-600' => ! $coupon->is_active])>{{ $coupon->is_active ? __('admin.promo_codes.active') : __('admin.promo_codes.inactive') }}</span></td>
+                            <td class="px-4 py-3"><span @class(['rounded-full px-2 py-0.5 text-xs font-semibold', 'bg-brand-100 text-brand-900' => $coupon->is_active, 'bg-gray-100 text-gray-600' => ! $coupon->is_active])>{{ $coupon->is_active ? __('admin.coupons.active') : __('admin.coupons.inactive') }}</span></td>
                         </tr>
                     @endforeach
                 </tbody>

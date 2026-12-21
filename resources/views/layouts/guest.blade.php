@@ -31,10 +31,6 @@
                             <p class="mt-2 text-sm leading-relaxed text-gray-600">{{ $subheading }}</p>
                         @endisset
                         <div class="mt-7"><x-form-failure />
-                            {{-- Sent from a plan's checkout: sign in or sign up, then back to pay. --}}
-                            @if (session('checkout_notice'))
-                                <p class="mb-4 flex gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-900" role="status" data-test="checkout-notice">@svg('lucide-shopping-bag', 'mt-0.5 h-4 w-4 shrink-0', ['aria-hidden' => 'true']) {{ __('billing.checkout.notice', ['plan' => session('checkout_notice')]) }}</p>
-                            @endif
                             {{ $slot }}</div>
                     </main>
                 </div>

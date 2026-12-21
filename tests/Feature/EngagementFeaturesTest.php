@@ -73,9 +73,9 @@ class EngagementFeaturesTest extends TestCase
     {
         $member = User::factory()->create(['name' => 'Fixture Visitor']);
 
-        $this->actingAs($member)->get('/pricing')->assertOk();
+        $this->actingAs($member)->get('/about')->assertOk();
         $presence = SitePresence::query()->sole();
-        $this->assertSame('/pricing', $presence->path);
+        $this->assertSame('/about', $presence->path);
         $this->assertSame($member->id, $presence->user_id);
 
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.visits.index'))->assertOk()
@@ -83,7 +83,7 @@ class EngagementFeaturesTest extends TestCase
 
         $this->settings(['engagement.live_visitors' => false]);
         SitePresence::query()->delete();
-        $this->get('/pricing');
+        $this->get('/about');
         $this->assertSame(0, SitePresence::query()->count());
     }
 

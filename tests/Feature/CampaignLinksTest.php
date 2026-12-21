@@ -3,8 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CampaignLink;
-use App\Models\CheckoutAttempt;
-use App\Models\Payment;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -59,15 +58,14 @@ class CampaignLinksTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('admin.campaign-links.index'))->assertForbidden();
     }
 
-    public function test_each_link_shows_the_visits_sign_ups_checkouts_and_payments_it_brought(): void
+    public function test_each_link_shows_the_visits_sign_ups_orders_and_payments_it_brought(): void
     {
         $link = CampaignLink::factory()->create(['name' => 'Fixture Reel']);
         $member = User::factory()->create(['created_at' => now()]);
         $this->visit('tiktok', 'video', 'fixture_campaign');
-        $visit = $this->visit('TikTok', 'video', 'fixture_campaign', $member);
+        $this->visit('TikTok', 'video', 'fixture_campaign', $member);
         $this->visit('instagram', 'story', 'typed_by_hand');
-        $payment = Payment::factory()->paid()->create(['user_id' => $member->id, 'amount' => 39]);
-        CheckoutAttempt::factory()->create(['user_id' => $member->id, 'visit_uuid' => $visit, 'payment_id' => $payment->id, 'stage' => 'paid', 'completed_at' => now()]);
+        Order::factory()->create(['user_id' => $member->id, 'total' => 39, 'paid_at' => now()]);
 
         $page = $this->actingAsStaff($this->staff('owner'))->get(route('admin.campaign-links.index'))->assertOk()->assertSee('Fixture Reel');
         $stats = $page->viewData('stats')[$link->id];

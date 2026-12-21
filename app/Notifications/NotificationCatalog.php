@@ -40,33 +40,19 @@ final class NotificationCatalog
         'cart_reminder' => ['shopping-cart', true, true, 'orders', null],
         'review_reply' => ['star', true, false, 'orders', null],
         'team_message' => ['mail', true, true, 'account', null],
-        'plan_changed' => ['badge-dollar-sign', true, true, 'billing', null],
-        'payment_received' => ['receipt', true, true, 'billing', null],
-        'payment_rejected' => ['receipt', true, true, 'billing', null],
-        'pack_received' => ['package-plus', true, true, 'billing', null],
-        'uses_gifted' => ['gift', true, true, 'billing', null],
-        'cancellation_answered' => ['circle-x', true, true, 'billing', null],
         'partner_status' => ['handshake', true, true, 'partners', null],
         'partner_commission' => ['coins', true, false, 'partners', null],
         'partner_payout' => ['banknote', true, true, 'partners', null],
-        'renewal_invoice' => ['repeat', true, true, 'billing', null],
-        'checkout_reminder' => ['shopping-cart', true, true, 'billing', null],
-        'subscription_ending' => ['calendar-clock', true, true, 'billing', null],
         // Follow-ups (App\Notifications\FollowUps, Admin → Settings → Follow-ups).
-        'follow_up_trial_ending' => ['hourglass', true, true, 'billing', null],
-        'follow_up_trial_ended' => ['gift', true, true, 'billing', null],
-        'follow_up_plan_ended' => ['rotate-ccw', true, true, 'billing', null],
         'follow_up_onboarding' => ['route', true, true, 'news', null],
         'follow_up_inactive' => ['hand-heart', false, true, 'news', null],
         'announcement' => ['megaphone', true, true, 'news', null],
         'review_approved' => ['star', true, true, 'account', null],
         'staff_support_message' => ['life-buoy', true, true, 'staff', Permission::SupportAccess],
         'staff_new_member' => ['user-plus', true, false, 'staff', Permission::UsersView],
-        'staff_new_subscription' => ['badge-dollar-sign', true, true, 'staff', Permission::BillingView],
         'staff_partner_application' => ['handshake', true, true, 'staff', Permission::BillingView],
         'staff_partner_payout_request' => ['banknote', true, true, 'staff', Permission::BillingView],
         'staff_payment_receipt' => ['file-search', true, true, 'staff', Permission::BillingView],
-        'staff_cancellation_request' => ['circle-x', true, true, 'staff', Permission::BillingView],
         'staff_blog_comment' => ['message-circle', true, true, 'staff', Permission::BlogManage],
         'staff_email_failed' => ['mail-x', true, false, 'staff', Permission::EmailsView],
         'staff_health_failing' => ['heart-pulse', true, true, 'staff', Permission::HealthView],
@@ -75,9 +61,6 @@ final class NotificationCatalog
         'staff_knowledge_review' => ['brain', true, false, 'staff', Permission::KnowledgeManage],
         'staff_ai_question' => ['message-circle-question', true, false, 'staff', Permission::KnowledgeManage],
         'staff_ai_task' => ['cpu', true, false, 'staff', Permission::AiCostsView],
-        'staff_payment_started' => ['credit-card', true, false, 'staff', Permission::BillingView],
-        'staff_checkout_opened' => ['shopping-cart', true, false, 'staff', Permission::BillingView],
-        'staff_promo_used' => ['ticket-percent', true, false, 'staff', Permission::BillingView],
         'staff_journey_completed' => ['route', true, false, 'staff', Permission::UsersLive],
         'staff_post_published' => ['newspaper', true, false, 'staff', Permission::BlogManage],
         'staff_chat_started' => ['message-square-plus', true, false, 'staff', Permission::ChatsInbox],
@@ -92,7 +75,7 @@ final class NotificationCatalog
     ];
 
     /** Groups in the order members see them (types of "account" are not shown: see ALWAYS_ON). */
-    public const GROUPS = ['security', 'orders', 'billing', 'news', 'partners', 'account', 'staff'];
+    public const GROUPS = ['security', 'orders', 'news', 'partners', 'account', 'staff'];
 
     /** Always on, on every channel, and not shown in the settings: the welcome and a review approved. */
     public const ALWAYS_ON = ['welcome', 'review_approved', 'team_message'];
@@ -103,8 +86,8 @@ final class NotificationCatalog
     /** Types whose email cannot be switched off. */
     public const ALWAYS_EMAIL = ['security'];
 
-    /** Still emailed to members who get notifications on Telegram or WhatsApp: security, money and their plan. */
-    public const ESSENTIAL_EMAIL = ['security', 'new_login', 'payment_received', 'payment_rejected', 'pack_received', 'renewal_invoice', 'subscription_ending', 'plan_changed', 'cancellation_answered', 'partner_payout', 'order_placed', 'order_paid', 'order_shipped', 'order_delivered', 'order_digital', 'order_cancelled', 'order_refunded', 'order_request_answered'];
+    /** Still emailed to members who get notifications on Telegram or WhatsApp: security, money and their orders. */
+    public const ESSENTIAL_EMAIL = ['security', 'new_login', 'partner_payout', 'order_placed', 'order_paid', 'order_shipped', 'order_delivered', 'order_digital', 'order_cancelled', 'order_refunded', 'order_request_answered'];
 
     /**
      * Telegram or WhatsApp replaces email for this notification (Settings → General, on by

@@ -10,13 +10,6 @@
     <div class="mt-4 flex flex-wrap items-center gap-3">
         <x-payment-status :status="$payment->status" class="text-sm" />
         <span class="text-2xl font-semibold text-gray-900">{{ $payment->formattedAmount() }}</span>
-        @if ($payment->discount_percent)
-            <span class="text-xs text-gray-500">{{ __('admin.payments.discount', ['percent' => $payment->discount_percent]) }}</span>
-        @endif
-        @if ($payment->hasInvoice())
-            <span class="ms-auto inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 font-mono text-xs text-brand-800" dir="ltr">{{ $payment->invoice_number }}</span>
-            @include('billing._invoice', ['payment' => $payment, 'route' => 'admin.payments.invoice'])
-        @endif
     </div>
 
     <dl class="mt-4 grid gap-3 rounded-lg border border-gray-200 bg-white p-4 text-sm sm:grid-cols-3">
@@ -30,7 +23,7 @@
                 <span class="block text-xs text-gray-500" dir="ltr">{{ $payment->customer_email }} · {{ $payment->customer_mobile }}</span>
             </dd>
         </div>
-        <div><dt class="text-gray-500">{{ __('admin.payments.plan') }}</dt><dd>{{ $payment->itemLabel() }}@if ($payment->is_renewal) · {{ __('admin.payments.renewal') }}@endif</dd></div>
+        <div><dt class="text-gray-500">{{ __('admin.payments.item') }}</dt><dd>{{ $payment->itemLabel() }}</dd></div>
         <div><dt class="text-gray-500">{{ __('admin.payments.created') }}</dt><dd>{{ $payment->created_at->timezone($tz)->format('Y-m-d H:i') }}</dd></div>
         <div><dt class="text-gray-500">{{ __('admin.payments.paid_at') }}</dt><dd>{{ $payment->paid_at?->timezone($tz)->format('Y-m-d H:i') ?? '—' }}</dd></div>
         <div><dt class="text-gray-500">{{ __('admin.payments.expires') }}</dt><dd>{{ $payment->expires_at?->timezone($tz)->format('Y-m-d H:i') ?? '—' }}</dd></div>
@@ -39,16 +32,6 @@
         <div><dt class="text-gray-500">{{ __('admin.payments.merchant_reference') }}</dt><dd class="break-all font-mono text-xs" dir="ltr">{{ $payment->merchant_transaction_id ?? '—' }}</dd></div>
         <div><dt class="text-gray-500">{{ __('admin.payments.provider_status') }}</dt><dd class="font-mono text-xs" dir="ltr">{{ $payment->provider_status ?? '—' }}</dd></div>
         <div><dt class="text-gray-500">{{ __('admin.payments.last_checked') }}</dt><dd>{{ $payment->last_checked_at?->timezone($tz)->format('Y-m-d H:i:s') ?? '—' }}</dd></div>
-        <div><dt class="text-gray-500">{{ __('admin.payments.subscription') }}</dt>
-            <dd>
-                @if ($payment->subscription)
-                    {{ $payment->subscription->starts_at->timezone($tz)->format('Y-m-d') }} – {{ $payment->subscription->ends_at?->timezone($tz)->format('Y-m-d') ?? '—' }}
-                    · {{ __('admin.subscriptions.states.'.$payment->subscription->state()) }}
-                @else
-                    —
-                @endif
-            </dd>
-        </div>
         @if ($payment->failure_reason)
             <div><dt class="text-gray-500">{{ __('admin.payments.failure') }}</dt><dd class="font-mono text-xs" dir="ltr">{{ $payment->failure_reason }}</dd></div>
         @endif
@@ -123,34 +106,6 @@
                     <h2 class="font-semibold text-gray-900">{{ __('store.payments.item', ['number' => $payment->order->number]) }}</h2>
                     <p class="mt-1 text-sm text-gray-600">{{ __('store.admin.orders.payment_hint') }}</p>
                     <a href="{{ route('admin.store.orders.show', $payment->order) }}" class="mt-3 inline-flex text-sm font-medium text-brand-700 underline">{{ __('store.admin.orders.open_order') }}</a>
-                </section>
-            @elseif ($payment->isPaid())
-                <section class="self-start rounded-lg border border-gray-200 bg-white p-4" data-test="refund-form">
-                    <h2 class="font-semibold text-gray-900">{{ __('admin.payments.refund') }}</h2>
-                    <p class="mt-1 text-sm text-gray-600">{{ __('admin.payments.refund_hint') }}</p>
-                    <form method="POST" action="{{ route('admin.payments.refund', $payment) }}" class="mt-3 space-y-3 text-sm" onsubmit="return confirm(@js(__('admin.payments.refund_confirm')))">
-                        @csrf
-                        @php($canSendBack = app(\App\Billing\Payments\Refunds::class)->canSendBack($payment))
-                        @if ($canSendBack)
-                            <label class="flex items-start gap-2 rounded-md bg-brand-50 p-3" data-test="refund-send-back">
-                                <input type="hidden" name="send_back" value="0">
-                                <input type="checkbox" name="send_back" value="1" @checked(old('send_back', true)) class="mt-0.5 rounded border-gray-300 text-brand-600">
-                                <span><span class="font-medium text-gray-900">{{ __('admin.payments.send_back', ['provider' => __('billing.providers.paymob'), 'amount' => $payment->formattedAmount()]) }}</span>
-                                <span class="block text-xs text-gray-600">{{ __('admin.payments.send_back_hint') }}</span></span>
-                            </label>
-                        @endif
-                        <div>
-                            <x-input-label for="refund_note" :value="__('admin.payments.refund_note')" />
-                            <textarea id="refund_note" name="refund_note" rows="3" maxlength="1000" @unless ($canSendBack) required @endunless class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">{{ old('refund_note') }}</textarea>
-                            <x-input-error :messages="$errors->get('refund_note')" class="mt-1" />
-                        </div>
-                        <label class="flex items-center gap-2">
-                            <input type="hidden" name="end_plan" value="0">
-                            <input type="checkbox" name="end_plan" value="1" checked class="rounded border-gray-300">
-                            {{ __('admin.payments.end_plan') }}
-                        </label>
-                        <x-danger-button>{{ __('admin.payments.refund') }}</x-danger-button>
-                    </form>
                 </section>
             @endif
         </div>

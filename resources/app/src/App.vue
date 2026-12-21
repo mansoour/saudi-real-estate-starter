@@ -74,7 +74,6 @@ const siteMenu = computed<MenuItem[]>(() => {
     const items = bootstrap.siteMenu ?? [
         { kind: 'link' as const, key: 'home', url: bootstrap.urls.home, labels: { [locale.value]: t('app.nav.home') }, external: false },
         { kind: 'link' as const, key: 'about', url: bootstrap.urls.about ?? null, labels: { [locale.value]: t('app.nav.about') }, external: false },
-        { kind: 'link' as const, key: 'pricing', url: bootstrap.urls.pricing ?? null, labels: { [locale.value]: t('app.nav.pricing') }, external: false },
         { kind: 'link' as const, key: 'blog', url: bootstrap.urls.blog ?? null, labels: { [locale.value]: t('app.nav.blog') }, external: false },
         { kind: 'link' as const, key: 'help', url: bootstrap.urls.help ?? null, labels: { [locale.value]: t('app.nav.help') }, external: false },
         { kind: 'app' as const, key: 'app', url: null, labels: { [locale.value]: t('app.nav.open_app') }, external: false },

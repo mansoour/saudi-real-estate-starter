@@ -3,7 +3,6 @@
         // Illustrations in public/images/features (neutral placeholders: replace them with your own).
         ['key' => 'organize', 'image' => 'organize.svg', 'width' => 800, 'height' => 450],
         ['key' => 'assistant', 'image' => 'assistant.svg', 'width' => 800, 'height' => 450],
-        ['key' => 'billing', 'image' => 'billing.svg', 'width' => 800, 'height' => 533],
     ];
 @endphp
 <section class="help-section relative z-10" aria-labelledby="features-title" data-test="how-we-help">
@@ -22,7 +21,7 @@
         <div class="help-grid">
             @foreach ($helpCards as $card)
                 <article data-reveal data-test="help-card-{{ $card['key'] }}" class="help-tile help-tile--{{ $card['key'] }}" style="--reveal-delay: {{ $loop->index * 100 }}ms">
-                    <div class="help-card {{ $card['key'] === 'billing' ? 'help-card--horizontal' : 'help-card--top' }}">
+                    <div class="help-card help-card--top">
                         <div class="help-copy" dir="{{ $localeDirection ?? 'ltr' }}">
                             <div class="help-title-row">
                                 <span class="help-number" dir="ltr" aria-hidden="true">{{ sprintf('%02d', $loop->iteration) }}</span>

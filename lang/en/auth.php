@@ -59,7 +59,6 @@ return [
         'no_account' => 'New here? Create an account',
     ],
     'register' => [
-        'trial' => 'Your account starts on the free plan with a :days-day free trial from today. The AI assistant and the trial allowances work during the trial; after it, choose a paid plan to keep using them.',
         'referral' => [
             'label' => 'How did you hear about :brand? (optional)',
             'choose' => 'Choose',

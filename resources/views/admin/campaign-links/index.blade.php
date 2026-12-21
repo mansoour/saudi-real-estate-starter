@@ -1,7 +1,7 @@
 <x-layouts.admin :title="__('admin.campaign_links.title')">
     <x-admin.section-tabs section="marketing" />
     @php
-        $money = fn (float $amount) => \App\Billing\PlanPresenter::amount($amount, 'SAR');
+        $money = fn (float $amount) => \App\Billing\Money::amount($amount, 'SAR');
         $rate = fn (int $part, int $whole) => $whole > 0 ? round($part / $whole * 100, 1).'%' : '—';
         $copy = fn (string $text) => 'navigator.clipboard?.writeText('.\Illuminate\Support\Js::from($text).'); copied = true; setTimeout(() => copied = false, 1500)';
     @endphp

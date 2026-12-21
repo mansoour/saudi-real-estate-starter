@@ -2,11 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Billing\Entitlements;
-use App\Models\Plan;
-use App\Models\Subscription;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\ActsAsStaff;
@@ -16,19 +12,12 @@ class MembersAndRolesTest extends TestCase
 {
     use ActsAsStaff, RefreshDatabase;
 
-    public function test_members_are_listed_and_filtered_by_plan_including_the_default_plan(): void
+    public function test_members_are_listed_and_filtered_by_role(): void
     {
         $owner = $this->staff('owner', ['name' => 'Fixture Owner']);
-        $plusMember = User::factory()->create(['name' => 'Fixture Plus Member']);
         User::factory()->create(['name' => 'Fixture Free Member']);
-        Subscription::query()->create(['user_id' => $plusMember->id, 'plan_id' => Plan::query()->where('code', 'pro')->value('id'), 'starts_at' => now()->subDay()]);
 
-        $this->actingAsStaff($owner)->get(route('admin.members.index', ['plan' => 'pro']))
-            ->assertOk()->assertSee('Fixture Plus Member')->assertDontSee('Fixture Free Member');
-
-        $this->actingAsStaff($owner)->get(route('admin.members.index', ['plan' => 'free']))
-            ->assertOk()->assertSee('Fixture Free Member')->assertDontSee('Fixture Plus Member');
-
+        $this->actingAsStaff($owner)->get(route('admin.members.index'))->assertOk()->assertSee('Fixture Free Member')->assertSee('Fixture Owner');
         $this->actingAsStaff($owner)->get(route('admin.members.index', ['role' => 'staff']))
             ->assertOk()->assertSee('Fixture Owner')->assertDontSee('Fixture Free Member');
     }
@@ -56,40 +45,6 @@ class MembersAndRolesTest extends TestCase
             ->assertSee($emailMember->email)->assertDontSee($google->email);
         $this->actingAsStaff($owner)->get(route('admin.members.show', $google))->assertOk()
             ->assertSeeInOrder([__('admin.members.signup.label'), 'Google']);
-    }
-
-    public function test_billing_staff_put_a_member_on_a_plan_and_end_it(): void
-    {
-        $member = User::factory()->create();
-        $plus = Plan::query()->where('code', 'pro')->sole();
-        $staff = $this->staff('billing');
-
-        $this->actingAsStaff($staff)->post(route('admin.members.subscribe', $member), ['plan_id' => $plus->id])
-            ->assertRedirect(route('admin.members.show', $member));
-        $this->assertSame('pro', (new Entitlements)->planFor($member)->code);
-
-        $subscription = Subscription::query()->where('user_id', $member->id)->sole();
-        $this->actingAsStaff($staff)->post(route('admin.members.subscriptions.cancel', [$member, $subscription]))->assertRedirect();
-        $this->assertSame('free', (new Entitlements)->planFor($member)->code);
-    }
-
-    public function test_a_plan_from_today_starts_now_even_just_after_midnight_in_riyadh(): void
-    {
-        $this->travelTo(CarbonImmutable::parse('2026-10-18 01:30', config('saas.business_timezone'))); // still the 17th in UTC
-        $member = User::factory()->create();
-        $plus = Plan::query()->where('code', 'pro')->sole();
-        $staff = $this->staff('billing');
-
-        $this->actingAsStaff($staff)->post(route('admin.members.subscribe', $member), ['plan_id' => $plus->id, 'starts_at' => '2026-10-18', 'ends_at' => '2026-10-31'])->assertRedirect();
-
-        $this->assertSame('pro', (new Entitlements)->planFor($member)->code);
-        $subscription = Subscription::query()->where('user_id', $member->id)->sole();
-        $this->assertSame('2026-10-31 23:59', $subscription->ends_at->timezone(config('saas.business_timezone'))->format('Y-m-d H:i'));
-        $this->actingAsStaff($this->staff('owner'))->get(route('admin.members.show', $member))->assertSee(__('admin.members.statuses.current'));
-
-        // A plan from a later day waits for it, and says so.
-        $this->actingAsStaff($staff)->post(route('admin.members.subscribe', $member), ['plan_id' => $plus->id, 'starts_at' => '2026-11-05'])->assertRedirect();
-        $this->actingAsStaff($this->staff('owner'))->get(route('admin.members.show', $member))->assertSee(__('admin.members.statuses.upcoming'));
     }
 
     public function test_staff_create_a_role_with_permissions_and_give_it_to_a_member(): void

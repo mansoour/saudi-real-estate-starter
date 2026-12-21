@@ -50,19 +50,13 @@ class AdminSections
                 ['route' => 'admin.roles.index', 'active' => 'admin.roles.*', 'label' => 'admin.nav.roles', 'icon' => 'shield-check', 'permission' => Permission::RolesManage],
                 ['route' => 'admin.staff-alerts.index', 'active' => 'admin.staff-alerts.*', 'label' => 'admin.nav.staff_alerts', 'icon' => 'bell-ring', 'permission' => Permission::RolesManage],
             ]],
-            // Money in: plans and what members pay, from checkout to refund.
+            // Money in: what customers pay for orders, and the accounts they can pay into.
             'billing' => ['label' => 'admin.sections.billing', 'icon' => 'badge-dollar-sign', 'tabs' => [
-                ['route' => 'admin.plans.index', 'active' => 'admin.plans.*', 'label' => 'admin.nav.plans', 'icon' => 'badge-dollar-sign', 'permission' => Permission::BillingView],
-                ['route' => 'admin.subscriptions.index', 'active' => 'admin.subscriptions.*', 'label' => 'admin.nav.subscriptions', 'icon' => 'repeat', 'permission' => Permission::BillingView],
                 ['route' => 'admin.payments.index', 'active' => 'admin.payments.*', 'label' => 'admin.nav.payments', 'icon' => 'receipt', 'permission' => Permission::BillingView],
-                ['route' => 'admin.cancellations.index', 'active' => 'admin.cancellations.*', 'label' => 'admin.sections.cancellations', 'icon' => 'circle-x', 'permission' => Permission::BillingView],
-                ['route' => 'admin.checkouts.index', 'active' => 'admin.checkouts.*', 'label' => 'admin.checkouts.title', 'icon' => 'shopping-cart', 'permission' => Permission::BillingView],
-                ['route' => 'admin.usage-packs.index', 'active' => 'admin.usage-packs.*', 'label' => 'admin.sections.usage_packs', 'icon' => 'package-plus', 'permission' => Permission::BillingManage],
                 ['route' => 'admin.payment-accounts.index', 'active' => 'admin.payment-accounts.*', 'label' => 'admin.sections.payment_accounts', 'icon' => 'landmark', 'permission' => Permission::BillingManage],
             ]],
-            // Bringing people in: discounts, partners, tracked links and the newsletter.
+            // Bringing people in: partners, tracked links and the newsletter.
             'marketing' => ['label' => 'admin.sections.marketing', 'icon' => 'rocket', 'tabs' => [
-                ['route' => 'admin.promo-codes.index', 'active' => 'admin.promo-codes.*', 'label' => 'admin.sections.promo_codes', 'icon' => 'ticket-percent', 'permission' => Permission::BillingView],
                 ['route' => 'admin.partners.index', 'active' => 'admin.partners.*', 'label' => 'admin.sections.partners', 'icon' => 'handshake', 'permission' => Permission::BillingView],
                 ['route' => 'admin.campaign-links.index', 'active' => 'admin.campaign-links.*', 'label' => 'admin.campaign_links.title', 'icon' => 'link', 'permission' => Permission::UsersView],
                 ['route' => 'admin.newsletter.index', 'active' => 'admin.newsletter.*', 'label' => 'admin.nav.newsletter', 'icon' => 'mail-plus', 'permission' => Permission::UsersView],

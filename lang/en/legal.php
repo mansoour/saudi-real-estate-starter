@@ -75,10 +75,6 @@ return [
                 'title' => 'AI answers',
                 'body' => 'AI answers can be wrong. Check them before you rely on them.',
             ],
-            'plans' => [
-                'title' => 'Plans and payments',
-                'body' => 'Paid plans are paid in advance for the period you choose. Limits and prices are shown before you pay.',
-            ],
             'use' => [
                 'title' => 'Fair use',
                 'body' => 'Do not misuse the service, try to break it, or use it for anything unlawful.',
@@ -142,10 +138,6 @@ return [
                     'window' => 'You ask within 3 days of paying.',
                     'usage' => 'You have not used most of the plan\'s allowance.',
                 ],
-            ],
-            'packs' => [
-                'title' => 'Extra-use packs',
-                'body' => 'A pack can be refunded within 3 days of paying if none of its uses has been used.',
             ],
             'request' => [
                 'title' => 'How to ask',

@@ -21,7 +21,7 @@ class PublicPagesTest extends TestCase
     public static function publicPages(): array
     {
         return array_map(fn (string $route) => [$route], array_combine(
-            $routes = ['home', 'about', 'pricing', 'help', 'contact', 'privacy', 'terms', 'cookies', 'refunds', 'blog.index'],
+            $routes = ['home', 'about', 'help', 'contact', 'privacy', 'terms', 'cookies', 'refunds', 'blog.index'],
             $routes,
         ));
     }
@@ -51,19 +51,6 @@ class PublicPagesTest extends TestCase
             ->assertSee('data-test="home-stats"', false)
             ->assertSee(__('public.home.stats.members'))
             ->assertSee('href="'.route('dashboard', ['path' => 'start']).'"', false);
-    }
-
-    public function test_pricing_sells_the_paid_plans_and_links_the_refund_policy_and_terms(): void
-    {
-        $this->get(route('pricing'))
-            ->assertOk()
-            ->assertSee('data-test="plan-subscribe"', false)
-            ->assertSee('id="subscriptions"', false)
-            ->assertSee(__('public.pricing.subscriptions.items.periods'))
-            ->assertSee('href="'.route('refunds').'"', false)->assertSee(__('public.pricing.subscriptions.refunds'))
-            ->assertSee('href="'.route('terms').'"', false)
-            // No "not on sale yet" wording anywhere.
-            ->assertDontSee('not on sale')->assertDontSee('No paid plan');
     }
 
     public function test_legal_pages_show_every_section_and_a_draft_notice_only_when_marked_as_drafts(): void

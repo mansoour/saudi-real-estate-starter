@@ -2,7 +2,7 @@
     <x-admin.section-tabs section="billing" />
     <p class="text-sm text-gray-600">{{ __('admin.payments.intro') }}</p>
 
-    @php($money = fn (array $totals) => collect($totals)->map(fn ($total, $currency) => \App\Billing\PlanPresenter::amount($total, $currency))->implode(' · ') ?: \App\Billing\PlanPresenter::amount(0, 'SAR'))
+    @php($money = fn (array $totals) => collect($totals)->map(fn ($total, $currency) => \App\Billing\Money::amount($total, $currency))->implode(' · ') ?: \App\Billing\Money::amount(0, 'SAR'))
     {{-- Bank and wallet transfers whose receipts wait for staff (members are told they activate within hours). --}}
     @if ($summary['review_count'] > 0)
         <a href="{{ route('admin.payments.index', ['status' => \App\Models\Payment::REVIEW]) }}" class="mt-4 flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 hover:bg-amber-100" data-test="receipts-waiting">
@@ -28,13 +28,6 @@
                 <option value="{{ $status }}" @selected($filters['status'] === $status)>{{ __('billing.statuses.'.$status) }}</option>
             @endforeach
         </select>
-        <label for="plan-filter" class="sr-only">{{ __('admin.payments.plan') }}</label>
-        <select id="plan-filter" name="plan" class="rounded-md border-gray-300 text-sm shadow-sm">
-            <option value="">{{ __('admin.members.any_plan') }}</option>
-            @foreach ($plans as $plan)
-                <option value="{{ $plan->code }}" @selected($filters['plan'] === $plan->code)>{{ $plan->localized('name') }}</option>
-            @endforeach
-        </select>
         <x-primary-button>{{ __('admin.common.search') }}</x-primary-button>
     </form>
 
@@ -47,7 +40,7 @@
                     <tr>
                         <th scope="col" class="px-3 py-2 text-start">{{ __('admin.payments.reference') }}</th>
                         <th scope="col" class="px-3 py-2 text-start">{{ __('admin.payments.member') }}</th>
-                        <th scope="col" class="px-3 py-2 text-start">{{ __('admin.payments.plan') }}</th>
+                        <th scope="col" class="px-3 py-2 text-start">{{ __('admin.payments.item') }}</th>
                         <th scope="col" class="px-3 py-2 text-start">{{ __('admin.payments.amount') }}</th>
                         <th scope="col" class="px-3 py-2 text-start">{{ __('admin.payments.status') }}</th>
                         <th scope="col" class="px-3 py-2 text-start">{{ __('admin.payments.date') }}</th>
@@ -66,12 +59,10 @@
                                 @endunless
                             </td>
                             <td class="px-3 py-2">
-                                @if ($payment->isPack())
-                                    {{ $payment->itemLabel() }}
-                                    <span class="block text-xs text-gray-500">{{ __('admin.payments.pack') }}</span>
+                                @if ($payment->order)
+                                    <a href="{{ route('admin.store.orders.show', $payment->order) }}" class="text-brand-700 underline">{{ $payment->itemLabel() }}</a>
                                 @else
-                                    {{ $payment->plan->localized('name') }}
-                                    <span class="block text-xs text-gray-500">{{ __('billing.periods.'.$payment->period) }}@if ($payment->is_renewal) · {{ __('admin.payments.renewal') }}@endif</span>
+                                    —
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-3 py-2">{{ $payment->formattedAmount() }}</td>
@@ -79,9 +70,6 @@
                             <td class="whitespace-nowrap px-3 py-2 text-gray-600">{{ ($payment->paid_at ?? $payment->created_at)->timezone(config('saas.business_timezone'))->format('Y-m-d H:i') }}</td>
                             <td class="px-3 py-2 text-end">
                                 <a href="{{ route('admin.payments.show', $payment) }}" class="text-brand-700 underline">{{ __('admin.members.open') }}</a>
-                                @if ($payment->hasInvoice())
-                                    <a href="{{ route('admin.payments.invoice', $payment) }}" target="_blank" rel="noopener" class="ms-2 inline-flex items-center text-gray-500 hover:text-brand-700" title="{{ __('billing.invoice.view') }} · {{ $payment->invoice_number }}" aria-label="{{ __('billing.invoice.view') }} · {{ $payment->invoice_number }}" data-test="invoice-view">@svg('lucide-file-text', 'h-4 w-4', ['aria-hidden' => 'true'])</a>
-                                @endif
                             </td>
                         </tr>
                     @endforeach

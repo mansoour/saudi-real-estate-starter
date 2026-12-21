@@ -382,9 +382,9 @@ return new class extends Migration
             $table->index(['product_id', 'created_at']);
         });
 
-        // An order's payments go through the same gateways and transfer review as plans.
+        // An order's payments: online, by instalments or by transfer with a receipt.
         Schema::table('payments', function (Blueprint $table) {
-            $table->foreignId('order_id')->nullable()->after('subscription_id')->constrained()->nullOnDelete();
+            $table->foreignId('order_id')->nullable()->after('user_id')->constrained()->nullOnDelete();
         });
     }
 

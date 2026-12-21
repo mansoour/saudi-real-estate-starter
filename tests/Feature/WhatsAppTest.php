@@ -275,7 +275,7 @@ class WhatsAppTest extends TestCase
         $this->channels(['enabled' => true, 'notifications' => true, 'template' => 'saas_alert']);
         $this->assertContains(WhatsAppChannel::class, NotificationCatalog::channels($member, 'team_message'));
 
-        $member->notify(new MemberNotification('team_message', ['subject' => 'إعلان تجريبي', 'message' => 'رسالة تجريبية.'], route('pricing')));
+        $member->notify(new MemberNotification('team_message', ['subject' => 'إعلان تجريبي', 'message' => 'رسالة تجريبية.'], route('help')));
 
         $template = collect($this->sent())->where('type', 'template')->sole();
         $this->assertSame(['saas_alert', 'ar', '+'.self::PERSON], [$template['template']['name'], $template['template']['language']['code'], $template['to']]);

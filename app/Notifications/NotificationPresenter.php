@@ -34,32 +34,6 @@ class NotificationPresenter
             ];
         }
 
-        // On the free plan, the welcome says until when the free month runs.
-        if ($type === 'welcome' && filled($params['trial_ends'] ?? null)) {
-            return [
-                'title' => __('notifications.types.welcome.title'),
-                'body' => __('notifications.types.welcome.body').' '.__('notifications.types.welcome.trial', ['date' => $params['trial_ends']]),
-            ];
-        }
-
-        // Extra uses from the team: their note, or a line saying where to see them.
-        if ($type === 'uses_gifted') {
-            return [
-                'title' => __('notifications.types.uses_gifted.title', $params),
-                'body' => filled($params['note'] ?? null) ? (string) $params['note'] : __('notifications.types.uses_gifted.default_body'),
-            ];
-        }
-
-        // A cancellation request answered: refunded, ended or kept.
-        if ($type === 'cancellation_answered') {
-            $outcome = (string) ($params['outcome'] ?? 'declined');
-
-            return [
-                'title' => __("notifications.cancellation.{$outcome}.title", $params),
-                'body' => __("notifications.cancellation.{$outcome}.body", $params),
-            ];
-        }
-
         if ($type === 'security') {
             $event = (string) ($params['event'] ?? 'changed');
 

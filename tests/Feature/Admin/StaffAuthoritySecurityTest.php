@@ -86,9 +86,9 @@ class StaffAuthoritySecurityTest extends TestCase
         $token = Password::broker()->createToken($member);
 
         $this->withHeaders(['User-Agent' => self::BROWSER])->get('/reset-password/'.$token.'?email='.urlencode($member->email))->assertOk();
-        $this->withHeaders(['User-Agent' => self::BROWSER])->get('/pricing')->assertOk();
+        $this->withHeaders(['User-Agent' => self::BROWSER])->get('/about')->assertOk();
 
         $this->assertFalse(AnalyticsPageView::query()->where('path', 'like', '%'.$token.'%')->exists());
-        $this->assertTrue(AnalyticsPageView::query()->where('path', '/pricing')->exists(), 'ordinary pages are still counted');
+        $this->assertTrue(AnalyticsPageView::query()->where('path', '/about')->exists(), 'ordinary pages are still counted');
     }
 }

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * entered by staff from a customer's words with their consent. Shown on the reviews page once
  * approved, published and consented; on the home page only when staff pick it.
  */
-#[Fillable(['user_id', 'plan_code', 'status', 'author_name', 'show_name', 'author_title', 'quote', 'rating', 'photo_path', 'consent_confirmed', 'is_published', 'on_home', 'sort_order', 'locale', 'reviewed_at', 'reviewed_by', 'updated_by'])]
+#[Fillable(['user_id', 'status', 'author_name', 'show_name', 'author_title', 'quote', 'rating', 'photo_path', 'consent_confirmed', 'is_published', 'on_home', 'sort_order', 'locale', 'reviewed_at', 'reviewed_by', 'updated_by'])]
 class Testimonial extends Model
 {
     use HasLocalizedFields;
@@ -65,12 +65,6 @@ class Testimonial extends Model
     public function displayName(): string
     {
         return $this->show_name && filled($this->author_name) ? (string) $this->author_name : __('public.reviews.anonymous');
-    }
-
-    /** The plan the member was on when they wrote it, in the visitor's language. */
-    public function planName(): ?string
-    {
-        return $this->plan_code ? Plan::query()->where('code', $this->plan_code)->first()?->localized('name') : null;
     }
 
     public function photoUrl(): ?string

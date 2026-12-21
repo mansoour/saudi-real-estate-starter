@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\SendAnnouncementJob;
 use App\Models\Announcement;
-use App\Models\Plan;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -22,18 +21,17 @@ class AnnouncementController extends Controller
     {
         return view('admin.announcements.index', [
             'announcements' => Announcement::query()->with('author')->latest()->paginate(25),
-            'plans' => Plan::query()->ordered()->get(),
         ]);
     }
 
     public function create(): View
     {
-        return view('admin.announcements.create', ['plans' => Plan::query()->ordered()->get()]);
+        return view('admin.announcements.create');
     }
 
     public function store(Request $request, AuditLogger $audit): RedirectResponse
     {
-        $audiences = ['all', 'newsletter', 'staff', ...Plan::query()->pluck('code')->map(fn ($code) => "plan:{$code}")->all()];
+        $audiences = ['all', 'newsletter', 'staff'];
 
         $data = $request->validate([
             ...Announcement::localizedRules('title', max: 150),

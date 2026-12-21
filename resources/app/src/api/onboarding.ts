@@ -1,5 +1,4 @@
 import type { ApiClient } from './client';
-import type { SuggestedPlan } from './dashboard';
 
 /**
  * The onboarding survey's steps, in order (App\Onboarding\OnboardingSteps on the server). Change
@@ -49,7 +48,7 @@ export const onboardingApi = (api: ApiClient) => ({
     /** "Start over": clears every answer. */
     reset: () => api.post<{ data: OnboardingState }>('/onboarding/reset', {}),
     complete: (revision: number) => api.post<{ data: OnboardingState }>('/onboarding/complete', { revision }),
-    preview: (answers: Answers) => api.post<{ data: { answers: Answers; notices: string[]; suggested_plan: SuggestedPlan | null } }>('/onboarding/preview', { answers }),
+    preview: (answers: Answers) => api.post<{ data: { answers: Answers; notices: string[] } }>('/onboarding/preview', { answers }),
 });
 
 export function pick(answers: Answers, step: StepName): Partial<Answers> {

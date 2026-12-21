@@ -13,7 +13,7 @@ final readonly class KnowledgeAnswer
     public const ANSWERED = ['verified', 'general', 'personal'];
 
     /**
-     * @param  string  $kind  greeting (also thanks, goodbye and "ok"), social (thanks or small talk the AI recognised), verified, general, personal, unanswered, human, off_topic, link_needed, not_in_plan, limit_daily, limit_hourly, disabled, unavailable
+     * @param  string  $kind  greeting (also thanks, goodbye and "ok"), social (thanks or small talk the AI recognised), verified, general, personal, unanswered, human, off_topic, link_needed, personal_off, limit_daily, limit_hourly, disabled, unavailable
      * @param  list<array{title: string, url: string}>  $sources
      * @param  list<int>  $chunkIds
      * @param  bool  $closing  thanks, a goodbye, an "ok" or small talk: the end of an exchange

@@ -53,8 +53,8 @@ class DataExportService
                     'channel' => $t->channel, 'username' => $t->username, 'phone' => $t->phone, 'name' => $t->displayName(), 'language' => $t->speaks(), 'linked_at' => $t->linked_at?->toIso8601String(),
                     'messages' => $t->messages->map(fn ($m) => ['from' => $m->direction === 'in' ? 'you' : 'bot', 'message' => $m->body, 'sent_at' => $m->created_at?->toIso8601String()])->all(),
                 ])->all(),
-            'payments' => Payment::query()->with('plan:id,code')->where('user_id', $user->id)->orderBy('id')->get()
-                ->map(fn (Payment $p) => ['reference' => $p->reference(), 'plan' => $p->plan?->code, 'period' => $p->period, 'amount' => (string) $p->amount, 'currency' => $p->currency, 'status' => $p->status, 'payment_method' => $p->payment_method, 'mobile' => $p->customer_mobile, 'created_at' => $p->created_at?->toIso8601String(), 'paid_at' => $p->paid_at?->toIso8601String(), 'refunded_at' => $p->refunded_at?->toIso8601String()])->all(),
+            'payments' => Payment::query()->with('order:id,number')->where('user_id', $user->id)->orderBy('id')->get()
+                ->map(fn (Payment $p) => ['reference' => $p->reference(), 'order' => $p->order?->number, 'amount' => (string) $p->amount, 'currency' => $p->currency, 'status' => $p->status, 'payment_method' => $p->payment_method, 'mobile' => $p->customer_mobile, 'created_at' => $p->created_at?->toIso8601String(), 'paid_at' => $p->paid_at?->toIso8601String(), 'refunded_at' => $p->refunded_at?->toIso8601String()])->all(),
             // Their support conversations: what they sent and our replies (never staff notes).
             'orders' => Order::query()->with('items')->where('user_id', $user->id)->orderBy('id')->get()
                 ->map(fn (Order $o) => [

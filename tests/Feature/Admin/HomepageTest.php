@@ -46,10 +46,8 @@ class HomepageTest extends TestCase
         $this->assertTrue(app(Hero::class)->all()['enabled']);
     }
 
-    public function test_localized_banners_and_links_follow_pricing_and_preserve_each_other_on_replacement(): void
+    public function test_localized_banners_and_links_preserve_each_other_on_replacement(): void
     {
-        // A store's homepage leaves plans out until staff switch the section on.
-        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
         Storage::fake('media');
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'banner'), [
             'enabled' => '1', 'banner_ar' => UploadedFile::fake()->image('ar.png', 1200, 300),
@@ -61,7 +59,7 @@ class HomepageTest extends TestCase
 
         $this->assertSame(1200, $english['width']);
         $this->assertSame(300, $english['height']);
-        $this->get('/')->assertSeeInOrder(['data-test="home-pricing"', 'data-test="home-banner"'], false)
+        $this->get('/')->assertSee('data-test="home-banner"', false)
             ->assertSee($english['url'], false)->assertSee('href="https://example.test/banner"', false)->assertDontSee($arabic['url'], false);
         $this->withSession(['locale' => 'ar'])->get('/')->assertSee($arabic['url'], false)->assertSee('href="/programs"', false)->assertDontSee($english['url'], false);
         $this->get($english['url'])->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
@@ -106,10 +104,8 @@ class HomepageTest extends TestCase
         $this->assertSame([], Storage::disk('media')->allFiles('homepage/banners'));
     }
 
-    public function test_labeled_testimonial_samples_follow_pricing_and_are_editable_and_optional(): void
+    public function test_labeled_testimonial_samples_are_editable_and_optional(): void
     {
-        // A store's homepage leaves plans out until staff switch the section on.
-        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
         // Real reviews only by default: with none yet, the section is hidden.
         $this->get('/')->assertDontSee('data-test="testimonials"', false);
         $this->assertDatabaseCount('testimonials', 0);
@@ -118,7 +114,7 @@ class HomepageTest extends TestCase
             'texts' => ['public__home__testimonials_samples__organize__quote' => ['en' => 'Fixture sample copy', 'ar' => 'Fixture Arabic sample copy']],
         ])->assertSessionHasNoErrors();
 
-        $this->get('/')->assertSeeInOrder(['data-test="home-pricing"', 'data-test="testimonials"'], false)
+        $this->get('/')->assertSee('data-test="testimonials"', false)
             ->assertSee('data-test="testimonial-sample-notice"', false)->assertSee('Illustrative sample')->assertSee('Fixture sample copy');
         $this->withSession(['locale' => 'ar'])->get('/')->assertSee('Fixture Arabic sample copy');
         $this->put(route('admin.homepage.sections.update', 'testimonials'), ['enabled' => '1', 'show_samples' => '0'])->assertSessionHasNoErrors();
@@ -126,26 +122,10 @@ class HomepageTest extends TestCase
         $this->get('/')->assertDontSee('data-test="testimonials"', false);
     }
 
-    public function test_public_plans_follow_journey_tools_and_the_pricing_copy_and_visibility_are_editable(): void
-    {
-        // A store's homepage leaves plans out until staff switch the section on.
-        app(Homepage::class)->saveSection('pricing', ['enabled' => true], $this->staff());
-        $this->get('/')->assertSeeInOrder(['data-test="journey-tools"', 'data-test="home-pricing"'], false);
-        $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'pricing'), [
-            'enabled' => '1', 'texts' => ['public__home__pricing_title' => ['en' => 'Fixture pricing heading', 'ar' => 'Fixture Arabic pricing heading']],
-        ])->assertSessionHasNoErrors();
-
-        $this->assertSame('Fixture pricing heading', app(Homepage::class)->section('pricing')['texts']['public__home__pricing_title']['en']);
-        $this->get('/')->assertSee('Fixture pricing heading');
-        $this->withSession(['locale' => 'ar'])->get('/')->assertSee('Fixture Arabic pricing heading');
-        $this->put(route('admin.homepage.sections.update', 'pricing'), ['enabled' => '0'])->assertSessionHasNoErrors();
-        $this->get('/')->assertDontSee('data-test="home-pricing"', false);
-    }
-
     public function test_journey_tools_replace_steps_and_their_new_copy_and_visibility_are_editable(): void
     {
         $this->get('/')->assertSee('data-test="journey-tools"', false)
-            ->assertSeeInOrder(['journey-tool-tasks', 'journey-tool-assistant', 'journey-tool-notifications', 'journey-tool-billing', 'journey-tool-languages', 'journey-tool-security'], false);
+            ->assertSeeInOrder(['journey-tool-tasks', 'journey-tool-assistant', 'journey-tool-notifications', 'journey-tool-languages', 'journey-tool-security'], false);
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'steps'), [
             'enabled' => '1', 'texts' => [
                 'public__home__steps_tools_title' => ['en' => 'Fixture tools heading', 'ar' => 'Fixture Arabic tools heading'],
@@ -221,14 +201,14 @@ class HomepageTest extends TestCase
     public function test_each_statistic_shows_the_live_count_a_set_number_or_both_added(): void
     {
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'stats'), [
-            'enabled' => '1', 'animate' => '0', 'metrics' => ['members', 'plans'],
-            'figures' => ['members' => ['mode' => 'fixed', 'value' => 12500], 'plans' => ['mode' => 'boost', 'value' => 10]],
+            'enabled' => '1', 'animate' => '0', 'metrics' => ['members', 'posts'],
+            'figures' => ['members' => ['mode' => 'fixed', 'value' => 12500], 'posts' => ['mode' => 'boost', 'value' => 10]],
         ])->assertSessionHasNoErrors();
 
         $homepage = app(Homepage::class);
         $this->assertSame(12500, $homepage->statValue('members', 3));
-        $this->assertSame(13, $homepage->statValue('plans', 3));
-        $this->assertSame(7, $homepage->statValue('threads', 7), 'the live count until set');
+        $this->assertSame(13, $homepage->statValue('posts', 3));
+
         $this->get('/')->assertSee(Number::format(12500, locale: 'en'));
     }
 }

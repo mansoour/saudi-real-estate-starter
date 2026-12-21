@@ -2,26 +2,17 @@
 
 namespace App\Billing\Payments;
 
-use App\Billing\Entitlements;
-use App\Billing\FeatureUsage;
-use App\Billing\Promos;
 use App\Models\Payment;
-use App\Models\Plan;
-use App\Models\Subscription;
-use App\Models\UsageCredit;
-use App\Notifications\MemberNotification;
-use App\Notifications\StaffAlerts;
 use App\Services\Audit\AuditLogger;
 use App\Store\Orders\InstalmentPayments;
 use App\Store\Orders\OrderPayments;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Brings a payment up to date from Tuwaiq Pay's API, the only source trusted for its
  * status: a webhook, the member's waiting page and the scheduled check all just ask for a
  * refresh. A paid transaction must match the bill's reference, amount and currency; then
- * the plan starts once (activation is idempotent and locked).
+ * its shop order is marked paid once (App\Store\Orders\OrderPayments::paid() is idempotent).
  */
 class PaymentSync
 {
@@ -40,15 +31,45 @@ class PaymentSync
         private readonly TuwaiqPayClient $tuwaiqPay,
         private readonly PaymobClient $paymob,
         private readonly AuditLogger $audit,
-        private readonly PurchaseGuard $guard,
-        private readonly FeatureUsage $usage,
-        private readonly Entitlements $entitlements,
     ) {}
+
+    /**
+     * Payments still waiting (webhooks can be missed): asks the provider about each, and lets
+     * old ones lapse. Returns how many were looked at.
+     */
+    public function checkPending(): int
+    {
+        $pending = Payment::query()->where('status', Payment::PENDING)
+            ->where(fn ($q) => $q->whereNull('last_checked_at')->orWhere('last_checked_at', '<=', now()->subMinutes(2)))
+            ->orderBy('id')->limit(100)->get();
+
+        foreach ($pending as $payment) {
+            if ($payment->isTransfer()) {
+                // A transfer waits for its receipt until its own date; there is nothing to ask the provider.
+                if ($payment->expires_at?->isPast()) {
+                    $payment->update(['status' => Payment::EXPIRED]);
+                }
+
+                continue;
+            }
+            if (! $payment->transaction_id) {
+                // The bill was never created; nothing to ask the provider about.
+                if ($payment->created_at->lte(now()->subHour())) {
+                    $payment->update(['status' => Payment::EXPIRED]);
+                }
+
+                continue;
+            }
+            $this->refresh($payment);
+        }
+
+        return $pending->count();
+    }
 
     /**
      * Asks Tuwaiq Pay about a pending payment and applies what it says. An order the member
      * cancelled, or that lapsed, can still be paid on Tuwaiq Pay's page (its bill stays open):
-     * if it was, the plan starts all the same, so no one pays without getting it.
+     * if it was, the order is marked paid all the same, so no one pays without getting it.
      */
     public function refresh(Payment $payment): Payment
     {
@@ -176,125 +197,13 @@ class PaymentSync
     }
 
     /**
-     * Starts the member's plan (or adds the extra uses of a pack) for a paid payment. Safe to
-     * call more than once: a payment already applied is left as it is. How a plan starts
-     * (PurchaseGuard::change): the same or a higher plan straight away, with the days left on
-     * the current one added to its end; a lower plan, or an automatic renewal, when the
-     * current one ends.
+     * Applies a paid payment: its shop order is marked paid (and its digital items delivered)
+     * by the store. Safe to call more than once.
      */
     public function activate(Payment $payment): Payment
     {
-        // A shop order: marked paid (and its digital items delivered) by the store.
         if ($payment->isOrder()) {
             return app(OrderPayments::class)->paid($payment);
-        }
-        if ($payment->isPack()) {
-            return $this->grantPack($payment);
-        }
-
-        $activated = DB::transaction(function () use ($payment): ?Subscription {
-            $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
-            if ($locked->subscription_id !== null || $locked->user_id === null) {
-                return null;
-            }
-
-            $change = $this->guard->change($locked->user, $locked->plan);
-            $current = $change['current'];
-            $starts = now();
-            $carried = 0;
-            if ($current && $current->ends_at !== null && ($change['mode'] === 'later' || ($locked->is_renewal && $current->plan_id === $locked->plan_id))) {
-                $starts = $current->ends_at;
-            } elseif ($current) {
-                $oldEnd = $current->ends_at;
-                $carried = $oldEnd ? (int) now()->diffInSeconds($oldEnd) : 0;
-                $current->update(['ends_at' => now()]);
-            } else {
-                // A free plan given by staff ends now.
-                Subscription::query()->current()->where('user_id', $locked->user_id)->update(['ends_at' => now()]);
-            }
-
-            // As long as the period bought (a month, 6 months or a year), plus the days carried over.
-            $ends = $starts->copy()->addMonthsNoOverflow(Plan::PERIODS[$locked->period] ?? 1)->addSeconds($carried);
-            if ($carried > 0) {
-                // A plan bought for later now follows the new period.
-                $shift = (int) $oldEnd->diffInSeconds($ends);
-                Subscription::query()->where('user_id', $locked->user_id)->where('status', Subscription::ACTIVE)->where('starts_at', '>', now())->get()
-                    ->each(fn (Subscription $later) => $later->update(['starts_at' => $later->starts_at->addSeconds($shift), 'ends_at' => $later->ends_at?->addSeconds($shift)]));
-            }
-
-            $subscription = Subscription::query()->create([
-                'user_id' => $locked->user_id,
-                'plan_id' => $locked->plan_id,
-                'status' => Subscription::ACTIVE,
-                'source' => $locked->isTransfer() ? Payment::TRANSFER : (in_array($locked->provider, Payment::ONLINE, true) ? $locked->provider : 'tuwaiqpay'),
-                'billing_period' => $locked->period,
-                'payment_id' => $locked->id,
-                'auto_renew' => (bool) ($current?->auto_renew),
-                'starts_at' => $starts,
-                'ends_at' => $ends,
-                // Upgraded now: what it replaced and the time carried over, so a refund can give it back.
-                'replaced_subscription_id' => $carried > 0 ? $current?->id : null,
-                'carried_seconds' => $carried,
-            ]);
-            $locked->update(['status' => Payment::PAID, 'paid_at' => $locked->paid_at ?? now(), 'subscription_id' => $subscription->id]);
-            // Extra uses left are carried on to the new plan.
-            UsageCredit::followPlan($locked->user_id);
-            $this->audit->record('payments.plan_started', $subscription, ['mode' => $change['mode'], 'replaced' => $current?->id, 'carried_days' => round($carried / 86400, 1)]);
-
-            return $subscription;
-        });
-
-        $payment->refresh();
-        if ($activated) {
-            $member = $payment->user;
-            $this->usage->forget($member);
-            $this->entitlements->forget($member);
-            $plan = $payment->plan->localized('name', $member->preferredLocale());
-            $member->notify(new MemberNotification('payment_received', [
-                'payment' => $payment->id,
-                'plan' => $plan,
-                'amount' => number_format((float) $payment->amount, 2).' '.$payment->currency,
-                'until' => $activated->ends_at->timezone(config('saas.business_timezone'))->locale($member->preferredLocale() ?? config('app.locale'))->translatedFormat('j F Y'),
-            ], route('billing.index')));
-            app(Promos::class)->paid($payment);
-            StaffAlerts::send('staff_new_subscription', ['name' => $member->name, 'plan' => (string) $payment->plan->localized('name')], route('admin.payments.show', $payment));
-            $this->audit->record('payments.paid', $payment, ['plan' => $payment->plan->code, 'period' => $payment->period, 'amount' => (string) $payment->amount, 'subscription' => $activated->id]);
-        }
-
-        return $payment;
-    }
-
-    /**
-     * Adds the extra uses of a paid payment's packs to the member's balance, once: they last
-     * as long as the paid plan (a month if it ended before the payment was confirmed).
-     */
-    private function grantPack(Payment $payment): Payment
-    {
-        $credits = DB::transaction(function () use ($payment): array {
-            $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
-            if ($locked->user_id === null || $locked->packLines() === [] || UsageCredit::query()->where('payment_id', $locked->id)->exists()) {
-                return [];
-            }
-            $locked->update(['status' => Payment::PAID, 'paid_at' => $locked->paid_at ?? now()]);
-            $until = UsageCredit::planEnd($locked->user_id);
-
-            return array_map(fn (array $line) => UsageCredit::query()->create([
-                'user_id' => $locked->user_id, 'feature_code' => $line['feature'], 'amount' => $line['amount'], 'payment_id' => $locked->id,
-                'granted_at' => now(), 'expires_at' => $until === false ? now()->addMonthNoOverflow() : $until,
-            ]), $locked->packLines());
-        });
-
-        $payment->refresh();
-        if ($credits !== []) {
-            $member = $payment->user;
-            $this->usage->forget($member);
-            $member->notify(new MemberNotification('pack_received', [
-                'payment' => $payment->id,
-                'pack' => $payment->itemLabel($member->preferredLocale()),
-                'amount' => number_format((float) $payment->amount, 2).' '.$payment->currency,
-            ], route('usage.index')));
-            StaffAlerts::send('staff_new_subscription', ['name' => $member->name, 'plan' => $payment->itemLabel()], route('admin.payments.show', $payment));
-            $this->audit->record('payments.paid', $payment, ['packs' => $payment->packLines(), 'amount' => (string) $payment->amount]);
         }
 
         return $payment;

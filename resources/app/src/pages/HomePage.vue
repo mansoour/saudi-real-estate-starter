@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, CircleCheck, CircleDashed, Gift, Hourglass, ListChecks, MailWarning, Rocket, Sparkles, Gauge } from 'lucide-vue-next';
+import { ArrowRight, CircleCheck, CircleDashed, ListChecks, MailWarning, Rocket, Sparkles, Gauge } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -13,8 +13,8 @@ import { clearGuestProgress, readGuestProgress } from '@/onboarding/guestAnswers
 import { useSessionStore } from '@/stores/session';
 
 /**
- * The member app's home: the free trial, a welcome, the getting-started checklist, the plan
- * and its allowances, and shortcuts. Visitors see an invitation to start.
+ * The member app's home: a welcome, the getting-started checklist, the allowances and
+ * shortcuts. Visitors see an invitation to start.
  */
 const { api, bootstrap } = useAppContext();
 const { t } = useI18n();
@@ -81,26 +81,12 @@ const allowances = computed(() => Object.entries(session.user?.allowances ?? {})
 
         <!-- Signed in -->
         <template v-else>
-            <!-- The member's trial (the free plan's, or a paid plan's): until when it runs, or that it has ended. -->
-            <div
-                v-if="session.user.trial?.ends_on"
-                :class="['flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-sm ring-1', session.user.trial.ended ? 'bg-amber-50 text-amber-900 ring-amber-200' : 'bg-brand-50 text-gray-800 ring-brand-100']"
-                :data-test="session.user.trial.ended ? 'trial-ended' : 'trial-active'"
-            >
-                <p class="flex items-start gap-2">
-                    <component :is="session.user.trial.ended ? Hourglass : Gift" class="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
-                    {{ t(session.user.trial.plan ? 'app.trial.plan_active' : session.user.trial.ended ? 'app.trial.ended' : 'app.trial.active', { date: session.user.trial.ends_on, plan: session.user.trial.plan ?? '' }) }}
-                </p>
-                <a v-if="bootstrap.urls.pricing" :href="bootstrap.urls.pricing" class="font-semibold underline">{{ t('app.trial.choose') }}</a>
-            </div>
-
             <div class="relative overflow-hidden rounded-3xl bg-primary p-6 text-on-primary sm:p-8">
                 <div class="pointer-events-none absolute -end-16 -top-16 h-64 w-64 rounded-full bg-accent/20 blur-2xl" aria-hidden="true" />
                 <p class="relative inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-white/80 ring-1 ring-white/15" data-test="signed-in">
                     <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />{{ t('app.home.signed_in_as', { name: session.user.name }) }}
                 </p>
                 <p class="relative mt-3 font-display text-2xl font-bold sm:text-3xl">{{ t('app.home.welcome', { name: session.user.name.split(' ')[0] }) }}</p>
-                <p v-if="session.user.plan" class="relative mt-2 text-sm text-white/80">{{ t('app.home.your_plan', { plan: session.user.plan }) }}</p>
             </div>
 
             <p v-if="!session.user.email_verified" class="flex items-center gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-800" data-test="verify-notice">
@@ -137,10 +123,6 @@ const allowances = computed(() => Object.entries(session.user?.allowances ?? {})
                         </li>
                     </ul>
                     <p v-else class="text-sm text-gray-600">{{ t('app.home.usage.none') }}</p>
-                    <div class="mt-4 flex flex-wrap gap-3 text-sm">
-                        <a :href="bootstrap.urls.usage" class="font-semibold text-brand-700 hover:underline">{{ t('app.home.usage.details') }}</a>
-                        <a :href="bootstrap.urls.billing" class="font-semibold text-brand-700 hover:underline">{{ t('app.home.usage.billing') }}</a>
-                    </div>
                 </AppPanel>
             </div>
 

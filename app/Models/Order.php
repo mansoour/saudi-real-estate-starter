@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Billing\PlanPresenter;
+use App\Billing\Money;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -205,7 +205,7 @@ class Order extends Model
 
     public function money(float|string|null $amount): string
     {
-        return PlanPresenter::amount((float) $amount, $this->currency);
+        return Money::amount((float) $amount, $this->currency);
     }
 
     /** The customer's own page for this order (no sign-in needed: the link carries its key). */
