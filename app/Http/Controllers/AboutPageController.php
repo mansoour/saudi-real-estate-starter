@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
-use App\Models\Post;
-use App\Models\User;
+use App\Support\SiteStats;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * About us: who the team is and why the product exists, live counts, what it offers, how it
@@ -21,9 +19,6 @@ class AboutPageController extends Controller
             return view('public.page', ['page' => $page]);
         }
 
-        return view('public.about', ['stats' => Cache::remember('saas.home.stats.v1', 600, fn (): array => [
-            'members' => User::query()->whereDoesntHave('roles')->count(),
-            'posts' => Post::query()->published()->count(),
-        ])]);
+        return view('public.about', ['stats' => SiteStats::all()]);
     }
 }

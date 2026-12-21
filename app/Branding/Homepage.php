@@ -18,7 +18,7 @@ class Homepage
     /** @var array<string, mixed>|null */
     private ?array $values = null;
 
-    public const SECTIONS = ['hero', 'categories', 'products', 'stats', 'features', 'steps', 'banner', 'testimonials', 'faq', 'final'];
+    public const SECTIONS = ['hero', 'properties', 'services', 'cities', 'categories', 'products', 'stats', 'features', 'steps', 'banner', 'testimonials', 'faq', 'final'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -33,7 +33,7 @@ class Homepage
     }
 
     /** The figures the stats section can show (counted live, see HomePageController). */
-    public const METRICS = ['members', 'posts'];
+    public const METRICS = ['properties', 'cities', 'members', 'posts'];
 
     /**
      * How each statistic is shown: the live count from the database, a number staff set, or the
@@ -47,6 +47,10 @@ class Homepage
     /** Each section's own starting values: real reviews only. */
     private const SECTION_DEFAULTS = [
         'testimonials' => ['show_samples' => false],
+        // The shop stays for staff to fill later; its sections stay off the home page until they switch them on.
+        'categories' => ['enabled' => false],
+        'products' => ['enabled' => false],
+        'stats' => ['metrics' => ['properties', 'cities', 'posts']],
     ];
 
     /** @return array{enabled: bool, texts: array<string, array<string, string>>, animate: bool, metrics: list<string>, show_cta: bool, show_samples: bool} */
@@ -187,12 +191,15 @@ class Homepage
         $keys = array_filter($home, function (string $key) use ($section): bool {
             return match ($section) {
                 'stats' => str_starts_with($key, 'stats.'),
+                'properties' => str_starts_with($key, 'properties_'),
+                'services' => str_starts_with($key, 'services'),
+                'cities' => str_starts_with($key, 'cities_'),
                 'features' => str_starts_with($key, 'features'),
                 'steps' => str_starts_with($key, 'steps_tools'),
                 'testimonials' => str_starts_with($key, 'testimonials_'),
                 'faq' => str_starts_with($key, 'faq_'),
                 'final' => str_starts_with($key, 'final_') || $key === 'notice',
-                'hero' => in_array($key, ['eyebrow', 'headline', 'intro', 'cta_start', 'cta_register', 'cta_how']) || str_starts_with($key, 'preview.'),
+                'hero' => in_array($key, ['eyebrow', 'headline', 'intro']),
                 default => false,
             };
         });

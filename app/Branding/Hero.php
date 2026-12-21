@@ -136,7 +136,8 @@ class Hero
         ];
 
         return [
-            'enabled' => true,
+            // Off until staff switch it on: the home page opens with the property search.
+            'enabled' => false,
             'animations' => true,
             'autoplay' => true,
             // The scene selectors and the pause/play button can be hidden separately.
@@ -153,8 +154,8 @@ class Hero
             'colors' => self::COLORS,
             'uploads' => [],
             'buttons' => [
-                ['enabled' => true, 'label_ar' => $text('buttons.start', 'ar'), 'label_en' => $text('buttons.start', 'en'), 'url' => '/app/start', 'style' => 'primary', 'new_tab' => false, 'action' => 'link', 'video_url' => ''],
-                ['enabled' => true, 'label_ar' => $text('buttons.how', 'ar'), 'label_en' => $text('buttons.how', 'en'), 'url' => '/about#how-it-works', 'style' => 'secondary', 'new_tab' => false, 'action' => 'link', 'video_url' => ''],
+                ['enabled' => true, 'label_ar' => $text('buttons.start', 'ar'), 'label_en' => $text('buttons.start', 'en'), 'url' => '/properties', 'style' => 'primary', 'new_tab' => false, 'action' => 'link', 'video_url' => ''],
+                ['enabled' => true, 'label_ar' => $text('buttons.how', 'ar'), 'label_en' => $text('buttons.how', 'en'), 'url' => '/list-your-property', 'style' => 'secondary', 'new_tab' => false, 'action' => 'link', 'video_url' => ''],
             ],
             'scenes' => [
                 $scene('workspace', true, 1, $sceneOne),

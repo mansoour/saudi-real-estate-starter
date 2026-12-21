@@ -5,9 +5,12 @@ namespace Tests\Feature;
 use App\Branding\Branding;
 use App\Localization\MissingTranslationRecorder;
 use App\Models\Page;
+use App\Models\Property;
 use App\Models\User;
 use App\Notifications\MemberNotification;
+use App\Settings\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -44,13 +47,28 @@ class PublicPagesTest extends TestCase
         $this->assertDatabaseCount('missing_translations', 0);
     }
 
-    public function test_the_home_page_shows_the_hero_the_counts_and_the_getting_started_link(): void
+    public function test_the_home_page_opens_with_the_property_search_and_shows_listings_services_and_cities(): void
     {
-        $this->get('/')->assertOk()
-            ->assertSee('data-test="hero"', false)
-            ->assertSee('data-test="home-stats"', false)
-            ->assertSee(__('public.home.stats.members'))
-            ->assertSee('href="'.route('dashboard', ['path' => 'start']).'"', false);
+        Property::factory()->create(['title' => ['en' => 'Fixture featured villa'], 'is_featured' => true]);
+        Property::factory()->create(['title' => ['en' => 'Fixture Jeddah flat'], 'city' => 'jeddah', 'district' => 'al_shati']);
+        Property::factory()->draft()->create(['title' => ['en' => 'Fixture draft house']]);
+
+        $page = $this->get('/')->assertOk()
+            ->assertDontSee('data-test="hero"', false)
+            ->assertSee('data-test="home-search"', false)->assertSee('action="'.route('properties.index').'"', false)
+            ->assertSee('data-test="home-properties"', false)->assertSee('Fixture featured villa')->assertSee('Fixture Jeddah flat')->assertDontSee('Fixture draft house')
+            ->assertSee('data-test="home-service-listing"', false)->assertSee(route('requests.valuation'), false)
+            ->assertSee('data-test="home-cities"', false)->assertSee(route('properties.index', ['city' => 'jeddah']), false)
+            ->assertSee('data-test="home-stats"', false)->assertSee(__('public.home.stats.properties'))
+            ->getContent();
+        $this->assertLessThan(strpos($page, 'Fixture Jeddah flat'), strpos($page, 'Fixture featured villa'), 'featured first');
+
+        // A hidden page leaves the services; with no listings the property sections are not shown.
+        app(SettingsService::class)->update(['pages.hidden' => ['valuation']], User::factory()->create());
+        Property::query()->delete();
+        Cache::flush();
+        $this->get('/')->assertDontSee(route('requests.valuation'), false)->assertSee('data-test="home-service-wanted"', false)
+            ->assertDontSee('data-test="home-properties"', false)->assertDontSee('data-test="home-cities"', false);
     }
 
     public function test_legal_pages_show_every_section_and_a_draft_notice_only_when_marked_as_drafts(): void

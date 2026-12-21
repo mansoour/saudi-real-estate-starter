@@ -26,6 +26,8 @@ class HeroTest extends TestCase
     private function form(?array $settings = null): array
     {
         $settings ??= app(Hero::class)->all();
+        // The animated hero starts off (the home page opens with the property search); these tests switch it on.
+        $settings['enabled'] = true;
         unset($settings['uploads']);
         array_walk_recursive($settings, function (mixed &$value): void {
             if (is_bool($value)) {
@@ -141,13 +143,14 @@ class HeroTest extends TestCase
         $this->withSession(['locale' => 'en'])->get('/')->assertOk()
             ->assertSee(__('public.hero.scenes.workspace.title', [], 'en'))
             ->assertSee(__('public.hero.scenes.workspace.description', ['brand' => app(Branding::class)->name('en')], 'en'))
-            ->assertSee('Start free')->assertSee('See how it works')
-            ->assertSee('href="/app/start"', false)->assertSee('href="/about#how-it-works"', false);
+            ->assertSee(__('public.hero.buttons.start', [], 'en'))->assertSee(__('public.hero.buttons.how', [], 'en'))
+            ->assertSee('href="/properties"', false)->assertSee('href="/list-your-property"', false);
     }
 
     public function test_the_scene_selectors_and_the_pause_button_can_be_hidden_separately(): void
     {
         $staff = $this->staff();
+        $this->actingAsStaff($staff)->put(route('admin.homepage.hero.update'), $this->form())->assertSessionHasNoErrors();
         $this->get('/')->assertSee('class="hero-dot"', false)->assertDontSee('data-hero-toggle', false);
 
         $settings = $this->form();
@@ -331,6 +334,7 @@ class HeroTest extends TestCase
     {
         Storage::fake('media');
         $settings = app(Hero::class)->all();
+        $settings['enabled'] = true;
         $settings['scenes'][0]['elements'][1]['asset'] = 'upload:abcdefghijklmnop.png';
         $settings['background'] = 'upload:qrstuvwxyzabcdef.webp';
         // Written directly, as if the files were removed from storage after saving.

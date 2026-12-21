@@ -1038,6 +1038,9 @@ return [
             'final' => 'Closing',
             'categories' => 'Categories',
             'products' => 'Products',
+            'properties' => 'Featured properties',
+            'services' => 'Services',
+            'cities' => 'Properties by city',
         ],
         'banner_ar' => 'Arabic banner',
         'banner_en' => 'English banner',
@@ -1078,6 +1081,9 @@ return [
             'final' => 'Closing call to action',
             'categories' => 'Shop categories',
             'products' => 'Featured products',
+            'properties' => 'Featured properties',
+            'services' => 'Services',
+            'cities' => 'Properties by city',
         ],
         'figures_hint' => 'Tick the figures to show. Each shows its live count from the database, a number you set, or its live count with your number added (for example what you achieved before this site).',
         'figure_mode' => 'Shows',
@@ -1096,6 +1102,11 @@ return [
         'store_hints' => [
             'categories' => 'Up to eight top-level categories from Catalog, Categories, with their pictures.',
             'products' => 'Up to eight products: featured ones first, then the best selling.',
+        ],
+        'section_hints' => [
+            'properties' => 'Up to six listed properties: featured ones first, then the newest. Mark a property as featured in Admin > Properties.',
+            'services' => 'Links to Request a property, List your property and Valuation request. Pages hidden in Admin > Pages are left out.',
+            'cities' => 'The cities with the most listed properties, up to eight, each opening the list for that city.',
         ],
     ],
     'styling' => [

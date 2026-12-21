@@ -6,6 +6,8 @@ use App\Branding\Hero;
 use App\Branding\Homepage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -41,6 +43,8 @@ class HomepageTest extends TestCase
 
     public function test_the_whole_hero_can_be_hidden_without_changing_its_saved_scenes(): void
     {
+        DB::table('settings')->insert(['key' => 'hero', 'value' => json_encode(['enabled' => true]), 'created_at' => now(), 'updated_at' => now()]);
+        Cache::forget('saas.hero.v1');
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '0'])->assertSessionHasNoErrors();
         $this->get('/')->assertDontSee('data-hero', false)->assertSee('data-test="home-stats"', false);
         $this->assertTrue(app(Hero::class)->all()['enabled']);

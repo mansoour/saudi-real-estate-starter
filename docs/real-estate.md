@@ -53,7 +53,10 @@ notifies staff by email and WhatsApp.
   commission, and the marketer sees it in the portal.
 - **Remove:** subscription plans (pricing, billing, usage limits), the community forum and
   the Chrome extension.
-- **Keep:** the shop, cart and checkout stay for now.
+- **Keep:** the shop, cart and checkout stay for now, empty: no demo products or categories,
+  and its sections are off the home page (2026-12-21). Staff can add categories and products
+  in Admin > Store and switch the sections on in Admin > Home page. The member app (`/app`)
+  stays too.
 
 ## Build plan
 

@@ -4,16 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Announcement;
 use App\Models\BlogCategory;
-use App\Models\Coupon;
-use App\Models\LicenseKey;
 use App\Models\MemberProfile;
 use App\Models\Post;
-use App\Models\Product;
 use App\Models\Property;
-use App\Models\ShippingZone;
-use App\Models\StoreBrand;
-use App\Models\StoreCarrier;
-use App\Models\StoreCategory;
 use App\Models\Task;
 use App\Models\Testimonial;
 use App\Models\User;
@@ -65,7 +58,6 @@ class DemoSeeder extends Seeder
         }
 
         $this->blog($admin);
-        $this->store();
         $this->properties($admin);
 
         foreach ([
@@ -122,73 +114,6 @@ This is a sample article (demo data).'],
                 'published_at' => now()->subDays(3), 'source' => 'manual', 'allow_comments' => true,
             ]));
         }
-    }
-
-    /**
-     * A small fictional shop: categories, a brand, shipping in Saudi Arabia with a carrier, a
-     * T-shirt with sizes and colours, a tote bag, an online course (instant text), a gift card
-     * (license keys) and a coupon. Pictures are left for you to add.
-     */
-    private function store(): void
-    {
-        $clothing = StoreCategory::query()->create(['slug' => 'demo-clothing', 'name' => ['en' => 'Clothing (demo)', 'ar' => 'ملابس (تجريبي)'], 'sort_order' => 1]);
-        $bags = StoreCategory::query()->create(['slug' => 'demo-bags', 'name' => ['en' => 'Bags (demo)', 'ar' => 'حقائب (تجريبي)'], 'sort_order' => 2]);
-        $digital = StoreCategory::query()->create(['slug' => 'demo-digital', 'name' => ['en' => 'Digital (demo)', 'ar' => 'رقمي (تجريبي)'], 'sort_order' => 3]);
-        $brand = StoreBrand::query()->create(['slug' => 'demo-brand', 'name' => ['en' => 'Fictional Goods (demo)', 'ar' => 'منتجات خيالية (تجريبي)']]);
-        foreach ([$clothing, $bags, $digital, $brand] as $model) {
-            $this->keep($model);
-        }
-
-        $carrier = StoreCarrier::query()->create(['name' => 'Fictional Express (demo)', 'tracking_url' => 'https://tracking.example.test/?number={number}']);
-        $zone = ShippingZone::query()->create(['name' => ['en' => 'Saudi Arabia (demo)', 'ar' => 'السعودية (تجريبي)'], 'countries' => ['SA']]);
-        $zone->methods()->create(['store_carrier_id' => $carrier->id, 'name' => ['en' => 'Standard delivery', 'ar' => 'توصيل عادي'], 'rate_type' => 'flat', 'price' => 25, 'free_over' => 300, 'min_days' => 2, 'max_days' => 4, 'cod_allowed' => true, 'cod_fee' => 10]);
-        $zone->methods()->create(['store_carrier_id' => $carrier->id, 'name' => ['en' => 'Express', 'ar' => 'سريع'], 'rate_type' => 'weight', 'price' => 40, 'per_kg' => 5, 'min_days' => 1, 'max_days' => 1]);
-        $this->keep($carrier);
-        $this->keep($zone);
-
-        $shirt = Product::query()->create([
-            'type' => Product::PHYSICAL, 'status' => 'active', 'slug' => 'demo-cotton-t-shirt', 'category_id' => $clothing->id, 'brand_id' => $brand->id, 'sku' => 'DEMO-TEE',
-            'name' => ['en' => 'Cotton T-shirt (demo)', 'ar' => 'قميص قطني (تجريبي)'],
-            'summary' => ['en' => 'A fictional T-shirt for the demo shop.', 'ar' => 'قميص خيالي للمتجر التجريبي.'],
-            'description' => ['en' => "Soft cotton, regular fit.\n\n- Machine washable\n- Demo product", 'ar' => "قطن ناعم بمقاس عادي.\n\n- قابل للغسل\n- منتج تجريبي"],
-            'price' => 79, 'compare_at_price' => 99, 'weight_grams' => 250, 'track_stock' => true, 'is_featured' => true, 'published_at' => now(),
-        ]);
-        $size = $shirt->options()->create(['name' => ['en' => 'Size', 'ar' => 'المقاس'], 'sort_order' => 0]);
-        $colour = $shirt->options()->create(['name' => ['en' => 'Colour', 'ar' => 'اللون'], 'sort_order' => 1]);
-        $sizes = collect([['S', 'صغير'], ['M', 'وسط'], ['L', 'كبير']])->map(fn ($v, $i) => $size->values()->create(['value' => ['en' => $v[0], 'ar' => $v[1]], 'sort_order' => $i]));
-        $colours = collect([['Sand', 'رملي'], ['Navy', 'كحلي']])->map(fn ($v, $i) => $colour->values()->create(['value' => ['en' => $v[0], 'ar' => $v[1]], 'sort_order' => $i]));
-        foreach ($sizes as $s) {
-            foreach ($colours as $c) {
-                $shirt->variants()->create(['option_value_ids' => [$s->id, $c->id], 'sku' => 'DEMO-TEE-'.$s->value['en'].'-'.strtoupper(substr($c->value['en'], 0, 3)), 'stock' => 8, 'is_active' => true]);
-            }
-        }
-
-        $tote = Product::query()->create([
-            'type' => Product::PHYSICAL, 'status' => 'active', 'slug' => 'demo-canvas-tote', 'category_id' => $bags->id, 'brand_id' => $brand->id, 'sku' => 'DEMO-TOTE',
-            'name' => ['en' => 'Canvas tote bag (demo)', 'ar' => 'حقيبة قماشية (تجريبي)'], 'summary' => ['en' => 'A fictional tote bag.', 'ar' => 'حقيبة خيالية.'],
-            'price' => 45, 'weight_grams' => 400, 'track_stock' => true, 'stock' => 3, 'published_at' => now(),
-        ]);
-
-        $course = Product::query()->create([
-            'type' => Product::DIGITAL, 'status' => 'active', 'slug' => 'demo-online-course', 'category_id' => $digital->id, 'delivery_mode' => 'text', 'track_stock' => false,
-            'name' => ['en' => 'Online course (demo)', 'ar' => 'دورة إلكترونية (تجريبي)'], 'summary' => ['en' => 'Access details arrive by email after paying.', 'ar' => 'تصلك بيانات الدخول بالبريد بعد الدفع.'],
-            'delivery_text' => ['en' => "Your course is at https://course.example.test (demo).\nSign in with the email you ordered with.", 'ar' => "دورتك على https://course.example.test (تجريبي).\nسجّل الدخول بالبريد الذي طلبت به."],
-            'price' => 149, 'is_featured' => true, 'published_at' => now(),
-        ]);
-
-        $gift = Product::query()->create([
-            'type' => Product::DIGITAL, 'status' => 'active', 'slug' => 'demo-gift-card', 'category_id' => $digital->id, 'delivery_mode' => 'keys', 'track_stock' => false,
-            'name' => ['en' => 'Gift card 100 (demo)', 'ar' => 'بطاقة هدية 100 (تجريبي)'], 'summary' => ['en' => 'Its code is emailed the moment it is paid.', 'ar' => 'يصلك رمزها بالبريد فور الدفع.'],
-            'price' => 100, 'is_taxable' => false, 'published_at' => now(),
-        ]);
-        foreach (['DEMO-GIFT-0001', 'DEMO-GIFT-0002', 'DEMO-GIFT-0003'] as $code) {
-            LicenseKey::query()->create(['product_id' => $gift->id, 'code' => $code, 'code_hash' => LicenseKey::hash($code)]);
-        }
-        foreach ([$shirt, $tote, $course, $gift] as $product) {
-            $this->keep($product);
-        }
-
-        $this->keep(Coupon::query()->create(['code' => 'DEMO10', 'description' => 'Demo coupon (fictional)', 'type' => 'percent', 'value' => 10, 'max_uses_per_customer' => 1]));
     }
 
     /**

@@ -18,62 +18,21 @@
     @if ($hero)
         @include('public._hero')
     @else
-    {{-- Hero (shown when the animated hero is switched off in Admin / Homepage) --}}
-    <section class="relative overflow-hidden border-b border-gray-100" data-logo-hero data-floating-after data-test="home-intro">
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-50/70 to-transparent" aria-hidden="true"></div>
-        <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
-            <div class="hero-enter text-center lg:text-start">
-                @include('public._hero-logo')
-                <p class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 ring-1 ring-brand-100">
-                    @svg('lucide-sparkles', 'h-4 w-4', ['aria-hidden' => 'true'])
-                    {{ $homepage->text('public.home.eyebrow') }}
-                </p>
-                <h1 class="mt-5 font-display text-3xl font-bold leading-tight text-gray-900 sm:text-5xl">
-                    {{ $homepage->text('public.home.headline') }}
-                </h1>
-                <p class="mt-6 text-lg text-gray-600">{{ $homepage->text('public.home.intro') }}</p>
-
-                <div class="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                    <a href="{{ route('dashboard', ['path' => 'start']) }}" class="inline-flex items-center gap-2 rounded-md bg-brand-600 px-5 py-3 font-medium text-on-primary shadow-sm hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                        {{ $homepage->text('public.home.cta_start') }}
-                        @svg('lucide-arrow-right', 'button-arrow button-arrow--right h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])
-                    </a>
-                    @if (! auth()->check() && ($registrationOpen ?? true))
-                        <a href="{{ route('register') }}" class="rounded-md bg-accent px-5 py-3 font-medium text-on-accent ring-1 ring-brand-200 hover:bg-accent/90">
-                            {{ $homepage->text('public.home.cta_register') }}
-                        </a>
-                    @endif
-                </div>
-            </div>
-
-            {{-- A sample of what the app looks like (illustration only). --}}
-            <div class="hero-enter hero-enter-late relative mx-auto w-full max-w-md" aria-hidden="true">
-                <div class="absolute -inset-4 rounded-3xl bg-brand-100/60 blur-2xl"></div>
-                <div class="relative rounded-2xl border border-gray-200 bg-white p-6 shadow-xl">
-                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ $homepage->text('public.home.preview.label') }}</p>
-                    <p class="mt-1 font-display text-lg font-semibold text-gray-900">{{ $homepage->text('public.home.preview.title') }}</p>
-                    <ol class="mt-5 space-y-3">
-                        @foreach (['done' => 'circle-check', 'done2' => 'circle-check', 'now' => 'circle-dot', 'next' => 'circle'] as $step => $icon)
-                            <li @class([
-                                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm',
-                                'bg-brand-50 font-medium text-brand-800' => $step === 'now',
-                                'text-gray-700' => $step !== 'now',
-                            ])>
-                                @svg('lucide-'.$icon, ['class' => 'h-5 w-5 shrink-0 '.(str_starts_with($step, 'done') ? 'text-green-600' : 'text-brand-600')])
-                                {{ $homepage->text("public.home.preview.steps.{$step}") }}
-                            </li>
-                        @endforeach
-                    </ol>
-                    <div class="mt-5 flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                        @svg('lucide-calendar-clock', 'h-4 w-4 shrink-0')
-                        {{ $homepage->text('public.home.preview.deadline') }}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+        @include('public._property-search')
     @endif
 
+    @endif
+
+    @if ($featuredProperties->isNotEmpty())
+        @include('public._home-properties')
+    @endif
+
+    @if ($homepage->enabled('services'))
+        @include('public._home-services')
+    @endif
+
+    @if ($cityCounts !== [])
+        @include('public._home-cities')
     @endif
 
     {{-- The shop: its categories and featured products (Admin, Homepage; shown while the shop is open). --}}
@@ -116,8 +75,8 @@
     --}}
     <section aria-labelledby="stats-title" class="relative z-10 border-b border-gray-100 bg-white">
         <h2 id="stats-title" class="sr-only">{{ $homepage->text('public.home.stats.title') }}</h2>
-        <ul data-reveal class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-2 lg:px-8" data-test="home-stats">
-            @foreach (array_intersect_key(['members' => 'users', 'posts' => 'newspaper'], array_flip(array_diff($homepage->section('stats')['metrics'], app(\App\Support\SitePages::class)->url('blog') ? [] : ['posts']))) as $stat => $icon)
+        <ul data-reveal class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8" data-test="home-stats">
+            @foreach (array_intersect_key(['properties' => 'building-2', 'cities' => 'map-pin', 'members' => 'users', 'posts' => 'newspaper'], array_flip(array_diff($homepage->section('stats')['metrics'], app(\App\Support\SitePages::class)->url('blog') ? [] : ['posts']))) as $stat => $icon)
                 <li class="flex items-center gap-3">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">@svg('lucide-'.$icon, 'h-5 w-5', ['aria-hidden' => 'true'])</span>
                     <div>
@@ -205,14 +164,19 @@
         <div class="final-cta-inner mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div data-reveal class="final-cta-copy text-center">
                 <span class="final-cta-badge mx-auto mb-7 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent" aria-hidden="true">
-                    @svg('lucide-rocket', 'h-6 w-6', ['aria-hidden' => 'true'])
+                    @svg('lucide-key-round', 'h-6 w-6', ['aria-hidden' => 'true'])
                 </span>
                 <h2 id="final-title" class="font-display text-2xl font-bold sm:text-3xl">{{ $homepage->text('public.home.final_title') }}</h2>
                 <p class="mx-auto mt-4 max-w-xl leading-relaxed opacity-80">{{ $homepage->text('public.home.final_body') }}</p>
-                <a href="{{ route('dashboard', ['path' => 'start']) }}" class="mt-8 inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 font-medium text-on-accent hover:bg-accent/90">
-                    {{ $homepage->text('public.home.final_cta') }}
-                    <span class="final-cta-arrow" aria-hidden="true">@svg('lucide-arrow-right', 'button-arrow button-arrow--right h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</span>
-                </a>
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <a href="{{ route('properties.index') }}" class="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 font-medium text-on-accent hover:bg-accent/90">
+                        {{ $homepage->text('public.home.final_cta') }}
+                        <span class="final-cta-arrow" aria-hidden="true">@svg('lucide-arrow-right', 'button-arrow button-arrow--right h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</span>
+                    </a>
+                    @if (app(\App\Support\SitePages::class)->url('listing'))
+                        <a href="{{ route('requests.listing') }}" class="inline-flex items-center gap-2 rounded-md px-5 py-3 font-medium ring-1 ring-current hover:bg-white/10">{{ $homepage->text('public.home.final_cta_listing') }}</a>
+                    @endif
+                </div>
                 <p class="mx-auto mt-6 max-w-xl text-xs leading-relaxed opacity-75">{{ $homepage->text('public.home.notice') }}</p>
             </div>
         </div>
