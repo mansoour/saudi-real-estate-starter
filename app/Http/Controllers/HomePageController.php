@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Branding\Hero;
 use App\Branding\Homepage;
+use App\Models\Project;
 use App\Models\Property;
 use App\Models\Testimonial;
 use App\Support\RealEstateCatalog;
@@ -21,6 +22,9 @@ class HomePageController extends Controller
     /** Properties in the featured section. */
     private const FEATURED = 6;
 
+    /** Projects in the projects section. */
+    private const PROJECTS = 6;
+
     /** Cities in the "by city" section. */
     private const CITIES = 4;
 
@@ -31,6 +35,9 @@ class HomePageController extends Controller
             'hero' => $hero->forPage(app()->getLocale()),
             'heroLogo' => $hero->all()['logo'],
             'banner' => $homepage->enabled('banner') ? $homepage->banner(app()->getLocale()) : null,
+            // Published projects in the order staff set, then the newest.
+            'homeProjects' => $homepage->enabled('projects')
+                ? Project::query()->published()->with(['images', 'plots'])->orderBy('sort_order')->latest('published_at')->limit(self::PROJECTS)->get() : collect(),
             // Featured properties first, then the newest.
             'featuredProperties' => $homepage->enabled('properties')
                 ? Property::query()->listed()->with('images')->orderByDesc('is_featured')->orderByDesc('published_at')->orderByDesc('id')->limit(self::FEATURED)->get() : collect(),

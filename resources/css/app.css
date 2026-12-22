@@ -1792,6 +1792,8 @@ textarea.form-field { min-height: 6rem; }
 .prop-card { --ground: rgb(var(--cream)); --notch: 1.1rem; position: relative; display: flex; height: 100%; flex-direction: column; border-radius: 1.5rem; background: #fff; padding: .6rem; transition: transform .25s ease, box-shadow .25s ease; }
 .prop-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -16px rgb(0 0 0 / .18); }
 .prop-card-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1.1rem; background: rgb(var(--sage)); }
+/* Two cards a row (home page projects): a wider, lower picture. */
+@media (min-width: 640px) { .prop-card-wide .prop-card-media { aspect-ratio: 16 / 9; } }
 .prop-card-tab { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: 5; background: #fff; padding: .4rem 1rem .55rem .9rem; border-end-end-radius: var(--notch); font-size: .8rem; font-weight: 700; line-height: 1.2; }
 .prop-card-tab::before, .prop-card-tab::after { content: ""; position: absolute; width: var(--notch); height: var(--notch); background: radial-gradient(circle at 100% 100%, transparent calc(var(--notch) - .5px), #fff var(--notch)); }
 .prop-card-tab::before { inset-block-start: 0; inset-inline-start: 100%; }

@@ -978,6 +978,7 @@ return [
             'services' => 'Services',
             'cities' => 'Properties by city',
             'about' => 'About',
+            'projects' => 'Projects',
         ],
         'banner_ar' => 'Arabic banner',
         'banner_en' => 'English banner',
@@ -1020,6 +1021,7 @@ return [
             'services' => 'Services',
             'cities' => 'Properties by city',
             'about' => 'About',
+            'projects' => 'Featured projects',
         ],
         'figures_hint' => 'Tick the figures to show. Each shows its live count from the database, a number you set, or its live count with your number added (for example what you achieved before this site).',
         'figure_mode' => 'Shows',
@@ -1040,6 +1042,7 @@ return [
             'services' => 'Links to Request a property, List your property and Valuation request. Pages hidden in Admin > Pages are left out.',
             'cities' => 'The cities with the most listed properties, up to eight, each opening the list for that city.',
             'about' => 'The introduction beside the about picture, with a link to About us and three promises.',
+            'projects' => 'Up to six published projects, two to a row, in the order set in Admin > Projects. Shown above the featured properties.',
         ],
         'hero_hint' => 'This switch shows or hides the whole opening. While the animated hero (editor above) is off, the opening shows the picture below, the texts here and the property search.',
         'image' => [

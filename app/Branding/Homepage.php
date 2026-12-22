@@ -18,7 +18,7 @@ class Homepage
     /** @var array<string, mixed>|null */
     private ?array $values = null;
 
-    public const SECTIONS = ['hero', 'about', 'properties', 'testimonials', 'services', 'cities', 'stats', 'features', 'steps', 'banner', 'faq', 'final'];
+    public const SECTIONS = ['hero', 'about', 'projects', 'properties', 'testimonials', 'services', 'cities', 'stats', 'features', 'steps', 'banner', 'faq', 'final'];
 
     /** Sections with a picture staff upload (the opening picture, the about picture). */
     public const IMAGE_SECTIONS = ['hero', 'about'];
@@ -329,6 +329,7 @@ class Homepage
         $keys = array_filter($home, function (string $key) use ($section): bool {
             return match ($section) {
                 'stats' => str_starts_with($key, 'stats.'),
+                'projects' => str_starts_with($key, 'projects_'),
                 'properties' => str_starts_with($key, 'properties_'),
                 'about' => str_starts_with($key, 'about_'),
                 'services' => str_starts_with($key, 'services'),

@@ -31,6 +31,10 @@
         @include('public._home-services')
     @endif
 
+    @if ($homeProjects->isNotEmpty())
+        @include('public._home-projects')
+    @endif
+
     @if ($featuredProperties->isNotEmpty())
         @include('public._home-properties')
     @endif

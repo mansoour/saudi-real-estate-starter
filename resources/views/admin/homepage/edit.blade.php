@@ -98,7 +98,7 @@
                             </div>
                         </fieldset>
                     @endif
-                    @if (in_array($section, ['about', 'properties', 'services', 'cities'], true))
+                    @if (in_array($section, ['about', 'projects', 'properties', 'services', 'cities'], true))
                         <p class="text-sm text-gray-600">{{ __('admin.homepage.section_hints.'.$section) }}</p>
                     @endif
                     @if ($section === 'banner')

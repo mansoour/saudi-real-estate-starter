@@ -8,6 +8,7 @@ use App\Branding\Styling;
 use App\Localization\MissingTranslationRecorder;
 use App\Models\Faq;
 use App\Models\Page;
+use App\Models\Project;
 use App\Models\Property;
 use App\Models\Testimonial;
 use App\Models\User;
@@ -61,18 +62,21 @@ class PublicPagesTest extends TestCase
         Property::factory()->draft()->create(['title' => ['en' => 'Fixture draft house']]);
         Testimonial::query()->create(['author_name' => 'Fixture Buyer', 'author_title' => ['en' => 'Bought in Riyadh'], 'quote' => ['en' => 'Fixture review of the office.'], 'rating' => 5,
             'status' => 'approved', 'is_published' => true, 'consent_confirmed' => true, 'on_home' => true]);
+        Project::query()->create(['slug' => 'fixture-plan', 'kind' => 'land', 'title' => ['en' => 'Fixture Horizon Plan'], 'status' => 'published', 'published_at' => now()]);
+        Project::query()->create(['slug' => 'fixture-draft-plan', 'kind' => 'land', 'title' => ['en' => 'Fixture Draft Plan'], 'status' => 'draft']);
 
-        // The opening with the search, about, services, featured properties, cities, reviews: in that order.
+        // The opening with the search, about, services, projects, featured properties, cities, reviews: in that order.
         $page = $this->get('/')->assertOk()
             ->assertDontSee('data-test="hero"', false)
             ->assertSee('data-test="home-search"', false)->assertSee('action="'.route('properties.index').'"', false)
             ->assertSee('name="min_price"', false)->assertSee(__('public.home.search.price_over', ['min' => '5,000,000']))
             ->assertSee('Fixture featured villa')->assertSee('Fixture Jeddah flat')->assertDontSee('Fixture draft house')
+            ->assertSee('Fixture Horizon Plan')->assertDontSee('Fixture Draft Plan')->assertSee(route('projects.index'), false)
             ->assertSee('data-test="home-service-sale"', false)->assertSee(route('cities.show', 'jeddah'), false)->assertSee('data-test="home-hero-dots"', false)
             // The figures beside About: years and deals as staff set them, counting up; no licence number until one is set.
             ->assertSee('data-test="home-stat-years"', false)->assertSee('data-count="12"', false)->assertSee('data-count="480"', false)->assertSee(__('public.home.stats.properties'))
             ->assertDontSee('data-test="home-stat-cities"', false)->assertDontSee('data-test="home-stat-fal"', false)
-            ->assertSeeInOrder(['data-test="home-intro"', 'data-test="home-about"', 'data-test="home-stats"', 'data-test="home-services"', 'data-test="home-properties"', 'data-test="home-cities"', 'data-test="testimonials"'], false)
+            ->assertSeeInOrder(['data-test="home-intro"', 'data-test="home-about"', 'data-test="home-stats"', 'data-test="home-services"', 'data-test="home-projects"', 'data-test="home-properties"', 'data-test="home-cities"', 'data-test="testimonials"'], false)
             ->getContent();
         $this->assertLessThan(strpos($page, 'Fixture Jeddah flat'), strpos($page, 'Fixture featured villa'), 'featured first');
 
@@ -83,6 +87,11 @@ class PublicPagesTest extends TestCase
         Cache::flush();
         $this->get('/')->assertSee('data-test="home-service-listing"', false)->assertDontSee('data-test="home-service-valuation"', false)->assertDontSee(route('requests.valuation'), false)
             ->assertSee(route('cities.show', 'jeddah'), false)->assertSee(__('public.home.stats.cities'));
+
+        // Staff can switch the projects off.
+        $this->put(route('admin.homepage.sections.update', 'projects'), ['enabled' => '0'])->assertSessionHasNoErrors();
+        Cache::flush();
+        $this->get('/')->assertDontSee('data-test="home-projects"', false)->assertSee('data-test="home-properties"', false);
 
         // With no listings the property sections are not shown.
         Property::query()->delete();
