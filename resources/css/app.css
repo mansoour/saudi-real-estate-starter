@@ -1573,7 +1573,13 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 [dir="rtl"] .home-search-field select { background-position: left 0 center; }
 .home-search-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgb(var(--sage)); color: rgb(var(--brand-800)); }
 
-.home-about-frame { overflow: hidden; aspect-ratio: 5 / 4; border-radius: 2rem; border-start-start-radius: 1rem; border-end-end-radius: 5rem; border-start-end-radius: 5rem; box-shadow: 0 8px 24px -12px rgb(0 0 0 / .18); }
+/* Home → About: one wide card; a short line written on the picture, and figures divided by thin rules. */
+.home-about-card { box-shadow: 0 14px 34px -24px rgb(15 23 42 / .35); }
+.home-about-tagline { font-family: var(--font-heading); font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-style: italic; font-weight: 700; line-height: 1.15; color: #fff; text-shadow: 0 2px 12px rgb(0 0 0 / .25); }
+.home-about-tagline::after { content: ""; display: block; width: 3.5rem; height: 3px; margin-top: .75rem; border-radius: 999px; background: rgb(var(--accent)); }
+:lang(ar) .home-about-tagline { font-family: var(--font-arabic); font-style: normal; line-height: 1.35; }
+.home-about-stat { min-width: 0; padding-inline-end: 1rem; }
+@media (min-width: 640px) { .home-about-stat + .home-about-stat { border-inline-start: 1px solid rgb(var(--gray-200)); padding-inline-start: 1.25rem; } }
 
 .home-track { scrollbar-width: none; }
 .home-track::-webkit-scrollbar { display: none; }
