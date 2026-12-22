@@ -33,7 +33,7 @@
         {{-- The animated logo over the page until the app has started; it then fades away (resources/app/src/main.ts).
              Announced once as "Loading", never per animation cycle. --}}
         <div class="preloader" role="status" aria-live="polite" data-preloader data-test="preloader">
-            <span class="logo-loader"><img src="{{ asset('images/logo-loader.svg') }}" alt="{{ app(\App\Branding\Branding::class)->name() }}" class="logo-loader-svg" width="200" height="200"></span>
+            <span class="logo-loader"><img src="{{ asset('images/logo-loader.svg') }}?v={{ @filemtime(public_path('images/logo-loader.svg')) }}" alt="{{ app(\App\Branding\Branding::class)->name() }}" class="logo-loader-svg" width="210" height="82"></span>
             <span class="sr-only">{{ __('ui.loading') }}</span>
         </div>
         <noscript><p class="p-6 text-center">{{ __('ui.noscript') }}</p></noscript>

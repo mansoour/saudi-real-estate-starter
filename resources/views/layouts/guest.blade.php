@@ -9,7 +9,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="flex min-h-screen flex-col bg-gray-100 font-sans text-gray-900 antialiased">
-        <x-logo-preloader />
+        <x-logo-preloader show-for />
         <x-skip-link />
         <x-locale-suggestion />
 

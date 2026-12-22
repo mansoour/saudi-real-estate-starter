@@ -24,7 +24,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="flex min-h-screen flex-col bg-cream font-sans text-gray-900 antialiased">
-        <x-logo-preloader />
+        <x-logo-preloader show-for />
         @guest
             <x-auth-overlay />
         @endguest
