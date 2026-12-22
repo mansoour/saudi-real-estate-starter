@@ -4,7 +4,7 @@
 @php($recaptcha = app(\App\Security\Recaptcha::class))
 @if ($recaptcha->enabledFor($form))
     <input type="hidden" name="recaptcha_token" value="" data-recaptcha="{{ $form }}" data-recaptcha-src="https://www.google.com/recaptcha/api.js?render={{ urlencode($recaptcha->siteKey()) }}">
-    <p class="text-xs text-gray-500">{{ __('ui.recaptcha.notice') }}</p>
+    <p class="mt-3 text-xs leading-relaxed text-gray-500 [.site-footer_&]:text-white/60">{{ __('ui.recaptcha.notice') }}</p>
     @once
         <script>
             (function () {

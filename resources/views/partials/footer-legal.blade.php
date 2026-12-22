@@ -41,7 +41,7 @@
                         @endif
                     </p>
                 @endif
-                @if ($contact = $footerService->localized($footer['contact_text']))<p class="whitespace-pre-line">{{ $contact }}</p>@endif
+                @if (($contact = $footerService->localized($footer['contact_text'])) && trim($contact) !== (string) app(\App\Settings\SettingsService::class)->get('contact.email'))<p class="whitespace-pre-line">{{ $contact }}</p>@endif
             </div>
             <div class="ms-auto flex max-w-full flex-col items-center gap-3">
                 @foreach (['verification', 'payment'] as $kind)

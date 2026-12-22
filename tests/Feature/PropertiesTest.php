@@ -65,7 +65,7 @@ class PropertiesTest extends TestCase
 
         $this->get(route('properties.sale'))->assertOk()->assertSee('Fixture Malqa villa')->assertDontSee('Fixture Jeddah flat');
         $this->get(route('properties.rent'))->assertOk()->assertSee('Fixture Jeddah flat')->assertDontSee('Fixture Malqa villa')
-            ->assertSee('/ '.__('properties.rent_periods_short.yearly'));
+            ->assertSee(__('properties.per_period', ['period' => __('properties.rent_periods_short.yearly')]));
 
         $this->get(route('properties.index', ['city' => 'riyadh', 'district' => 'hittin']))->assertSee('Fixture Hittin villa')->assertDontSee('Fixture Malqa villa');
         $this->get(route('properties.index', ['min_price' => 2000000]))->assertSee('Fixture Malqa villa')->assertDontSee('Fixture Hittin villa');

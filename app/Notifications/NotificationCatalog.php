@@ -49,7 +49,6 @@ final class NotificationCatalog
         'staff_knowledge_review' => ['brain', true, false, 'staff', Permission::KnowledgeManage],
         'staff_ai_question' => ['message-circle-question', true, false, 'staff', Permission::KnowledgeManage],
         'staff_ai_task' => ['cpu', true, false, 'staff', Permission::AiCostsView],
-        'staff_journey_completed' => ['route', true, false, 'staff', Permission::UsersLive],
         'staff_post_published' => ['newspaper', true, false, 'staff', Permission::BlogManage],
         'staff_chat_started' => ['message-square-plus', true, false, 'staff', Permission::ChatsInbox],
         'staff_chat_linked' => ['link', true, false, 'staff', Permission::ChatsInbox],

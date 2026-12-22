@@ -286,10 +286,6 @@ AI: :ai_calls tasks, $:ai_cost',
                 'label' => 'AI tasks and cost',
                 'hint' => 'Each AI task done, with its cost (not the searches behind it).',
             ],
-            'staff_journey_completed' => [
-                'label' => 'Onboarding completed',
-                'hint' => 'Someone finishes the getting-started questions.',
-            ],
             'staff_post_published' => [
                 'label' => 'Blog posts published',
                 'hint' => 'An article goes live on the blog.',

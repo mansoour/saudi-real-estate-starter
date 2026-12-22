@@ -4,7 +4,7 @@
         $kind = $filters['kind'] ?? null;
         $tone = ['new' => 'bg-amber-100 text-amber-900', 'in_progress' => 'bg-sky-100 text-sky-900', 'completed' => 'bg-green-100 text-green-900', 'closed' => 'bg-gray-200 text-gray-800', 'cancelled' => 'bg-gray-100 text-gray-700'];
         $pill = fn (bool $on) => $on ? 'rounded-full px-3 py-1 ring-1 bg-brand-700 text-white ring-brand-700' : 'rounded-full px-3 py-1 ring-1 bg-white text-gray-700 ring-gray-200 hover:bg-gray-50';
-        $query = fn (array $change) => route('admin.requests.index', array_filter([...request()->only(['kind', 'status', 'q']), ...$change], fn ($v) => $v !== null && $v !== ''));
+        $query = fn (array $change) => route('admin.requests.index', array_filter([...request()->only(['kind', 'status', 'q', 'payment', 'mine']), ...$change], fn ($v) => $v !== null && $v !== ''));
     @endphp
     <p class="max-w-3xl text-sm text-gray-600">{{ __('requests.admin.intro') }}</p>
     @if (session('status') && Lang::has('requests.admin.flash.'.session('status')))
@@ -21,15 +21,8 @@
 
     <form method="GET" class="mt-4 flex flex-wrap items-end gap-3">
         @if ($kind)<input type="hidden" name="kind" value="{{ $kind }}">@endif
+        <input type="hidden" name="status" value="{{ $status }}">
         <div class="grow sm:grow-0"><x-input-label for="q" :value="__('requests.admin.search_label')" /><x-text-input id="q" name="q" :value="$filters['q'] ?? ''" :placeholder="__('requests.admin.search')" class="mt-1 w-full sm:w-72" /></div>
-        <div>
-            <x-input-label for="status" :value="__('requests.admin.status')" />
-            <select id="status" name="status" class="mt-1 rounded-md border-gray-300 text-sm shadow-sm">
-                @foreach (['open', ...config('real_estate.request_statuses'), 'all'] as $option)
-                    <option value="{{ $option }}" @selected($status === $option)>{{ __('requests.admin.statuses.'.$option) }}</option>
-                @endforeach
-            </select>
-        </div>
         <div>
             <x-input-label for="payment" :value="__('requests.payment.status')" />
             <select id="payment" name="payment" class="mt-1 rounded-md border-gray-300 text-sm shadow-sm">
@@ -42,6 +35,21 @@
         <label class="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" name="mine" value="1" @checked($filters['mine'] ?? false) class="rounded border-gray-300 text-brand-600"> {{ __('requests.manage.mine') }}</label>
         <x-secondary-button type="submit">{{ __('requests.admin.filter') }}</x-secondary-button>
     </form>
+
+    {{-- Status tabs above the list, each with how many requests it holds. --}}
+    <nav class="no-scrollbar mt-6 flex gap-1 overflow-x-auto border-b border-gray-200 text-sm" aria-label="{{ __('requests.admin.status') }}" data-test="request-status-tabs">
+        @foreach (['open', ...config('real_estate.request_statuses'), 'all'] as $option)
+            @php($on = $status === $option)
+            <a href="{{ $query(['status' => $option === 'open' ? null : $option]) }}" @class([
+                '-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 font-medium transition',
+                'border-brand-600 text-brand-800' => $on,
+                'border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900' => ! $on,
+            ]) @if ($on) aria-current="page" @endif data-test="request-status-{{ $option }}">
+                {{ __('requests.admin.statuses.'.$option) }}
+                <span @class(['rounded-full px-2 py-0.5 text-xs tabular-nums', 'bg-brand-700 text-white' => $on, 'bg-gray-100 text-gray-600' => ! $on])>{{ $statusCounts[$option] ?? 0 }}</span>
+            </a>
+        @endforeach
+    </nav>
 
     @if ($requests->isEmpty())
         <p class="mt-6 rounded-lg border border-dashed border-gray-300 bg-white px-6 py-10 text-center text-sm text-gray-500" data-test="requests-empty">{{ __('requests.admin.empty') }}</p>

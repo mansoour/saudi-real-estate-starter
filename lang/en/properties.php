@@ -85,7 +85,7 @@ return [
         'any_city' => 'Any city',
         'district' => 'District',
         'any_district' => 'Any district',
-        'price' => 'Price (SAR)',
+        'price' => 'Price (⃁)',
         'area' => 'Area (m²)',
         'min' => 'Min',
         'max' => 'Max',
@@ -220,7 +220,7 @@ return [
             'no_district' => 'No district',
             'latitude' => 'Latitude',
             'longitude' => 'Longitude',
-            'price' => 'Price (SAR)',
+            'price' => 'Price (⃁)',
             'rent_period' => 'Rent paid',
             'negotiable' => 'Price is negotiable',
             'area' => 'Area (m²)',
@@ -303,4 +303,5 @@ return [
         'under_construction' => 'Under construction',
         'off_plan' => 'Off plan',
     ],
+    'per_period' => 'per :period',
 ];

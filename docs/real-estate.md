@@ -126,8 +126,9 @@ notifies staff by email and WhatsApp.
 - **About, help, reviews, contact:** written for a real estate office. The help questions are
   seeded once (Admin > FAQs edits them).
 - **Policies:** privacy, terms, cookies and refunds are written for a licensed real estate
-  establishment in Saudi Arabia (PDPL, REGA licences, brokerage agreements). They are still
-  placeholders and show a draft notice until `LEGAL_DRAFT=false` is set after a legal review.
+  establishment in Saudi Arabia (PDPL, REGA licences, brokerage agreements, transfer payments
+  and their refunds) and ship final (`LEGAL_DRAFT=false`). `LEGAL_DRAFT=true` brings the draft
+  notice back while a text is under review.
 - **Demo data:** fictional properties, three articles (one in Arabic) and two reviews, removed
   with `php artisan saas:remove-sample-data --force`.
 

@@ -3,7 +3,6 @@
     $items = [
         // You first, then keeping the account safe and in touch, then your data. Favourites, requests and payments are in the member app (/app).
         ['profile.edit', 'profile.edit', 'settings', 'ui.account_nav.account'],
-        ['member-profile.edit', 'member-profile.edit', 'id-card', 'ui.account_nav.member_profile'],
         ['account.security', 'account.security', 'shield-check', 'ui.account_nav.security'],
         ['notifications.settings', 'notifications.settings', 'bell-ring', 'ui.account_nav.notification_settings'],
         ['account.privacy', 'account.privacy', 'database', 'ui.account_nav.privacy'],

@@ -14,9 +14,9 @@ class ThrottlePerRouteTest extends TestCase
     {
         $member = User::factory()->create();
 
-        // Background requests while browsing (the start journey's progress), more than the export allows.
+        // Background requests while browsing (the presence heartbeat), more than the export allows.
         foreach (range(1, 8) as $step) {
-            $this->actingAs($member)->post(route('live.journey'), ['step' => 'welcome']);
+            $this->actingAs($member)->post(route('live.ping'), ['path' => '/app']);
         }
 
         // The export still has its own five a minute.

@@ -73,6 +73,8 @@ class AppShellController extends Controller
                     'partners' => auth()->check() && Partner::query()->where('user_id', auth()->id())->exists() ? route('partners.dashboard') : null,
                     'privacy' => route('privacy'),
                     'terms' => route('terms'),
+                    'refunds' => route('refunds'),
+                    'cookies' => route('cookies'),
                     'about' => $pages->url('about'),
                     'blog' => $pages->url('blog'),
                     // The property list and the request forms (hidden ones have no address).

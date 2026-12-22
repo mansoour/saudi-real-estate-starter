@@ -31,7 +31,7 @@ class PropertyRequestUpdatedMail extends Mailable implements ShouldQueue
             'name' => $this->request->name,
             'kindLabel' => $this->request->kindLabel(),
             'line' => __('requests.update_mail.actions.'.$this->action, [
-                'refunded' => Money::amount((float) $this->request->refunded_amount, (string) config('saas.currency', 'SAR')),
+                'refunded' => Money::text((float) $this->request->refunded_amount, (string) config('saas.currency', 'SAR')),
             ]),
             'staffMessage' => $this->staffMessage,
             'paymentUrl' => $this->request->payment_status === 'pending' ? $this->request->paymentUrl() : null,

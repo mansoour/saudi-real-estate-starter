@@ -300,7 +300,7 @@ final class PropertyRequests
         StaffAlerts::send('staff_request_receipt', [
             'reference' => $request->reference(),
             'name' => $request->name,
-            'amount' => Money::amount((float) $request->payment_amount, (string) config('saas.currency', 'SAR')),
+            'amount' => Money::text((float) $request->payment_amount, (string) config('saas.currency', 'SAR')),
             'account' => $account->name(),
         ], route('admin.requests.show', $request));
     }

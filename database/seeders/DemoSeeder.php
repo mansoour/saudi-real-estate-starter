@@ -4,11 +4,15 @@ namespace Database\Seeders;
 
 use App\Models\BlogCategory;
 use App\Models\MemberProfile;
+use App\Models\PaymentAccount;
 use App\Models\Post;
 use App\Models\Property;
+use App\Models\PropertyRequest;
 use App\Models\User;
+use App\Services\Properties\PropertyRequests;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -23,7 +27,9 @@ use RuntimeException;
  * left to the illustrative cards the home page shows until real ones are published. Refuses to run in production. Every row it creates is recorded under the `demo_data`
  * setting, so `php artisan saas:remove-sample-data` removes exactly these and nothing else.
  *
- * Sign in as admin@demo.example.test (owner) or member@demo.example.test, password "password".
+ * Sign in as admin@demo.example.test (owner) or member@demo.example.test, password "password". The demo
+ * admin also has requests of every kind (a viewing, a wanted property, valuations paid, waiting and refunded)
+ * and a property they listed that went up straight away, to see My requests and Payments filled in.
  */
 class DemoSeeder extends Seeder
 {
@@ -56,6 +62,7 @@ class DemoSeeder extends Seeder
 
         $this->blog($admin);
         $this->properties($admin);
+        $this->requests($admin);
 
         DB::table('settings')->updateOrInsert(['key' => self::SETTING], ['value' => json_encode($this->created), 'created_at' => now(), 'updated_at' => now()]);
         $this->command?->info('Demo data added. Sign in as admin@demo.example.test / '.self::PASSWORD.'.');
@@ -171,6 +178,87 @@ class DemoSeeder extends Seeder
                 $this->keep($property->images()->create(['path' => $path, 'sort_order' => $order + 1]));
             }
         }
+    }
+
+    /**
+     * The demo admin's own requests, as a member sees them in the app (My requests, Payments) and staff
+     * in Admin > Requests: a viewing being followed up, a new wanted property, a valuation with its
+     * deposit paid, one waiting for the transfer and one cancelled and refunded, and a listing that the
+     * system put up at once (no staff approval needed).
+     */
+    private function requests(User $admin): void
+    {
+        $account = PaymentAccount::query()->active()->first() ?? PaymentAccount::query()->first();
+        $villa = Property::query()->whereIn('id', $this->created[Property::class] ?? [])->where('title->en', 'Classic villa in Hittin')->first();
+        $base = ['user_id' => $admin->id, 'name' => $admin->name, 'phone' => '0500000000', 'email' => $admin->email, 'locale' => 'en', 'payment_mode' => 'none'];
+
+        $viewing = $this->request($base + [
+            'kind' => 'viewing', 'status' => 'in_progress', 'property_id' => $villa?->id, 'preferred_date' => now()->addDays(2)->toDateString(), 'preferred_time' => 'evening',
+            'message' => 'Demo request: I would like to see the villa this week after work.',
+        ], now()->subDays(5), [['created', []], ['status', ['action' => 'start', 'status' => 'in_progress']]]);
+        $viewing->forceFill(['assigned_to' => $admin->id, 'handled_at' => now()->subDays(4)])->save();
+
+        $this->request($base + [
+            'kind' => 'wanted', 'status' => 'new', 'message' => 'Demo request: a family apartment close to schools.',
+            'details' => ['purpose' => 'rent', 'type' => 'apartment', 'city' => 'riyadh', 'district' => 'al_malqa', 'budget_min' => 60000, 'budget_max' => 90000, 'bedrooms' => 3],
+        ], now()->subDay(), [['created', []]]);
+
+        $valuation = ['kind' => 'valuation', 'payment_mode' => 'deposit', 'payment_amount' => 50, 'payment_total' => 2000, 'payment_account_id' => $account?->id];
+        $this->request($valuation + $base + [
+            'status' => 'in_progress', 'payment_status' => 'paid', 'paid_amount' => 50, 'paid_at' => now()->subDays(3), 'payment_reference' => 'DEMO-TRX-1042',
+            'details' => ['purpose' => 'sale', 'type' => 'villa', 'city' => 'riyadh', 'district' => 'al_narjis', 'area' => 420],
+            'message' => 'Demo request: a valuation before I put my villa on the market.',
+        ], now()->subDays(4), [
+            ['created', []],
+            ['receipt_uploaded', ['account' => $account?->name() ?? '']],
+            ['payment', ['action' => 'mark_paid', 'payment' => 'paid', 'amount' => '50', 'reference' => 'DEMO-TRX-1042']],
+            ['status', ['action' => 'start', 'status' => 'in_progress']],
+        ]);
+        $this->request($valuation + $base + [
+            'status' => 'new', 'payment_status' => 'pending',
+            'details' => ['purpose' => 'sale', 'type' => 'apartment', 'city' => 'jeddah', 'district' => 'al_shati', 'area' => 180],
+        ], now()->subHours(6), [['created', []]]);
+        $this->request($valuation + $base + [
+            'status' => 'cancelled', 'payment_status' => 'refunded', 'paid_amount' => 50, 'paid_at' => now()->subDays(20), 'refunded_amount' => 50, 'refunded_at' => now()->subDays(18),
+            'details' => ['purpose' => 'sale', 'type' => 'land', 'city' => 'khobar', 'area' => 600],
+        ], now()->subDays(21), [
+            ['created', []],
+            ['payment', ['action' => 'mark_paid', 'payment' => 'paid', 'amount' => '50']],
+            ['status', ['action' => 'cancel', 'status' => 'cancelled', 'message' => 'Demo: cancelled before the visit, deposit returned.']],
+            ['payment', ['action' => 'refund', 'payment' => 'refunded', 'amount' => '50']],
+        ]);
+
+        // The listing: sent by the demo admin as an owner, and listed straight away by the system.
+        $listing = $this->request($base + [
+            'kind' => 'listing', 'status' => 'completed', 'handled_at' => now()->subDays(6),
+            'message' => 'Demo listing: a bright apartment on a quiet street, close to the metro.',
+            'details' => ['purpose' => 'sale', 'type' => 'apartment', 'title' => 'Bright apartment in Al Yasmin', 'city' => 'riyadh', 'district' => 'al_yasmin', 'price' => 1150000,
+                'area' => 175, 'bedrooms' => 3, 'bathrooms' => 3, 'living_rooms' => 1, 'floor' => 2, 'age_years' => 2, 'amenities' => ['parking', 'elevator', 'split_ac', 'kitchen']],
+        ], now()->subDays(7), [['created', []]]);
+        $property = app(PropertyRequests::class)->listingProperty($listing, $admin->id, publish: true);
+        $this->keep($property);
+        $path = 'properties/'.$property->id.'/'.Str::lower(Str::random(24)).'.webp';
+        Storage::disk(Property::DISK)->put($path, (string) file_get_contents(database_path('seeders/demo-images/apartment-living.webp')));
+        $this->keep($property->images()->create(['path' => $path, 'sort_order' => 1]));
+        $listing->events()->create(['type' => 'listing_property', 'data' => ['property' => $property->reference(), 'listed' => true], 'user_id' => null, 'created_at' => now()->subDays(6)]);
+    }
+
+    /**
+     * One demo request, made at $at, with its timeline (type, data) a minute apart from then on.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  list<array{0: string, 1: array<string, mixed>}>  $events
+     */
+    private function request(array $attributes, Carbon $at, array $events): PropertyRequest
+    {
+        $request = PropertyRequest::query()->create($attributes);
+        $request->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+        foreach ($events as $index => [$type, $data]) {
+            $request->events()->create(['type' => $type, 'data' => $data ?: null, 'user_id' => null, 'created_at' => $at->copy()->addMinutes($index * 45)]);
+        }
+        $this->keep($request);
+
+        return $request;
     }
 
     private function keep(Model $model): void

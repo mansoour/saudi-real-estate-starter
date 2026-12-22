@@ -85,7 +85,7 @@ return [
         'any_city' => 'أي مدينة',
         'district' => 'الحي',
         'any_district' => 'أي حي',
-        'price' => 'السعر (ريال)',
+        'price' => 'السعر (⃁)',
         'area' => 'المساحة (م²)',
         'min' => 'من',
         'max' => 'إلى',
@@ -220,7 +220,7 @@ return [
             'no_district' => 'بدون حي',
             'latitude' => 'خط العرض',
             'longitude' => 'خط الطول',
-            'price' => 'السعر (ريال)',
+            'price' => 'السعر (⃁)',
             'rent_period' => 'دفع الإيجار',
             'negotiable' => 'السعر قابل للتفاوض',
             'area' => 'المساحة (م²)',
@@ -303,4 +303,5 @@ return [
         'under_construction' => 'تحت الإنشاء',
         'off_plan' => 'على الخارطة',
     ],
+    'per_period' => 'لكل :period',
 ];

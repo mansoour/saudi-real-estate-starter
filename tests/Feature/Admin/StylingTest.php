@@ -20,8 +20,8 @@ class StylingTest extends TestCase
             $this->get($url)->assertOk()
                 ->assertSee('--primary: 9 79 51;', false)
                 ->assertSee('--accent: 205 170 113;', false)
-                ->assertSee('--font-heading: Site Playfair Display', false)
-                ->assertSee('--font-body: Site Inter', false)
+                ->assertSee('--font-heading: Saudi Riyal, Site Playfair Display', false)
+                ->assertSee('--font-body: Saudi Riyal, Site Inter', false)
                 ->assertSee('fonts/fonts.css', false)
                 ->assertDontSee('fonts.googleapis.com')->assertDontSee('fonts.bunny.net');
         }
@@ -65,7 +65,7 @@ class StylingTest extends TestCase
 
         $this->assertSame(app(Styling::class)->defaults(), app(Styling::class)->all());
         $this->get('/')->assertSee('Test identity')->assertSee('--primary: 9 79 51;', false)
-            ->assertSee('--font-heading: Site Playfair Display', false)->assertDontSee('Roboto');
+            ->assertSee('--font-heading: Saudi Riyal, Site Playfair Display', false)->assertDontSee('Roboto');
     }
 
     public function test_guests_and_members_without_branding_permission_cannot_read_save_or_reset(): void

@@ -70,10 +70,19 @@ class PropertyRequestController extends Controller
             ->orderByRaw("case when status = 'new' then 0 else 1 end")->orderByDesc('id')
             ->paginate(30)->withQueryString();
 
+        // How many in each status tab, for the kind shown.
+        $byStatus = PropertyRequest::query()->when($filters['kind'] ?? null, fn ($q, $kind) => $q->where('kind', $kind))
+            ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status')->map(fn ($n) => (int) $n)->all();
+
         return view('admin.requests.index', [
             'requests' => $requests,
             'filters' => $filters,
             'status' => $status,
+            'statusCounts' => [
+                'open' => ($byStatus['new'] ?? 0) + ($byStatus['in_progress'] ?? 0),
+                ...$byStatus,
+                'all' => array_sum($byStatus),
+            ],
             // New requests by kind, for the tabs.
             'counts' => PropertyRequest::query()->where('status', 'new')->selectRaw('kind, count(*) as total')->groupBy('kind')
                 ->pluck('total', 'kind')->map(fn ($n) => (int) $n)->all(),

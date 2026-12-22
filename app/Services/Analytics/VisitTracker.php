@@ -2,13 +2,10 @@
 
 namespace App\Services\Analytics;
 
-use App\Models\AnalyticsJourney;
 use App\Models\AnalyticsPageView;
 use App\Models\AnalyticsSession;
 use App\Models\AnalyticsVisitor;
-use App\Notifications\StaffAlerts;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 use Throwable;
@@ -132,74 +129,8 @@ class VisitTracker
                 'duration' => (int) $visit->started_at->diffInSeconds($now),
                 'user_id' => $pending['user_id'] ?? $visit->user_id,
             ])->save();
-
-            // Signed in (or just signed up): their recent start journey led to an account.
-            if ($signedIn) {
-                AnalyticsJourney::query()->where('visitor_id', $visitor->id)->whereNull('user_id')
-                    ->where('started_at', '>=', $now->copy()->subDays(7))->update(['user_id' => $pending['user_id']]);
-            }
         } catch (Throwable) {
             // Statistics are a nicety: never fail a page because of them.
-        }
-    }
-
-    /**
-     * A step of the start journey reached (with the answers so far), from the member app.
-     *
-     * @param  array<string, mixed>  $answers
-     */
-    public function journeyStep(Request $request, string $step, array $answers): void
-    {
-        if (! $request->hasSession() || preg_match(self::BOTS, (string) $request->userAgent())) {
-            return;
-        }
-
-        try {
-            $now = now();
-            $visitor = AnalyticsVisitor::query()->firstOrCreate(['uuid' => $this->visitorKey($request)], ['sessions' => 0, 'first_seen_at' => $now, 'last_seen_at' => $now]);
-            $visit = ($uuid = $this->currentVisit($request)) ? AnalyticsSession::query()->where('uuid', $uuid)->first() : null;
-            $journey = AnalyticsJourney::query()->where('visitor_id', $visitor->id)->whereNull('completed_at')
-                ->where('last_seen_at', '>=', $now->copy()->subDay())->latest('id')->first();
-
-            // Opening the plan again (already finished) is not a new journey.
-            if (! $journey && $step === 'plan') {
-                return;
-            }
-
-            $journey ??= new AnalyticsJourney([
-                'visitor_id' => $visitor->id,
-                'journey' => 'start',
-                'started_at' => $now,
-                'steps' => [],
-                'country' => $visit?->country,
-                'device' => $visit?->device,
-                'locale' => app()->getLocale(),
-            ]);
-
-            $steps = $journey->steps ?? [];
-            $lastIndex = array_key_last($steps);
-            if ($lastIndex === null || $steps[$lastIndex]['step'] !== $step) {
-                if ($lastIndex !== null) {
-                    $steps[$lastIndex]['seconds'] = (int) min(self::IDLE, Carbon::parse($steps[$lastIndex]['at'])->diffInSeconds($now));
-                }
-                $steps[] = ['step' => $step, 'at' => $now->toIso8601String(), 'seconds' => 0];
-            }
-
-            $finishing = $step === 'plan' && $journey->completed_at === null;
-            $journey->fill([
-                'session_id' => $visit?->id ?? $journey->session_id,
-                'user_id' => $request->user()?->id ?? $journey->user_id ?? $visitor->user_id,
-                'last_seen_at' => $now,
-                'last_step' => $step,
-                'steps' => $steps,
-                'answers' => $answers === [] ? $journey->answers : $answers,
-                'completed_at' => $step === 'plan' ? $now : null,
-            ])->save();
-            if ($finishing) {
-                StaffAlerts::send('staff_journey_completed', ['name' => $journey->user?->name ?? '—'], route('admin.visits.index').'#visits-journeys');
-            }
-        } catch (Throwable) {
-            // As above.
         }
     }
 

@@ -1,5 +1,5 @@
 {
-    "version": "294440ddd902",
+    "version": "a40ff5be5b3d",
     "messages": {
         "app": {
             "brand": "Teezaar",
@@ -28,9 +28,11 @@
                 "footer": "Site links",
                 "help": "Help",
                 "privacy": "Privacy policy",
-                "terms": "Terms",
                 "dashboard": "Dashboard",
-                "open_app": "Open the app"
+                "open_app": "Open the app",
+                "terms": "Terms of use",
+                "refunds": "Refund policy",
+                "cookies": "Cookie policy"
             },
             "tabs": {
                 "assistant": "AI Assistant",
@@ -311,6 +313,18 @@
                 "paid_into": "Paid into",
                 "pay": "Pay and send the receipt",
                 "resend": "Send another receipt"
+            },
+            "user_menu": {
+                "dashboard": "My account",
+                "favorites": "Favourites",
+                "requests": "My requests",
+                "payments": "Payments",
+                "notifications": "Notifications",
+                "account": "Account settings",
+                "partners": "Partner page",
+                "admin": "Administration",
+                "dark_mode": "Dark mode",
+                "log_out": "Log out"
             }
         },
         "errors": {
@@ -854,10 +868,6 @@
                     "staff_ai_task": {
                         "label": "AI tasks and cost",
                         "hint": "Each AI task done, with its cost (not the searches behind it)."
-                    },
-                    "staff_journey_completed": {
-                        "label": "Onboarding completed",
-                        "hint": "Someone finishes the getting-started questions."
                     },
                     "staff_post_published": {
                         "label": "Blog posts published",

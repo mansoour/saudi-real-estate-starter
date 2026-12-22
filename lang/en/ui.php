@@ -32,14 +32,6 @@ return [
         'label' => 'Chat with us on WhatsApp',
         'message' => 'Hello, I have a question about :brand.',
     ],
-    'user_menu' => [
-        'notifications' => 'Notifications',
-        'partners' => 'Partner page',
-        'account' => 'Account settings',
-        'dashboard' => 'My account',
-        'favorites' => 'Favourites',
-        'requests' => 'My requests',
-    ],
     'account_nav' => [
         'partners' => 'Partner page',
         'label' => 'Account sections',
@@ -47,7 +39,6 @@ return [
         'security' => 'Security and sign-in',
         'privacy' => 'Data and privacy',
         'notification_settings' => 'Notification settings',
-        'member_profile' => 'Your profile',
     ],
     'cookies' => [
         'close' => 'Close',
@@ -74,7 +65,6 @@ return [
     ],
     'nav' => [
         'reviews' => 'Reviews',
-        'refunds' => 'Refund and return policy',
         'home' => 'Home',
         'blog' => 'Blog',
         'label' => 'Main navigation',
@@ -103,6 +93,7 @@ return [
         'valuation' => 'Valuation',
         'cities' => 'Cities',
         'sign_in' => 'Sign in',
+        'refunds' => 'Refund policy',
     ],
     'locale' => [
         'label' => 'Language',
@@ -140,6 +131,8 @@ return [
         'newsletter_email' => 'Your email address',
         'newsletter_submit' => 'Subscribe',
         'disclaimer' => 'Listings are published under REGA advertising licences.',
+        'email_us' => 'Email us',
+        'call_us' => 'Call us',
     ],
     'noscript' => ':brand needs JavaScript enabled to run this page.',
     'form_failure' => [

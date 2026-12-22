@@ -20,6 +20,27 @@
                 @if ($footer['show_logo'])<x-brand-mark size="h-10" inverse class="max-w-full text-xl text-white" data-test="footer-logo" />@endif
                 @if ($description = $footerService->localized($footer['description']))<p class="max-w-xs whitespace-pre-line leading-relaxed">{{ $description }}</p>@endif
                 <x-fal-licence dark />
+                @php
+                    $settings = app(\App\Settings\SettingsService::class);
+                    $footerEmail = (string) $settings->get('contact.email');
+                    $footerPhone = (string) $settings->get('contact.phone');
+                @endphp
+                @if ($footerEmail !== '' || $footerPhone !== '')
+                    <ul class="space-y-2.5" data-test="footer-contact">
+                        @if ($footerEmail !== '')
+                            <li><a href="mailto:{{ $footerEmail }}" class="footer-contact-link">
+                                <span class="footer-contact-icon">@svg('lucide-mail', 'h-4 w-4', ['aria-hidden' => 'true'])</span>
+                                <span class="min-w-0"><span class="block text-[11px] text-white/55">{{ __('ui.footer.email_us') }}</span><span class="block truncate font-medium text-white" dir="ltr">{{ $footerEmail }}</span></span>
+                            </a></li>
+                        @endif
+                        @if ($footerPhone !== '')
+                            <li><a href="tel:{{ \App\Support\MobileNumber::normalize($footerPhone) ?? $footerPhone }}" class="footer-contact-link">
+                                <span class="footer-contact-icon">@svg('lucide-phone', 'h-4 w-4', ['aria-hidden' => 'true'])</span>
+                                <span class="min-w-0"><span class="block text-[11px] text-white/55">{{ __('ui.footer.call_us') }}</span><span class="block font-medium tabular-nums text-white" dir="ltr">{{ \App\Support\MobileNumber::local($footerPhone) }}</span></span>
+                            </a></li>
+                        @endif
+                    </ul>
+                @endif
                 @if ($footer['socials'])
                     <ul class="footer-socials" aria-label="{{ __('ui.footer.socials') }}">
                         @foreach ($footer['socials'] as $social)

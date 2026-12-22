@@ -3,26 +3,9 @@
 // Account settings pages (sign-in details, password, deletion).
 return [
     'title' => 'Account settings',
-    'intro' => 'Your name, email and profile, with security and privacy one step away.',
-    'more' => [
-        'title' => 'More account settings',
-        'intro' => 'Everything else about your account, each on its own page.',
-        'security' => [
-            'title' => 'Security and sign-in',
-            'text' => 'Password, two-step sign-in, Google and Apple.',
-        ],
-        'notifications' => [
-            'title' => 'Notification settings',
-            'text' => 'What reaches you, on the site and by email.',
-        ],
-        'privacy' => [
-            'title' => 'Data and privacy',
-            'text' => 'Download your data or delete your account.',
-        ],
-    ],
     'security' => [
         'title' => 'Security and sign-in',
-        'intro' => 'Your password, two-step sign-in and the accounts you can sign in with.',
+        'intro' => 'Your email and phone, password, two-step sign-in and the accounts you can sign in with.',
     ],
     'privacy' => [
         'title' => 'Data and privacy',
@@ -46,17 +29,11 @@ return [
         'change_email' => 'Change it to your own email',
     ],
     'information' => [
-        'title' => 'Account information',
-        'intro' => 'Update your account\'s name and email address.',
         'unverified' => 'Your email address is unverified.',
         'resend' => 'Send the verification email again',
         'link_sent' => 'A new verification link has been sent to your email address.',
     ],
     'member' => [
-        'preview' => [
-            'links' => 'No links|:count link|:count links',
-            'empty' => 'Add a photo and a few details about yourself.',
-        ],
         'identity_intro' => 'What others see with your reviews and comments.',
         'links_intro' => 'Your website and accounts: type your username or paste the full address.',
         'privacy_intro' => 'Who can see your profile, and whether members can comment on it.',
@@ -74,13 +51,7 @@ return [
             'github' => 'GitHub',
             'facebook' => 'Facebook',
         ],
-        'not_set_up' => 'You have not set up your profile yet.',
-        'edit' => 'Edit profile',
-        'set_up' => 'Set up profile',
-        'title' => 'Your profile',
-        'intro' => 'The name and photo shown with your reviews and comments. Your account name and email stay private.',
         'view' => 'View my profile',
-        'saved' => 'Profile saved.',
         'avatar' => 'Photo',
         'avatar_hint' => 'Square PNG, JPG or WebP, up to 1 MB.',
         'remove_avatar' => 'Remove photo',
@@ -163,4 +134,5 @@ return [
         'updated_email' => 'Your email is changed and verified.',
         'updated_phone' => 'Your mobile number is changed and verified, and is now the one you sign in with.',
     ],
+    'intro' => 'Your name, photo and the profile others see.',
 ];

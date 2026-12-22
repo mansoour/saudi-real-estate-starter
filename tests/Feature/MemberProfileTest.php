@@ -25,9 +25,9 @@ class MemberProfileTest extends TestCase
             'bio' => 'Fixture bio text.',
             'avatar' => UploadedFile::fake()->image('me.png', 200, 200),
             'social' => ['instagram' => 'https://www.instagram.com/fixture', 'github' => 'https://github.com/fixture'],
-        ])->assertRedirect(route('member-profile.edit'))->assertSessionHasNoErrors();
+        ])->assertRedirect(route('profile.edit'))->assertSessionHasNoErrors();
 
-        $this->actingAs($member->fresh())->get(route('member-profile.edit'))->assertOk()->assertSee('fixture_student');
+        $this->actingAs($member->fresh())->get(route('profile.edit'))->assertOk()->assertSee('fixture_student');
 
         $profile = $member->fresh()->memberProfile;
         Storage::disk('uploads')->assertExists($profile->avatar_path);
@@ -78,7 +78,19 @@ class MemberProfileTest extends TestCase
             'tiktok' => 'https://www.tiktok.com/@fixture',
             'x' => 'https://x.com/fixture',
         ], $member->fresh()->memberProfile->social_links);
-        $this->actingAs($member->fresh())->get(route('profile.edit'))->assertSee('data-test="member-profile-preview"', false);
+        $this->actingAs($member->fresh())->get(route('profile.edit'))->assertSee('fixture-person');
+    }
+
+    public function test_the_account_page_saves_the_name_with_the_profile_and_the_old_address_leads_there(): void
+    {
+        $member = User::factory()->create(['name' => 'Fixture Old Name']);
+
+        $this->actingAs($member)->get(route('member-profile.edit'))->assertRedirect(route('profile.edit').'#member-profile');
+        $this->patch(route('member-profile.update'), ['name' => 'Fixture New Name', 'username' => 'fixture_renamed'])
+            ->assertRedirect(route('profile.edit'))->assertSessionHasNoErrors();
+
+        $this->assertSame('Fixture New Name', $member->fresh()->name);
+        $this->patch(route('member-profile.update'), ['name' => ''])->assertSessionHasErrorsIn('memberProfile', 'name');
     }
 
     public function test_usernames_are_unique_and_well_formed(): void

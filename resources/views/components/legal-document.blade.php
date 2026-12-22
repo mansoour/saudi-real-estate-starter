@@ -5,8 +5,15 @@
     $title = __("{$base}.title");
     $sections = \App\Support\CopyKeys::of("{$base}.sections");
     /** An icon for each section, by its key. */
-    $icons = ['who' => 'building-2', 'collect' => 'database', 'before_account' => 'user-plus', 'use' => 'settings-2', 'ai' => 'sparkles', 'providers' => 'server', 'cookies' => 'cookie', 'sharing' => 'share-2', 'security' => 'shield-check', 'children' => 'baby', 'retention' => 'archive', 'rights' => 'user-check', 'changes' => 'history', 'service' => 'graduation-cap', 'decisions' => 'scale', 'information' => 'file-check', 'account' => 'user-round', 'content' => 'file-text', 'reviews' => 'star', 'plans' => 'credit-card', 'availability' => 'activity', 'liability' => 'triangle-alert', 'ending' => 'log-out', 'law' => 'landmark', 'scope' => 'receipt', 'eligibility' => 'circle-check', 'usage' => 'gauge', 'not_eligible' => 'circle-x', 'errors' => 'bug', 'request' => 'send', 'timeline' => 'clock', 'effect' => 'refresh-cw', 'cancellation' => 'calendar-x', 'necessary' => 'cookie', 'storage' => 'hard-drive', 'third_party' => 'globe', 'choices' => 'sliders-horizontal', 'listings' => 'building-2', 'requests' => 'inbox', 'brokerage' => 'handshake', 'owners' => 'house-plus', 'valuations' => 'calculator'];
-    $tones = ['from-brand-800 to-brand-600 text-accent', 'from-accent to-brand-300 text-brand-900', 'from-brand-800 to-brand-500 text-amber-800'];
+    $icons = [
+        'who' => 'building-2', 'collect' => 'database', 'use' => 'settings-2', 'legal_basis' => 'scale', 'sharing' => 'share-2', 'providers' => 'server',
+        'transfers' => 'globe', 'cookies' => 'cookie', 'security' => 'shield-check', 'retention' => 'archive', 'children' => 'baby', 'rights' => 'user-check',
+        'contact_us' => 'mail', 'changes' => 'history', 'acceptance' => 'file-check', 'service' => 'building-2', 'account' => 'user-round', 'listings' => 'house',
+        'requests' => 'inbox', 'payments' => 'banknote', 'owners' => 'house-plus', 'brokerage' => 'handshake', 'valuations' => 'calculator', 'content' => 'copyright',
+        'liability' => 'triangle-alert', 'ending' => 'log-out', 'law' => 'landmark', 'what' => 'info', 'necessary' => 'lock', 'analytics' => 'chart-no-axes-combined',
+        'marketing' => 'megaphone', 'storage' => 'hard-drive', 'third_party' => 'globe', 'choices' => 'sliders-horizontal', 'scope' => 'receipt',
+        'eligibility' => 'circle-check', 'partial' => 'percent', 'not_eligible' => 'circle-x', 'request' => 'send', 'timeline' => 'clock',
+    ];
     $date = \Illuminate\Support\Carbon::parse(config('saas.legal.updated_on'))->locale(app()->getLocale())->translatedFormat('j F Y');
 @endphp
 
@@ -37,7 +44,7 @@
         @foreach ($sections as $section)
             <section id="{{ $section }}" class="public-surface-card scroll-mt-24 rounded-3xl border border-gray-200 p-6 sm:p-8">
                 <h2 class="flex items-center gap-3 font-display text-xl font-bold text-gray-900">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br {{ $tones[$loop->index % 3] }} shadow-sm" aria-hidden="true">@svg('lucide-'.($icons[$section] ?? 'file-text'), 'h-5 w-5', ['aria-hidden' => 'true'])</span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-800 to-brand-600 text-accent" aria-hidden="true">@svg('lucide-'.($icons[$section] ?? 'file-text'), 'h-5 w-5', ['aria-hidden' => 'true'])</span>
                     <span>{{ __("{$base}.sections.{$section}.title") }}</span>
                 </h2>
                 <p class="mt-4 leading-loose text-gray-700">{{ __("{$base}.sections.{$section}.body") }}</p>

@@ -32,7 +32,7 @@ class AnalyticsVisitor extends Model
         return $this->hasMany(AnalyticsSession::class, 'visitor_id');
     }
 
-    /** Not seen for 12 months: removed with its sessions and journeys. */
+    /** Not seen for 12 months: removed with its sessions. */
     public function prunable(): Builder
     {
         return static::query()->where('last_seen_at', '<', now()->subMonths(12));

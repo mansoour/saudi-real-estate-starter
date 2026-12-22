@@ -23,7 +23,7 @@
     @unless ($user->hasOwnPassword())
         <p class="flex items-start gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200" data-test="contact-needs-password">
             @svg('lucide-key-round', 'mt-0.5 h-4 w-4 shrink-0', ['aria-hidden' => 'true'])
-            <span>{{ __('account.contact.needs_password') }} <a href="{{ route('account.security') }}" class="font-semibold underline">{{ __('account.contact.add_password') }}</a></span>
+            <span>{{ __('account.contact.needs_password') }} <a href="{{ route('account.security') }}#password" class="font-semibold underline">{{ __('account.contact.add_password') }}</a></span>
         </p>
     @endunless
 

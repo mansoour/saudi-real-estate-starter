@@ -7,7 +7,6 @@ use App\Models\SitePresence;
 use App\Services\Live\LiveActivity;
 use App\Settings\SettingsService;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -17,13 +16,9 @@ use Illuminate\Http\Request;
  */
 class LiveVisitorsController extends Controller
 {
-    public function index(Request $request, SettingsService $settings, LiveActivity $activity): View|RedirectResponse
+    public function index(Request $request, SettingsService $settings, LiveActivity $activity): View
     {
-        if (! $request->boolean('fragment')) {
-            return redirect()->to(route('admin.visits.index').'#visits-live');
-        }
-
-        return view('admin.live._visitors', self::data($settings, $activity));
+        return view($request->boolean('fragment') ? 'admin.live._visitors' : 'admin.live.index', self::data($settings, $activity));
     }
 
     /**

@@ -27,7 +27,7 @@ Start from `.env.example`. Settings that must differ from the local defaults:
 | `APP_URL` | the public `https://` address |
 | `APP_KEY` | `php artisan key:generate` once and keep it (sessions and encrypted values depend on it) |
 | `SAAS_*` | your product's name, domain, support email, main language, timezone and currency |
-| `LEGAL_DRAFT` | `false` once your reviewed legal pages are in place (Admin > Pages can replace each) |
+| `LEGAL_DRAFT` | `false` (the default); `true` shows a draft notice on the legal pages while they are reviewed |
 | `DB_*` | the production database and a user limited to it |
 | `DB_RESTORE_DATABASE` | an empty scratch database for the weekly restore check, same user |
 | `LOG_LEVEL` | `warning` |
@@ -81,7 +81,7 @@ encrypted with `APP_KEY` (ADR-013). Keep `APP_KEY` away from where database back
 
 5. **Integrations and branding**: in Admin > Integrations enter the email, AI and payment keys
    and the backup archive password; in Admin > Branding set the name, logos and colours; in
-   Admin > Pages replace the placeholder legal pages.
+   Admin > Pages can replace any of the legal pages.
 
 6. **Processes**: add the scheduler cron line and the queue worker ([operations.md](operations.md)).
 

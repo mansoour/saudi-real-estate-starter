@@ -84,7 +84,7 @@ class AccountRecoverySecurityTest extends TestCase
     {
         $member = User::factory()->create(['password_set_at' => null]);
 
-        $this->actingAs($member)->get(route('profile.edit'))->assertOk()->assertSee('data-test="contact-needs-password"', false);
+        $this->actingAs($member)->get(route('account.security'))->assertOk()->assertSee('data-test="contact-needs-password"', false);
         $this->post(route('account.contact.send'), ['field' => 'email', 'value' => 'other@example.test', 'current_password' => 'password'])->assertForbidden();
     }
 

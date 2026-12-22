@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Branding\Branding;
 use App\Branding\Homepage;
+use App\Branding\Styling;
 use App\Localization\MissingTranslationRecorder;
 use App\Models\Page;
 use App\Models\Property;
@@ -100,7 +101,7 @@ class PublicPagesTest extends TestCase
 
     public function test_pages_fetch_their_first_screen_fonts_at_once_and_draw_with_the_font_stylesheet(): void
     {
-        $styling = app(\App\Branding\Styling::class);
+        $styling = app(Styling::class);
         $this->assertCount(3, $styling->preloadFontFiles('ar'));
         $this->assertNotEmpty($styling->preloadFontFiles('en'));
 
@@ -191,9 +192,8 @@ class PublicPagesTest extends TestCase
 
     public function test_legal_pages_show_every_section_and_a_draft_notice_only_when_marked_as_drafts(): void
     {
-        // The placeholder policies ship marked as drafts; reviewed ones are not.
-        $this->get(route('terms'))->assertSee('data-test="draft-notice"', false);
-        config(['saas.legal.draft' => false]);
+        // The policies ship final: no draft notice unless marked as drafts again.
+        $this->assertFalse(config('saas.legal.draft'));
 
         foreach (['privacy', 'terms', 'refunds', 'cookies'] as $document) {
             $response = $this->withSession(['locale' => 'ar'])->get(route($document))->assertOk()

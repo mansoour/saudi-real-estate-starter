@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\MemberProfile;
 use App\Models\User;
 use App\Support\UploadStorage;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -14,18 +13,16 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The member's profile: the name and photo others see (reviews, blog comments, staff
- * screens) and the details they add, edited from the account, and the profile photo
- * (member uploads disk).
+ * The member's profile, edited on the account page (/account): the account name, the name
+ * and photo others see (reviews, blog comments, staff screens) and the details they add,
+ * and the profile photo (member uploads disk).
  */
 class MemberProfileController extends Controller
 {
-    public function edit(Request $request): View
+    /** The profile is edited on the account page now; old links still land there. */
+    public function edit(): RedirectResponse
     {
-        return view('profile.member-profile', [
-            'user' => $request->user(),
-            'profile' => $request->user()->memberProfile,
-        ]);
+        return redirect()->to(route('profile.edit').'#member-profile');
     }
 
     public function update(Request $request): RedirectResponse
@@ -34,6 +31,7 @@ class MemberProfileController extends Controller
         $profile = $user->memberProfile ?? $user->memberProfile()->make();
 
         $rules = [
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
             'username' => ['nullable', 'string', 'lowercase', 'regex:'.MemberProfile::USERNAME_PATTERN, Rule::unique('member_profiles', 'username')->ignore($profile->id)],
             'display_name' => ['nullable', 'string', 'max:60'],
             'bio' => ['nullable', 'string', 'max:500'],
@@ -57,7 +55,11 @@ class MemberProfileController extends Controller
 
         $data = $request->validateWithBag('memberProfile', $rules);
 
-        $profile->fill(collect($data)->except(['avatar', 'remove_avatar', 'social'])->all());
+        if (isset($data['name'])) {
+            $user->forceFill(['name' => $data['name']])->save();
+        }
+
+        $profile->fill(collect($data)->except(['name', 'avatar', 'remove_avatar', 'social'])->all());
         $profile->country_code = isset($data['country_code']) ? strtoupper($data['country_code']) : null;
         $profile->social_links = array_filter($data['social'] ?? [], fn ($url) => filled($url)) ?: null;
 
@@ -74,7 +76,7 @@ class MemberProfileController extends Controller
 
         $profile->save();
 
-        return redirect()->route('member-profile.edit')->with('status', 'member-profile-updated');
+        return redirect()->route('profile.edit')->with('status', 'member-profile-updated');
     }
 
     public function avatar(User $user, UploadStorage $uploads): Response

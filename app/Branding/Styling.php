@@ -151,7 +151,7 @@ class Styling
             $css .= '} ';
         }
         $fonts = $this->fontFamilies();
-        $css .= 'html:root { --font-body: '.$fonts['body'].', '.$fonts['arabic'].', sans-serif; --font-heading: '.$fonts['heading'].', '.$fonts['arabic'].', sans-serif; --font-arabic: '.$fonts['arabic'].', sans-serif; }';
+        $css .= 'html:root { --font-body: Saudi Riyal, '.$fonts['body'].', '.$fonts['arabic'].', sans-serif; --font-heading: Saudi Riyal, '.$fonts['heading'].', '.$fonts['arabic'].', sans-serif; --font-arabic: Saudi Riyal, '.$fonts['arabic'].', sans-serif; }';
 
         return $css;
     }

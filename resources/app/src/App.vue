@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, CircleHelp, FileText, Heart, House, Inbox, LayoutDashboard, LogIn, Menu, PanelLeftClose, PanelLeftOpen, Receipt, ShieldCheck, X } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, CircleHelp, Cookie, FileText, Heart, House, Inbox, LayoutDashboard, LogIn, Menu, PanelLeftClose, PanelLeftOpen, Receipt, ReceiptText, ShieldCheck, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { startSectionMotion } from '../../js/section-motion';
 import { useI18n } from 'vue-i18n';
@@ -230,6 +230,8 @@ onBeforeUnmount(() => stopSectionMotion?.());
                 <a v-if="bootstrap.urls.help" :href="bootstrap.urls.help" class="inline-flex items-center gap-2 hover:text-gray-900"><CircleHelp class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('app.nav.help') }}</a>
                 <a :href="bootstrap.urls.privacy" class="inline-flex items-center gap-2 hover:text-gray-900"><ShieldCheck class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('app.nav.privacy') }}</a>
                 <a :href="bootstrap.urls.terms" class="inline-flex items-center gap-2 hover:text-gray-900"><FileText class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('app.nav.terms') }}</a>
+                <a :href="bootstrap.urls.refunds" class="inline-flex items-center gap-2 hover:text-gray-900"><ReceiptText class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('app.nav.refunds') }}</a>
+                <a :href="bootstrap.urls.cookies" class="inline-flex items-center gap-2 hover:text-gray-900"><Cookie class="h-4 w-4 shrink-0" aria-hidden="true" />{{ t('app.nav.cookies') }}</a>
             </nav>
             <p class="border-t border-gray-100 bg-white px-4 py-4 text-center text-sm text-gray-500" data-test="footer-rights">{{ t('app.footer.rights', { year: new Date().getFullYear() }) }}</p>
         </footer>

@@ -103,6 +103,7 @@ header nav a:lang(en), header nav button:lang(en) { text-transform: capitalize; 
 .user-menu-panel > :nth-child(5) { animation-delay: 160ms; }
 .user-menu-panel > :nth-child(6) { animation-delay: 200ms; }
 .user-menu-panel > :nth-child(7) { animation-delay: 240ms; }
+.user-menu-shadow { box-shadow: 0 10px 28px -12px rgb(0 0 0 / .2); }
 .user-menu-group { border-radius: 1rem; background: rgb(var(--gray-50)); padding: .25rem; }
 .user-menu-item { display: flex; width: 100%; align-items: center; gap: .625rem; border-radius: .75rem; padding: .5rem .75rem; text-align: start; font-size: .875rem; color: rgb(var(--gray-700)); transition: background-color 150ms, box-shadow 150ms; }
 .user-menu-item:hover { background: rgb(var(--surface)); box-shadow: 0 1px 3px rgb(15 23 42 / .08); }
@@ -313,6 +314,9 @@ header nav a:lang(en), header nav button:lang(en) { text-transform: capitalize; 
 .footer-socials > li { flex: 0 0 auto; }
 .footer-social-link { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; background: rgb(255 255 255 / .08); color: #fff; transition: background 180ms ease, color 180ms ease; }
 .footer-social-link:hover { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
+.footer-contact-link { display: flex; align-items: center; gap: .75rem; max-width: 100%; border-radius: 1rem; padding-block: .5rem; padding-inline: .5rem .75rem; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .1); transition: background 180ms ease, border-color 180ms ease; }
+.footer-contact-link:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .2); }
+.footer-contact-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: .75rem; background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
 .footer-store-link { display: flex; align-items: center; justify-content: center; width: 140px; height: 44px; max-width: 100%; border-radius: 6px; }
 .footer-store-link img { display: block; width: 120px; height: auto; max-width: 100%; }
 /* Google includes transparent clear space in its official artwork. */
@@ -500,9 +504,9 @@ body[data-seal-open]::after { content: ""; position: fixed; inset: 0; z-index: 2
 @layer base {
     /* Runtime Styling tokens override these offline fallbacks in the shared head. */
     :root {
-        --font-body: 'Site Inter', 'Site Graphik Arabic', sans-serif;
-        --font-heading: 'Site Playfair Display', 'Site Graphik Arabic', sans-serif;
-        --font-arabic: 'Site Graphik Arabic', sans-serif;
+        --font-body: 'Saudi Riyal', 'Site Inter', 'Site Graphik Arabic', sans-serif;
+        --font-heading: 'Saudi Riyal', 'Site Playfair Display', 'Site Graphik Arabic', sans-serif;
+        --font-arabic: 'Saudi Riyal', 'Site Graphik Arabic', sans-serif;
         --primary: 9 79 51;
         --cream: 252 244 231;
         --accent: 205 170 113;
@@ -720,6 +724,18 @@ details[data-animate] > :not(summary) {
 
 /* Admin key figures: tiles in the theme's brand or accent tint (amber and rose for warnings and
    failures), the icon in the full colour. */
+/* Admin overview: the welcome banner on the brand green with a soft gold glow, white figure cards and panels. */
+.admin-hero { background: radial-gradient(40rem 18rem at 100% 0%, rgb(var(--accent) / .28), transparent 60%), linear-gradient(135deg, rgb(var(--brand-900)), rgb(var(--brand-700))); box-shadow: 0 18px 40px -24px rgb(var(--brand-900) / .6); }
+.admin-hero::after { content: ""; position: absolute; inset: 0; background: url('/images/brand/account-pattern.svg'); background-size: 180px; opacity: .9; filter: invert(1); mix-blend-mode: soft-light; pointer-events: none; }
+.admin-figure { box-shadow: 0 1px 2px rgb(15 23 42 / .04); transition: box-shadow 180ms ease, transform 180ms ease; }
+.admin-figure:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -16px rgb(15 23 42 / .25); }
+.admin-panel { border-radius: 1.5rem; border: 1px solid rgb(var(--gray-200)); background: rgb(var(--surface)); padding: 1.25rem; box-shadow: 0 1px 2px rgb(15 23 42 / .04); }
+.admin-panel__head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.admin-panel__title { display: flex; align-items: center; gap: .625rem; font-weight: 600; color: rgb(var(--gray-900)); }
+.admin-panel__icon { display: inline-flex; height: 2rem; width: 2rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: .75rem; background: linear-gradient(135deg, rgb(var(--brand-800)), rgb(var(--brand-600))); color: rgb(var(--accent)); }
+.admin-panel__link { font-size: .875rem; font-weight: 500; color: rgb(var(--brand-700)); }
+.admin-panel__link:hover { text-decoration: underline; }
+.dark .admin-panel, .dark .admin-figure { border-color: rgb(255 255 255 / .08); background: rgb(255 255 255 / .03); }
 .admin-stat { border: 1px solid var(--stat-border); background: linear-gradient(135deg, var(--stat-bg), rgb(var(--surface))); color: var(--stat-text); }
 .admin-stat__icon { background: var(--stat-icon-bg); color: var(--stat-icon); }
 .admin-stat--brand { --stat-bg: rgb(var(--brand-600) / .08); --stat-border: rgb(var(--brand-600) / .18); --stat-text: rgb(var(--brand-800)); --stat-icon-bg: rgb(var(--brand-600)); --stat-icon: rgb(var(--on-primary)); }
@@ -1203,13 +1219,13 @@ html[dir='ltr'] [dir='rtl']:not(.text-center, .truncate, textarea, blockquote, .
 }
 
 
-/* Account pages: the usual background with a soft dotted pattern and two brand glows. */
+/* Account pages: the brand mark as a faint, slightly tilted repeated pattern, with two soft brand glows. */
 .account-canvas {
     background-image:
-        radial-gradient(circle at 1px 1px, rgb(var(--brand-600) / 0.09) 1px, transparent 0),
+        url('/images/brand/account-pattern.svg'),
         radial-gradient(60rem 28rem at 100% 0%, rgb(var(--accent) / 0.16), transparent 60%),
         radial-gradient(50rem 28rem at 0% 100%, rgb(var(--brand-500) / 0.08), transparent 60%);
-    background-size: 22px 22px, auto, auto;
+    background-size: 180px 180px, auto, auto;
     background-attachment: fixed;
 }
 

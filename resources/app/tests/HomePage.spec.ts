@@ -19,7 +19,7 @@ const bootstrap: AppBootstrap = {
         { code: 'ar', nativeName: 'العربية', direction: 'rtl' },
     ],
     apiBase: '/api/v1',
-    urls: { home: '/', login: '/login', register: '/register', logout: '/logout', account: '/account', admin: '/admin', help: '/help', privacy: '/privacy', terms: '/terms', properties: '/properties', wanted: '/request-property', listing: null, valuation: '/valuation-request' },
+    urls: { home: '/', login: '/login', register: '/register', logout: '/logout', account: '/account', admin: '/admin', help: '/help', privacy: '/privacy', terms: '/terms', refunds: '/refunds', cookies: '/cookies', properties: '/properties', wanted: '/request-property', listing: null, valuation: '/valuation-request' },
 };
 
 const dashboard: Dashboard = {

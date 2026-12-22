@@ -163,7 +163,7 @@ class NotificationsTest extends TestCase
         $profile = MemberProfile::factory()->create(['username' => 'fixture_member']);
         $member = $profile->user;
 
-        foreach (['profile.edit', 'account.security', 'notifications.settings', 'member-profile.edit', 'account.privacy'] as $page) {
+        foreach (['profile.edit', 'account.security', 'notifications.settings', 'account.privacy'] as $page) {
             $this->actingAs($member)->get(route($page))->assertOk()->assertSee('data-test="account-nav"', false);
         }
         // The notifications list is reached from the bell, not the account menu.

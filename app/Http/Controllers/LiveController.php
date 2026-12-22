@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AnalyticsJourney;
 use App\Services\Analytics\VisitTracker;
 use App\Services\Live\LiveActivity;
 use App\Services\Live\PresenceTracker;
@@ -11,11 +10,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Validation\Rule;
 
 /**
  * The browser's side of the live features and visit statistics: a heartbeat with the page it
- * is on (also after in-app navigation), the start journey's steps, and the recent-activity
+ * is on (also after in-app navigation), and the recent-activity
  * feed for the live cards.
  */
 class LiveController extends Controller
@@ -27,23 +25,6 @@ class LiveController extends Controller
         $analytics->notice($request, $data['path'], heartbeat: true);
         $analytics->store();
         $presence->record($request, $data['path']);
-
-        return response()->noContent();
-    }
-
-    /**
-     * A step of the start journey reached in the member app, with the answers so far
-     * (Admin → Visits → Start journey).
-     */
-    public function journey(Request $request, VisitTracker $analytics): Response
-    {
-        $data = $request->validate([
-            'step' => ['required', 'string', Rule::in(AnalyticsJourney::STEPS)],
-            'answers' => ['sometimes', 'array', 'max:40'],
-            'answers.*' => ['nullable'],
-        ]);
-        $answers = array_filter($data['answers'] ?? [], fn ($value) => is_scalar($value) || $value === null || (is_array($value) && count($value) <= 20 && array_filter($value, 'is_scalar') === $value));
-        $analytics->journeyStep($request, $data['step'], mb_strlen((string) json_encode($answers)) <= 4000 ? $answers : []);
 
         return response()->noContent();
     }

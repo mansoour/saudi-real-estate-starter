@@ -35,7 +35,7 @@ class AdminWorkspaceTest extends TestCase
 
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.dashboard'))->assertOk()
             ->assertSee('data-test="dashboard-figures"', false)
-            ->assertSee('data-test="signups-chart"', false)
+            ->assertSee('data-test="requests-chart"', false)
             ->assertSee('data-test="dashboard-attention"', false)
             ->assertSee('Fixture Newest Member');
 
@@ -55,7 +55,7 @@ class AdminWorkspaceTest extends TestCase
 
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.dashboard'))
             ->assertSee(__('admin.dashboard.figures.visits'))
-            ->assertSee(__('admin.dashboard.figures.page_views'));
+            ->assertSee(__('admin.dashboard.figures.visits_today'));
     }
 
     public function test_the_sidebar_groups_sections_and_marks_the_current_page(): void

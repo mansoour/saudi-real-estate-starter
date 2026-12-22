@@ -50,7 +50,13 @@
                 <li class="flex items-center gap-1.5">@svg('lucide-house', 'h-4 w-4 text-gray-500', ['aria-hidden' => 'true']) {{ $realEstate->typeName($property->type) }}</li>
             @endif
         </ul>
-        <p class="mt-auto pe-36 pt-5 font-display text-lg font-black text-gray-900" data-test="property-price">{{ $property->priceLabel() }}</p>
+        {{-- The amount on one line; for a rental, its period underneath in small type, clear of the button. --}}
+        <p class="mt-auto pe-36 pt-5 font-display text-gray-900" data-test="property-price">
+            <span class="block whitespace-nowrap text-lg font-black">{{ \App\Billing\Money::amount((float) $property->price, (string) config('saas.currency', 'SAR')) }}</span>
+            @if ($property->forRent() && $property->rent_period)
+                <span class="block text-xs font-semibold text-gray-500">{{ __('properties.per_period', ['period' => __('properties.rent_periods_short.'.$property->rent_period)]) }}</span>
+            @endif
+        </p>
     </div>
     <span class="prop-card-notch" aria-hidden="true"><span class="prop-card-cta">{{ __('properties.card.view') }}</span></span>
 </article>

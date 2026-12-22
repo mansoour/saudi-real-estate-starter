@@ -4,10 +4,11 @@
         $user = auth()->user();
         $theme ??= [];
         $items = [
-            [route('dashboard'), 'layout-dashboard', 'ui.user_menu.dashboard'],
-            [route('dashboard', ['path' => 'favorites']), 'heart', 'ui.user_menu.favorites'],
-            [route('dashboard', ['path' => 'requests']), 'inbox', 'ui.user_menu.requests'],
-            [route('notifications.index'), 'bell', 'ui.user_menu.notifications'],
+            [route('dashboard'), 'layout-dashboard', 'app.user_menu.dashboard'],
+            [route('dashboard', ['path' => 'favorites']), 'heart', 'app.user_menu.favorites'],
+            [route('dashboard', ['path' => 'requests']), 'inbox', 'app.user_menu.requests'],
+            [route('dashboard', ['path' => 'payments']), 'receipt', 'app.user_menu.payments'],
+            [route('notifications.index'), 'bell', 'app.user_menu.notifications'],
         ];
     @endphp
     <div x-data="{ open: false }" class="relative" @keydown.escape.window="open = false" @click.outside="open = false" data-test="user-menu">
@@ -30,7 +31,7 @@
             </span>
         </button>
         <div x-show="open" x-cloak x-transition:leave="transition ease-in duration-100" x-transition:leave-end="opacity-0 -translate-y-1"
-             class="user-menu-panel absolute end-0 z-40 mt-2 w-72 space-y-2 rounded-3xl border border-gray-200 bg-white p-2 shadow-[0_10px_28px_-12px_rgb(0_0_0/.2)]" role="menu">
+             class="user-menu-panel absolute end-0 z-40 mt-2 w-72 space-y-2 rounded-3xl border border-gray-200 bg-white p-2 user-menu-shadow" role="menu">
             <div class="flex items-center gap-3 px-2 pb-1 pt-2">
                 @if ($photo = $user->avatarUrl())
                     <img src="{{ $photo }}" alt="" class="user-menu-avatar h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-accent ring-offset-2">
@@ -48,12 +49,12 @@
                 @endforeach
             </div>
             <div class="user-menu-group">
-                <a href="{{ route('profile.edit') }}" role="menuitem" class="user-menu-item">@svg('lucide-settings', ['aria-hidden' => 'true']) {{ __('ui.user_menu.account') }}</a>
+                <a href="{{ route('profile.edit') }}" role="menuitem" class="user-menu-item">@svg('lucide-settings', ['aria-hidden' => 'true']) {{ __('app.user_menu.account') }}</a>
                 @if (\App\Models\Partner::query()->where('user_id', auth()->id())->exists())
-                    <a href="{{ route('partners.dashboard') }}" role="menuitem" class="user-menu-item" data-test="user-menu-partners">@svg('lucide-handshake', ['aria-hidden' => 'true']) {{ __('ui.user_menu.partners') }}</a>
+                    <a href="{{ route('partners.dashboard') }}" role="menuitem" class="user-menu-item" data-test="user-menu-partners">@svg('lucide-handshake', ['aria-hidden' => 'true']) {{ __('app.user_menu.partners') }}</a>
                 @endif
                 @can(\App\Enums\Permission::AdminAccess->value)
-                    <a href="{{ route('admin.dashboard') }}" role="menuitem" class="user-menu-item">@svg('lucide-shield', ['aria-hidden' => 'true']) {{ __('ui.nav.admin') }}</a>
+                    <a href="{{ route('admin.dashboard') }}" role="menuitem" class="user-menu-item">@svg('lucide-shield', ['aria-hidden' => 'true']) {{ __('app.user_menu.admin') }}</a>
                 @endcan
             </div>
             @php($otherLocales = collect(app(\App\Localization\LocaleRegistry::class)->active())->except(app()->getLocale()))
@@ -71,7 +72,7 @@
                 <div class="user-menu-group">
                     <button type="button" role="menuitemcheckbox" aria-checked="false" data-theme-dark-switch class="user-menu-item group" data-test="user-menu-dark-mode">
                         @svg('lucide-moon', ['aria-hidden' => 'true'])
-                        <span class="flex-1">{{ __('ui.theme.dark_mode') }}</span>
+                        <span class="flex-1">{{ __('app.user_menu.dark_mode') }}</span>
                         <span class="relative h-5 w-9 rounded-full bg-gray-300 transition group-aria-checked:bg-brand-700" aria-hidden="true"><span class="absolute start-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all group-aria-checked:start-[1.125rem]"></span></span>
                     </button>
                 </div>
@@ -79,7 +80,7 @@
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" role="menuitem" class="user-menu-sign-out flex w-full items-center gap-2.5 rounded-2xl bg-red-50 px-3.5 py-2.5 text-start text-sm font-medium text-red-600 transition hover:bg-red-100">
-                    @svg('lucide-log-out', 'h-[1.125rem] w-[1.125rem] rtl:rotate-180', ['aria-hidden' => 'true']) {{ __('auth.logout') }}
+                    @svg('lucide-log-out', 'h-[1.125rem] w-[1.125rem] rtl:rotate-180', ['aria-hidden' => 'true']) {{ __('app.user_menu.log_out') }}
                 </button>
             </form>
         </div>

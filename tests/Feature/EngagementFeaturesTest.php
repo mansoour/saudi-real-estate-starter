@@ -78,7 +78,7 @@ class EngagementFeaturesTest extends TestCase
         $this->assertSame('/about', $presence->path);
         $this->assertSame($member->id, $presence->user_id);
 
-        $this->actingAsStaff($this->staff('owner'))->get(route('admin.visits.index'))->assertOk()
+        $this->actingAsStaff($this->staff('owner'))->get(route('admin.live.index'))->assertOk()
             ->assertSee('data-test="live-visitor"', false)->assertSee('Fixture Visitor');
 
         $this->settings(['engagement.live_visitors' => false]);

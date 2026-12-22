@@ -166,7 +166,6 @@ Route::get('/media/branding/share.png', ShareImageController::class)->name('bran
 Route::get('/media/branding/{kind}', BrandingMediaController::class)->whereIn('kind', ['logo', 'logo_en', 'favicon', 'login_bg', 'register_bg'])->name('media.branding');
 Route::get('/media/avatars/{user}', [MemberProfileController::class, 'avatar'])->name('media.avatar');
 Route::post('/live/ping', [LiveController::class, 'ping'])->middleware(['throttle:30,1', KeepFlashMessages::class])->name('live.ping');
-Route::post('/live/journey', [LiveController::class, 'journey'])->middleware(['throttle:60,1', KeepFlashMessages::class])->name('live.journey');
 Route::get('/live/activity', [LiveController::class, 'activity'])->middleware(['throttle:30,1', KeepFlashMessages::class])->name('live.activity');
 Route::get('/media/testimonials/{testimonial}', [TestimonialController::class, 'photo'])->name('media.testimonial');
 Route::get('/media/footer/{file}', [FooterController::class, 'image'])->where('file', '[a-z0-9]{24}\.(png|jpg|webp|svg)')->name('media.footer');

@@ -74,8 +74,8 @@ class PagesTest extends TestCase
 
     public function test_refund_policy_has_a_public_address_and_admin_can_replace_the_draft(): void
     {
-        // The placeholder policy says it is a draft; a page staff publish replaces it.
-        $this->get(route('refunds'))->assertOk()->assertSee(__('legal.refunds.title'))->assertSee('data-test="draft-notice"', false)->assertSee(route('contact'), false);
+        // The built-in policy is final; a page staff publish replaces it.
+        $this->get(route('refunds'))->assertOk()->assertSee(__('legal.refunds.title'))->assertDontSee('data-test="draft-notice"', false)->assertSee(route('contact'), false);
         $this->actingAsStaff($this->staff('owner'))->post(route('admin.pages.store'), [
             'slug' => 'refunds', 'title' => ['en' => 'Fixture refund policy', 'ar' => 'Fixture Arabic refund policy'],
             'body' => ['en' => 'Fixture finalized policy content.', 'ar' => 'Fixture Arabic policy content.'],

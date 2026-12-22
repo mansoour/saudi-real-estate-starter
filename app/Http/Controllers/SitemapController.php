@@ -47,7 +47,7 @@ class SitemapController extends Controller
             'Disallow: /newsletter/',
             // Cloudflare's own addresses (its email protection link), never pages of the site.
             'Disallow: /cdn-cgi/',
-            // The visit counter's background calls (heartbeat, journey steps, activity cards), never pages.
+            // The visit counter's background calls (heartbeat, activity cards), never pages.
             'Disallow: /live/',
             '',
             'Sitemap: '.route('sitemap'),

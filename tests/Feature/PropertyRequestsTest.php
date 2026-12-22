@@ -175,7 +175,10 @@ class PropertyRequestsTest extends TestCase
         $manager = $this->staff('property_manager');
         $this->actingAsStaff($manager)->get(route('admin.dashboard'))->assertSee(route('admin.requests.index'), false);
         $this->actingAsStaff($manager)->get(route('admin.requests.index'))->assertOk()
-            ->assertSee('Fixture Viewer')->assertSee('Fixture Seeker')->assertDontSee('Fixture Finished');
+            ->assertSee('Fixture Viewer')->assertSee('Fixture Seeker')->assertDontSee('Fixture Finished')
+            // Status tabs with their counts: two open, one completed, three in all.
+            ->assertViewHas('statusCounts', fn (array $counts) => $counts['open'] === 2 && $counts['completed'] === 1 && $counts['all'] === 3)
+            ->assertSee('data-test="request-status-completed"', false);
         $this->actingAsStaff($manager)->get(route('admin.requests.index', ['kind' => 'viewing']))->assertSee('Fixture Viewer')->assertDontSee('Fixture Seeker');
         $this->actingAsStaff($manager)->get(route('admin.requests.index', ['status' => 'completed']))->assertSee('Fixture Finished')->assertDontSee('Fixture Seeker');
         $this->actingAsStaff($manager)->get(route('admin.requests.index', ['q' => $wanted->reference()]))->assertSee('Fixture Seeker')->assertDontSee('Fixture Viewer');

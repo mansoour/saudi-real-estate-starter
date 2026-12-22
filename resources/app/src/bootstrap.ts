@@ -46,6 +46,8 @@ export interface AppBootstrap {
         partners?: string | null;
         privacy: string;
         terms: string;
+        refunds: string;
+        cookies: string;
         about?: string | null;
         blog?: string | null;
         properties?: string;

@@ -43,7 +43,6 @@ class EmailTemplates
         'member.staff_new_review' => ['staff', ['member', 'name', 'rating'], true],
         'member.staff_ai_question' => ['staff', ['member', 'question', 'channel'], true],
         'member.staff_ai_task' => ['staff', ['member', 'feature', 'model', 'tokens', 'cost', 'name'], true],
-        'member.staff_journey_completed' => ['staff', ['member', 'name'], true],
         'member.staff_post_published' => ['staff', ['member', 'post'], true],
         'member.staff_chat_started' => ['staff', ['member', 'name', 'channel'], true],
         'member.staff_chat_linked' => ['staff', ['member', 'name', 'channel', 'contact'], true],

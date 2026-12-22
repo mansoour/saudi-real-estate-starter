@@ -33,14 +33,6 @@ return [
         'label' => 'تحدث معنا عبر واتساب',
         'message' => 'مرحبًا، لدي سؤال عن :brand.',
     ],
-    'user_menu' => [
-        'notifications' => 'الإشعارات',
-        'partners' => 'صفحة الشريك',
-        'account' => 'إعدادات الحساب',
-        'dashboard' => 'حسابي',
-        'favorites' => 'المفضلة',
-        'requests' => 'طلباتي',
-    ],
     'account_nav' => [
         'partners' => 'صفحة الشريك',
         'label' => 'أقسام الحساب',
@@ -48,7 +40,6 @@ return [
         'security' => 'الأمان وتسجيل الدخول',
         'privacy' => 'البيانات والخصوصية',
         'notification_settings' => 'إعدادات الإشعارات',
-        'member_profile' => 'ملفك الشخصي',
     ],
     'cookies' => [
         'close' => 'إغلاق',
@@ -75,7 +66,6 @@ return [
     ],
     'nav' => [
         'reviews' => 'التقييمات',
-        'refunds' => 'سياسة الاسترداد والاسترجاع',
         'home' => 'الرئيسية',
         'blog' => 'المدونة',
         'label' => 'التنقل الرئيسي',
@@ -104,6 +94,7 @@ return [
         'valuation' => 'طلب تقييم',
         'cities' => 'المدن',
         'sign_in' => 'دخول',
+        'refunds' => 'سياسة الاسترداد',
     ],
     'locale' => [
         'label' => 'اللغة',
@@ -141,6 +132,8 @@ return [
         'newsletter_email' => 'بريدك الإلكتروني',
         'newsletter_submit' => 'اشترك',
         'disclaimer' => 'تُنشر الإعلانات بموجب تراخيص إعلان من الهيئة العامة للعقار.',
+        'email_us' => 'راسلنا',
+        'call_us' => 'اتصل بنا',
     ],
     'noscript' => 'يحتاج :brand إلى تفعيل JavaScript لتشغيل هذه الصفحة.',
     'form_failure' => [
