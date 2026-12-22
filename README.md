@@ -95,7 +95,7 @@ and Vitest (740 automated tests).
 Requirements: PHP 8.3, Composer 2, Node 22 and MariaDB 10.6+ (or MySQL 8).
 
 ```bash
-git clone https://github.com/mansoour/real-estate.git teezaar
+git clone https://github.com/mansoour/saudi-real-estate-starter.git teezaar
 cd teezaar
 
 composer install

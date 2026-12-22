@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "mansoour/real-estate",
+    "name": "mansoour/saudi-real-estate-starter",
     "type": "project",
     "description": "Teezaar: the Saudi real estate starter. A bilingual (Arabic and English) real estate website and admin on Laravel, with listings, projects and land plans, client requests and payments.",
     "keywords": [
