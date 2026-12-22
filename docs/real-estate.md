@@ -129,7 +129,7 @@ notifies staff by email and WhatsApp.
   establishment in Saudi Arabia (PDPL, REGA licences, brokerage agreements, transfer payments
   and their refunds) and ship final (`LEGAL_DRAFT=false`). `LEGAL_DRAFT=true` brings the draft
   notice back while a text is under review.
-- **Demo data:** fictional properties, three articles (one in Arabic) and two reviews, removed
+- **Demo data:** fictional properties, two English articles and two reviews, removed
   with `php artisan saas:remove-sample-data --force`.
 
 ## Brand and design (2026-12-21)

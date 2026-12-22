@@ -89,8 +89,6 @@ class DemoSeeder extends Seeder
                 "## Before you visit\n\nSet your budget, including fees, and decide the districts you want.\n\n## During the viewing\n\nCheck the water pressure, the air conditioning, signs of damp and the parking.\n\n## Before you sign\n\nAsk for the deed, check the advertising licence and agree everything in writing."],
             ['en', $tips, 'before-you-rent', 'Five things to check before you rent', 'Avoid surprises with a short list of questions for the owner.',
                 "## The contract\n\nMake sure the lease is registered on the Ejar platform.\n\n## The payments\n\nAsk how the rent is paid and what the deposit covers.\n\n## The condition\n\nNote any damage before you move in, with pictures."],
-            ['ar', $guides, 'valuation-guide', 'كيف تعرف قيمة عقارك؟', 'العوامل التي تؤثر في سعر العقار قبل البيع.',
-                "## الموقع\n\nالحي والشارع والخدمات القريبة أهم ما يحدد السعر.\n\n## المساحة والعمر\n\nتؤثر مساحة الأرض والبناء وعمر العقار وحالته في قيمته.\n\n## السوق\n\nقارن بأسعار العقارات المشابهة المعروضة والمباعة مؤخرًا."],
         ] as $index => [$locale, $category, $slug, $title, $excerpt, $body]) {
             $this->keep(Post::query()->create([
                 'locale' => $locale, 'category_id' => $category?->id, 'slug' => $slug, 'title' => $title, 'body' => $body,

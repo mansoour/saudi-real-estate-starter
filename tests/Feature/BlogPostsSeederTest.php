@@ -12,7 +12,7 @@ class BlogPostsSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_publishes_ten_arabic_articles_with_covers_once(): void
+    public function test_it_publishes_eleven_arabic_articles_with_covers_once(): void
     {
         Storage::fake(Post::DISK);
 
@@ -20,7 +20,7 @@ class BlogPostsSeederTest extends TestCase
         $this->seed(BlogPostsSeeder::class);
 
         $posts = Post::query()->get();
-        $this->assertCount(10, $posts);
+        $this->assertCount(11, $posts);
         $posts->each(function (Post $post): void {
             $this->assertSame('ar', $post->locale);
             $this->assertSame('published', $post->status);

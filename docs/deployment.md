@@ -124,7 +124,7 @@ Also before going live:
 
 ## The first blog articles
 
-Ten Arabic articles for readers in Saudi Arabia, each with a cover photo, ready to publish once:
+Eleven Arabic articles for readers in Saudi Arabia, each with a cover photo, ready to publish once:
 
 ```sh
 php artisan db:seed --class=BlogPostsSeeder --force
