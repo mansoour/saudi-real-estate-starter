@@ -26,7 +26,7 @@ use Symfony\Component\HttpFoundation\Response;
 class ProjectBrochure
 {
     /** Bumped when the design changes, so older copies are made again. */
-    private const VERSION = 'v2';
+    private const VERSION = 'v3';
 
     public function __construct(
         private readonly Branding $branding,
@@ -125,8 +125,7 @@ class ProjectBrochure
             'total' => $plots->count(),
             'smallest' => $project->smallestAvailableArea(),
             'areas' => $areas,
-            'table' => $project->planTable(),
-            'layout' => $project->planLayout(),
+            'drawing' => $project->planDrawing(),
             'plots' => $plots->map(fn ($plot) => [
                 'number' => $plot->number,
                 'area' => $plot->area !== null ? $number($plot->area) : '—',

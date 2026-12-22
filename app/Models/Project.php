@@ -32,8 +32,11 @@ class Project extends Model
 
     public const DISK = 'media';
 
-    /** What can fill half a block on the plan instead of plots. */
-    public const AMENITIES = ['park', 'mosque', 'school', 'commercial', 'parking', 'playground', 'clubhouse', 'pool', 'empty'];
+    /** What a plan cell can hold besides plots and streets. */
+    public const AMENITIES = ['park', 'mosque', 'school', 'commercial', 'parking', 'playground', 'clubhouse', 'pool', 'sports', 'health', 'gate', 'utility', 'empty'];
+
+    /** The largest plan grid, in rows and in columns. */
+    public const GRID_MAX = 40;
 
     /** Street widths staff can choose, in metres. */
     public const STREET_WIDTHS = [10, 12, 15, 20, 25, 30, 36, 40, 60];
@@ -148,134 +151,268 @@ class Project extends Model
     }
 
     /**
-     * The plan template (Admin → Projects → Plan): blocks in a grid, each two rows of plots, with
-     * streets around and between them; any half block can be an amenity instead (a park, a mosque…).
-     * Until staff set one, the plots fill blocks of eight, three to a line.
+     * The plan template (Admin → Projects → the plan): a grid staff paint cell by cell. Each cell
+     * is bare ground (''), a plot ('p'), a street ('s20', its width in metres), a commercial road
+     * ('r36') or an amenity ('park', 'mosque'…). Until staff paint one (or for a template saved in
+     * the older blocks form), the grid is laid out in blocks of eight between streets.
      *
-     * @return array{columns: int, rows: int, per_row: int, streets: array{top: int, middle: int, side: int, bottom: int}, commercial: bool, blocks: list<array{top: string, bottom: string}>}
+     * @return array{cols: int, rows: int, cells: list<list<string>>}
      */
-    public function planLayout(): array
+    public function planGrid(): array
     {
         $saved = (array) ($this->plan_layout ?? []);
-        $count = $this->relationLoaded('plots') ? $this->plots->count() : $this->plots()->count();
-        $perRow = max(2, min(8, (int) ($saved['per_row'] ?? 4)));
-        $columns = max(1, min(6, (int) ($saved['columns'] ?? 3)));
-        $rows = max(1, min(8, (int) ($saved['rows'] ?? max(1, (int) ceil($count / ($perRow * 2 * $columns))))));
-        $blocks = [];
-        for ($i = 0; $i < $columns * $rows; $i++) {
-            $block = (array) ($saved['blocks'][$i] ?? []);
-            $blocks[] = [
-                'top' => in_array($block['top'] ?? 'plots', ['plots', ...self::AMENITIES], true) ? ($block['top'] ?? 'plots') : 'plots',
-                'bottom' => in_array($block['bottom'] ?? 'plots', ['plots', ...self::AMENITIES], true) ? ($block['bottom'] ?? 'plots') : 'plots',
-            ];
+        if (isset($saved['cells']) && ($grid = self::normaliseGrid($saved)) !== null) {
+            return $grid;
         }
-        $width = fn (string $street, int $default) => in_array((int) ($saved['streets'][$street] ?? 0), self::STREET_WIDTHS, true) ? (int) $saved['streets'][$street] : $default;
+        $count = $this->relationLoaded('plots') ? $this->plots->count() : $this->plots()->count();
 
-        return [
-            'columns' => $columns, 'rows' => $rows, 'per_row' => $perRow,
-            'streets' => ['top' => $width('top', 20), 'middle' => $width('middle', 20), 'side' => $width('side', 15), 'bottom' => $width('bottom', 36)],
-            'commercial' => (bool) ($saved['commercial'] ?? true),
-            'blocks' => $blocks,
-        ];
-    }
-
-    /** How many plots the plan template has room for. */
-    public function planCapacity(): int
-    {
-        $layout = $this->planLayout();
-
-        return array_sum(array_map(fn (array $block) => ($block['top'] === 'plots' ? $layout['per_row'] : 0) + ($block['bottom'] === 'plots' ? $layout['per_row'] : 0), $layout['blocks']));
+        return self::gridFromBlocks($saved, $count);
     }
 
     /**
-     * The plan drawn from its template: every street, plot and amenity as a rectangle in a drawing
-     * (left to right, like a printed plan), plots given in order, top row then bottom, block by block.
+     * A grid checked cell by cell, or null when it is not a valid plan: 1 to GRID_MAX rows and
+     * columns, every row as long as the first, every cell a known code.
      *
-     * @return array{width: int, height: int, streets: list<array{x: float, y: float, w: float, h: float, label: string, vertical: bool}>, plots: list<array{plot: ProjectPlot|null, x: float, y: float, w: float, h: float}>, amenities: list<array{kind: string, x: float, y: float, w: float, h: float}>}
+     * @return array{cols: int, rows: int, cells: list<list<string>>}|null
+     */
+    public static function normaliseGrid(mixed $grid): ?array
+    {
+        $cells = is_array($grid) ? ($grid['cells'] ?? null) : null;
+        if (! is_array($cells) || $cells === [] || count($cells) > self::GRID_MAX) {
+            return null;
+        }
+        $cells = array_values($cells);
+        $cols = is_array($cells[0]) ? count($cells[0]) : 0;
+        if ($cols < 1 || $cols > self::GRID_MAX) {
+            return null;
+        }
+        $rows = [];
+        foreach ($cells as $row) {
+            if (! is_array($row) || count($row) !== $cols) {
+                return null;
+            }
+            $codes = [];
+            foreach (array_values($row) as $cell) {
+                if (! is_string($cell) || ! self::isCellCode($cell)) {
+                    return null;
+                }
+                $codes[] = $cell;
+            }
+            $rows[] = $codes;
+        }
+
+        return ['cols' => $cols, 'rows' => count($rows), 'cells' => $rows];
+    }
+
+    /** Whether $code is a cell the plan grid knows. */
+    public static function isCellCode(string $code): bool
+    {
+        if ($code === '' || $code === 'p' || in_array($code, self::AMENITIES, true)) {
+            return true;
+        }
+
+        return preg_match('/^[sr](\d+)$/', $code, $match) === 1 && in_array((int) $match[1], self::STREET_WIDTHS, true);
+    }
+
+    /**
+     * The grid for a template in blocks: blocks across and down, each two rows of plots, any half
+     * an amenity instead, with a street above, between and below the rows of blocks and a side
+     * street between blocks. Used for new projects and for templates saved before the grid.
+     *
+     * @param  array<string, mixed>  $template
+     * @return array{cols: int, rows: int, cells: list<list<string>>}
+     */
+    public static function gridFromBlocks(array $template, int $plotCount = 0): array
+    {
+        $perRow = max(1, min(8, (int) ($template['per_row'] ?? 4)));
+        $columns = max(1, min(6, (int) ($template['columns'] ?? 3)));
+        $rows = max(1, min(8, (int) ($template['rows'] ?? max(1, (int) ceil($plotCount / ($perRow * 2 * $columns))))));
+        $width = fn (string $street, int $default) => in_array((int) ($template['streets'][$street] ?? 0), self::STREET_WIDTHS, true) ? (int) $template['streets'][$street] : $default;
+        $commercial = (bool) ($template['commercial'] ?? true);
+        $side = 's'.$width('side', 15);
+        $cols = $columns * $perRow + $columns - 1;
+        $line = fn (string $code) => array_fill(0, $cols, $code);
+
+        $cells = [$line('s'.$width('top', 20))];
+        for ($row = 0; $row < $rows; $row++) {
+            foreach (['top', 'bottom'] as $half) {
+                $cells[] = collect(range(0, $columns - 1))->flatMap(function (int $column) use ($template, $columns, $row, $half, $perRow, $side) {
+                    $fill = (string) ($template['blocks'][$row * $columns + $column][$half] ?? 'plots');
+                    $fill = in_array($fill, self::AMENITIES, true) ? $fill : 'p';
+
+                    return [...($column > 0 ? [$side] : []), ...array_fill(0, $perRow, $fill)];
+                })->all();
+            }
+            $last = $row === $rows - 1;
+            $cells[] = $line($last ? ($commercial ? 'r' : 's').$width('bottom', 36) : 's'.$width('middle', 20));
+        }
+
+        return ['cols' => $cols, 'rows' => count($cells), 'cells' => $cells];
+    }
+
+    /** How many plots the plan has room for: its plot cells. */
+    public function planCapacity(): int
+    {
+        return collect($this->planGrid()['cells'])->flatten()->filter(fn (string $cell) => $cell === 'p')->count();
+    }
+
+    /**
+     * The plan drawn from its grid, for the page (SVG) and the PDF (a table): every street, plot
+     * and amenity as a tile with its grid place (row, col, spans) and its box in the drawing.
+     * A line made only of streets is drawn as narrow as its street; plots fill one cell each,
+     * given in order block by block (a block is plots that touch), row by row inside it.
+     * Touching cells of one amenity that make a rectangle become one tile with one label.
+     *
+     * @return array{width: float, height: float, colWidths: list<float>, rowHeights: list<float>, tiles: list<array{kind: string, row: int, col: int, rowspan: int, colspan: int, x: float, y: float, w: float, h: float, label?: string, road?: bool, vertical?: bool, amenity?: string, plot?: ProjectPlot|null}>}
      */
     public function planDrawing(): array
     {
-        $layout = $this->planLayout();
+        ['cols' => $cols, 'rows' => $rows, 'cells' => $cells] = $this->planGrid();
         /** @var Collection<int, ProjectPlot> $plots */
         $plots = ($this->relationLoaded('plots') ? $this->plots : $this->plots()->get())->values();
-        [$margin, $plotWidth, $plotHeight, $road, $side] = [26, 86, 176, 52, 46];
-        $blockWidth = $layout['per_row'] * $plotWidth;
-        $width = $margin * 2 + $layout['columns'] * $blockWidth + ($layout['columns'] - 1) * $side;
-        $height = $margin * 2 + ($layout['rows'] + 1) * $road + $layout['rows'] * $plotHeight * 2;
-        $label = fn (int $metres, bool $commercial = false) => $commercial ? __('projects.plan.road', ['width' => $metres]) : __('projects.plan.street', ['width' => $metres]);
+        [$margin, $cellWidth, $cellHeight] = [26, 86, 150];
+        $isStreet = fn (string $cell) => preg_match('/^[sr]\d+$/', $cell) === 1;
+        $metres = fn (string $cell) => (int) substr($cell, 1);
+        $thickness = fn (int $width) => round(28 + $width * 1.2, 1);
 
-        $streets = [];
-        for ($row = 0; $row <= $layout['rows']; $row++) {
-            $metres = $row === 0 ? $layout['streets']['top'] : ($row === $layout['rows'] ? $layout['streets']['bottom'] : $layout['streets']['middle']);
-            $streets[] = ['x' => $margin, 'y' => $margin + $row * ($road + $plotHeight * 2), 'w' => $width - $margin * 2, 'h' => $road,
-                'label' => $label($metres, $row === $layout['rows'] && $layout['commercial']), 'vertical' => false];
-        }
-        $laid = [];
-        $amenities = [];
-        $next = 0;
-        foreach ($layout['blocks'] as $index => $block) {
-            $column = $index % $layout['columns'];
-            $row = intdiv($index, $layout['columns']);
-            $left = $margin + $column * ($blockWidth + $side);
-            $top = $margin + $road + $row * ($road + $plotHeight * 2);
-            if ($column > 0 && $row === 0) {
-                $streets[] = ['x' => $left - $side, 'y' => $margin + $road, 'w' => $side, 'h' => $height - $margin * 2 - $road * 2,
-                    'label' => $label($layout['streets']['side']), 'vertical' => true];
+        $thinRow = array_map(fn (array $row) => collect($row)->every($isStreet), $cells);
+        $thinCol = array_map(fn (int $c) => collect($cells)->every(fn (array $row) => $isStreet($row[$c])), range(0, $cols - 1));
+        $rowHeights = [];
+        foreach ($cells as $r => $row) {
+            if (! $thinRow[$r]) {
+                $rowHeights[] = $cellHeight;
+
+                continue;
             }
-            foreach (['top' => 0, 'bottom' => 1] as $half => $offset) {
-                $y = $top + $offset * $plotHeight;
-                if ($block[$half] !== 'plots') {
-                    $amenities[] = ['kind' => $block[$half], 'x' => $left, 'y' => $y, 'w' => $blockWidth, 'h' => $plotHeight];
+            $own = collect($row)->reject(fn ($cell, int $c) => $thinCol[$c]);
+            $rowHeights[] = $thickness((int) ($own->isNotEmpty() ? $own : collect($row))->map($metres)->max());
+        }
+        $colWidths = [];
+        foreach (range(0, $cols - 1) as $c) {
+            if (! $thinCol[$c]) {
+                $colWidths[] = $cellWidth;
+
+                continue;
+            }
+            $column = collect($cells)->map(fn (array $row) => $row[$c]);
+            $own = $column->reject(fn ($cell, int $r) => $thinRow[$r]);
+            $colWidths[] = $thickness((int) ($own->isNotEmpty() ? $own : $column)->map($metres)->max());
+        }
+        $xs = [$margin];
+        foreach ($colWidths as $w) {
+            $xs[] = end($xs) + $w;
+        }
+        $ys = [$margin];
+        foreach ($rowHeights as $h) {
+            $ys[] = end($ys) + $h;
+        }
+        $box = fn (int $r, int $c, int $rowspan, int $colspan) => ['row' => $r, 'col' => $c, 'rowspan' => $rowspan, 'colspan' => $colspan,
+            'x' => $xs[$c], 'y' => $ys[$r], 'w' => round($xs[$c + $colspan] - $xs[$c], 1), 'h' => round($ys[$r + $rowspan] - $ys[$r], 1)];
+        // A street's label and whether it is a commercial road, from the code most of its cells hold.
+        $street = function (array $codes) use ($metres): array {
+            $code = (string) collect($codes)->countBy()->sortDesc()->keys()->first();
+            $road = $code[0] === 'r';
+
+            return ['label' => __($road ? 'projects.plan.road' : 'projects.plan.street', ['width' => $metres($code)]), 'road' => $road];
+        };
+
+        $tiles = [];
+        $taken = [];
+        // Streets: along each row first (a whole street row, or two or more cells of one street),
+        // then down each column for what is left.
+        foreach ($cells as $r => $row) {
+            $c = 0;
+            while ($c < $cols) {
+                if (! $isStreet($row[$c])) {
+                    $c++;
 
                     continue;
                 }
-                for ($i = 0; $i < $layout['per_row']; $i++) {
-                    $laid[] = ['plot' => $plots->get($next++), 'x' => $left + $i * $plotWidth, 'y' => $y, 'w' => $plotWidth, 'h' => $plotHeight];
+                $end = $c;
+                while ($end + 1 < $cols && $isStreet($row[$end + 1]) && ($thinRow[$r] || $row[$end + 1] === $row[$c])) {
+                    $end++;
                 }
-            }
-        }
-
-        return ['width' => $width, 'height' => $height, 'streets' => $streets, 'plots' => $laid, 'amenities' => $amenities];
-    }
-
-    /**
-     * The plan as rows and cells for a printed table (the PDF): the same template as planDrawing().
-     *
-     * @return list<array{kind: 'street', label: string}|array{kind: 'blocks', halves: list<list<array{kind: string, plot?: ProjectPlot|null}>>, half: string}>
-     */
-    public function planTable(): array
-    {
-        $layout = $this->planLayout();
-        $plots = ($this->relationLoaded('plots') ? $this->plots : $this->plots()->get())->values();
-        $label = fn (int $metres, bool $commercial = false) => $commercial ? __('projects.plan.road', ['width' => $metres]) : __('projects.plan.street', ['width' => $metres]);
-        // Plots go block by block (top row, then bottom), as on the drawing.
-        $next = 0;
-        $filled = [];
-        foreach ($layout['blocks'] as $index => $block) {
-            foreach (['top', 'bottom'] as $half) {
-                $filled[$index][$half] = [];
-                if ($block[$half] === 'plots') {
-                    for ($i = 0; $i < $layout['per_row']; $i++) {
-                        $filled[$index][$half][] = ['kind' => 'plot', 'plot' => $plots->get($next++)];
+                $run = array_slice($row, $c, $end - $c + 1);
+                $acrossThin = ! $thinRow[$r] && collect(range($c, $end))->contains(fn (int $i) => $thinCol[$i]);
+                if ($thinRow[$r] || ($end > $c && ! $acrossThin)) {
+                    $tiles[] = ['kind' => 'street', ...$box($r, $c, 1, $end - $c + 1), ...$street($run), 'vertical' => false];
+                    foreach (range($c, $end) as $i) {
+                        $taken[$r][$i] = true;
                     }
-                } else {
-                    $filled[$index][$half][] = ['kind' => $block[$half]];
                 }
+                $c = $end + 1;
             }
         }
-        $table = [['kind' => 'street', 'label' => $label($layout['streets']['top'])]];
-        for ($row = 0; $row < $layout['rows']; $row++) {
-            foreach (['top', 'bottom'] as $half) {
-                $cells = [];
-                for ($column = 0; $column < $layout['columns']; $column++) {
-                    $cells[] = $filled[$row * $layout['columns'] + $column][$half];
+        foreach (range(0, $cols - 1) as $c) {
+            $r = 0;
+            while ($r < $rows) {
+                if (isset($taken[$r][$c]) || ! $isStreet($cells[$r][$c])) {
+                    $r++;
+
+                    continue;
                 }
-                $table[] = ['kind' => 'blocks', 'half' => $half, 'halves' => $cells];
+                $end = $r;
+                while ($end + 1 < $rows && ! isset($taken[$end + 1][$c]) && $isStreet($cells[$end + 1][$c]) && ($thinCol[$c] || $cells[$end + 1][$c] === $cells[$r][$c])) {
+                    $end++;
+                }
+                $tiles[] = ['kind' => 'street', ...$box($r, $c, $end - $r + 1, 1), ...$street(array_map(fn (int $i) => $cells[$i][$c], range($r, $end))), 'vertical' => true];
+                foreach (range($r, $end) as $i) {
+                    $taken[$i][$c] = true;
+                }
+                $r = $end + 1;
             }
-            $last = $row === $layout['rows'] - 1;
-            $table[] = ['kind' => 'street', 'label' => $label($last ? $layout['streets']['bottom'] : $layout['streets']['middle'], $last && $layout['commercial'])];
         }
 
-        return $table;
+        // Amenities and blocks of plots: cells that touch, found by flood fill.
+        $groups = [];
+        $seen = [];
+        foreach ($cells as $r => $row) {
+            foreach ($row as $c => $cell) {
+                if ($cell === '' || $isStreet($cell) || isset($seen[$r][$c])) {
+                    continue;
+                }
+                $group = [];
+                $stack = [[$r, $c]];
+                $seen[$r][$c] = true;
+                while ($stack !== []) {
+                    [$y, $x] = array_pop($stack);
+                    $group[] = [$y, $x];
+                    foreach ([[1, 0], [-1, 0], [0, 1], [0, -1]] as [$dy, $dx]) {
+                        [$ny, $nx] = [$y + $dy, $x + $dx];
+                        if ($ny >= 0 && $ny < $rows && $nx >= 0 && $nx < $cols && ! isset($seen[$ny][$nx]) && $cells[$ny][$nx] === $cell) {
+                            $seen[$ny][$nx] = true;
+                            $stack[] = [$ny, $nx];
+                        }
+                    }
+                }
+                usort($group, fn (array $a, array $b) => $a <=> $b);
+                $groups[] = ['code' => $cell, 'cells' => $group];
+            }
+        }
+        $next = 0;
+        foreach ($groups as ['code' => $code, 'cells' => $group]) {
+            if ($code === 'p') {
+                foreach ($group as [$r, $c]) {
+                    $tiles[] = ['kind' => 'plot', ...$box($r, $c, 1, 1), 'plot' => $plots->get($next++)];
+                }
+
+                continue;
+            }
+            $top = min(array_column($group, 0));
+            $bottom = max(array_column($group, 0));
+            $left = min(array_column($group, 1));
+            $right = max(array_column($group, 1));
+            $label = $code === 'empty' ? '' : __('projects.plan.amenities.'.$code);
+            if (count($group) === ($bottom - $top + 1) * ($right - $left + 1)) {
+                $tiles[] = ['kind' => 'amenity', ...$box($top, $left, $bottom - $top + 1, $right - $left + 1), 'amenity' => $code, 'label' => $label];
+
+                continue;
+            }
+            foreach ($group as $index => [$r, $c]) {
+                $tiles[] = ['kind' => 'amenity', ...$box($r, $c, 1, 1), 'amenity' => $code, 'label' => $index === 0 ? $label : ''];
+            }
+        }
+
+        return ['width' => end($xs) + $margin, 'height' => end($ys) + $margin, 'colWidths' => $colWidths, 'rowHeights' => $rowHeights, 'tiles' => $tiles];
     }
 }

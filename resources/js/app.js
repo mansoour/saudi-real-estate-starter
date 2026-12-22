@@ -20,6 +20,7 @@ import { locationPicker, propertyLocation, propertyMap } from './property-map';
 import { comboField } from './combo-field';
 import { authOverlay } from './auth-overlay';
 import { stepCards } from './step-cards';
+import { planEditor } from './plan-editor';
 
 window.Alpine = Alpine;
 
@@ -33,6 +34,7 @@ Alpine.data('locationPicker', locationPicker);
 Alpine.data('comboField', comboField);
 Alpine.data('authOverlay', authOverlay);
 Alpine.data('stepCards', stepCards);
+Alpine.data('planEditor', planEditor);
 
 Alpine.start();
 bindThemeButtons();

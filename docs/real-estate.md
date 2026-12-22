@@ -221,11 +221,16 @@ Projects (App\Models\Project, App\Models\ProjectPlot):
   available area.
 - **The interactive plan:** with a plan picture, staff draw each plot on it (click its corners,
   finish); once every plot is drawn the page shows the picture with the plots coloured by status.
-  Until then the page draws the plan from its **template** (Admin → Projects → the plan template),
-  in the style of Saudi plan drawings: blocks across and down, each block's top and bottom half
-  either plots or an amenity (park, mosque, school, shops, parking, playground, clubhouse, pool,
-  open space), and the street widths (top, between rows, between blocks, bottom, which can be a
-  commercial road). Tapping a plot shows its number, area, status and price (Western digits), with
+  Until then the page draws the plan from its **template**, in the style of Saudi plan drawings:
+  a grid staff paint in Admin → Projects (resources/js/plan-editor.ts). Pick a tool (plot, a
+  street of any listed width, a commercial road, an amenity: park, mosque, school, shops, parking,
+  playground, clubhouse, pool, sports courts, health centre, gate, utilities, open space; or the
+  eraser) and click or drag over the cells; insert, fill or delete whole rows and columns; undo;
+  or start again from blocks. As many streets and amenities as needed, up to 40 by 40 cells. A
+  row or column made only of streets is drawn as narrow as its street and labelled once; touching
+  cells of one amenity become one labelled area; plots are numbered block by block (plots that
+  touch), row by row (Project::planDrawing, used by the page and the PDF). Templates saved in the
+  earlier blocks form are read as a grid. Tapping a plot shows its number, area, status and price (Western digits), with
   a WhatsApp link that names the plot.
 - **The plan PDF (المخطط):** an uploaded PDF is offered when there is one; otherwise a designed PDF
   is made from the project in the site's colours and font (App\Services\Projects\ProjectBrochure,

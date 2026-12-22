@@ -798,7 +798,7 @@ details[data-animate] > :not(summary) {
 .project-stat.is-reserved { background: #fdf3dc; color: #854d0e; }
 .project-stat.is-sold { background: #eeeeec; color: #44403c; }
 .project-plan-ground { fill: #f4f0e6; }
-.project-street { fill: #d8d3c7; }
+.project-street { fill: #d8d3c7; } .project-street.is-road { fill: #cdc6b7; }
 .project-street-label { fill: #8a8377; font-size: 15px; font-weight: 600; pointer-events: none; }
 .project-plot { cursor: pointer; outline: none; transition: opacity 150ms ease; }
 .project-plot rect, polygon.project-plot { stroke: #b4a790; stroke-width: 1.2; transition: fill 150ms ease, stroke 150ms ease; }
@@ -825,6 +825,17 @@ polygon.project-plot.is-selected { stroke-width: 3; fill-opacity: 1; }
 .project-amenity.is-park { fill: #cde4c4; } .project-amenity.is-mosque { fill: #e7ddc5; } .project-amenity.is-school { fill: #dbe6f2; }
 .project-amenity.is-commercial { fill: #efdfcd; } .project-amenity.is-parking { fill: #e4e2de; } .project-amenity.is-playground { fill: #f3e3c6; }
 .project-amenity.is-clubhouse { fill: #e2dcee; } .project-amenity.is-pool { fill: #cbe6ef; } .project-amenity.is-empty { fill: #f8f5ee; stroke-dasharray: 4 3; }
+.project-amenity.is-sports { fill: #d4e8d0; } .project-amenity.is-health { fill: #f2d9d9; } .project-amenity.is-gate { fill: #e8dcc8; } .project-amenity.is-utility { fill: #dcdfe3; }
+/* The plan editor's cells (Admin → Projects), in the drawn plan's colours. */
+.plan-cell { background: #f4f0e6; box-shadow: inset 0 0 0 1px #e2dacb; color: #6b655c; cursor: crosshair; }
+.plan-cell.is-plot { background: #fffaf2; box-shadow: inset 0 0 0 1px #b4a790; }
+.plan-cell.is-street { background: #d8d3c7; } .plan-cell.is-road { background: #bfb8a9; color: #4a453d; }
+.plan-cell.is-park { background: #cde4c4; } .plan-cell.is-mosque { background: #e7ddc5; } .plan-cell.is-school { background: #dbe6f2; }
+.plan-cell.is-commercial { background: #efdfcd; } .plan-cell.is-parking { background: #e4e2de; } .plan-cell.is-playground { background: #f3e3c6; }
+.plan-cell.is-clubhouse { background: #e2dcee; } .plan-cell.is-pool { background: #cbe6ef; } .plan-cell.is-sports { background: #d4e8d0; }
+.plan-cell.is-health { background: #f2d9d9; } .plan-cell.is-gate { background: #e8dcc8; } .plan-cell.is-utility { background: #dcdfe3; }
+.plan-cell.is-empty { background: #f8f5ee; box-shadow: inset 0 0 0 1px #d9cfbd; }
+.plan-cell.is-picked { box-shadow: inset 0 0 0 2px rgb(var(--brand-600)); }
 .project-amenity-label { font-size: 22px; font-weight: 700; fill: #5c5446; pointer-events: none; }
 .project-amenity-label.is-park { fill: #3e6b34; } .project-amenity-label.is-mosque { fill: #6a5a2f; } .project-amenity-label.is-pool, .project-amenity-label.is-school { fill: #2f5a73; }
 .project-swatch { display: inline-block; width: .95rem; height: .95rem; border-radius: .25rem; border: 1px solid #b4a790; }

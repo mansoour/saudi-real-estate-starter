@@ -10,14 +10,25 @@
     $text = $colors['text'] ?? '#10231A';
     $statusFill = ['available' => '#FFFAF2', 'reserved' => '#F8E2A8', 'sold' => '#D9D3C8'];
     $statusText = ['available' => '#14532D', 'reserved' => '#854D0E', 'sold' => '#57534E'];
-    $amenityFill = ['park' => '#CDE4C4', 'mosque' => '#E7DDC5', 'school' => '#DBE6F2', 'commercial' => '#EFDFCD', 'parking' => '#E4E2DE', 'playground' => '#F3E3C6', 'clubhouse' => '#E2DCEE', 'pool' => '#CBE6EF', 'empty' => '#F8F5EE'];
+    $amenityFill = ['park' => '#CDE4C4', 'mosque' => '#E7DDC5', 'school' => '#DBE6F2', 'commercial' => '#EFDFCD', 'parking' => '#E4E2DE', 'playground' => '#F3E3C6', 'clubhouse' => '#E2DCEE', 'pool' => '#CBE6EF', 'sports' => '#D4E8D0', 'health' => '#F2D9D9', 'gate' => '#E8DCC8', 'utility' => '#DCDFE3', 'empty' => '#F8F5EE'];
     $amenityText = ['park' => '#3E6B34', 'mosque' => '#6A5A2F', 'pool' => '#2F5A73', 'school' => '#2F5A73'];
     $money = fn (?string $amount) => $amount === null ? '—' : str_replace(\App\Billing\Money::RIYAL_SIGN, '<span style="font-family: riyal;">'.\App\Billing\Money::RIYAL_SIGN.'</span>', e($amount));
-    // The plan's printed columns: plots of every block, with a street between blocks.
-    $columns = $layout['columns'];
-    $perRow = $layout['per_row'];
-    $plotWidth = round((178 - ($columns - 1) * 7) / ($columns * $perRow), 2);
-    $plotHeight = $layout['rows'] > 2 ? 17 : 23;
+    // The plan grid printed as a table: column widths and row heights scaled from the drawing to fit
+    // the page (at most 168 mm wide and 185 mm tall), and which tile starts in or covers each cell.
+    $scale = min(168 / max(1, array_sum($drawing['colWidths'])), 185 / max(1, array_sum($drawing['rowHeights'])));
+    $mm = fn (float $units) => round($units * $scale, 2);
+    $starts = [];
+    $covered = [];
+    foreach ($drawing['tiles'] as $tile) {
+        $starts[$tile['row']][$tile['col']] = $tile;
+        for ($r = $tile['row']; $r < $tile['row'] + $tile['rowspan']; $r++) {
+            for ($c = $tile['col']; $c < $tile['col'] + $tile['colspan']; $c++) {
+                $covered[$r][$c] = true;
+            }
+        }
+    }
+    // A label's size in points so it fits $width mm.
+    $fitPt = fn (string $label, float $width, float $base) => round(min($base, max(4.5, ($width - 1.5) * 2.83 / max(3, mb_strlen($label) * 0.6))), 1);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
@@ -117,34 +128,35 @@
 {{-- 3. The plan, from its template. --}}
 <div class="kicker" style="page-break-before: always;">{{ $title }}</div>
 <h2>{{ __('projects.plan_title') }}</h2>
-<div style="background-color: #F4F0E6; padding: 5mm;">
-    <table class="plan" width="100%" style="border-collapse: collapse; table-layout: fixed;" dir="ltr">
-        @foreach ($table as $index => $row)
-            @if ($row['kind'] === 'street')
-                <tr><td colspan="{{ $columns * $perRow + $columns - 1 }}" class="street" style="height: 7mm;">{{ $row['label'] }}</td></tr>
-            @else
-                <tr>
-                    @foreach ($row['halves'] as $column => $cells)
-                        @if ($column > 0 && $row['half'] === 'top')
-                            <td rowspan="2" class="street" style="width: 7mm;" text-rotate="90">{{ __('projects.plan.street', ['width' => $layout['streets']['side']]) }}</td>
-                        @endif
-                        @if (count($cells) === 1 && $cells[0]['kind'] !== 'plot')
-                            @php($kindKey = $cells[0]['kind'])
-                            <td colspan="{{ $perRow }}" style="height: {{ $plotHeight }}mm; background-color: {{ $amenityFill[$kindKey] }}; color: {{ $amenityText[$kindKey] ?? '#5C5446' }}; font-weight: bold; font-size: 11pt;" dir="rtl">{{ $kindKey === 'empty' ? '' : __('projects.plan.amenities.'.$kindKey) }}</td>
+<div style="background-color: #F4F0E6; padding: 5mm; text-align: center;">
+    <table class="plan" style="border-collapse: collapse; table-layout: fixed; margin: 0 auto;" dir="ltr">
+        @foreach ($drawing['rowHeights'] as $r => $height)
+            <tr>
+                {{-- A hair-thin first cell holds the row's height. --}}
+                <td style="width: .1mm; height: {{ $mm($height) }}mm; border: none; padding: 0;"></td>
+                @foreach ($drawing['colWidths'] as $c => $width)
+                    @if ($tile = $starts[$r][$c] ?? null)
+                        @php($w = $mm($tile['w']))
+                        @php($spans = ($tile['rowspan'] > 1 ? ' rowspan="'.$tile['rowspan'].'"' : '').($tile['colspan'] > 1 ? ' colspan="'.$tile['colspan'].'"' : ''))
+                        @if ($tile['kind'] === 'street')
+                            <td{!! $spans !!} class="street" style="width: {{ $w }}mm; font-size: {{ $fitPt($tile['label'], $tile['vertical'] ? $mm($tile['h']) : $w, 6.5) }}pt; {{ $tile['road'] ? 'background-color: #CDC6B7;' : '' }}" @if ($tile['vertical']) text-rotate="90" @endif>{{ $tile['label'] }}</td>
+                        @elseif ($tile['kind'] === 'amenity')
+                            @php($kindKey = $tile['amenity'])
+                            <td{!! $spans !!} style="width: {{ $w }}mm; background-color: {{ $amenityFill[$kindKey] }}; color: {{ $amenityText[$kindKey] ?? '#5C5446' }}; font-weight: bold; font-size: {{ $fitPt($tile['label'], $w, 11) }}pt;" dir="rtl">{{ $tile['label'] }}</td>
                         @else
-                            @foreach ($cells as $cell)
-                                @php($plot = $cell['plot'])
-                                <td style="width: {{ $plotWidth }}mm; height: {{ $plotHeight }}mm; background-color: {{ $plot ? $statusFill[$plot->status] : '#FBF8F2' }};">
-                                    @if ($plot)
-                                        <div style="font-size: 11pt; font-weight: bold; color: {{ $plot->status === 'sold' ? '#6B655C' : '#2A2A28' }};">{{ $plot->number }}</div>
-                                        @if ($plot->area !== null)<div style="font-size: 6.5pt; color: #8A8377;">{{ $number($plot->area) }}</div>@endif
-                                    @endif
-                                </td>
-                            @endforeach
+                            @php($plot = $tile['plot'])
+                            <td style="width: {{ $w }}mm; background-color: {{ $plot ? $statusFill[$plot->status] : '#FBF8F2' }}; padding: 0;">
+                                @if ($plot)
+                                    <div style="font-size: {{ $fitPt((string) $plot->number, $w, 11) }}pt; font-weight: bold; color: {{ $plot->status === 'sold' ? '#6B655C' : '#2A2A28' }};">{{ $plot->number }}</div>
+                                    @if ($plot->area !== null && $w >= 6)<div style="font-size: {{ min(6.5, max(4.5, $w * 0.7)) }}pt; color: #8A8377;">{{ $number($plot->area) }}</div>@endif
+                                @endif
+                            </td>
                         @endif
-                    @endforeach
-                </tr>
-            @endif
+                    @elseif (! isset($covered[$r][$c]))
+                        <td style="width: {{ $mm($width) }}mm; border: none; background-color: #F4F0E6;"></td>
+                    @endif
+                @endforeach
+            </tr>
         @endforeach
     </table>
 </div>

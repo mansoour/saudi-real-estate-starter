@@ -193,15 +193,12 @@ class ProjectController extends Controller
             'plan' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:10240'],
             'remove_plan' => ['nullable', 'boolean'],
             'brochure' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
-            'layout' => ['nullable', 'array'],
-            'layout.columns' => ['nullable', 'integer', 'min:1', 'max:6'],
-            'layout.rows' => ['nullable', 'integer', 'min:1', 'max:8'],
-            'layout.per_row' => ['nullable', 'integer', 'min:2', 'max:8'],
-            'layout.commercial' => ['nullable', 'boolean'],
-            'layout.streets.*' => ['nullable', Rule::in(Project::STREET_WIDTHS)],
-            'layout.blocks' => ['nullable', 'array', 'max:48'],
-            'layout.blocks.*.top' => ['nullable', Rule::in(['plots', ...Project::AMENITIES])],
-            'layout.blocks.*.bottom' => ['nullable', Rule::in(['plots', ...Project::AMENITIES])],
+            // The plan grid from the editor, as JSON: {"cells": [["s20", "p", …], …]}.
+            'layout' => ['nullable', 'string', 'max:40000', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (Project::normaliseGrid(json_decode((string) $value, true)) === null) {
+                    $fail(__('projects.admin.layout.invalid', ['max' => Project::GRID_MAX]));
+                }
+            }],
             'remove_brochure' => ['nullable', 'boolean'],
         ]);
     }
@@ -223,13 +220,7 @@ class ProjectController extends Controller
             'longitude' => $data['longitude'] ?? null,
         ]);
         if (isset($data['layout'])) {
-            $plan = $data['layout'];
-            $project->plan_layout = [
-                'columns' => (int) ($plan['columns'] ?? 3), 'rows' => (int) ($plan['rows'] ?? 1), 'per_row' => (int) ($plan['per_row'] ?? 4),
-                'commercial' => (bool) ($plan['commercial'] ?? false),
-                'streets' => array_map('intval', array_intersect_key((array) ($plan['streets'] ?? []), array_flip(['top', 'middle', 'side', 'bottom']))),
-                'blocks' => array_values(array_slice((array) ($plan['blocks'] ?? []), 0, (int) ($plan['columns'] ?? 3) * (int) ($plan['rows'] ?? 1))),
-            ];
+            $project->plan_layout = Project::normaliseGrid(json_decode($data['layout'], true));
         }
         // Publishing sets the date (now, unless one is given); a draft keeps it for later.
         $project->published_at = $data['status'] === 'published' ? ($data['published_at'] ?? $project->published_at ?? now()) : ($data['published_at'] ?? null);

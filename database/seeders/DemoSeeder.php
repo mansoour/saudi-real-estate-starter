@@ -263,10 +263,10 @@ class DemoSeeder extends Seeder
                 'en' => "Power, water, sewage and fibre\nPaved, lit streets\nA park and a mosque inside the plan\nCorner plots on two streets\nMinutes from King Salman Road\nDeeds ready for transfer",
             ],
             'city' => 'riyadh', 'district' => 'al_qirawan', 'latitude' => 24.8560, 'longitude' => 46.5760,
-            // Three blocks across, two rows; the last block holds the park and the mosque.
-            'plan_layout' => ['columns' => 3, 'rows' => 2, 'per_row' => 4, 'commercial' => true,
+            // The plan grid: three blocks across, two rows; the last block holds the park and the mosque.
+            'plan_layout' => Project::gridFromBlocks(['columns' => 3, 'rows' => 2, 'per_row' => 4, 'commercial' => true,
                 'streets' => ['top' => 20, 'middle' => 20, 'side' => 15, 'bottom' => 36],
-                'blocks' => [...array_fill(0, 5, ['top' => 'plots', 'bottom' => 'plots']), ['top' => 'park', 'bottom' => 'mosque']]],
+                'blocks' => [...array_fill(0, 5, ['top' => 'plots', 'bottom' => 'plots']), ['top' => 'park', 'bottom' => 'mosque']]]),
             'status' => 'published', 'published_at' => now()->subDays(3), 'created_by' => $admin->id,
         ]);
         $this->keep($project);
@@ -309,12 +309,12 @@ class DemoSeeder extends Seeder
             'city' => 'riyadh', 'district' => 'al_narjis', 'latitude' => 24.8432, 'longitude' => 46.6655,
             // Three blocks across, two rows; the clubhouse and pool sit in the middle of the top row, the
             // park and playground and the mosque and parking at the corners of the bottom row.
-            'plan_layout' => ['columns' => 3, 'rows' => 2, 'per_row' => 4, 'commercial' => false,
+            'plan_layout' => Project::gridFromBlocks(['columns' => 3, 'rows' => 2, 'per_row' => 4, 'commercial' => false,
                 'streets' => ['top' => 15, 'middle' => 12, 'side' => 12, 'bottom' => 20],
                 'blocks' => [
                     ['top' => 'plots', 'bottom' => 'plots'], ['top' => 'clubhouse', 'bottom' => 'pool'], ['top' => 'plots', 'bottom' => 'plots'],
                     ['top' => 'park', 'bottom' => 'playground'], ['top' => 'plots', 'bottom' => 'plots'], ['top' => 'mosque', 'bottom' => 'parking'],
-                ]],
+                ]]),
             'status' => 'published', 'published_at' => now()->subDay(), 'created_by' => $admin->id,
         ]);
         $this->keep($project);

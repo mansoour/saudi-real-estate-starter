@@ -1,7 +1,7 @@
 {{--
     A project's page: its type, name and place; how many plots are available, reserved and sold and the smallest one
     still available; call, WhatsApp and the plan PDF; the interactive plan (the plan picture with the plots drawn on it,
-    else the plan drawn from its template: blocks, streets and amenities), where tapping a plot shows its number, area, status and price; the pictures,
+    else the plan drawn from its template grid: streets, plots and amenities), where tapping a plot shows its number, area, status and price; the pictures,
     features, about, the map and every plot in a list.
 --}}
 @php
@@ -16,6 +16,8 @@
     $currency = (string) config('saas.currency', 'SAR');
     $drawn = $project->plotsAreDrawn();
     $plan = $drawn ? null : $project->planDrawing();
+    // A label's font size so it fits its tile: shorter for long words or small tiles.
+    $fit = fn (string $label, float $span, float $base) => round(min($base, max(9, ($span - 12) / max(3, mb_strlen($label) * 0.58))), 1);
     // The project's word for what it sells: plot (land) or unit (homes, shops).
     $noun = __('projects.nouns.'.$project->kind);
     $nounTitle = __('projects.noun_titles.'.$project->kind);
@@ -117,23 +119,22 @@
                             <div class="-mx-1 overflow-x-auto px-1 pb-2" dir="ltr">
                                 <svg viewBox="0 0 {{ $plan['width'] }} {{ $plan['height'] }}" class="project-plan block h-auto w-full min-w-[640px] rounded-2xl lg:min-w-0" role="group" aria-label="{{ __('projects.plots_titles.'.$project->kind) }}" data-test="plan-drawing">
                                     <rect x="0" y="0" width="{{ $plan['width'] }}" height="{{ $plan['height'] }}" rx="22" class="project-plan-ground"></rect>
-                                    @foreach ($plan['streets'] as $street)
-                                        <rect x="{{ $street['x'] }}" y="{{ $street['y'] }}" width="{{ $street['w'] }}" height="{{ $street['h'] }}" class="project-street"></rect>
-                                        @php($cx = $street['x'] + $street['w'] / 2)
-                                        @php($cy = $street['y'] + $street['h'] / 2)
-                                        <text x="{{ $cx }}" y="{{ $cy }}" text-anchor="middle" dominant-baseline="middle" class="project-street-label" @if ($street['vertical']) transform="rotate(-90 {{ $cx }} {{ $cy }})" @endif>{{ $street['label'] }}</text>
-                                    @endforeach
-                                    @foreach ($plan['amenities'] as $amenity)
-                                        <rect x="{{ $amenity['x'] }}" y="{{ $amenity['y'] }}" width="{{ $amenity['w'] }}" height="{{ $amenity['h'] }}" class="project-amenity is-{{ $amenity['kind'] }}"></rect>
-                                        @if ($amenity['kind'] !== 'empty')<text x="{{ $amenity['x'] + $amenity['w'] / 2 }}" y="{{ $amenity['y'] + $amenity['h'] / 2 }}" text-anchor="middle" dominant-baseline="middle" class="project-amenity-label is-{{ $amenity['kind'] }}">{{ __('projects.plan.amenities.'.$amenity['kind']) }}</text>@endif
-                                    @endforeach
-                                    @foreach ($plan['plots'] as ['plot' => $plot, 'x' => $x, 'y' => $y, 'w' => $w, 'h' => $h])
-                                        @if ($plot)
+                                    @foreach ($plan['tiles'] as $tile)
+                                        @php(['x' => $x, 'y' => $y, 'w' => $w, 'h' => $h] = $tile)
+                                        @php($cx = $x + $w / 2)
+                                        @php($cy = $y + $h / 2)
+                                        @if ($tile['kind'] === 'street')
+                                            <rect x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" class="project-street {{ $tile['road'] ? 'is-road' : '' }}"></rect>
+                                            <text x="{{ $cx }}" y="{{ $cy }}" text-anchor="middle" dominant-baseline="middle" class="project-street-label" style="font-size: {{ $fit($tile['label'], $tile['vertical'] ? $h : $w, min(15, ($tile['vertical'] ? $w : $h) * 0.42)) }}px" @if ($tile['vertical']) transform="rotate(-90 {{ $cx }} {{ $cy }})" @endif>{{ $tile['label'] }}</text>
+                                        @elseif ($tile['kind'] === 'amenity')
+                                            <rect x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" class="project-amenity is-{{ $tile['amenity'] }}"></rect>
+                                            @if ($tile['label'] !== '')<text x="{{ $cx }}" y="{{ $cy }}" text-anchor="middle" dominant-baseline="middle" class="project-amenity-label is-{{ $tile['amenity'] }}" style="font-size: {{ $fit($tile['label'], $w, 22) }}px">{{ $tile['label'] }}</text>@endif
+                                        @elseif ($plot = $tile['plot'])
                                             <g class="project-plot {{ $tone[$plot->status] }}" :class="selected && selected.id === {{ $plot->id }} && 'is-selected'" tabindex="0" role="button"
                                                aria-label="{{ $nounTitle }} {{ $plot->number }} · {{ __('projects.statuses.'.$plot->status) }}" @click="pick({{ $plot->id }})" @keydown.enter.prevent="pick({{ $plot->id }})" @keydown.space.prevent="pick({{ $plot->id }})" data-plot="{{ $plot->number }}">
                                                 <rect x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}"></rect>
-                                                <text x="{{ $x + $w / 2 }}" y="{{ $y + $h / 2 - 8 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-number">{{ $plot->number }}</text>
-                                                @if ($plot->area !== null)<text x="{{ $x + $w / 2 }}" y="{{ $y + $h / 2 + 20 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-area">{{ $number($plot->area) }}</text>@endif
+                                                <text x="{{ $cx }}" y="{{ $cy - 8 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-number" style="font-size: {{ $fit((string) $plot->number, $w, 26) }}px">{{ $plot->number }}</text>
+                                                @if ($plot->area !== null)<text x="{{ $cx }}" y="{{ $cy + 20 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-area">{{ $number($plot->area) }}</text>@endif
                                             </g>
                                         @else
                                             <rect x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" class="project-plot-empty"></rect>

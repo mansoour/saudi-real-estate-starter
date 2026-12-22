@@ -74,54 +74,92 @@
                 </div>
             </section>
 
-            {{-- The plan template: the grid of blocks, plots a row, street widths, and what fills each half block. --}}
-            @php($layout = $project->exists ? $project->planLayout() : (new \App\Models\Project)->planLayout())
+            {{-- The plan template: a grid painted cell by cell with plots, streets and amenities (resources/js/plan-editor.ts). --}}
+            @php($grid = \App\Models\Project::normaliseGrid(json_decode((string) old('layout', ''), true)) ?? ($project->exists ? $project->planGrid() : \App\Models\Project::gridFromBlocks([], 0)))
+            @php($lineButton = 'inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40')
             <section class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5" data-test="plan-layout"
-                     x-data="{
-                        columns: @js(old('layout.columns', $layout['columns'])), rows: @js(old('layout.rows', $layout['rows'])), perRow: @js(old('layout.per_row', $layout['per_row'])),
-                        blocks: @js(old('layout.blocks', $layout['blocks'])), plots: @js($project->exists ? $project->plots->count() : 0),
-                        get count() { return this.columns * this.rows },
-                        block(i) { while (this.blocks.length <= i) { this.blocks.push({ top: 'plots', bottom: 'plots' }) } return this.blocks[i] },
-                        get capacity() { let total = 0; for (let i = 0; i < this.count; i++) { const b = this.block(i); total += (b.top === 'plots' ? +this.perRow : 0) + (b.bottom === 'plots' ? +this.perRow : 0) } return total }
-                     }">
-                <h2 class="font-semibold">{{ __('projects.admin.layout.title') }}</h2>
-                <p class="text-xs text-gray-500">{{ __('projects.admin.layout.hint') }}</p>
-                <div class="grid gap-4 sm:grid-cols-3">
-                    <div><x-input-label for="plan-columns" :value="__('projects.admin.layout.columns')" /><input id="plan-columns" name="layout[columns]" type="number" min="1" max="6" x-model.number="columns" class="{{ $field }}"></div>
-                    <div><x-input-label for="plan-rows" :value="__('projects.admin.layout.rows')" /><input id="plan-rows" name="layout[rows]" type="number" min="1" max="8" x-model.number="rows" class="{{ $field }}"></div>
-                    <div><x-input-label for="plan-per-row" :value="__('projects.admin.layout.per_row')" /><input id="plan-per-row" name="layout[per_row]" type="number" min="2" max="8" x-model.number="perRow" class="{{ $field }}"></div>
+                     x-data="planEditor({ cells: @js($grid['cells']), plots: @js($project->exists ? $project->plots->count() : 0), max: {{ \App\Models\Project::GRID_MAX }}, widths: @js(\App\Models\Project::STREET_WIDTHS) })"
+                     @pointerup.window="stop()" @pointercancel.window="stop()">
+                <input type="hidden" name="layout" :value="json">
+                <div>
+                    <h2 class="font-semibold">{{ __('projects.admin.layout.title') }}</h2>
+                    <p class="mt-1 text-xs text-gray-500">{{ __('projects.admin.layout.hint') }}</p>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-4">
-                    @foreach (['top', 'middle', 'side', 'bottom'] as $street)
-                        <div>
-                            <x-input-label :for="'plan-street-'.$street" :value="__('projects.admin.layout.'.$street)" />
-                            <select id="plan-street-{{ $street }}" name="layout[streets][{{ $street }}]" class="{{ $field }}">
-                                @foreach (\App\Models\Project::STREET_WIDTHS as $width)
-                                    <option value="{{ $width }}" @selected((int) old('layout.streets.'.$street, $layout['streets'][$street]) === $width)>{{ __('projects.plan.street', ['width' => $width]) }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @endforeach
-                </div>
-                <label class="flex items-center gap-2 text-sm"><input type="hidden" name="layout[commercial]" value="0"><input type="checkbox" name="layout[commercial]" value="1" @checked(old('layout.commercial', $layout['commercial'])) class="rounded border-gray-300"> {{ __('projects.admin.layout.commercial') }}</label>
-                <div class="grid gap-3" :style="'grid-template-columns: repeat(' + columns + ', minmax(0, 1fr))'" dir="ltr">
-                    <template x-for="i in count" :key="i">
-                        <fieldset class="space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-3" :dir="document.documentElement.dir">
-                            <legend class="px-1 text-xs font-semibold text-gray-700" x-text="@js(__('projects.admin.layout.block', ['number' => '__n__'])).replace('__n__', i)"></legend>
-                            @foreach (['top', 'bottom'] as $half)
-                                <label class="block text-[11px] text-gray-500">{{ __('projects.admin.layout.half_'.$half) }}
-                                    <select :name="'layout[blocks][' + (i - 1) + '][{{ $half }}]'" x-model="block(i - 1).{{ $half }}" class="mt-0.5 block w-full rounded-md border-gray-300 text-xs">
-                                        <option value="plots">{{ __('projects.admin.layout.plots') }}</option>
-                                        @foreach (\App\Models\Project::AMENITIES as $amenity)
-                                            <option value="{{ $amenity }}">{{ __('projects.plan.amenities.'.$amenity) }}</option>
-                                        @endforeach
-                                    </select>
-                                </label>
+                <x-input-error :messages="$errors->get('layout')" />
+
+                {{-- The tools: plot, street and road with their width, every amenity, and the eraser. --}}
+                <div class="space-y-3 rounded-xl bg-gray-50 p-3">
+                    <p class="text-xs font-semibold text-gray-700">{{ __('projects.admin.layout.tools') }}</p>
+                    <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="{{ __('projects.admin.layout.tools') }}">
+                        @foreach (['p' => __('projects.admin.layout.plot'), 'street' => __('projects.admin.layout.street'), 'road' => __('projects.admin.layout.road')] + collect(\App\Models\Project::AMENITIES)->mapWithKeys(fn ($amenity) => [$amenity => __('projects.plan.amenities.'.$amenity)])->all() + ['' => __('projects.admin.layout.ground')] as $tool => $label)
+                            @php($swatch = match ((string) $tool) { 'p' => 'is-plot', 'street' => 'is-street', 'road' => 'is-road', '' => 'is-ground', default => 'is-'.$tool })
+                            <button type="button" role="radio" @click="tool = @js((string) $tool)" :aria-checked="tool === @js((string) $tool)"
+                                    :class="tool === @js((string) $tool) ? 'border-brand-700 ring-2 ring-brand-600/30 bg-white' : 'border-gray-300 bg-white hover:bg-gray-50'"
+                                    class="inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium text-gray-800" data-tool="{{ $tool }}">
+                                <span class="plan-cell {{ $swatch }} h-4 w-4 rounded-sm" aria-hidden="true"></span>{{ $label }}
+                            </button>
+                        @endforeach
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3" x-show="tool === 'street' || tool === 'road'" x-cloak>
+                        <label for="plan-width" class="text-xs font-medium text-gray-700">{{ __('projects.admin.layout.width') }}</label>
+                        <select id="plan-width" x-model.number="width" class="rounded-md border-gray-300 py-1 text-xs">
+                            @foreach (\App\Models\Project::STREET_WIDTHS as $width)
+                                <option value="{{ $width }}">{{ __('projects.admin.layout.metres', ['width' => $width]) }}</option>
                             @endforeach
-                        </fieldset>
-                    </template>
+                        </select>
+                    </div>
+                </div>
+
+                {{-- Whole lines and history. --}}
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" class="{{ $lineButton }}" @click="insert('after', 'row')" :disabled="rows >= max">@svg('lucide-rows-3', 'h-3.5 w-3.5', ['aria-hidden' => 'true']){{ __('projects.admin.layout.add_row') }}</button>
+                    <button type="button" class="{{ $lineButton }}" @click="insert('after', 'col')" :disabled="cols >= max">@svg('lucide-columns-3', 'h-3.5 w-3.5', ['aria-hidden' => 'true']){{ __('projects.admin.layout.add_column') }}</button>
+                    <button type="button" class="{{ $lineButton }}" @click="undo()" :disabled="!history.length">@svg('lucide-undo-2', 'h-3.5 w-3.5', ['aria-hidden' => 'true']){{ __('projects.admin.layout.undo') }}</button>
+                    <button type="button" class="{{ $lineButton }}" @click="clear(@js(__('projects.admin.layout.clear_confirm')))">@svg('lucide-eraser', 'h-3.5 w-3.5', ['aria-hidden' => 'true']){{ __('projects.admin.layout.clear') }}</button>
+                    <span class="ms-auto text-xs text-gray-500" x-text="@js(__('projects.admin.layout.size', ['cols' => '__c__', 'rows' => '__r__'])).replace('__c__', cols).replace('__r__', rows)"></span>
+                </div>
+                <div x-show="line" x-cloak class="flex flex-wrap items-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2" data-test="plan-line">
+                    <span class="text-xs font-semibold text-brand-900" x-text="line && (line.type === 'row' ? @js(__('projects.admin.layout.row', ['number' => '__n__'])) : @js(__('projects.admin.layout.column', ['number' => '__n__']))).replace('__n__', line.index + 1)"></span>
+                    <button type="button" class="{{ $lineButton }}" @click="insert('before')">{{ __('projects.admin.layout.insert_before') }}</button>
+                    <button type="button" class="{{ $lineButton }}" @click="insert('after')">{{ __('projects.admin.layout.insert_after') }}</button>
+                    <button type="button" class="{{ $lineButton }}" @click="fill()">{{ __('projects.admin.layout.fill') }}</button>
+                    <button type="button" class="{{ $lineButton }} text-red-700" @click="remove()">{{ __('projects.admin.layout.delete') }}</button>
+                </div>
+
+                {{-- The grid, laid out like the drawn plan (left to right). --}}
+                <div class="overflow-x-auto pb-1" dir="ltr">
+                    <div class="inline-grid gap-px select-none" :style="'grid-template-columns: 1.75rem repeat(' + cols + ', 1.6rem)'" style="touch-action: none;" @pointermove="move($event)" data-test="plan-grid">
+                        <span></span>
+                        <template x-for="(_, c) in cells[0]" :key="'c' + c">
+                            <button type="button" class="h-6 rounded-sm text-[10px] font-semibold tabular-nums" :class="isPicked('col', c) ? 'bg-brand-700 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'" @click="pick('col', c)" x-text="c + 1"></button>
+                        </template>
+                        <template x-for="(row, r) in cells" :key="'r' + r">
+                            <div class="contents">
+                                <button type="button" class="h-6 rounded-sm text-[10px] font-semibold tabular-nums" :class="isPicked('row', r) ? 'bg-brand-700 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'" @click="pick('row', r)" x-text="r + 1"></button>
+                                <template x-for="(cell, c) in row" :key="r + '-' + c">
+                                    <span class="plan-cell flex h-6 items-center justify-center text-[9px] font-semibold tabular-nums" :class="[cellClass(cell), (isPicked('row', r) || isPicked('col', c)) && 'is-picked']"
+                                          :data-row="r" :data-col="c" @pointerdown="start($event, r, c)" x-text="cellText(cell)"></span>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
                 </div>
                 <p class="text-sm" :class="capacity < plots ? 'text-amber-700' : 'text-gray-600'" x-text="@js(__('projects.admin.layout.capacity', ['capacity' => '__c__', 'count' => '__p__'])).replace('__c__', capacity).replace('__p__', plots)"></p>
+
+                {{-- Start again from blocks. --}}
+                <details class="rounded-xl border border-gray-200 p-3">
+                    <summary class="cursor-pointer text-sm font-medium text-gray-800">{{ __('projects.admin.layout.generate') }}</summary>
+                    <p class="mt-2 text-xs text-gray-500">{{ __('projects.admin.layout.generate_hint') }}</p>
+                    <div class="mt-3 flex flex-wrap items-end gap-3">
+                        @foreach (['across', 'down', 'perRow' => 'per_row'] as $field => $key)
+                            @php([$field, $key] = is_int($field) ? [$key, $key] : [$field, $key])
+                            <label class="text-xs text-gray-600">{{ __('projects.admin.layout.'.$key) }}
+                                <input type="number" min="1" max="8" x-model.number="generator.{{ $field }}" class="mt-1 block w-24 rounded-md border-gray-300 text-sm">
+                            </label>
+                        @endforeach
+                        <button type="button" class="{{ $lineButton }}" @click="generate(@js(__('projects.admin.layout.generate_confirm')))">{{ __('projects.admin.layout.generate_button') }}</button>
+                    </div>
+                </details>
             </section>
         </div>
 

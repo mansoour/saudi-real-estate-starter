@@ -51,24 +51,37 @@ class ProjectsTest extends TestCase
         $this->get($project->fresh()->brochureUrl())->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
 
-    public function test_staff_lay_out_the_plan_template_and_visitors_get_a_generated_plan_pdf(): void
+    public function test_staff_draw_the_plan_on_the_grid_and_visitors_get_a_generated_plan_pdf(): void
     {
         Storage::fake(Project::DISK);
         $staff = $this->staff('property_manager');
-        $fields = [
-            'title' => ['en' => 'Fixture Oasis Compound'], 'kind' => 'residential', 'status' => 'published',
-            'layout' => ['columns' => 2, 'rows' => 1, 'per_row' => 2, 'commercial' => '0',
-                'streets' => ['top' => 15, 'middle' => 12, 'side' => 12, 'bottom' => 20],
-                'blocks' => [['top' => 'plots', 'bottom' => 'plots'], ['top' => 'clubhouse', 'bottom' => 'pool']]],
-        ];
+        // Two streets across, one down between the plots and the amenities, a pool and a gate.
+        $grid = ['cells' => [
+            ['s15', 's15', 's15', 's15', 's15'],
+            ['p', 'p', 's12', 'pool', 'gate'],
+            ['p', 'p', 's12', 'pool', 'pool'],
+            ['r36', 'r36', 'r36', 'r36', 'r36'],
+        ]];
+        $fields = ['title' => ['en' => 'Fixture Oasis Compound'], 'kind' => 'residential', 'status' => 'published'];
 
-        // A street width outside the list is refused.
-        $this->actingAsStaff($staff)->post(route('admin.projects.store'), array_replace_recursive($fields, ['layout' => ['streets' => ['top' => 13]]]))
-            ->assertSessionHasErrors('layout.streets.top');
-        $this->post(route('admin.projects.store'), $fields)->assertRedirect();
+        // A street width outside the list, or rows of different lengths, are refused.
+        $bad = $grid;
+        $bad['cells'][0][0] = 's13';
+        $this->actingAsStaff($staff)->post(route('admin.projects.store'), [...$fields, 'layout' => json_encode($bad)])->assertSessionHasErrors('layout');
+        $this->post(route('admin.projects.store'), [...$fields, 'layout' => json_encode(['cells' => [['p', 'p'], ['p']]])])->assertSessionHasErrors('layout');
+
+        $this->post(route('admin.projects.store'), [...$fields, 'layout' => json_encode($grid)])->assertRedirect();
         $project = Project::query()->sole();
-        $this->assertSame('pool', $project->planLayout()['blocks'][1]['bottom']);
+        $this->assertSame($grid['cells'], $project->planGrid()['cells']);
         $this->assertSame(4, $project->planCapacity());
+
+        // The drawing: the full-width rows become one street each, the side street one tile down,
+        // and the pool (not a rectangle) a tile a cell, labelled once.
+        $tiles = collect($project->planDrawing()['tiles']);
+        $this->assertSame(['15 m street', '36 m road (commercial)', '12 m street'], $tiles->where('kind', 'street')->pluck('label')->all());
+        $this->assertSame([false, false, true], $tiles->where('kind', 'street')->pluck('vertical')->all());
+        $this->assertSame(['Pool', '', ''], $tiles->where('amenity', 'pool')->pluck('label')->values()->all());
+        $this->assertSame(1, $tiles->where('amenity', 'gate')->count());
 
         $this->post(route('admin.projects.plots.store', $project), ['from' => 1, 'count' => 4, 'area' => 300]);
         $plot = $project->plots()->where('number', '1')->sole();
