@@ -207,3 +207,24 @@ owner's own phone.
   `/forms/{address}` with its introduction, questions, sign-in and payment settings, listed in the
   footer under Services while shown; its requests arrive under its name.
 - **Header:** one "Sign in" (دخول) button opens the sign-in window; the figures band is slimmer.
+
+## Projects (2026-12-22)
+
+Land plans (مخطط أراضٍ) and developments, at /projects and /projects/{slug}, edited in Admin →
+Projects (App\Models\Project, App\Models\ProjectPlot):
+
+- **A project** has its type (land plan, residential or commercial project), name, about text and
+  features (one a line) in each language, city and district, a map pin, a plan picture, a PDF
+  brochure and up to 12 pictures. Draft until published; staff can preview a draft.
+- **Plots** are added in bulk (from a number, how many, an area) and edited in one table: number,
+  area, optional price, available / reserved / sold. The page counts them and shows the smallest
+  available area.
+- **The interactive plan:** with a plan picture, staff draw each plot on it (click its corners,
+  finish); once every plot is drawn the page shows the picture with the plots coloured by status.
+  Until then the plots are laid out automatically in blocks of ten between streets. Tapping a plot
+  shows its number, area, status and price, with a WhatsApp link that names the plot.
+- **Demo data:** "مخطط الأفق السكني" in Al Qirawan, 40 plots (21 available, 5 reserved, 14 sold).
+
+The home search's price ranges are worked out from the listed properties for each tab (all, buy,
+rent) at round numbers, with how many properties each holds (App\Support\PriceRanges); with fewer
+than four listings the ranges in config/real_estate.php are used.

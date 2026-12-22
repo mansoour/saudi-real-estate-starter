@@ -60,7 +60,10 @@ return [
     'listing_photos' => 10,
 
     // The price ranges offered by the home page search, in SAR: [from, up to] (null: no limit).
+    // Price ranges in the home search when there are too few listings to work them out from
+    // (App\Support\PriceRanges): for sale, and for rent (per period).
     'price_ranges' => [[null, 500000], [500000, 1000000], [1000000, 2000000], [2000000, 5000000], [5000000, null]],
+    'rent_price_ranges' => [[null, 30000], [30000, 50000], [50000, 80000], [80000, 150000], [150000, null]],
 
     // Where the map opens when a property has no pin yet (Riyadh).
     'map_center' => ['lat' => 24.7136, 'lng' => 46.6753],

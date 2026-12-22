@@ -11,6 +11,7 @@
             ['admin.requests.index', 'admin.requests.*', 'admin.nav.requests', $P::RequestsManage, 'inbox'],
             'billing',
             ['admin.properties.index', 'admin.properties.*', 'admin.nav.properties', $P::PropertiesManage, 'building-2'],
+            ['admin.projects.index', 'admin.projects.*', 'admin.nav.projects', $P::PropertiesManage, 'map'],
             ['admin.support.index', 'admin.support.*', 'admin.nav.support', $P::SupportAccess, 'life-buoy'],
             'chats',
         ],

@@ -67,13 +67,18 @@
     foreach ($realEstate->types() as $type => $typeName) {
         $typeItems[] = ['label' => $typeName, 'fields' => ['type' => $type], 'search' => $realEstate->searchWords('type', $type)];
     }
-    $priceItems = [['label' => __('public.home.search.any_price'), 'fields' => ['min_price' => '', 'max_price' => ''], 'search' => '']];
-    foreach (config('real_estate.price_ranges') as $range) {
-        $priceItems[] = ['label' => match (true) {
-            $range[0] === null => __('public.home.search.price_upto', ['max' => $number($range[1])]),
-            $range[1] === null => __('public.home.search.price_over', ['min' => $number($range[0])]),
-            default => __('public.home.search.price_between', ['min' => $number($range[0]), 'max' => $number($range[1])]),
-        }, 'fields' => ['min_price' => (string) ($range[0] ?? ''), 'max_price' => (string) ($range[1] ?? '')], 'search' => implode(' ', array_filter($range))];
+    // Price ranges worked out from the listings, for each tab (all, buy, rent), with how many each holds.
+    $priceItems = [];
+    foreach (['all' => null, 'sale' => 'sale', 'rent' => 'rent'] as $tab => $purpose) {
+        $priceItems[$tab] = [['label' => __('public.home.search.any_price'), 'fields' => ['min_price' => '', 'max_price' => ''], 'search' => '']];
+        foreach (\App\Support\PriceRanges::for($purpose) as $range) {
+            $priceItems[$tab][] = ['label' => match (true) {
+                $range['min'] === null => __('public.home.search.price_upto', ['max' => $number($range['max'])]),
+                $range['max'] === null => __('public.home.search.price_over', ['min' => $number($range['min'])]),
+                default => __('public.home.search.price_between', ['min' => $number($range['min']), 'max' => $number($range['max'])]),
+            }, 'hint' => $range['count'] > 0 ? trans_choice('public.home.cities_count', $range['count'], ['count' => $number($range['count'])]) : null,
+                'fields' => ['min_price' => (string) ($range['min'] ?? ''), 'max_price' => (string) ($range['max'] ?? '')], 'search' => implode(' ', array_filter([$range['min'], $range['max']]))];
+        }
     }
 @endphp
 <div class="relative z-20 mx-auto -mt-24 max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -89,7 +94,12 @@
         <div class="home-search grid gap-1 rounded-[1.75rem] bg-white p-3 shadow-[0_8px_24px_-12px_rgb(0_0_0/.16)] md:grid-cols-[1.3fr_1fr_1fr_auto] md:items-center md:rounded-full md:p-2.5 md:ps-6">
             <x-combo-field id="location" icon="map-pin" :label="__('public.home.search.location')" :placeholder="__('public.home.search.location_placeholder')" :empty="__('public.home.search.nothing')" :items="$locationItems" :fields="['city', 'district']" />
             <x-combo-field id="type" icon="house" class="md:border-s md:border-gray-200" :label="__('public.home.search.type')" :placeholder="__('public.home.search.any_type')" :empty="__('public.home.search.nothing')" :items="$typeItems" :fields="['type']" />
-            <x-combo-field id="price" icon="tag" :label="__('public.home.search.price')" :placeholder="__('public.home.search.any_price')" :empty="__('public.home.search.nothing')" :items="$priceItems" :fields="['min_price', 'max_price']" />
+            {{-- One price field per tab, so the ranges fit what is searched (switching tabs starts the price afresh). --}}
+            @foreach (['all' => '', 'sale' => 'sale', 'rent' => 'rent'] as $tab => $purposeValue)
+                <template x-if="purpose === @js($purposeValue)">
+                    <x-combo-field id="price-{{ $tab }}" icon="tag" :label="__('public.home.search.price')" :placeholder="__('public.home.search.any_price')" :empty="__('public.home.search.nothing')" :items="$priceItems[$tab]" :fields="['min_price', 'max_price']" />
+                </template>
+            @endforeach
             <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-brand-800 px-10 py-3.5 text-sm font-medium text-white transition hover:bg-brand-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 md:mt-0">
                 @svg('lucide-search', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('public.home.search_submit') }}
             </button>

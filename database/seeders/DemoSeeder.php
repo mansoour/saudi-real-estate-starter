@@ -6,6 +6,7 @@ use App\Models\BlogCategory;
 use App\Models\MemberProfile;
 use App\Models\PaymentAccount;
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\Property;
 use App\Models\PropertyRequest;
 use App\Models\User;
@@ -63,6 +64,7 @@ class DemoSeeder extends Seeder
         $this->blog($admin);
         $this->properties($admin);
         $this->requests($admin);
+        $this->projects($admin);
 
         DB::table('settings')->updateOrInsert(['key' => self::SETTING], ['value' => json_encode($this->created), 'created_at' => now(), 'updated_at' => now()]);
         $this->command?->info('Demo data added. Sign in as admin@demo.example.test / '.self::PASSWORD.'.');
@@ -239,6 +241,46 @@ class DemoSeeder extends Seeder
         Storage::disk(Property::DISK)->put($path, (string) file_get_contents(database_path('seeders/demo-images/apartment-living.webp')));
         $this->keep($property->images()->create(['path' => $path, 'sort_order' => 1]));
         $listing->events()->create(['type' => 'listing_property', 'data' => ['property' => $property->reference(), 'listed' => true], 'user_id' => null, 'created_at' => now()->subDays(6)]);
+    }
+
+    /**
+     * A land plan to show the projects pages: 40 plots of 625 and 700 m² in Al Qirawan, Riyadh, 21
+     * available, 5 reserved and 14 sold, laid out in blocks (no plan picture), with two pictures.
+     */
+    private function projects(User $admin): void
+    {
+        $project = Project::query()->create([
+            'slug' => 'al-ufuq-residential-plan',
+            'kind' => 'land',
+            'title' => ['ar' => 'مخطط الأفق السكني', 'en' => 'Al Ufuq Residential Plan'],
+            'description' => [
+                'ar' => 'مخطط سكني معتمد في حي القيروان شمال الرياض، 40 قطعة بمساحات 625 و700 م² على شوارع 15 و20 مترًا وطريق تجاري بعرض 36 مترًا. الخدمات واصلة لكل قطعة، وفي المخطط حديقة ومسجد، والصكوك جاهزة للإفراغ.',
+                'en' => 'An approved residential plan in Al Qirawan, north Riyadh: 40 plots of 625 and 700 m² on 15 and 20 metre streets and a 36 metre commercial road. Every plot has its services connected, the plan has a park and a mosque, and the deeds are ready for transfer.',
+            ],
+            'features' => [
+                'ar' => "كهرباء وماء وصرف صحي وألياف بصرية\nشوارع مسفلتة ومنارة\nحديقة ومسجد داخل المخطط\nقطع زاوية على شارعين\nدقائق من طريق الملك سلمان\nصكوك جاهزة للإفراغ",
+                'en' => "Power, water, sewage and fibre\nPaved, lit streets\nA park and a mosque inside the plan\nCorner plots on two streets\nMinutes from King Salman Road\nDeeds ready for transfer",
+            ],
+            'city' => 'riyadh', 'district' => 'al_qirawan', 'latitude' => 24.8560, 'longitude' => 46.5760,
+            'status' => 'published', 'published_at' => now()->subDays(3), 'created_by' => $admin->id,
+        ]);
+        $this->keep($project);
+
+        $sold = [1, 2, 5, 9, 10, 13, 17, 18, 21, 25, 26, 33, 34, 37];
+        $reserved = [3, 14, 22, 29, 38];
+        foreach (range(1, 40) as $number) {
+            $this->keep($project->plots()->create([
+                'number' => (string) $number,
+                'area' => in_array($number % 4, [0, 1], true) ? 700 : 625,
+                'status' => in_array($number, $sold, true) ? 'sold' : (in_array($number, $reserved, true) ? 'reserved' : 'available'),
+                'sort_order' => $number,
+            ]));
+        }
+        foreach (['land-plot.webp', 'new-villa.webp'] as $order => $photo) {
+            $path = 'projects/'.$project->id.'/images-'.Str::lower(Str::random(20)).'.webp';
+            Storage::disk(Project::DISK)->put($path, (string) file_get_contents(database_path('seeders/demo-images/'.$photo)));
+            $this->keep($project->images()->create(['path' => $path, 'sort_order' => $order + 1]));
+        }
     }
 
     /**

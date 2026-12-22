@@ -95,6 +95,7 @@ return [
         'cities' => 'المدن',
         'sign_in' => 'دخول',
         'refunds' => 'سياسة الاسترداد',
+        'projects' => 'المشاريع',
     ],
     'locale' => [
         'label' => 'اللغة',

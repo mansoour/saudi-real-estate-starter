@@ -1234,6 +1234,7 @@ return [
         'features' => 'تشغيل الميزات',
         'request_forms' => 'نماذج الطلبات',
         'payments' => 'المدفوعات والفواتير',
+        'projects' => 'المشاريع',
     ],
     'dashboard' => [
         'title' => 'نظرة عامة',
@@ -2717,6 +2718,12 @@ return [
                 'created' => 'إضافة نموذج طلب',
                 'deleted' => 'حذف نموذج طلب',
             ],
+            'projects' => [
+                'created' => 'إنشاء مشروع',
+                'updated' => 'تعديل مشروع',
+                'deleted' => 'حذف مشروع',
+                'plots' => 'تعديل قطع مشروع',
+            ],
         ],
         'counts' => [
             'today' => 'اليوم',
@@ -3306,6 +3313,7 @@ return [
             'listing' => 'اعرض عقارك',
             'valuation' => 'طلب تقييم عقار',
             'cities' => 'المدن',
+            'projects' => 'المشاريع',
         ],
         'built_in' => [
             'about' => 'من نحن',

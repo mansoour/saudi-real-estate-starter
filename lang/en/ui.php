@@ -94,6 +94,7 @@ return [
         'cities' => 'Cities',
         'sign_in' => 'Sign in',
         'refunds' => 'Refund policy',
+        'projects' => 'Projects',
     ],
     'locale' => [
         'label' => 'Language',

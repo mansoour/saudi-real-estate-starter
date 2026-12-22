@@ -1232,6 +1232,7 @@ return [
         'features' => 'Features on and off',
         'request_forms' => 'Request forms',
         'payments' => 'Payments and invoices',
+        'projects' => 'Projects',
     ],
     'dashboard' => [
         'title' => 'Overview',
@@ -2715,6 +2716,12 @@ return [
                 'created' => 'Request form added',
                 'deleted' => 'Request form deleted',
             ],
+            'projects' => [
+                'created' => 'Project created',
+                'updated' => 'Project updated',
+                'deleted' => 'Project deleted',
+                'plots' => 'Project plots updated',
+            ],
         ],
         'counts' => [
             'today' => 'Today',
@@ -3304,6 +3311,7 @@ return [
             'listing' => 'List your property',
             'valuation' => 'Valuation request',
             'cities' => 'Cities',
+            'projects' => 'Projects',
         ],
         'built_in' => [
             'about' => 'About',

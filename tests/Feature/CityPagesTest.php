@@ -45,7 +45,7 @@ class CityPagesTest extends TestCase
     {
         $page = $this->get('/')->assertOk()
             ->assertSee('data-test="search-purpose-sale"', false)->assertSee('data-test="search-purpose-rent"', false)
-            ->assertSee('data-test="combo-location"', false)->assertSee('data-test="combo-type"', false)->assertSee('data-test="combo-price"', false)
+            ->assertSee('data-test="combo-location"', false)->assertSee('data-test="combo-type"', false)->assertSee('data-test="combo-price-all"', false)->assertSee('data-test="combo-price-rent"', false)
             ->getContent();
         // A district carries its city and both names, so typing either language finds it.
         $this->assertStringContainsString('al_malqa', $page);

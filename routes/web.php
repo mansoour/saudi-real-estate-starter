@@ -41,6 +41,7 @@ use App\Http\Controllers\Admin\NewsletterAdminController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Admin\PaymentAccountController;
+use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Admin\PropertyRequestController as AdminPropertyRequestController;
 use App\Http\Controllers\Admin\PropertyTypeController as AdminPropertyTypeController;
@@ -80,6 +81,7 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PartnerProgramController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyRequestController;
 use App\Http\Controllers\PublicPageController;
@@ -133,6 +135,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Properties: all, for sale, for rent (as cards or on a map), and each property's page.
 Route::get('/properties', [PropertyController::class, 'index'])->name('properties.index');
+Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->where('project', '[a-z0-9-]+')->name('projects.show');
+Route::get('/media/projects/{image}/{file}', [ProjectController::class, 'image'])->whereNumber('image')->name('media.project-image');
+Route::get('/media/project-files/{project:slug}/{file}/{name}', [ProjectController::class, 'file'])->where(['project' => '[a-z0-9-]+', 'file' => 'plan|brochure'])->name('media.project-file');
 Route::get('/for-sale', [PropertyController::class, 'sale'])->name('properties.sale');
 Route::get('/for-rent', [PropertyController::class, 'rent'])->name('properties.rent');
 Route::get('/properties/{property:slug}', [PropertyController::class, 'show'])->where('property', '[a-z0-9-]+')->name('properties.show');
@@ -543,6 +549,21 @@ Route::prefix('admin')
                 Route::post('/{property}/images', 'uploadImages')->name('images.store');
                 Route::patch('/{property}/images', 'sortImages')->name('images.sort');
                 Route::delete('/{property}/images/{image}', 'deleteImage')->name('images.destroy');
+            });
+            // Projects: land plans and developments with their plots (Admin\ProjectController).
+            Route::middleware('can:'.Permission::PropertiesManage->value)->prefix('projects')->name('projects.')->controller(AdminProjectController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{project}/edit', 'edit')->name('edit');
+                Route::put('/{project}', 'update')->name('update');
+                Route::delete('/{project}', 'destroy')->name('destroy');
+                Route::post('/{project}/images', 'uploadImages')->name('images.store');
+                Route::delete('/{project}/images/{image}', 'deleteImage')->whereNumber('image')->name('images.destroy');
+                Route::post('/{project}/plots', 'addPlots')->name('plots.store');
+                Route::put('/{project}/plots', 'updatePlots')->name('plots.update');
+                Route::delete('/{project}/plots/{plot}', 'deletePlot')->whereNumber('plot')->name('plots.destroy');
+                Route::put('/{project}/plots/{plot}/shape', 'saveShape')->whereNumber('plot')->name('plots.shape');
             });
             // Property types, cities and districts (App\Support\RealEstateCatalog).
             Route::middleware('can:'.Permission::PropertiesManage->value)->group(function () {

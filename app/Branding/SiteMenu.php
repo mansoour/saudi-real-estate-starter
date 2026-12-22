@@ -24,7 +24,7 @@ class SiteMenu
 
     /** Site pages an item can open, with their built-in names. */
     public const PAGES = [
-        'home' => 'ui.nav.home', 'sale' => 'ui.nav.sale', 'rent' => 'ui.nav.rent', 'properties' => 'ui.nav.properties', 'cities' => 'ui.nav.cities', 'wanted' => 'ui.nav.wanted', 'listing' => 'ui.nav.listing', 'valuation' => 'ui.nav.valuation', 'about' => 'ui.nav.about', 'reviews' => 'ui.nav.reviews',
+        'home' => 'ui.nav.home', 'sale' => 'ui.nav.sale', 'rent' => 'ui.nav.rent', 'properties' => 'ui.nav.properties', 'projects' => 'ui.nav.projects', 'cities' => 'ui.nav.cities', 'wanted' => 'ui.nav.wanted', 'listing' => 'ui.nav.listing', 'valuation' => 'ui.nav.valuation', 'about' => 'ui.nav.about', 'reviews' => 'ui.nav.reviews',
         'blog' => 'ui.nav.blog', 'help' => 'ui.nav.help', 'contact' => 'ui.nav.contact',
         'newsletter' => 'ui.nav.newsletter', 'partners' => 'ui.nav.partners', 'privacy' => 'ui.nav.privacy',
         'terms' => 'ui.nav.terms', 'refunds' => 'ui.nav.refunds', 'cookies' => 'ui.nav.cookies',
@@ -41,7 +41,7 @@ class SiteMenu
     public function defaults(): array
     {
         return array_map(fn (string $target) => ['target' => $target, 'url' => '', 'label' => ['ar' => '', 'en' => ''], 'enabled' => true],
-            ['page:home', 'page:about', 'page:sale', 'page:rent', 'page:wanted', 'page:listing', 'page:valuation', 'page:contact']);
+            ['page:home', 'page:about', 'page:sale', 'page:rent', 'page:projects', 'page:wanted', 'page:listing', 'page:valuation', 'page:contact']);
     }
 
     /** @return list<array{target: string, url: string, label: array<string, string>, enabled: bool}> */

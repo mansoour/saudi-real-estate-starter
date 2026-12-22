@@ -1,0 +1,213 @@
+{{--
+    A project's page: its type, name and place; how many plots are available, reserved and sold and the smallest one
+    still available; call, WhatsApp and the brochure; the interactive plan (the plan picture with the plots drawn on it,
+    else the plots laid out in blocks), where tapping a plot shows its number, area, status and price; the pictures,
+    features, about, the map and every plot in a list.
+--}}
+@php
+    // Western digits, like the plot numbers.
+    $number = fn ($value) => \Illuminate\Support\Number::format((float) $value, maxPrecision: 2, locale: 'en');
+    $title = (string) $project->localized('title');
+    $settings = app(\App\Settings\SettingsService::class);
+    $phone = (string) $settings->get('contact.phone');
+    $whatsapp = preg_replace('/\D/', '', (string) $settings->get('contact.whatsapp'));
+    $counts = $project->counts();
+    $smallest = $project->smallestAvailableArea();
+    $currency = (string) config('saas.currency', 'SAR');
+    $drawn = $project->plotsAreDrawn();
+    $plan = $drawn ? null : $project->autoPlan();
+    $brochureSize = $project->brochure_size ? ($project->brochure_size >= 1048576
+        ? __('projects.mb', ['size' => $number(round($project->brochure_size / 1048576, 1))])
+        : __('projects.kb', ['size' => $number((int) ceil($project->brochure_size / 1024))])) : null;
+    $plots = $project->plots->map(fn ($plot) => [
+        'id' => $plot->id,
+        'number' => $plot->number,
+        'area' => $plot->area !== null ? __('projects.area', ['area' => $number($plot->area)]) : null,
+        'status' => $plot->status,
+        'status_label' => __('projects.statuses.'.$plot->status),
+        'price' => $plot->price !== null ? \App\Billing\Money::amount((float) $plot->price, $currency) : null,
+        'ask' => $whatsapp ? 'https://wa.me/'.$whatsapp.'?text='.rawurlencode(__('projects.ask_message', ['number' => $plot->number, 'project' => $title])) : null,
+    ])->values();
+    $tone = ['available' => 'is-available', 'reserved' => 'is-reserved', 'sold' => 'is-sold'];
+    app(\App\Support\PageMeta::class)->describe(\Illuminate\Support\Str::limit(strip_tags((string) $project->localized('description')), 160) ?: $project->locationLabel());
+@endphp
+<x-layouts.public :title="$title">
+    <div class="public-canvas" x-data="{ plots: @js($plots), selected: null, pick(id) { this.selected = this.plots.find((plot) => plot.id === id) || null }, get plot() { return this.selected } }">
+        <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+            {{-- The project at a glance. --}}
+            <header data-reveal class="project-hero" data-test="project-hero">
+                <div class="flex flex-wrap items-start justify-between gap-6">
+                    <div class="min-w-0">
+                        <p class="home-pill">{{ __('projects.kinds.'.$project->kind) }}</p>
+                        <h1 class="mt-4 font-display text-4xl font-black leading-tight text-gray-900 sm:text-5xl">{{ $title }}</h1>
+                        @if ($location = $project->locationLabel())
+                            <p class="mt-3 flex items-center gap-2 text-gray-600">@svg('lucide-map-pin', 'h-5 w-5 text-brand-600', ['aria-hidden' => 'true']){{ $location }}</p>
+                        @endif
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @if ($phone)
+                            <a href="tel:{{ \App\Support\MobileNumber::normalize($phone) ?? $phone }}" class="home-btn" data-test="project-call">@svg('lucide-phone', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('projects.call', ['phone' => \App\Support\MobileNumber::local($phone)]) }}</a>
+                        @endif
+                        @if ($whatsapp)
+                            <a href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode(__('projects.ask_project', ['project' => $title])) }}" target="_blank" rel="noopener" class="about-btn-outline" data-test="project-whatsapp">@svg('lucide-message-circle', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('projects.whatsapp') }}</a>
+                        @endif
+                        @if ($brochure = $project->brochureUrl())
+                            <a href="{{ $brochure }}" class="about-btn-outline" data-test="project-brochure">@svg('lucide-file-down', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('projects.brochure') }}</a>
+                        @endif
+                    </div>
+                </div>
+                <dl class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4" data-test="project-counts">
+                    @foreach (['available', 'reserved', 'sold'] as $status)
+                        <div class="project-stat {{ $tone[$status] }}">
+                            <dd class="text-3xl font-black tabular-nums">{{ $number($counts[$status]) }}</dd>
+                            <dt class="mt-1 text-sm font-medium">{{ __('projects.counts.'.$status) }}</dt>
+                        </div>
+                    @endforeach
+                    <div class="project-stat">
+                        <dd class="text-3xl font-black tabular-nums">{{ $smallest !== null ? __('projects.area', ['area' => $number($smallest)]) : '—' }}</dd>
+                        <dt class="mt-1 text-sm font-medium">{{ __('projects.smallest') }}</dt>
+                    </div>
+                </dl>
+            </header>
+
+            {{-- The interactive plan, with the chosen plot beside it. --}}
+            @if ($project->plots->isNotEmpty())
+                <section id="plan" aria-labelledby="plan-title" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" data-test="project-plan">
+                    <div data-reveal class="rounded-3xl border border-gray-200 bg-white p-4 sm:p-6">
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                            <h2 id="plan-title" class="font-display text-2xl font-bold text-gray-900">{{ __('projects.plan_title') }}</h2>
+                            <p class="text-sm text-gray-500">{{ __('projects.plan_hint') }}</p>
+                        </div>
+                        @if ($drawn)
+                            <div class="relative overflow-hidden rounded-2xl">
+                                <img src="{{ $project->planUrl() }}" alt="{{ __('projects.plan_title') }}" class="block w-full" decoding="async">
+                                <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="project-plan absolute inset-0 h-full w-full" role="group" aria-label="{{ __('projects.plots') }}">
+                                    @foreach ($project->plots as $plot)
+                                        <polygon points="{{ collect($plot->shape)->map(fn ($point) => $point[0].','.$point[1])->implode(' ') }}" class="project-plot {{ $tone[$plot->status] }}" :class="selected && selected.id === {{ $plot->id }} && 'is-selected'"
+                                                 tabindex="0" role="button" aria-label="{{ __('projects.plot') }} {{ $plot->number }} · {{ __('projects.statuses.'.$plot->status) }}" @click="pick({{ $plot->id }})" @keydown.enter.prevent="pick({{ $plot->id }})" @keydown.space.prevent="pick({{ $plot->id }})" data-plot="{{ $plot->number }}"></polygon>
+                                    @endforeach
+                                </svg>
+                            </div>
+                        @else
+                            <svg viewBox="0 0 {{ $plan['width'] }} {{ $plan['height'] }}" class="project-plan block h-auto w-full rounded-2xl bg-[#f3ead9]" role="group" aria-label="{{ __('projects.plots') }}">
+                                @foreach ($plan['streets'] as $street)
+                                    <rect x="{{ $street['x'] }}" y="{{ $street['y'] }}" width="{{ $street['w'] }}" height="{{ $street['h'] }}" class="project-street"></rect>
+                                @endforeach
+                                @foreach ($plan['plots'] as ['plot' => $plot, 'x' => $x, 'y' => $y, 'w' => $w, 'h' => $h])
+                                    <g class="project-plot {{ $tone[$plot->status] }}" :class="selected && selected.id === {{ $plot->id }} && 'is-selected'" tabindex="0" role="button"
+                                       aria-label="{{ __('projects.plot') }} {{ $plot->number }} · {{ __('projects.statuses.'.$plot->status) }}" @click="pick({{ $plot->id }})" @keydown.enter.prevent="pick({{ $plot->id }})" @keydown.space.prevent="pick({{ $plot->id }})" data-plot="{{ $plot->number }}">
+                                        <rect x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" rx="6"></rect>
+                                        <text x="{{ $x + $w / 2 }}" y="{{ $y + $h / 2 - 6 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-number">{{ $plot->number }}</text>
+                                        @if ($plot->area !== null)<text x="{{ $x + $w / 2 }}" y="{{ $y + $h / 2 + 20 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-area">{{ $number($plot->area) }}</text>@endif
+                                    </g>
+                                @endforeach
+                            </svg>
+                        @endif
+                    </div>
+
+                    <aside data-reveal="end" style="--reveal-delay: 150ms" class="space-y-4 lg:sticky lg:top-24">
+                        <div class="rounded-3xl border border-gray-200 bg-white p-5" aria-live="polite" data-test="plot-panel">
+                            <template x-if="!plot"><p class="text-sm text-gray-500">{{ __('projects.plan_pick') }}</p></template>
+                            <template x-if="plot">
+                                <div>
+                                    <p class="text-xs font-semibold text-gray-500">{{ __('projects.plot_number') }}</p>
+                                    <div class="mt-1 flex items-center justify-between gap-3">
+                                        <p class="font-display text-4xl font-black text-gray-900 tabular-nums" x-text="plot.number"></p>
+                                        <span class="project-badge" :class="'is-' + plot.status" x-text="plot.status_label"></span>
+                                    </div>
+                                    <dl class="mt-4 space-y-2 text-sm">
+                                        <div x-show="plot.area" class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('projects.admin.fields.area') }}</dt><dd class="font-semibold text-gray-900" x-text="plot.area"></dd></div>
+                                        <div x-show="plot.price" class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('projects.price') }}</dt><dd class="font-semibold text-gray-900" x-text="plot.price"></dd></div>
+                                    </dl>
+                                    <a x-show="plot.ask && plot.status !== 'sold'" :href="plot.ask" target="_blank" rel="noopener" class="home-btn mt-5 w-full justify-center">@svg('lucide-message-circle', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('projects.ask_plot') }}</a>
+                                </div>
+                            </template>
+                        </div>
+                        <ul class="grid grid-cols-3 gap-2" data-test="plan-legend">
+                            @foreach (['available', 'reserved', 'sold'] as $status)
+                                <li class="project-stat {{ $tone[$status] }} !p-3 text-center">
+                                    <span class="block text-xs font-medium">{{ __('projects.statuses.'.$status) }}</span>
+                                    <span class="block text-xl font-black tabular-nums">{{ $number($counts[$status]) }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </aside>
+                </section>
+            @endif
+
+            {{-- Pictures, and the brochure. --}}
+            @if ($project->images->isNotEmpty() || $project->brochureUrl())
+                <section aria-labelledby="pictures-title" data-test="project-pictures">
+                    <div class="flex flex-wrap items-end justify-between gap-3">
+                        <h2 id="pictures-title" class="font-display text-2xl font-bold text-gray-900">{{ __('projects.pictures') }}</h2>
+                        @if ($brochure = $project->brochureUrl())
+                            <a href="{{ $brochure }}" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">@svg('lucide-file-down', 'h-4 w-4', ['aria-hidden' => 'true']) {{ $brochureSize ? __('projects.brochure_size', ['size' => $brochureSize]) : __('projects.brochure') }}</a>
+                        @endif
+                    </div>
+                    @if ($project->images->isNotEmpty())
+                        <ul class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+                            @foreach ($project->images as $image)
+                                <li data-reveal="zoom" style="--reveal-delay: {{ ($loop->index % 4) * 90 }}ms" @class(['overflow-hidden rounded-2xl', 'col-span-2 row-span-2' => $loop->first])>
+                                    <a href="{{ $image->url() }}" target="_blank" rel="noopener" class="block h-full"><img src="{{ $image->url(800) }}" alt="" loading="lazy" decoding="async" class="h-full min-h-[10rem] w-full object-cover transition duration-500 hover:scale-105"></a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+            @endif
+
+            {{-- Features beside the story. --}}
+            <section class="grid gap-6 lg:grid-cols-2">
+                @if ($features = $project->featureList())
+                    <div data-reveal="start" class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8" data-test="project-features">
+                        <h2 class="font-display text-2xl font-bold text-gray-900">{{ __('projects.features') }}</h2>
+                        <ul class="mt-5 space-y-3">
+                            @foreach ($features as $feature)
+                                <li class="flex items-start gap-3 text-gray-700"><span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-800 to-brand-600 text-accent" aria-hidden="true">@svg('lucide-check', 'h-3.5 w-3.5')</span>{{ $feature }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+                @if ($description = $project->localized('description'))
+                    <div data-reveal="end" class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8" data-test="project-about">
+                        <h2 class="font-display text-2xl font-bold text-gray-900">{{ __('projects.about') }}</h2>
+                        <p class="mt-5 whitespace-pre-line leading-loose text-gray-700">{{ $description }}</p>
+                        @if ($project->plots->isNotEmpty())<p class="mt-4 text-sm text-gray-500">{{ __('projects.about_hint') }}</p>@endif
+                    </div>
+                @endif
+            </section>
+
+            {{-- Where it is. --}}
+            @if ($project->hasLocation())
+                <section data-reveal aria-labelledby="location-title" class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8">
+                    <h2 id="location-title" class="font-display text-2xl font-bold text-gray-900">{{ __('projects.location') }}</h2>
+                    @if ($mapsKey)
+                        <div class="mt-4" x-data="propertyLocation(@js(['key' => $mapsKey, 'lat' => (float) $project->latitude, 'lng' => (float) $project->longitude]))">
+                            <div x-ref="canvas" class="h-80 w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-100" role="region" aria-label="{{ __('projects.location') }}"></div>
+                        </div>
+                    @endif
+                    <a href="{{ $project->mapLink() }}" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 underline">@svg('lucide-map', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('projects.open_map') }}</a>
+                </section>
+            @endif
+
+            {{-- Every plot; choosing one shows it on the plan. --}}
+            @if ($project->plots->isNotEmpty())
+                <section aria-labelledby="plots-title" data-test="project-plots">
+                    <h2 id="plots-title" class="font-display text-2xl font-bold text-gray-900">{{ __('projects.plots') }}</h2>
+                    <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                        @foreach ($project->plots as $plot)
+                            <li>
+                                <button type="button" class="project-plot-card {{ $tone[$plot->status] }}" :class="selected && selected.id === {{ $plot->id }} && 'is-selected'"
+                                        @click="pick({{ $plot->id }}); document.getElementById('plan').scrollIntoView({ behavior: 'smooth', block: 'start' })">
+                                    <span class="block text-xs text-gray-500">{{ __('projects.plot') }}</span>
+                                    <span class="block text-2xl font-black tabular-nums text-gray-900">{{ $plot->number }}</span>
+                                    <span class="mt-1 block text-xs text-gray-600">{{ __('projects.plot_line', ['area' => $plot->area !== null ? __('projects.area', ['area' => $number($plot->area)]) : '—', 'status' => __('projects.statuses.'.$plot->status)]) }}</span>
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+        </div>
+    </div>
+</x-layouts.public>
