@@ -60,29 +60,27 @@ class PublicPagesTest extends TestCase
         Testimonial::query()->create(['author_name' => 'Fixture Buyer', 'author_title' => ['en' => 'Bought in Riyadh'], 'quote' => ['en' => 'Fixture review of the office.'], 'rating' => 5,
             'status' => 'approved', 'is_published' => true, 'consent_confirmed' => true, 'on_home' => true]);
 
-        // The opening with the search, about, featured properties, reviews: in that order.
+        // The opening with the search, about, services, featured properties, cities, reviews: in that order.
         $page = $this->get('/')->assertOk()
             ->assertDontSee('data-test="hero"', false)
             ->assertSee('data-test="home-search"', false)->assertSee('action="'.route('properties.index').'"', false)
             ->assertSee('name="min_price"', false)->assertSee(__('public.home.search.price_over', ['min' => '5,000,000']))
             ->assertSee('Fixture featured villa')->assertSee('Fixture Jeddah flat')->assertDontSee('Fixture draft house')
-            ->assertDontSee('data-test="home-services"', false)->assertDontSee('data-test="home-cities"', false)
+            ->assertSee('data-test="home-service-sale"', false)->assertSee(route('cities.show', 'jeddah'), false)->assertSee('data-test="home-hero-dots"', false)
             // The figures beside About: years and deals as staff set them, counting up; no licence number until one is set.
             ->assertSee('data-test="home-stat-years"', false)->assertSee('data-count="12"', false)->assertSee('data-count="480"', false)->assertSee(__('public.home.stats.properties'))
             ->assertDontSee('data-test="home-stat-cities"', false)->assertDontSee('data-test="home-stat-fal"', false)
-            ->assertSeeInOrder(['data-test="home-intro"', 'data-test="home-about"', 'data-test="home-stats"', 'data-test="home-properties"', 'data-test="testimonials"'], false)
+            ->assertSeeInOrder(['data-test="home-intro"', 'data-test="home-about"', 'data-test="home-stats"', 'data-test="home-services"', 'data-test="home-properties"', 'data-test="home-cities"', 'data-test="testimonials"'], false)
             ->getContent();
         $this->assertLessThan(strpos($page, 'Fixture Jeddah flat'), strpos($page, 'Fixture featured villa'), 'featured first');
 
-        // Staff switch the other sections on; a hidden page still leaves the services.
+        // A hidden page still leaves the other services; staff choose the figures.
         $staff = $this->staff();
-        foreach (['services', 'cities', 'stats'] as $section) {
-            $this->actingAsStaff($staff)->put(route('admin.homepage.sections.update', $section), ['enabled' => '1', 'animate' => '1', 'metrics' => ['properties', 'cities'], 'figures' => ['properties' => ['mode' => 'live']]])->assertSessionHasNoErrors();
-        }
+        $this->actingAsStaff($staff)->put(route('admin.homepage.sections.update', 'stats'), ['enabled' => '1', 'animate' => '1', 'metrics' => ['properties', 'cities'], 'figures' => ['properties' => ['mode' => 'live']]])->assertSessionHasNoErrors();
         app(SettingsService::class)->update(['pages.hidden' => ['valuation']], $staff);
         Cache::flush();
-        $this->get('/')->assertSee('data-test="home-service-listing"', false)->assertDontSee(route('requests.valuation'), false)
-            ->assertSee(route('properties.index', ['city' => 'jeddah']), false)->assertSee(__('public.home.stats.properties'));
+        $this->get('/')->assertSee('data-test="home-service-listing"', false)->assertDontSee('data-test="home-service-valuation"', false)->assertDontSee(route('requests.valuation'), false)
+            ->assertSee(route('cities.show', 'jeddah'), false)->assertSee(__('public.home.stats.cities'));
 
         // With no listings the property sections are not shown.
         Property::query()->delete();
@@ -111,8 +109,9 @@ class PublicPagesTest extends TestCase
     {
         Storage::fake('media');
         $staff = $this->staff();
-        // Until staff upload their own, the pictures shipped with the site show.
-        $this->get('/')->assertSee(asset('images/home/hero.webp'), false)->assertSee(asset('images/home/about.webp'), false)->assertDontSee('data-test="home-tour"', false);
+        // Until staff upload their own, the pictures shipped with the site show: the opening's three slides in turn.
+        $this->get('/')->assertSeeInOrder([asset('images/home/hero-1.webp'), asset('images/home/hero-2.webp'), asset('images/home/hero.webp')], false)
+            ->assertSee(asset('images/home/about.webp'), false)->assertDontSee('data-test="home-tour"', false);
 
         $this->actingAsStaff($staff)->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '1', 'video_url' => 'not a video'])->assertSessionHasErrors('video_url');
         $this->put(route('admin.homepage.sections.update', 'hero'), [
@@ -125,6 +124,17 @@ class PublicPagesTest extends TestCase
         $this->get('/')->assertSee($hero['url'], false)->assertSee(app(Homepage::class)->image('about')['url'], false)
             ->assertDontSee(asset('images/home/hero.webp'), false)->assertSee('data-hero-video="dQw4w9WgXcQ"', false);
         $this->get($hero['url'])->assertOk();
+
+        // Each slide can be replaced on its own, and its picture is served like the main one.
+        $this->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '1', 'slide_2' => UploadedFile::fake()->image('street.jpg', 1600, 900), 'mirror' => '1'])->assertSessionHasNoErrors();
+        $slide = app(Homepage::class)->image('hero', 'slide_2');
+        $this->assertTrue($slide['uploaded']);
+        $this->assertTrue(app(Homepage::class)->image('hero')['uploaded'], 'the main picture is kept');
+        $this->get('/')->assertSeeInOrder([asset('images/home/hero-1.webp'), $slide['url'], $hero['url']], false);
+        $this->get($slide['url'])->assertOk();
+        $this->put(route('admin.homepage.sections.update', 'hero'), ['enabled' => '1', 'remove_slide_2' => '1', 'mirror' => '1'])->assertSessionHasNoErrors();
+        Storage::disk('media')->assertMissing('homepage/hero/'.$slide['file']);
+        $this->get($slide['url'])->assertNotFound();
 
         // Removing it brings back the shipped picture; the flip on English pages is the staff's choice.
         $this->assertStringContainsString('ltr:-scale-x-100', $this->get('/')->getContent());

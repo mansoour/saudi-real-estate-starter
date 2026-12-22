@@ -154,6 +154,22 @@
                         @endif
                         <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('properties.admin.columns.views') }}</dt><dd>{{ trans_choice('properties.show.views', $property->views, ['count' => $number($property->views)]) }}</dd></div>
                     </dl>
+                    {{-- Call or message the office about this property (Admin > Settings > Contact). --}}
+                    @php
+                        $contactSettings = app(\App\Settings\SettingsService::class);
+                        $officePhone = $contactSettings->get('contact.phone');
+                        $officeWhatsapp = $contactSettings->get('contact.whatsapp');
+                    @endphp
+                    @if ($property->isListed() && ($officePhone || $officeWhatsapp))
+                        <div class="mt-4 grid grid-cols-2 gap-2 border-t border-gray-100 pt-4" data-test="property-contact">
+                            @if ($officePhone)
+                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $officePhone) }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-semibold text-gray-900 hover:border-brand-300 hover:bg-brand-50" data-test="property-call">@svg('lucide-phone', 'h-4 w-4 text-brand-700', ['aria-hidden' => 'true']){{ __('properties.show.call') }}</a>
+                            @endif
+                            @if ($officeWhatsapp)
+                                <a href="https://wa.me/{{ ltrim($officeWhatsapp, '+') }}?text={{ rawurlencode(__('properties.show.whatsapp_message', ['title' => $title, 'reference' => $property->reference()])) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#1fb857]" data-test="property-whatsapp">@svg('si-whatsapp', 'h-4 w-4', ['aria-hidden' => 'true']){{ __('properties.show.whatsapp') }}</a>
+                            @endif
+                        </div>
+                    @endif
                 </section>
 
                 {{-- Book a viewing or register interest: goes to Admin > Requests. Sold and rented properties take no requests; the form can be switched off (Admin > Properties > Request forms). --}}

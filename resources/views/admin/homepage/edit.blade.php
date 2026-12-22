@@ -39,32 +39,39 @@
                         <p class="text-sm text-gray-600">{{ __('admin.homepage.hero_hint') }}</p>
                     @endif
                     @if (in_array($section, \App\Branding\Homepage::IMAGE_SECTIONS, true))
-                        @php($sectionImage = $homepage->image($section))
-                        <fieldset class="space-y-3 rounded-lg border border-gray-200 p-4" data-test="homepage-image-{{ $section }}">
-                            <legend class="px-1 text-sm font-semibold">{{ __('admin.homepage.image.'.$section) }}</legend>
-                            <p class="text-xs text-gray-500">{{ __('admin.homepage.image.hint_'.$section) }}</p>
-                            @if ($sectionImage)
-                                <img src="{{ $sectionImage['url'] }}" alt="" class="h-32 rounded-lg object-cover">
-                                @if ($sectionImage['uploaded'])
-                                    <label class="flex items-center gap-2 text-sm">
-                                        <input type="checkbox" name="remove_image" value="1" class="rounded border-gray-300">
-                                        {{ __('admin.homepage.image.remove') }}
-                                    </label>
-                                @else
-                                    <p class="text-xs text-gray-500">{{ __('admin.homepage.image.default') }}</p>
+                        @foreach ($homepage->slots($section) as $slot)
+                            @php
+                                $sectionImage = $homepage->image($section, $slot);
+                                $field = $slot;
+                            @endphp
+                            <fieldset class="space-y-3 rounded-lg border border-gray-200 p-4" data-test="homepage-image-{{ $section }}{{ $slot === 'image' ? '' : '-'.$slot }}">
+                                <legend class="px-1 text-sm font-semibold">{{ $section === 'hero' ? __('admin.homepage.image.hero_slide', ['number' => $loop->iteration]) : __('admin.homepage.image.'.$section) }}</legend>
+                                @if ($loop->first)
+                                    <p class="text-xs text-gray-500">{{ __('admin.homepage.image.hint_'.$section) }}</p>
                                 @endif
-                            @endif
-                            @if ($section === 'hero')
-                                <label class="flex items-center gap-2 text-sm">
-                                    <input type="hidden" name="mirror" value="0">
-                                    <input type="checkbox" name="mirror" value="1" @checked(old('mirror', $settings['mirror'])) class="rounded border-gray-300 text-brand-600">
-                                    {{ __('admin.homepage.image.mirror') }}
-                                </label>
-                            @endif
-                            <label class="block text-sm" for="image-{{ $section }}">{{ __('admin.homepage.image.upload') }}</label>
-                            <input id="image-{{ $section }}" type="file" name="image" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm">
-                            <x-input-error :messages="$errors->get('image')" />
-                        </fieldset>
+                                @if ($sectionImage)
+                                    <img src="{{ $sectionImage['url'] }}" alt="" class="h-32 rounded-lg object-cover">
+                                    @if ($sectionImage['uploaded'])
+                                        <label class="flex items-center gap-2 text-sm">
+                                            <input type="checkbox" name="remove_{{ $field }}" value="1" class="rounded border-gray-300">
+                                            {{ __('admin.homepage.image.remove') }}
+                                        </label>
+                                    @else
+                                        <p class="text-xs text-gray-500">{{ __('admin.homepage.image.default') }}</p>
+                                    @endif
+                                @endif
+                                <label class="block text-sm" for="image-{{ $section }}-{{ $field }}">{{ __('admin.homepage.image.upload') }}</label>
+                                <input id="image-{{ $section }}-{{ $field }}" type="file" name="{{ $field }}" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm">
+                                <x-input-error :messages="$errors->get($field)" />
+                            </fieldset>
+                        @endforeach
+                        @if ($section === 'hero')
+                            <label class="flex items-center gap-2 text-sm">
+                                <input type="hidden" name="mirror" value="0">
+                                <input type="checkbox" name="mirror" value="1" @checked(old('mirror', $settings['mirror'])) class="rounded border-gray-300 text-brand-600">
+                                {{ __('admin.homepage.image.mirror') }}
+                            </label>
+                        @endif
                         @if ($section === 'hero')
                             <div>
                                 <x-input-label for="hero-video" :value="__('admin.homepage.video_url')" />

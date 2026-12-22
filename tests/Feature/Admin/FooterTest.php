@@ -22,6 +22,15 @@ class FooterTest extends TestCase
         return array_replace(app(Footer::class)->all(), $overrides);
     }
 
+    public function test_the_footer_links_to_the_office_accounts_with_their_own_marks_by_default(): void
+    {
+        $page = $this->get('/')->assertOk()->assertSee('https://x.com/Teezaar', false)->assertSee('https://www.instagram.com/teezaar', false)
+            ->assertSee('https://www.tiktok.com/@teezaar', false)->assertSee('https://www.youtube.com/@Teezaar', false)->getContent();
+        $this->assertSame('si-x', Footer::iconComponent('x'));
+        $this->assertSame('lucide-globe', Footer::iconComponent('globe'));
+        $this->assertStringContainsString('aria-label="TikTok"', $page);
+    }
+
     public function test_the_verification_badge_shows_only_on_the_pages_chosen(): void
     {
         $this->actingAsStaff($this->staff())->put(route('admin.branding.footer.update'), $this->form([

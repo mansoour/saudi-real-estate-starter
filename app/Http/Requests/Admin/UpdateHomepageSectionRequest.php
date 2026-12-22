@@ -49,6 +49,10 @@ class UpdateHomepageSectionRequest extends FormRequest
             $rules['remove_image'] = ['sometimes', 'boolean'];
         }
         if ($section === 'hero') {
+            foreach (['slide_1', 'slide_2'] as $slot) {
+                $rules[$slot] = $rules['image'];
+                $rules['remove_'.$slot] = ['sometimes', 'boolean'];
+            }
             $rules['mirror'] = ['sometimes', 'boolean'];
             $rules['video_url'] = ['nullable', 'string', 'max:300', function (string $attribute, mixed $value, Closure $fail) {
                 if (filled($value) && Hero::youtubeId((string) $value) === null) {

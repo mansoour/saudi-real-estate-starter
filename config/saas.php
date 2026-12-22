@@ -23,7 +23,7 @@ return [
     'domain' => env('SAAS_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
 
     // The default address for support and contact (Admin -> Settings overrides it).
-    'support_email' => env('SAAS_SUPPORT_EMAIL', 'support@example.com'),
+    'support_email' => env('SAAS_SUPPORT_EMAIL', 'me@mansoour.com'),
 
     // The currency prices are shown and paid in (the payment providers accept SAR).
     'currency' => env('SAAS_CURRENCY', 'SAR'),

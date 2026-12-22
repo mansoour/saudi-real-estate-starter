@@ -24,7 +24,7 @@
                     <ul class="footer-socials" aria-label="{{ __('ui.footer.socials') }}">
                         @foreach ($footer['socials'] as $social)
                             <li><a href="{{ $social['url'] }}" class="footer-social-link" aria-label="{{ $social['label'] }}" target="_blank" rel="noopener noreferrer">
-                                @svg('lucide-'.$social['icon'], 'h-4 w-4', ['aria-hidden' => 'true'])
+                                @svg(\App\Branding\Footer::iconComponent($social['icon']), 'h-4 w-4', ['aria-hidden' => 'true'])
                             </a></li>
                         @endforeach
                     </ul>

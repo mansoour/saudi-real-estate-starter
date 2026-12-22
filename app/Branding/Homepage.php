@@ -23,9 +23,14 @@ class Homepage
     /** Sections with a picture staff upload (the opening picture, the about picture). */
     public const IMAGE_SECTIONS = ['hero', 'about'];
 
+    /** The opening's pictures, in the order the carousel shows them: two street-level homes, then the main picture. */
+    public const HERO_SLIDES = ['slide_1', 'slide_2', 'image'];
+
     /** The pictures shipped with the site, shown until staff upload their own: [path under public, width, height]. */
     private const DEFAULT_IMAGES = [
         'hero' => ['images/home/hero.webp', 1920, 817],
+        'hero.slide_1' => ['images/home/hero-1.webp', 1920, 819],
+        'hero.slide_2' => ['images/home/hero-2.webp', 1920, 819],
         'about' => ['images/home/about.webp', 1200, 900],
     ];
 
@@ -57,9 +62,9 @@ class Homepage
     /** The closing section's darkening over its picture, in percent, until staff set it. */
     public const FINAL_OVERLAY = 60;
 
-    /** Each section's own starting values: real reviews only. */
+    /** Each section's own starting values: the illustrative review cards until real reviews are published. */
     private const SECTION_DEFAULTS = [
-        'testimonials' => ['show_samples' => false],
+        'testimonials' => ['show_samples' => true],
         // The shipped opening picture has its building on the left: flipped on left-to-right pages it sits opposite the headline.
         'hero' => ['mirror' => true],
         // The shop stays for staff to fill later; its sections stay off the home page until they switch them on.
@@ -69,10 +74,8 @@ class Homepage
         'stats' => ['metrics' => ['years', 'deals', 'properties'], 'figures' => [
             'years' => ['mode' => 'fixed', 'value' => 12], 'deals' => ['mode' => 'fixed', 'value' => 480], 'properties' => ['mode' => 'fixed', 'value' => 15],
         ]],
-        // The home page follows the design: opening, about, featured properties, reviews. The
-        // other sections stay available in Admin > Home page, switched off.
-        'services' => ['enabled' => false],
-        'cities' => ['enabled' => false],
+        // The home page follows the design: opening, about, services, featured properties, cities,
+        // reviews. The other sections stay available in Admin > Home page, switched off.
         'features' => ['enabled' => false],
         'steps' => ['enabled' => false],
         'faq' => ['enabled' => false],
@@ -87,7 +90,7 @@ class Homepage
             'metrics' => self::METRICS, 'figures' => [],
             'show_cta' => true, 'show_samples' => true,
             'background' => null, 'overlay' => self::FINAL_OVERLAY,
-            'image' => null, 'video_url' => null, 'mirror' => false,
+            'image' => null, 'slide_1' => null, 'slide_2' => null, 'video_url' => null, 'mirror' => false,
         ], self::SECTION_DEFAULTS[$section] ?? [], $this->all()[$section] ?? []);
     }
 
@@ -170,28 +173,39 @@ class Homepage
     }
 
     /**
-     * A section's picture (the opening or the about picture): the one staff uploaded, or the one
-     * shipped with the site.
+     * A section's picture (the opening or the about picture; for the opening, one of its
+     * slides): the one staff uploaded, or the one shipped with the site.
      *
      * @return array{url: string, file: string|null, width: int, height: int, uploaded: bool}|null
      */
-    public function image(string $section): ?array
+    public function image(string $section, string $slot = 'image'): ?array
     {
-        if ($uploaded = $this->uploadedImage($section)) {
+        if ($uploaded = $this->uploadedImage($section, $slot)) {
             return $uploaded;
         }
-        if (! isset(self::DEFAULT_IMAGES[$section])) {
+        $default = $slot === 'image' ? $section : $section.'.'.$slot;
+        if (! isset(self::DEFAULT_IMAGES[$default])) {
             return null;
         }
-        [$path, $width, $height] = self::DEFAULT_IMAGES[$section];
+        [$path, $width, $height] = self::DEFAULT_IMAGES[$default];
 
         return ['url' => asset($path), 'file' => null, 'width' => $width, 'height' => $height, 'uploaded' => false];
     }
 
-    /** @return array{url: string, file: string, width: int, height: int, uploaded: bool}|null */
-    public function uploadedImage(string $section): ?array
+    /**
+     * The opening carousel's pictures, in order.
+     *
+     * @return list<array{url: string, file: string|null, width: int, height: int, uploaded: bool}>
+     */
+    public function heroSlides(): array
     {
-        $image = in_array($section, self::IMAGE_SECTIONS, true) ? $this->section($section)['image'] : null;
+        return array_values(array_filter(array_map(fn (string $slot): ?array => $this->image('hero', $slot), self::HERO_SLIDES)));
+    }
+
+    /** @return array{url: string, file: string, width: int, height: int, uploaded: bool}|null */
+    public function uploadedImage(string $section, string $slot = 'image'): ?array
+    {
+        $image = in_array($section, self::IMAGE_SECTIONS, true) && in_array($slot, $this->slots($section), true) ? $this->section($section)[$slot] : null;
         if (! is_array($image) || ! preg_match('/^[a-z0-9]{24}\.(png|jpg|webp)$/D', (string) ($image['file'] ?? ''))
             || ! Storage::disk('media')->exists('homepage/'.$section.'/'.$image['file'])) {
             return null;
@@ -200,35 +214,64 @@ class Homepage
         return [...$image, 'url' => route('media.homepage-image', [$section, $image['file']]), 'uploaded' => true];
     }
 
+    /** The uploaded picture of a section with this file name, whichever slide it is. @return array{url: string, file: string, width: int, height: int, uploaded: bool}|null */
+    public function uploadedImageFile(string $section, string $file): ?array
+    {
+        foreach ($this->slots($section) as $slot) {
+            $image = $this->uploadedImage($section, $slot);
+            if ($image && $image['file'] === $file) {
+                return $image;
+            }
+        }
+
+        return null;
+    }
+
     /**
-     * Saves a section with a picture: its texts and switch, its picture (a new one, kept or
-     * removed) and, for the opening, the tour video's address.
+     * The picture slots of a section: the opening has its carousel's, the others one.
+     *
+     * @return list<string>
+     */
+    public function slots(string $section): array
+    {
+        return $section === 'hero' ? self::HERO_SLIDES : ['image'];
+    }
+
+    /**
+     * Saves a section with a picture: its texts and switch, its pictures (each a new one, kept
+     * or removed; the opening has one per slide) and, for the opening, the tour video's address.
      *
      * @param  array<string, mixed>  $values
      */
     public function saveWithImage(string $section, array $values, User $actor): void
     {
-        $image = $this->section($section)['image'];
-        $obsolete = null;
-        $upload = $values['image'] ?? null;
-        if ($upload || ($values['remove_image'] ?? false)) {
-            $obsolete = is_array($image) ? 'homepage/'.$section.'/'.$image['file'] : null;
-            $image = null;
-        }
-        if ($upload) {
-            $extension = $upload->guessExtension() === 'jpeg' ? 'jpg' : $upload->guessExtension();
-            $file = Str::lower(Str::random(24)).'.'.$extension;
-            Storage::disk('media')->put('homepage/'.$section.'/'.$file, $upload->getContent());
-            [$width, $height] = getimagesize($upload->getRealPath());
-            $image = ['file' => $file, 'width' => $width, 'height' => $height];
+        $pictures = [];
+        $obsolete = [];
+        foreach ($this->slots($section) as $slot) {
+            $image = $this->section($section)[$slot];
+            $upload = $values[$slot] ?? null;
+            if ($upload || ($values['remove_'.$slot] ?? false)) {
+                if (is_array($image)) {
+                    $obsolete[] = 'homepage/'.$section.'/'.$image['file'];
+                }
+                $image = null;
+            }
+            if ($upload) {
+                $extension = $upload->guessExtension() === 'jpeg' ? 'jpg' : $upload->guessExtension();
+                $file = Str::lower(Str::random(24)).'.'.$extension;
+                Storage::disk('media')->put('homepage/'.$section.'/'.$file, $upload->getContent());
+                [$width, $height] = getimagesize($upload->getRealPath());
+                $image = ['file' => $file, 'width' => $width, 'height' => $height];
+            }
+            $pictures[$slot] = $image;
         }
         $this->saveSection($section, [
-            'enabled' => (bool) $values['enabled'], 'texts' => $values['texts'] ?? [], 'image' => $image,
+            'enabled' => (bool) $values['enabled'], 'texts' => $values['texts'] ?? [], ...$pictures,
             'video_url' => $section === 'hero' ? (($values['video_url'] ?? null) ?: null) : null,
             'mirror' => $section === 'hero' && (bool) ($values['mirror'] ?? false),
         ], $actor);
-        if ($obsolete) {
-            Storage::disk('media')->delete($obsolete);
+        foreach ($obsolete as $path) {
+            Storage::disk('media')->delete($path);
         }
     }
 

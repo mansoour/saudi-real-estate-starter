@@ -174,6 +174,9 @@ return [
         'street_value' => ':width m',
         'floor_ground' => 'Ground',
         'streets_value' => '{1} :count street|[2,*] :count streets',
+        'call' => 'Call',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp_message' => 'Hello, I would like to ask about :title (reference :reference).',
     ],
     'admin' => [
         'title' => 'Properties',

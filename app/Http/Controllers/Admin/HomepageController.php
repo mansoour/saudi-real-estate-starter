@@ -45,7 +45,8 @@ class HomepageController extends Controller
         if ($section === 'banner') {
             $homepage->saveBanner($values, $request->user());
         } elseif (in_array($section, Homepage::IMAGE_SECTIONS, true)) {
-            $homepage->saveWithImage($section, [...$values, 'remove_image' => $request->boolean('remove_image'), 'mirror' => $request->boolean('mirror')], $request->user());
+            $removals = array_combine(array_map(fn (string $slot): string => 'remove_'.$slot, $homepage->slots($section)), array_map(fn (string $slot): bool => $request->boolean('remove_'.$slot), $homepage->slots($section)));
+            $homepage->saveWithImage($section, [...$values, ...$removals, 'mirror' => $request->boolean('mirror')], $request->user());
         } elseif ($section === 'final') {
             $homepage->saveFinal([...$values, 'remove_background' => $request->boolean('remove_background')], $request->user());
         } else {
@@ -71,8 +72,7 @@ class HomepageController extends Controller
     /** The opening or the about picture. */
     public function image(Homepage $homepage, string $section, string $file): Response
     {
-        $image = $homepage->uploadedImage($section);
-        abort_unless($image && $image['file'] === $file, 404);
+        abort_unless($homepage->uploadedImageFile($section, $file) !== null, 404);
 
         return app(OptimizedImage::class)->response(Storage::disk('media'), 'homepage/'.$section.'/'.$file, [
             'Content-Type' => ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'][pathinfo($file, PATHINFO_EXTENSION)],

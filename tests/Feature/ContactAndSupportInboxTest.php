@@ -18,9 +18,11 @@ class ContactAndSupportInboxTest extends TestCase
 
     public function test_the_contact_page_shows_the_details_staff_filled_in_and_nothing_else(): void
     {
-        // The support email from config/saas.php by default, nothing else.
+        // The office's email, phone and WhatsApp by default.
         $this->get(route('contact'))->assertOk()->assertSee('data-test="contact-details"', false)
-            ->assertSee('mailto:'.config('saas.support_email'), false)->assertDontSee(__('public.contact.whatsapp_open'));
+            ->assertSee('mailto:'.config('saas.support_email'), false)->assertSee('tel:0509492070', false)->assertSee('https://wa.me/966509492070', false);
+        app(SettingsService::class)->update(['contact.phone' => null, 'contact.whatsapp' => null], $this->staff());
+        $this->get(route('contact'))->assertDontSee('tel:', false)->assertDontSee(__('public.contact.whatsapp_open'));
 
         app(SettingsService::class)->update(['contact.email' => 'hello@fixture.test', 'contact.whatsapp' => '+966500000000', 'contact.address' => ['en' => 'Fixture Street, Riyadh', 'ar' => 'شارع الاختبار، الرياض']], $this->staff());
 

@@ -11,7 +11,7 @@
 <section class="journey-tools-section border-y border-gray-100" aria-labelledby="steps-title" data-test="journey-tools">
     <div class="home-section-inner mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div data-reveal class="max-w-3xl">
-            <h2 id="steps-title" class="font-display text-2xl font-bold text-gray-900 sm:text-3xl">{{ $homepage->text('public.home.steps_tools_title') }}</h2>
+            <h2 id="steps-title" class="font-display text-2xl font-black text-gray-900 sm:text-3xl">{{ $homepage->text('public.home.steps_tools_title') }}</h2>
             <p class="mt-3 leading-relaxed text-gray-600">{{ $homepage->text('public.home.steps_tools_intro') }}</p>
         </div>
         <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">

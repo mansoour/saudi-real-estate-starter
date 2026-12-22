@@ -1116,9 +1116,10 @@ return [
             'hint_about' => 'A photo of an interior or your team, shown in a rounded frame.',
             'upload' => 'Upload a picture (PNG, JPG or WebP, up to 8 MB)',
             'remove' => 'Remove this picture',
-            'hint_hero' => 'A wide photo of a property (at least 1600 pixels wide works best). Its start side fades into the page behind the headline.',
             'default' => 'The picture shipped with the site is shown. Upload one to replace it.',
-            'mirror' => 'Flip the picture on English pages, so the building sits opposite the headline',
+            'hero_slide' => 'Opening picture :number',
+            'hint_hero' => 'The opening shows these three pictures in turn. Wide photos of properties work best (at least 1600 pixels wide); their start side fades into the page behind the headline.',
+            'mirror' => 'Flip the pictures on English pages, so the buildings sit opposite the headline',
         ],
         'video_url' => 'Tour video (YouTube link)',
         'video_hint' => 'Shows a "Watch tour" button that plays the video over the page. Leave empty to hide it.',
@@ -1201,8 +1202,8 @@ return [
     ],
     'live_cards' => [
         'preview' => 'Preview',
-        'sample_name' => 'Canvas tote bag',
         'how' => 'Real cards appear only for activity after a page opened and never say who. With several at once, they show one after another.',
+        'sample_name' => 'Modern villa in Al Malqa',
     ],
     'partners_admin' => [
         'receipt' => 'Transfer receipt (picture or PDF)',
@@ -1469,7 +1470,7 @@ return [
             ],
             'live_cards' => [
                 'title' => 'Live cards',
-                'intro' => 'Small cards that slide in when a member starts a plan or a community topic, and, if you choose, sample cards now and then. Choose what they show, on which pages, to whom and how often.',
+                'intro' => 'Small cards that slide in when a visitor books a viewing, shows interest in a property, saves one or asks for a valuation, and made-up ones now and then if you choose. Choose what they show, on which pages, to whom and how often.',
             ],
             'telegram_posts' => [
                 'title' => 'Spacing between posts',
@@ -1688,18 +1689,22 @@ return [
             ],
             'engagement_activity_cards' => [
                 'label' => 'Live activity cards',
-                'hint' => 'A small card when someone starts a paid plan or a community topic, shown on the pages open at that moment. Member names are never shown.',
+                'hint' => 'A small card when a visitor books a viewing, shows interest in a property, saves one to their favourites or asks for a valuation, shown on the pages open at that moment. Names are never shown.',
             ],
             'engagement_activity_types' => [
                 'label' => 'Activity to show',
                 'hint' => 'Which kinds of real activity get a card.',
                 'options' => [
+                    'viewing_booked' => 'Someone books a viewing',
+                    'interest_shown' => 'Someone shows interest in a property',
+                    'favorite_added' => 'Someone saves a property to favourites',
+                    'valuation_requested' => 'Someone asks for a valuation',
                     'order_placed' => 'Someone orders from the shop',
                 ],
             ],
             'engagement_activity_samples' => [
                 'label' => 'Sample cards',
-                'hint' => 'Also show a card with one of your paid plans now and then. These are not real activity: leave it off to show real events only.',
+                'hint' => 'Also show a made-up card about one of your listed properties now and then (a viewing booked, interest, a favourite). These are not real activity: turn this off once the site has real visitors, to show real events only.',
             ],
             'engagement_activity_sample_minutes' => [
                 'label' => 'Sample card about every (minutes)',

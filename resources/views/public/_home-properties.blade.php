@@ -4,7 +4,7 @@
     <div data-reveal class="flex flex-wrap items-end justify-between gap-6">
         <div class="max-w-2xl">
             <p class="home-pill">{{ $homepage->text('public.home.properties_kicker') }}</p>
-            <h2 id="home-properties-title" class="mt-5 font-display text-4xl font-medium text-gray-900 sm:text-5xl">{{ $homepage->text('public.home.properties_title') }}</h2>
+            <h2 id="home-properties-title" class="mt-5 font-display text-4xl font-black text-gray-900 sm:text-5xl">{{ $homepage->text('public.home.properties_title') }}</h2>
             <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.properties_intro') }}</p>
         </div>
         <div class="flex items-center gap-3">

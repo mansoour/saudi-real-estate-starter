@@ -174,6 +174,9 @@ return [
         'street_value' => ':width م',
         'floor_ground' => 'الأرضي',
         'streets_value' => 'بلا شوارع|شارع واحد|شارعان|:count شوارع|:count شارعًا|:count شارع',
+        'call' => 'اتصل',
+        'whatsapp' => 'واتساب',
+        'whatsapp_message' => 'مرحبًا، أرغب في الاستفسار عن :title (الرقم المرجعي :reference).',
     ],
     'admin' => [
         'title' => 'العقارات',

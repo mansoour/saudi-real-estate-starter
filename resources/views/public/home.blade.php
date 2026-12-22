@@ -27,27 +27,27 @@
         @include('public._home-about')
     @endif
 
+    @if ($homepage->enabled('services'))
+        @include('public._home-services')
+    @endif
+
     @if ($featuredProperties->isNotEmpty())
         @include('public._home-properties')
+    @endif
+
+    @if ($homeCities !== [])
+        @include('public._home-cities')
     @endif
 
     @if ($homepage->enabled('testimonials'))
         @include('public._testimonials')
     @endif
 
-    @if ($homepage->enabled('services'))
-        @include('public._home-services')
-    @endif
-
-    @if ($cityCounts !== [])
-        @include('public._home-cities')
-    @endif
-
     {{-- The shop: its categories and featured products (Admin, Homepage; shown while the shop is open). --}}
     @if ($storeCategories->isNotEmpty())
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-labelledby="home-categories-title" data-test="home-categories">
         <div class="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="home-categories-title" class="font-display text-2xl font-bold text-gray-900">{{ __('store.home.categories') }}</h2>
+            <h2 id="home-categories-title" class="font-display text-2xl font-black text-gray-900">{{ __('store.home.categories') }}</h2>
             <a href="{{ route('shop.index') }}" class="text-sm font-semibold text-brand-700 hover:underline">{{ __('store.home.shop_all') }}</a>
         </div>
         <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -64,7 +64,7 @@
     @if ($featuredProducts->isNotEmpty())
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-labelledby="home-products-title" data-test="home-products">
         <div class="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="home-products-title" class="font-display text-2xl font-bold text-gray-900">{{ __('store.home.products') }}</h2>
+            <h2 id="home-products-title" class="font-display text-2xl font-black text-gray-900">{{ __('store.home.products') }}</h2>
             <a href="{{ route('shop.index') }}" class="text-sm font-semibold text-brand-700 hover:underline">{{ __('store.home.shop_all') }}</a>
         </div>
         <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -102,7 +102,7 @@
     <section data-reveal class="home-section-surface border-t border-gray-200" aria-labelledby="faq-title">
         <div class="home-section-inner mx-auto grid max-w-6xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16 lg:px-8">
             <div class="max-w-md">
-                <h2 id="faq-title" class="font-display text-3xl font-bold text-gray-900 sm:text-4xl">{{ $homepage->text('public.home.faq_title') }}</h2>
+                <h2 id="faq-title" class="font-display text-3xl font-black text-gray-900 sm:text-4xl">{{ $homepage->text('public.home.faq_title') }}</h2>
                 <p class="mt-4 leading-relaxed text-gray-600">{{ $homepage->text('public.home.faq_intro') }}</p>
                 @if (app(\App\Support\SitePages::class)->url('help'))
                 <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
@@ -148,7 +148,7 @@
                 <span class="final-cta-badge mx-auto mb-7 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent" aria-hidden="true">
                     @svg('lucide-key-round', 'h-6 w-6', ['aria-hidden' => 'true'])
                 </span>
-                <h2 id="final-title" class="font-display text-2xl font-bold sm:text-3xl">{{ $homepage->text('public.home.final_title') }}</h2>
+                <h2 id="final-title" class="font-display text-2xl font-black sm:text-3xl">{{ $homepage->text('public.home.final_title') }}</h2>
                 <p class="mx-auto mt-4 max-w-xl leading-relaxed opacity-80">{{ $homepage->text('public.home.final_body') }}</p>
                 <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
                     <a href="{{ route('properties.index') }}" class="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 font-medium text-on-accent hover:bg-accent/90">

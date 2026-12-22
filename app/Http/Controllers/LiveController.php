@@ -50,7 +50,7 @@ class LiveController extends Controller
 
     /**
      * What happened since the page last asked (never before it opened), and, when sample cards
-     * are on, plan names to show them with.
+     * are on, what they can say and the properties to name.
      */
     public function activity(Request $request, LiveActivity $activity, SettingsService $settings): JsonResponse
     {
@@ -68,7 +68,7 @@ class LiveController extends Controller
                 'type' => $event['type'],
             ], $events),
             'samples' => $samples ? [
-                'text' => __('ui.live.order_placed', ['name' => ':name']),
+                'texts' => array_combine(LiveActivity::SAMPLE_TYPES, array_map(fn (string $type): string => __('ui.live.'.$type, ['name' => ':name']), LiveActivity::SAMPLE_TYPES)),
                 'names' => $activity->sampleNames(),
             ] : null,
         ]);

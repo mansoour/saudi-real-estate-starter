@@ -49,10 +49,10 @@ class SettingsRegistry
             new SettingDefinition('security.member_two_factor', 'boolean', true, nullable: false, group: 'security'),
             new SettingDefinition('security.recovery_codes', 'boolean', true, nullable: false, group: 'security'),
 
-            // The contact page's details: each shows only when filled in.
+            // The contact page's details: each shows only when filled in. The office's own number and email by default.
             new SettingDefinition('contact.email', 'email', config('saas.support_email'), ['max:255'], group: 'contact'),
-            new SettingDefinition('contact.phone', 'string', null, ['max:30', 'regex:/^\+?[0-9 ()-]{6,30}$/'], group: 'contact'),
-            new SettingDefinition('contact.whatsapp', 'string', null, ['max:20', 'regex:/^\+?[1-9][0-9]{7,14}$/'], group: 'contact'),
+            new SettingDefinition('contact.phone', 'string', '0509492070', ['max:30', 'regex:/^\+?[0-9 ()-]{6,30}$/'], group: 'contact'),
+            new SettingDefinition('contact.whatsapp', 'string', '966509492070', ['max:20', 'regex:/^\+?[1-9][0-9]{7,14}$/'], group: 'contact'),
             // The REGA brokerage (FAL) licence number, shown in the footer, About, Contact and on every property.
             new SettingDefinition('contact.fal_licence', 'string', null, ['max:20', 'regex:/^[0-9]{6,15}$/'], group: 'contact'),
             // How the site appears in search results (App\Branding\SearchAppearance); empty: the brand name and built-in text.
@@ -100,14 +100,14 @@ class SettingsRegistry
             // Live activity cards: their own admin page (Communication → Live cards).
             new SettingDefinition('engagement.activity_cards', 'boolean', true, nullable: false, group: 'live_cards'),
             new SettingDefinition('engagement.activity_types', 'choices', LiveActivity::TYPES, nullable: false, group: 'live_cards', options: LiveActivity::TYPES),
-            new SettingDefinition('engagement.activity_samples', 'boolean', false, nullable: false, group: 'live_cards'),
-            new SettingDefinition('engagement.activity_sample_minutes', 'integer', 13, ['min:1', 'max:240'], nullable: false, group: 'live_cards'),
+            new SettingDefinition('engagement.activity_samples', 'boolean', true, nullable: false, group: 'live_cards'),
+            new SettingDefinition('engagement.activity_sample_minutes', 'integer', 4, ['min:1', 'max:240'], nullable: false, group: 'live_cards'),
             new SettingDefinition('engagement.activity_audience', 'choice', 'all', nullable: false, group: 'live_cards', options: ['all', 'guests', 'members']),
             new SettingDefinition('engagement.activity_pages', 'choices', ['home', 'website', 'blog', 'app'], nullable: false, group: 'live_cards', options: ['home', 'website', 'blog', 'app']),
             new SettingDefinition('engagement.activity_seconds', 'integer', 4, ['min:2', 'max:10'], nullable: false, group: 'live_cards'),
             new SettingDefinition('engagement.activity_check_seconds', 'integer', 10, ['min:10', 'max:120'], nullable: false, group: 'live_cards'),
-            new SettingDefinition('engagement.whatsapp_enabled', 'boolean', false, nullable: false, group: 'engagement'),
-            new SettingDefinition('engagement.whatsapp_number', 'string', null, ['max:20', 'regex:/^\+?[1-9][0-9]{7,14}$/'], group: 'engagement'),
+            new SettingDefinition('engagement.whatsapp_enabled', 'boolean', true, nullable: false, group: 'engagement'),
+            new SettingDefinition('engagement.whatsapp_number', 'string', '966509492070', ['max:20', 'regex:/^\+?[1-9][0-9]{7,14}$/'], group: 'engagement'),
             // The pages it shows on: the verification seal's pages, plus the app for signed-in members.
             new SettingDefinition('engagement.whatsapp_pages', 'choices', ['home', 'about', 'legal', 'help', 'contact', 'reviews', 'newsletter', 'start'], nullable: false, group: 'engagement', options: [...Footer::SEAL_PAGES, 'app']),
             new SettingDefinition('engagement.whatsapp_message', 'localized', ['en' => 'Hi, I\'d like to ask about', 'ar' => 'مرحبًا، أرغب في السؤال عن'], ['max:200'], group: 'engagement'),

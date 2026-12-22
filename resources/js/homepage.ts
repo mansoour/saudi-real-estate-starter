@@ -25,6 +25,31 @@ export function startHomepage(): void {
         targets.forEach(target => observer.observe(target));
     }
     startLogoRowsWhenNear();
+    startHeroSlides(reduced);
+}
+
+/**
+ * The opening's pictures take turns, fading into each other every few seconds; the dots pick
+ * one. Paused while the tab is hidden; still for visitors who ask for less motion.
+ */
+function startHeroSlides(reduced: () => boolean): void {
+    const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-home-slide]'));
+    const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-home-dot]'));
+    if (slides.length < 2) { return; }
+    let current = 0;
+    let timer: number | undefined;
+    const show = (index: number) => {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+        dots.forEach((dot, i) => { dot.classList.toggle('is-active', i === current); dot.setAttribute('aria-current', i === current ? 'true' : 'false'); });
+    };
+    const schedule = () => {
+        window.clearInterval(timer);
+        if (reduced()) { return; }
+        timer = window.setInterval(() => { if (!document.hidden) { show(current + 1); } }, 6500);
+    };
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); schedule(); }));
+    schedule();
 }
 
 /**

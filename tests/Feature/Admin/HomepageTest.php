@@ -110,8 +110,8 @@ class HomepageTest extends TestCase
 
     public function test_labeled_testimonial_samples_are_editable_and_optional(): void
     {
-        // Real reviews only by default: with none yet, the section is hidden.
-        $this->get('/')->assertDontSee('data-test="testimonials"', false);
+        // With no real reviews yet, the labelled illustrative cards show by default.
+        $this->get('/')->assertSee('data-test="testimonial-sample-notice"', false);
         $this->assertDatabaseCount('testimonials', 0);
         $this->actingAsStaff($this->staff())->put(route('admin.homepage.sections.update', 'testimonials'), [
             'enabled' => '1', 'show_samples' => '1',

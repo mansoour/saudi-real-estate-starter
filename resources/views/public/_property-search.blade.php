@@ -1,6 +1,7 @@
-{{-- The home page's opening: a picture (Admin → Home page → Opening; a villa by the sea until one is uploaded) under a fade, the headline with its last word in green, two buttons, and the property search card (location, type, price range). Shown while the animated hero is off. --}}
+{{-- The home page's opening: three pictures taking turns (Admin → Home page → Opening; street-level homes and a villa until staff upload their own) under a fade, the headline with its last word in green, two buttons, and the property search card (location, type, price range). Shown while the animated hero is off. --}}
 @php
-    $heroImage = $homepage->image('hero');
+    $heroSlides = $homepage->heroSlides();
+    $mirror = $homepage->section('hero')['mirror'];
     $tourVideo = \App\Branding\Hero::youtubeId((string) $homepage->section('hero')['video_url']);
     $headline = $homepage->text('public.home.headline');
     $split = mb_strrpos($headline, ' ');
@@ -9,17 +10,26 @@
 @endphp
 <section class="home-hero relative -mt-[65px] pt-[65px]" data-logo-hero data-floating-after data-test="home-intro">
     <div class="home-hero-media" aria-hidden="true">
-        <img src="{{ $heroImage['url'] }}" alt="" width="{{ $heroImage['width'] }}" height="{{ $heroImage['height'] }}" fetchpriority="high" decoding="async"
-             @class(['h-full w-full object-cover', 'ltr:-scale-x-100' => $homepage->section('hero')['mirror']]) data-test="home-hero-image">
+        @foreach ($heroSlides as $slide)
+            <img src="{{ $slide['url'] }}" alt="" width="{{ $slide['width'] }}" height="{{ $slide['height'] }}" decoding="async" @if ($loop->first) fetchpriority="high" data-test="home-hero-image" @endif
+                 @class(['home-hero-slide h-full w-full object-cover', 'is-active' => $loop->first, 'ltr:-scale-x-100' => $mirror]) data-home-slide>
+        @endforeach
         <div class="home-hero-fade"></div>
     </div>
+    @if (count($heroSlides) > 1)
+        <div class="home-hero-dots" data-test="home-hero-dots">
+            @foreach ($heroSlides as $slide)
+                <button type="button" @class(['home-hero-dot', 'is-active' => $loop->first]) aria-current="{{ $loop->first ? 'true' : 'false' }}" aria-label="{{ __('public.home.hero_slide', ['number' => $loop->iteration]) }}" data-home-dot></button>
+            @endforeach
+        </div>
+    @endif
     <span class="home-hero-arc" aria-hidden="true"></span>
 
     <div class="relative mx-auto max-w-7xl px-4 pb-36 pt-14 sm:px-6 lg:px-8 lg:pb-44 lg:pt-20">
         <div class="hero-enter max-w-xl">
             @include('public._hero-logo')
             <p class="home-pill">{{ $homepage->text('public.home.eyebrow') }}</p>
-            <h1 class="mt-6 font-display text-5xl font-medium leading-[1.08] text-gray-900 sm:text-6xl lg:text-7xl">{{ $headlineStart }}<span class="text-brand-600">{{ $headlineEnd }}</span></h1>
+            <h1 class="mt-6 font-display text-5xl font-black leading-[1.08] text-gray-900 sm:text-6xl lg:text-7xl">{{ $headlineStart }}<span class="text-brand-600">{{ $headlineEnd }}</span></h1>
             <p class="mt-6 max-w-md whitespace-pre-line text-lg leading-relaxed text-gray-700">{{ $homepage->text('public.home.intro') }}</p>
             <div class="mt-9 flex flex-wrap items-center gap-5">
                 <a href="{{ route('properties.index') }}" class="home-btn">

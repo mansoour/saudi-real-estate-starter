@@ -115,6 +115,17 @@ class PropertiesTest extends TestCase
         $this->withSession(['locale' => 'ar'])->get($property->url())->assertOk()->assertSee('الملقا')->assertSee('الرياض');
     }
 
+    public function test_a_listed_property_offers_a_call_and_a_whatsapp_message_naming_it(): void
+    {
+        $property = Property::factory()->create(['title' => ['en' => 'Fixture contact villa']]);
+        $sold = Property::factory()->create(['status' => 'sold']);
+
+        $this->get($property->url())->assertOk()
+            ->assertSee('href="tel:0509492070"', false)
+            ->assertSee('https://wa.me/966509492070?text='.rawurlencode(__('properties.show.whatsapp_message', ['title' => 'Fixture contact villa', 'reference' => $property->reference()])), false);
+        $this->get($sold->url())->assertOk()->assertDontSee('data-test="property-contact"', false);
+    }
+
     public function test_staff_add_a_property_which_is_published_with_a_readable_address(): void
     {
         $owner = $this->staff();

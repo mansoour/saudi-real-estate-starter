@@ -24,6 +24,10 @@ return [
         'close' => 'إخفاء هذه التحديثات',
         'just_now' => 'الآن',
         'order_placed' => 'طلب أحدهم :name للتو',
+        'viewing_booked' => 'حجز عميل للتو موعدًا لمعاينة :name',
+        'interest_shown' => 'أبدى عميل اهتمامه بـ :name',
+        'favorite_added' => 'أضاف عميل :name إلى مفضلته',
+        'valuation_requested' => 'طلب عميل تقييم عقار في :name',
     ],
     'whatsapp' => [
         'label' => 'تحدث معنا عبر واتساب',

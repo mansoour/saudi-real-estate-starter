@@ -113,8 +113,8 @@ class EngagementFeaturesTest extends TestCase
 
     public function test_the_whatsapp_button_follows_its_setting(): void
     {
-        // Off by default: a new installation has no number.
-        $this->get('/')->assertDontSee('data-test="whatsapp-button"', false);
+        // On by default, with the office's number; staff change the number or switch it off.
+        $this->get('/')->assertSee('https://wa.me/966509492070', false);
 
         $this->settings(['engagement.whatsapp_enabled' => true, 'engagement.whatsapp_number' => '+966500000000']);
         $this->get('/')->assertSee('https://wa.me/966500000000', false);

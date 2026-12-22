@@ -23,6 +23,10 @@ return [
         'close' => 'Hide these updates',
         'just_now' => 'Just now',
         'order_placed' => 'Someone just ordered :name',
+        'viewing_booked' => 'Someone just booked a viewing of :name',
+        'interest_shown' => 'Someone is interested in :name',
+        'favorite_added' => 'Someone saved :name to their favourites',
+        'valuation_requested' => 'Someone asked for a valuation in :name',
     ],
     'whatsapp' => [
         'label' => 'Chat with us on WhatsApp',

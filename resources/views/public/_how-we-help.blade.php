@@ -14,7 +14,7 @@
                 </div>
             @endif
             <div data-reveal class="help-heading max-w-3xl">
-            <h2 id="features-title" class="font-display text-2xl font-bold text-primary sm:text-3xl">{{ $homepage->text('public.home.features_title') }}</h2>
+            <h2 id="features-title" class="font-display text-2xl font-black text-primary sm:text-3xl">{{ $homepage->text('public.home.features_title') }}</h2>
             <p class="mt-3 leading-relaxed text-gray-600">{{ $homepage->text('public.home.features_intro') }}</p>
             </div>
         </div>

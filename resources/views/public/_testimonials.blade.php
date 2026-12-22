@@ -19,7 +19,7 @@
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] lg:items-center">
             <div data-reveal>
                 <p class="home-pill">{{ $homepage->text('public.home.testimonials_kicker') }}</p>
-                <h2 id="testimonials-title" class="mt-5 font-display text-4xl font-medium leading-tight text-gray-900">{{ $homepage->text('public.home.testimonials_title') }}</h2>
+                <h2 id="testimonials-title" class="mt-5 font-display text-4xl font-black leading-tight text-gray-900">{{ $homepage->text('public.home.testimonials_title') }}</h2>
                 <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.testimonials_intro') }}</p>
                 @if ($isSample)
                     <p class="mt-4 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm leading-relaxed text-gray-600" data-test="testimonial-sample-notice">{{ $homepage->text('public.home.testimonials_sample_notice') }}</p>

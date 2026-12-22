@@ -11,7 +11,19 @@ use Illuminate\Support\Str;
 
 class Footer
 {
-    public const ICONS = ['globe', 'instagram', 'linkedin', 'youtube', 'facebook', 'twitter', 'music-2', 'send', 'github'];
+    public const ICONS = ['globe', 'instagram', 'x', 'tiktok', 'snapchat', 'youtube', 'whatsapp', 'facebook', 'linkedin', 'threads', 'telegram', 'twitter', 'music-2', 'send', 'github'];
+
+    /** Icons drawn with the networks' own marks (Simple Icons); the others come from Lucide. */
+    public const BRAND_ICONS = ['instagram', 'x', 'tiktok', 'snapchat', 'youtube', 'whatsapp', 'facebook', 'threads', 'telegram'];
+
+    /** The office's own accounts (@Teezaar), shown until staff change them in Branding, Footer. */
+    public const DEFAULT_SOCIALS = [
+        ['label' => 'Instagram', 'url' => 'https://www.instagram.com/teezaar', 'icon' => 'instagram'],
+        ['label' => 'X', 'url' => 'https://x.com/Teezaar', 'icon' => 'x'],
+        ['label' => 'TikTok', 'url' => 'https://www.tiktok.com/@teezaar', 'icon' => 'tiktok'],
+        ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@Teezaar', 'icon' => 'youtube'],
+        ['label' => 'WhatsApp', 'url' => 'https://wa.me/966509492070', 'icon' => 'whatsapp'],
+    ];
 
     public const STORES = ['chrome' => 'chrome', 'apple' => 'apple', 'android' => 'smartphone'];
 
@@ -24,19 +36,25 @@ class Footer
     public function defaults(): array
     {
         // Empty until staff fill them in (Admin -> Branding -> Footer): registration details,
-        // contact line, social accounts, the business seal and logos are set per site.
+        // the business seal and logos are set per site; the social accounts start as the office's own.
         return [
             'show_logo' => true, 'show_tagline' => false, 'show_payment_provider' => true,
             'description' => ['ar' => __('ui.footer.description', [], 'ar'), 'en' => __('ui.footer.description', [], 'en')],
             'legal_text' => ['en' => '', 'ar' => ''],
             'contact_text' => ['en' => (string) config('saas.support_email'), 'ar' => (string) config('saas.support_email')],
             'legal_url' => null,
-            'socials' => [],
+            'socials' => self::DEFAULT_SOCIALS,
             'assets' => [],
             'seal_enabled' => false, 'seal_token' => '',
             'seal_pages' => ['home', 'about', 'legal', 'help', 'contact', 'reviews', 'newsletter'], 'seal_mobile' => true, 'seal_desktop' => true,
             'stores' => array_map(fn (): array => ['enabled' => false, 'url' => ''], array_combine(array_keys(self::STORES), array_keys(self::STORES))),
         ];
+    }
+
+    /** The icon component for a social link's icon. */
+    public static function iconComponent(string $icon): string
+    {
+        return (in_array($icon, self::BRAND_ICONS, true) ? 'si-' : 'lucide-').$icon;
     }
 
     /** @return array<string, mixed> */

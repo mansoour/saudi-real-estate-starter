@@ -9,6 +9,7 @@ use App\Models\Property;
 use App\Models\StoreCategory;
 use App\Models\Testimonial;
 use App\Store\Store;
+use App\Support\RealEstateCatalog;
 use App\Support\SiteStats;
 use Illuminate\Contracts\View\View;
 
@@ -24,7 +25,7 @@ class HomePageController extends Controller
     private const FEATURED = 6;
 
     /** Cities in the "by city" section. */
-    private const CITIES = 8;
+    private const CITIES = 4;
 
     public function __invoke(Hero $hero, Homepage $homepage): View
     {
@@ -36,7 +37,7 @@ class HomePageController extends Controller
             // Featured properties first, then the newest.
             'featuredProperties' => $homepage->enabled('properties')
                 ? Property::query()->listed()->with('images')->orderByDesc('is_featured')->orderByDesc('published_at')->orderByDesc('id')->limit(self::FEATURED)->get() : collect(),
-            'cityCounts' => $homepage->enabled('cities') ? array_slice(SiteStats::byCity(), 0, self::CITIES, true) : [],
+            'homeCities' => $homepage->enabled('cities') ? $this->cities() : [],
             // The shop's shelves and featured products, while the shop is open.
             'storeCategories' => $homepage->enabled('categories') && app(Store::class)->enabled()
                 ? StoreCategory::query()->where('is_active', true)->whereNull('parent_id')->ordered()->limit(8)->get() : collect(),
@@ -45,5 +46,26 @@ class HomePageController extends Controller
             'testimonials' => $homepage->enabled('testimonials') ? Testimonial::query()->onHome()->with('user.memberProfile')->limit(Testimonial::HOME_LIMIT)->get() : collect(),
             'stats' => $homepage->enabled('stats') ? SiteStats::all() : [],
         ]);
+    }
+
+    /**
+     * The cities with the most listings (pictured ones first among equals), each with its
+     * picture and count; none while nothing is listed.
+     *
+     * @return list<array{code: string, name: string, image: ?string, count: int}>
+     */
+    private function cities(): array
+    {
+        $catalog = app(RealEstateCatalog::class);
+        $counts = SiteStats::byCity();
+        if (array_sum($counts) === 0) {
+            return [];
+        }
+
+        return collect($catalog->cityCodes())
+            ->map(fn (string $code): ?array => ($city = $catalog->city($code)) && $city['active'] ? ['code' => $code, 'name' => $city['name'], 'image' => $city['image'], 'count' => $counts[$code] ?? 0] : null)
+            ->filter()
+            ->sortBy([['count', 'desc'], fn (array $a, array $b): int => ($b['image'] !== null) <=> ($a['image'] !== null)])
+            ->take(self::CITIES)->values()->all();
     }
 }

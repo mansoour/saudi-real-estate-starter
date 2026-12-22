@@ -18,7 +18,7 @@
         </div>
         <div data-reveal style="--reveal-delay: 80ms">
             <p class="home-pill">{{ $homepage->text('public.home.about_kicker', ['brand' => $brand]) }}</p>
-            <h2 id="home-about-title" class="mt-5 font-display text-4xl font-medium leading-tight text-gray-900 sm:text-5xl">{{ $homepage->text('public.home.about_title') }}</h2>
+            <h2 id="home-about-title" class="mt-5 font-display text-4xl font-black leading-tight text-gray-900 sm:text-5xl">{{ $homepage->text('public.home.about_title') }}</h2>
             <p class="mt-5 max-w-lg leading-relaxed text-gray-600">{{ $homepage->text('public.home.about_body') }}</p>
             @if (app(\App\Support\SitePages::class)->url('about'))
                 <a href="{{ route('about') }}" class="home-btn mt-8">{{ $homepage->text('public.home.about_cta') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</a>
