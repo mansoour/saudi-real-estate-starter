@@ -31,6 +31,13 @@ class LocalizationTest extends TestCase
         // An English result keeps English, whatever the browser prefers.
         $this->withHeader('Accept-Language', 'ar-SA,ar;q=0.9')->get('/opportunities?lang=en')
             ->assertSee('<html lang="en" dir="ltr">', false);
+
+        // Staff can switch the offer off: the page stays in its language, with no bar.
+        app(SettingsService::class)->update(['appearance.suggest_language' => false], User::factory()->create());
+        $this->flushSession();
+        $this->withHeader('Accept-Language', 'en-US,en;q=0.9')->get('/opportunities')
+            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertDontSee(__('ui.locale.suggestion', [], 'en'));
     }
 
     public function test_switching_on_a_page_opened_in_another_language_goes_to_its_address_in_the_chosen_one(): void

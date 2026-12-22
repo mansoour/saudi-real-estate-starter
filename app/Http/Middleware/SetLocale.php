@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Enums\Permission;
 use App\Localization\LocaleRegistry;
 use App\Localization\LocalizedUrls;
+use App\Settings\SettingsService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -98,6 +99,10 @@ class SetLocale
     private function suggestion(Request $request, string $current): ?string
     {
         if (! $request->isMethod('GET') || $request->is('api/*')) {
+            return null;
+        }
+        // Staff can switch the bar off (Admin > Settings > Appearance).
+        if (! app(SettingsService::class)->get('appearance.suggest_language')) {
             return null;
         }
 

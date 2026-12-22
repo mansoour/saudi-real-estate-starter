@@ -139,6 +139,8 @@ class SettingsRegistry
             new SettingDefinition('maintenance.message', 'localized', null, ['max:500'], group: 'maintenance'),
 
             new SettingDefinition('appearance.default_locale', 'locale', config('saas.default_locale', 'en'), nullable: false, group: 'appearance'),
+            // The bar offering the visitor's browser language (Arabic or English) at the top of the page.
+            new SettingDefinition('appearance.suggest_language', 'boolean', true, nullable: false, group: 'appearance'),
             new SettingDefinition('appearance.dark_mode', 'boolean', false, nullable: false, group: 'appearance'),
             new SettingDefinition('appearance.default_theme', 'choice', 'light', nullable: false, group: 'appearance', options: ['light', 'dark', 'system']),
         ] as $definition) {

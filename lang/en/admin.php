@@ -1831,6 +1831,10 @@ return [
                 'label' => 'First live card after (minutes on the site)',
                 'hint' => 'Counted from the visitor\'s first page, across pages. 0 shows it straight away.',
             ],
+            'appearance_suggest_language' => [
+                'label' => 'Offer the other language in the top bar',
+                'hint' => 'When a visitor\'s browser prefers Arabic or English and the page is in the other one, a bar at the top offers to switch. Turn it off to never show that bar; the language switch in the header stays.',
+            ],
         ],
     ],
     'integrations' => [
