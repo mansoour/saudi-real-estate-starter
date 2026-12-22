@@ -12,7 +12,7 @@
 
 <x-layouts.public :title="$title">
     <article class="public-document-shell mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        <x-public-page-heading :title="$title" :intro="__($base.'.intro')" icon="shield-check" :illustration="$document === 'cookies' ? 'privacy' : $document">
+        <x-public-page-heading :title="$title" :intro="__($base.'.intro')" icon="shield-check" :illustration="$document">
         <p class="mt-5 text-sm text-gray-500">{{ __('public.legal.updated', ['date' => $date]) }}</p>
         </x-public-page-heading>
 

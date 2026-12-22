@@ -20,7 +20,8 @@
 
         @if ($authPage)
             {{-- Sign in / sign up: the form on one side, a picture with a short message on the other. --}}
-            @php($background = app(\App\Branding\Branding::class)->authBackgroundUrl($authPage))
+            {{-- The picture uploaded in Branding, else Teezaar's own sign-in or sign-up picture (public/images/auth). --}}
+            @php($background = app(\App\Branding\Branding::class)->authBackgroundUrl($authPage) ?? asset('images/auth/'.($authPage === 'register' ? 'sign-up' : 'sign-in').'.webp'))
             <div class="grid flex-1 bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]" data-test="auth-split">
                 <div class="flex items-center justify-center px-4 py-10 sm:px-10">
                     <main id="main" tabindex="-1" class="page-fade w-full max-w-md focus:outline-none">

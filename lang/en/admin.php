@@ -2056,6 +2056,22 @@ return [
                 'label' => 'FAL licence number',
                 'hint' => 'The brokerage licence from the Real Estate General Authority (REGA), digits only. Shown in the footer, About, Contact and on every property.',
             ],
+            'engagement_welcome_card' => [
+                'label' => 'Welcome card',
+                'hint' => 'Once per visitor, a card like the cookie notice greets them and offers to find them a property.',
+            ],
+            'engagement_welcome_card_minutes' => [
+                'label' => 'Welcome card after (minutes on the site)',
+                'hint' => 'Counted from the visitor\'s first page, across pages. 0 shows it straight away.',
+            ],
+            'engagement_welcome_card_title' => [
+                'label' => 'Welcome card title',
+                'hint' => 'A short greeting in each language.',
+            ],
+            'engagement_welcome_card_body' => [
+                'label' => 'Welcome card text',
+                'hint' => 'A sentence or two.',
+            ],
         ],
     ],
     'integrations' => [

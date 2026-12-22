@@ -2,8 +2,8 @@
 @php
     $dark ??= false;
     $locale = app()->getLocale();
-    $fieldClass = 'mt-1 block w-full rounded-md border-gray-300 text-sm text-gray-900 shadow-sm focus:border-brand-500 focus:ring-brand-500';
-    $labelClass = $dark ? 'block text-sm font-medium text-white' : 'block text-sm font-medium text-gray-700';
+    $fieldClass = 'form-field';
+    $labelClass = $dark ? 'block text-sm font-medium text-white' : 'form-label';
     $errorClass = $dark ? 'mt-1 text-sm text-red-200' : 'mt-1 text-sm text-red-600';
     $pick = fn (array $names) => $names[$locale] ?? $names[config('app.fallback_locale', 'en')] ?? (reset($names) ?: '');
 @endphp

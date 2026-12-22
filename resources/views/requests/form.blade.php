@@ -1,9 +1,11 @@
-{{-- "Request a property", "List your property" and "Valuation request": what the visitor wants or has, then how to reach them. --}}
+{{-- "Request a property", "List your property" and "Valuation request": what the visitor wants or has, then how to reach them, in numbered cards; beside them the price of a paid form (with its one button that opens the payment page) and what happens next. --}}
 @php
     $sitePages = app(\App\Support\SitePages::class);
     $title = $sitePages->title($page, __("requests.{$kind}.title"));
-    $field = 'mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-brand-500 focus:ring-brand-500';
-    $label = 'block text-sm font-medium text-gray-700';
+    $field = 'form-field';
+    $label = 'form-label';
+    $blocked = $form['requires_login'] && ! auth()->check();
+    $charges = $form['payment_mode'] !== 'none' && ($form['payment_amount'] ?? 0) > 0;
     $districts = $realEstate->districtsByCity();
     $has = fn (string $name) => in_array($name, \App\Services\Properties\PropertyRequests::DETAILS[$kind], true);
     $icon = ['wanted' => 'search', 'listing' => 'house-plus', 'valuation' => 'calculator'][$kind];
@@ -23,27 +25,31 @@
     <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8" data-test="request-page" data-kind="{{ $kind }}">
         <x-public-page-heading :page="$page" :title="$title" :intro="__('requests.'.$kind.'.intro')" :icon="$icon" />
 
-        <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-            <div class="public-surface-card rounded-3xl border border-gray-200 p-6 sm:p-8">
-                @include('requests._sent')
-                @include('requests._gate', ['form' => $form])
-                @php $blocked = $form['requires_login'] && ! auth()->check(); @endphp
+        <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+            <div class="min-w-0 space-y-6">
+                @if (session('status') === 'request-sent' || $blocked)
+                    <div class="form-section">
+                        @include('requests._sent')
+                        @include('requests._gate', ['form' => $form, 'showCost' => false])
+                    </div>
+                @endif
                 @unless ($blocked)
 
-                <form method="POST" action="{{ route('requests.'.$kind.'.store') }}" @if ($kind === 'listing') enctype="multipart/form-data" @endif novalidate
-                      class="space-y-8 {{ session('status') === 'request-sent' ? 'mt-6' : '' }}"
+                <form id="request-form" method="POST" action="{{ route('requests.'.$kind.'.store') }}" @if ($kind === 'listing') enctype="multipart/form-data" @endif novalidate
+                      class="space-y-6"
                       x-data="{ city: @js(old('city', '')), district: @js(old('district', '')), districts: @js($districts) }">
                     @csrf
 
-                    <fieldset class="space-y-4">
-                        <legend class="flex items-center gap-2 font-display text-lg font-bold text-gray-900">@svg('lucide-'.$icon, 'h-5 w-5 shrink-0 text-brand-600', ['aria-hidden' => 'true']){{ __('requests.'.$kind.'.about') }}</legend>
+                    <fieldset class="form-section space-y-5">
+                        <legend class="sr-only">{{ __('requests.'.$kind.'.about') }}</legend>
+                        <p class="form-section-head" aria-hidden="true"><span class="form-step">1</span>{{ __('requests.'.$kind.'.about') }}</p>
 
                         @if ($has('purpose'))
                             <div role="radiogroup" aria-labelledby="purpose-label">
                                 <p id="purpose-label" class="{{ $label }}">{{ __('requests.fields.purpose_'.$kind) }}</p>
                                 <div class="mt-2 flex flex-wrap gap-2">
                                     @foreach (config('real_estate.purposes') as $purpose)
-                                        <label class="inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium ring-1 ring-gray-200 has-[:checked]:bg-brand-700 has-[:checked]:text-white has-[:checked]:ring-brand-700">
+                                        <label class="form-chip">
                                             <input type="radio" name="purpose" value="{{ $purpose }}" class="sr-only" @checked(old('purpose', 'sale') === $purpose)>
                                             {{ __('requests.purposes_'.$kind.'.'.$purpose) }}
                                         </label>
@@ -75,7 +81,7 @@
                                 @error('city')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="district" class="{{ $label }}">{{ __('requests.fields.district') }} <span class="font-normal text-gray-500">{{ __('requests.optional') }}</span></label>
+                                <label for="district" class="{{ $label }}">{{ __('requests.fields.district') }} <span class="form-optional">{{ __('requests.optional') }}</span></label>
                                 <select id="district" name="district" class="{{ $field }}" x-model="district" :disabled="! city">
                                     <option value="">{{ __('requests.any_district') }}</option>
                                     <template x-for="item in (districts[city] || [])" :key="item.code">
@@ -86,25 +92,31 @@
                             </div>
                             @if ($has('address'))
                                 <div class="sm:col-span-2">
-                                    <label for="address" class="{{ $label }}">{{ __('requests.fields.address') }} <span class="font-normal text-gray-500">{{ __('requests.optional') }}</span></label>
+                                    <label for="address" class="{{ $label }}">{{ __('requests.fields.address') }} <span class="form-optional">{{ __('requests.optional') }}</span></label>
                                     <input id="address" name="address" type="text" maxlength="255" class="{{ $field }}" value="{{ old('address') }}">
                                     @error('address')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                                 </div>
                             @endif
+                        </div>
+                        @if ($numbers !== [] || $has('ad_license'))
+                        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             @foreach ($numbers as [$name, $key, $min, $step])
                                 <div>
-                                    <label for="{{ $name }}" class="{{ $label }}">{{ __($key) }} <span class="font-normal text-gray-500">{{ __('requests.optional') }}</span></label>
+                                    <label for="{{ $name }}" class="{{ $label }}">{{ __($key) }} <span class="form-optional">{{ __('requests.optional') }}</span></label>
                                     <input id="{{ $name }}" name="{{ $name }}" type="number" inputmode="numeric" min="{{ $min }}" step="{{ $step }}" dir="ltr" class="{{ $field }}" value="{{ old($name) }}">
                                     @error($name)<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                                 </div>
                             @endforeach
                             @if ($has('ad_license'))
                                 <div>
-                                    <label for="ad_license" class="{{ $label }}">{{ __('requests.fields.ad_license') }} <span class="font-normal text-gray-500">{{ __('requests.optional') }}</span></label>
+                                    <label for="ad_license" class="{{ $label }}">{{ __('requests.fields.ad_license') }} <span class="form-optional">{{ __('requests.optional') }}</span></label>
                                     <input id="ad_license" name="ad_license" type="text" maxlength="40" dir="ltr" class="{{ $field }}" value="{{ old('ad_license') }}">
                                     @error('ad_license')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                                 </div>
                             @endif
+                        </div>
+                        @endif
+                        <div class="grid gap-4 sm:grid-cols-2">
                             @if ($kind === 'valuation')
                                 <div class="sm:col-span-2">
                                     <label for="reason" class="{{ $label }}">{{ __('requests.fields.reason') }}</label>
@@ -122,7 +134,7 @@
                         @if ($kind === 'listing')
                             @if ($mapsKey)
                                 <div x-data="locationPicker(@js(['key' => (string) $mapsKey, 'lat' => (string) old('latitude', ''), 'lng' => (string) old('longitude', ''), 'center' => config('real_estate.map_center')]))">
-                                    <p class="{{ $label }}">{{ __('requests.fields.location') }} <span class="font-normal text-gray-500">{{ __('requests.optional') }}</span></p>
+                                    <p class="{{ $label }}">{{ __('requests.fields.location') }} <span class="form-optional">{{ __('requests.optional') }}</span></p>
                                     <p class="text-xs text-gray-500">{{ __('requests.hints.location') }}</p>
                                     <div x-ref="canvas" class="mt-2 h-64 w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-100" role="region" aria-label="{{ __('requests.fields.location') }}"></div>
                                     <input type="hidden" name="latitude" x-model="lat">
@@ -131,7 +143,7 @@
                                 </div>
                             @endif
                             <div>
-                                <label for="photos" class="{{ $label }}">{{ __('requests.fields.photos') }} <span class="font-normal text-gray-500">{{ __('requests.optional') }}</span></label>
+                                <label for="photos" class="{{ $label }}">{{ __('requests.fields.photos') }} <span class="form-optional">{{ __('requests.optional') }}</span></label>
                                 <input id="photos" name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full text-sm text-gray-700 file:me-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-brand-800">
                                 <p class="mt-1 text-xs text-gray-500">{{ __('requests.hints.photos', ['count' => config('real_estate.listing_photos')]) }}</p>
                                 @error('photos')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
@@ -142,25 +154,34 @@
                         @endif
                     </fieldset>
 
-                    <fieldset class="space-y-4 border-t border-gray-100 pt-6">
-                        <legend class="flex items-center gap-2 font-display text-lg font-bold text-gray-900">@svg('lucide-phone', 'h-5 w-5 shrink-0 text-brand-600', ['aria-hidden' => 'true']){{ __('requests.your_details') }}</legend>
+                    <fieldset class="form-section space-y-4">
+                        <legend class="sr-only">{{ __('requests.your_details') }}</legend>
+                        <p class="form-section-head" aria-hidden="true"><span class="form-step">2</span>{{ __('requests.your_details') }}</p>
                         @include('requests._contact', ['idPrefix' => 'r', 'messageLabel' => __('requests.'.$kind.'.message')])
                     </fieldset>
 
                     @if ($form['fields'] !== [])
-                        <fieldset class="space-y-4 border-t border-gray-100 pt-6">
-                            <legend class="flex items-center gap-2 font-display text-lg font-bold text-gray-900">@svg('lucide-list-checks', 'h-5 w-5 shrink-0 text-brand-600', ['aria-hidden' => 'true']){{ __('requests.more_questions') }}</legend>
+                        <fieldset class="form-section space-y-4">
+                            <legend class="sr-only">{{ __('requests.more_questions') }}</legend>
+                            <p class="form-section-head" aria-hidden="true"><span class="form-step">3</span>{{ __('requests.more_questions') }}</p>
                             @include('requests._questions', ['questions' => $form['fields']])
                         </fieldset>
                     @endif
 
-                    <div class="flex justify-end">
-                        <x-primary-button>{{ __('requests.'.$kind.'.submit') }}</x-primary-button>
-                    </div>
+                    {{-- A paid form is sent by the button in its pricing card, which then opens the payment page. --}}
+                    @unless ($charges)
+                        <div class="flex justify-end">
+                            <button type="submit" class="home-btn" data-test="request-submit">{{ __('requests.'.$kind.'.submit') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</button>
+                        </div>
+                    @endunless
                 </form>
                 @endunless
             </div>
 
+            <div class="space-y-6 lg:sticky lg:top-24">
+            @if ($charges && ! $blocked)
+                @include('requests._pricing', ['form' => $form, 'formId' => 'request-form', 'service' => $title])
+            @endif
             <aside class="blog-side-card rounded-3xl p-6" aria-labelledby="steps-title">
                 <h2 id="steps-title" class="font-display text-lg font-bold text-gray-900">{{ __('requests.steps_title') }}</h2>
                 <ol class="mt-4 space-y-4">
@@ -172,6 +193,7 @@
                     @endforeach
                 </ol>
             </aside>
+            </div>
         </div>
     </section>
 </x-layouts.public>

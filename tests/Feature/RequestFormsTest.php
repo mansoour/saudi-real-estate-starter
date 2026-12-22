@@ -71,7 +71,7 @@ class RequestFormsTest extends TestCase
     {
         Mail::fake();
         $this->save('valuation', ['payment_mode' => 'deposit', 'payment_amount' => '500']);
-        $this->get(route('requests.valuation'))->assertSee('data-test="request-cost"', false);
+        $this->get(route('requests.valuation'))->assertSee('data-test="request-pricing"', false)->assertSee('500');
 
         $member = User::factory()->create();
         $response = $this->actingAs($member)->post(route('requests.valuation.store'), $this->contact(['type' => 'villa', 'city' => 'riyadh', 'reason' => 'sale']));

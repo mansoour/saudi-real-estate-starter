@@ -32,7 +32,8 @@ class RequestPaymentTest extends TestCase
         PaymentAccount::factory()->create(['kind' => 'wallet', 'provider' => 'stcpay', 'iban' => null, 'phone' => '0500000001']);
         PaymentAccount::factory()->create(['provider' => 'riyad', 'is_active' => false]);
 
-        $this->get(route('requests.valuation'))->assertOk()->assertSee('data-test="request-cost"', false)->assertSee('2,000')->assertSee('50');
+        $this->get(route('requests.valuation'))->assertOk()->assertSee('data-test="pricing-due"', false)->assertSee('2,000')->assertSee('1,950')
+            ->assertSee(asset('images/banks/alrajhi.svg'), false);
         $response = $this->post(route('requests.valuation.store'), $this->valuation())->assertSessionHasNoErrors();
         $request = PropertyRequest::query()->sole();
 
@@ -42,6 +43,14 @@ class RequestPaymentTest extends TestCase
             ->assertSee('data-test="payment-account-alrajhi"', false)->assertSee('SA0000000000000000000001')->assertSee(asset('images/banks/alrajhi.svg'), false)
             ->assertSee('data-test="payment-account-stcpay"', false)->assertSee('0500000001')->assertSee(asset('images/wallets/stcpay.webp'), false)
             ->assertDontSee('data-test="payment-account-riyad"', false)->assertSee('data-test="payment-total"', false);
+    }
+
+    public function test_a_paid_form_shows_its_price_beside_it_with_the_one_button_and_a_free_one_keeps_its_own(): void
+    {
+        $this->get(route('requests.valuation'))->assertOk()
+            ->assertSee('data-test="request-pricing"', false)->assertSee('form="request-form"', false)->assertSee('data-test="pricing-submit"', false)
+            ->assertDontSee('data-test="request-submit"', false)->assertDontSee('data-test="request-cost"', false);
+        $this->get(route('requests.wanted'))->assertOk()->assertSee('data-test="request-submit"', false)->assertDontSee('data-test="request-pricing"', false);
     }
 
     public function test_switching_language_on_the_payment_page_keeps_its_signed_address(): void

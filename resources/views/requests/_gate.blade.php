@@ -1,6 +1,7 @@
-{{-- Before a request form: the sign-in a form needs (Admin → Properties → Request forms), and what the request will cost. The page leaves its form out while a visitor must sign in. $form: the form's settings; $dark: on the property page's dark box. --}}
+{{-- Before a request form: the sign-in a form needs (Admin → Properties → Request forms), and what the request will cost (left out with $showCost false where a pricing card shows it). The page leaves its form out while a visitor must sign in. $form: the form's settings; $dark: on the property page's dark box. --}}
 @php
     $dark ??= false;
+    $showCost ??= true;
     $blocked = $form['requires_login'] && ! auth()->check();
     $charges = $form['payment_mode'] !== 'none' && ($form['payment_amount'] ?? 0) > 0;
 @endphp
@@ -14,7 +15,7 @@
             @endif
         </div>
     </div>
-@elseif ($charges)
+@elseif ($charges && $showCost)
     <p @class(['flex items-start gap-2 rounded-xl px-4 py-3 text-sm', 'bg-white/10 text-white/90' => $dark, 'bg-sage text-brand-900' => ! $dark]) data-test="request-cost">
         @svg('lucide-wallet', 'mt-0.5 h-4 w-4 shrink-0', ['aria-hidden' => 'true'])
         @if ($form['payment_mode'] === 'deposit' && ($form['payment_total'] ?? 0) > 0)

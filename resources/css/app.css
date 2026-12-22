@@ -1531,6 +1531,31 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 @media (max-width: 767px) { .combo-panel { position: absolute; inset-inline: -0.5rem; } }
 
 /* Cities: tall photo cards with the name over a dark fade. */
+/* A page's illustrated banner: on wide screens the drawing sits at the end side and the title over the
+   empty cream half (the drawing is flipped on left-to-right pages); on phones the drawing, then the title. */
+.page-banner { position: relative; overflow: hidden; border-radius: 1.75rem; border: 1px solid rgb(var(--border)); background: #fcf4e7; }
+.page-banner-art { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left center; }
+.page-banner-copy { position: relative; padding: 1.5rem; }
+@media (min-width: 768px) {
+    .page-banner { display: flex; min-height: clamp(15rem, 27vw, 21rem); align-items: center; }
+    .page-banner-art { position: absolute; inset-block: 0; inset-inline-end: 0; width: auto; height: 100%; max-width: none; aspect-ratio: auto; object-fit: initial; }
+    .page-banner-copy { width: min(52%, 36rem); padding: 2.5rem 3rem; }
+}
+/* Request forms: roomy fields, numbered sections, and the pricing card beside a paid form. */
+.form-field { margin-top: .375rem; display: block; width: 100%; min-height: 2.75rem; border-radius: .875rem; border: 1px solid rgb(var(--border)); background-color: #fff; padding: .6rem .9rem; font-size: .9rem; color: rgb(17 24 39); box-shadow: none; transition: border-color .15s ease, box-shadow .15s ease; }
+.form-field:focus { border-color: rgb(var(--brand-600)); box-shadow: 0 0 0 3px rgb(var(--brand-600) / .15); outline: none; }
+.form-field:disabled { background-color: rgb(var(--cream)); color: rgb(var(--muted)); }
+textarea.form-field { min-height: 6rem; }
+.form-label { display: block; font-size: .875rem; font-weight: 600; color: rgb(31 41 55); }
+.form-label .form-optional { font-weight: 400; color: rgb(var(--muted)); }
+.form-section { border-radius: 1.5rem; border: 1px solid rgb(var(--border)); background: rgb(var(--surface)); padding: 1.5rem; }
+@media (min-width: 640px) { .form-section { padding: 1.75rem; } }
+.form-section-head { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; font-family: var(--font-heading); font-size: 1.125rem; font-weight: 900; color: rgb(17 24 39); }
+.form-step { display: inline-flex; height: 2rem; width: 2rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: rgb(var(--brand-fill-800)); font-family: var(--font-body); font-size: .875rem; font-weight: 700; color: #fff; }
+.form-chip { display: inline-flex; cursor: pointer; align-items: center; gap: .5rem; border-radius: 999px; border: 1px solid rgb(var(--border)); background: #fff; padding: .5rem 1.1rem; font-size: .875rem; font-weight: 600; color: rgb(55 65 81); transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.form-chip:has(:checked) { border-color: rgb(var(--brand-fill-800)); background: rgb(var(--brand-fill-800)); color: #fff; }
+.form-chip:has(:focus-visible) { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+.pricing-card { border-radius: 1.5rem; background: rgb(var(--surface)); border: 1px solid rgb(var(--accent) / .55); padding: 1.5rem; box-shadow: 0 4px 16px -8px rgb(0 0 0 / .12); }
 .picture-arrow { position: absolute; top: 50%; z-index: 10; display: flex; height: 2rem; width: 2rem; transform: translateY(-50%); align-items: center; justify-content: center; border-radius: 999px; background: rgb(255 255 255 / .92); color: rgb(var(--gray-900)); box-shadow: 0 2px 8px -3px rgb(0 0 0 / .2); transition: opacity .2s ease, background-color .2s ease; }
 .picture-arrow:hover { background: #fff; }
 .picture-arrow:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }

@@ -198,4 +198,9 @@ return [
         'remove' => 'Remove from favourites',
         'sign_in' => 'Sign in to save it to your favourites',
     ],
+    'welcome_card' => [
+        'close' => 'Close',
+        'browse' => 'Browse properties',
+        'request' => 'Request a property',
+    ],
 ];

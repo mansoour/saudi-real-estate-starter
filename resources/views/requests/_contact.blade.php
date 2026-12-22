@@ -2,8 +2,8 @@
 @php
     $idPrefix ??= 'r';
     $dark ??= false;
-    $field = 'mt-1 block w-full rounded-md border-gray-300 text-sm text-gray-900 shadow-sm focus:border-brand-500 focus:ring-brand-500';
-    $label = $dark ? 'block text-sm font-medium text-white' : 'block text-sm font-medium text-gray-700';
+    $field = 'form-field';
+    $label = $dark ? 'block text-sm font-medium text-white' : 'form-label';
     $error = $dark ? 'mt-1 text-sm text-red-200' : 'mt-1 text-sm text-red-600';
     $messageLabel ??= __('requests.fields.message');
 @endphp

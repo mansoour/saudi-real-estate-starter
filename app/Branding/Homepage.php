@@ -65,9 +65,9 @@ class Homepage
     /** The closing section's darkening over its picture, in percent, until staff set it. */
     public const FINAL_OVERLAY = 60;
 
-    /** Each section's own starting values: the illustrative review cards until real reviews are published. */
+    /** Each section's own starting values: real reviews only. */
     private const SECTION_DEFAULTS = [
-        'testimonials' => ['show_samples' => true],
+        'testimonials' => ['show_samples' => false],
         // The shipped opening picture has its building on the left: flipped on left-to-right pages it sits opposite the headline.
         'hero' => ['mirror' => true],
         // The shop stays for staff to fill later; its sections stay off the home page until they switch them on.

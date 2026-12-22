@@ -381,4 +381,13 @@ return [
         'about' => 'Your answers',
         'submit' => 'Send',
     ],
+    'pricing' => [
+        'title' => 'Payment summary',
+        'service' => 'Service',
+        'due_deposit' => 'Deposit due now',
+        'due_full' => 'Due now',
+        'methods' => 'Pay by bank transfer or e-wallet',
+        'submit' => 'Send and continue to payment',
+        'next' => 'After sending, the payment page shows where to transfer :amount; then you upload the receipt.',
+    ],
 ];

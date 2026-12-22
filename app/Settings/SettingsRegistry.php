@@ -105,6 +105,11 @@ class SettingsRegistry
             new SettingDefinition('engagement.activity_audience', 'choice', 'all', nullable: false, group: 'live_cards', options: ['all', 'guests', 'members']),
             new SettingDefinition('engagement.activity_pages', 'choices', ['home', 'website', 'blog', 'app'], nullable: false, group: 'live_cards', options: ['home', 'website', 'blog', 'app']),
             new SettingDefinition('engagement.activity_seconds', 'integer', 4, ['min:2', 'max:10'], nullable: false, group: 'live_cards'),
+            // The welcome card: once per visitor, this many minutes after their first page (resources/views/components/welcome-card.blade.php).
+            new SettingDefinition('engagement.welcome_card', 'boolean', true, nullable: false, group: 'live_cards'),
+            new SettingDefinition('engagement.welcome_card_minutes', 'integer', 2, ['min:0', 'max:60'], nullable: false, group: 'live_cards'),
+            new SettingDefinition('engagement.welcome_card_title', 'localized', ['en' => 'Welcome to :brand', 'ar' => 'أهلًا بك في :brand'], ['max:80'], group: 'live_cards'),
+            new SettingDefinition('engagement.welcome_card_body', 'localized', ['en' => 'Looking for a home, or have a property to sell or rent out? Tell us what you need and our team will call you.', 'ar' => 'تبحث عن منزل، أو لديك عقار للبيع أو الإيجار؟ أخبرنا بما تحتاجه وسيتواصل معك فريقنا.'], ['max:300'], group: 'live_cards'),
             new SettingDefinition('engagement.activity_check_seconds', 'integer', 10, ['min:10', 'max:120'], nullable: false, group: 'live_cards'),
             new SettingDefinition('engagement.whatsapp_enabled', 'boolean', true, nullable: false, group: 'engagement'),
             new SettingDefinition('engagement.whatsapp_number', 'string', '966509492070', ['max:20', 'regex:/^\+?[1-9][0-9]{7,14}$/'], group: 'engagement'),

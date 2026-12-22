@@ -1,4 +1,4 @@
-{{-- Reviews: the heading and a link to every review beside up to three cards. Published, consented reviews take precedence over labelled illustrative copy. --}}
+{{-- Reviews: the heading and a link to every review beside the home page's reviews (two columns for four, three otherwise). Published, consented reviews take precedence over labelled illustrative copy. --}}
 @php
     $isSample = $testimonials->isEmpty();
     $reviews = $testimonials->map(fn ($review) => [
@@ -28,11 +28,20 @@
                     <a href="{{ route('reviews.index') }}" class="home-btn mt-8">{{ $homepage->text('public.home.testimonials_more') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</a>
                 @endif
             </div>
-            <ul @class(['grid gap-5', 'md:grid-cols-3' => $reviews->count() >= 3, 'md:grid-cols-2' => $reviews->count() === 2, 'max-w-md' => $reviews->count() === 1])>
-                @foreach ($reviews->take(3) as $review)
+            <ul @class(['grid gap-5', 'md:grid-cols-3' => $reviews->count() === 3 || $reviews->count() > 4, 'md:grid-cols-2' => in_array($reviews->count(), [2, 4], true), 'max-w-md' => $reviews->count() === 1])>
+                @foreach ($reviews as $review)
                     <li data-reveal class="min-w-0" style="--reveal-delay: {{ $loop->index * 100 }}ms">
-                        <figure class="flex h-full flex-col rounded-3xl bg-white p-6 shadow-[0_10px_30px_-18px_rgb(0_0_0/.25)] ring-1 ring-gray-200/70">
-                            <span class="font-display text-5xl leading-none text-brand-800" aria-hidden="true">&ldquo;</span>
+                        <figure class="flex h-full flex-col rounded-3xl bg-white p-6 shadow-[0_2px_10px_-4px_rgb(0_0_0/.07)] ring-1 ring-gray-200/70">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="font-display text-5xl leading-none text-brand-800" aria-hidden="true">&ldquo;</span>
+                                @if ($review['rating'])
+                                    <span class="flex shrink-0 gap-0.5 pt-1 text-accent" role="img" aria-label="{{ __('public.home.rating', ['stars' => $review['rating']]) }}">
+                                        @foreach (range(1, 5) as $star)
+                                            @svg('lucide-star', ['class' => 'h-4 w-4 '.($star <= $review['rating'] ? 'fill-current' : 'text-gray-300'), 'aria-hidden' => 'true'])
+                                        @endforeach
+                                    </span>
+                                @endif
+                            </div>
                             <blockquote class="mt-2 flex-1 text-sm leading-relaxed text-gray-700">{{ $review['quote'] }}</blockquote>
                             @if ($isSample)
                                 <span class="mt-4 self-start rounded-full bg-sage px-3 py-1 text-xs font-medium text-brand-800">{{ $homepage->text('public.home.testimonials_sample_label') }}</span>
@@ -53,13 +62,6 @@
                                     <span class="block text-sm font-semibold text-gray-900">{{ $review['author'] }}</span>
                                     @if ($review['title'])<span class="block text-xs text-gray-500">{{ $review['title'] }}</span>@endif
                                 </span>
-                                @if ($review['rating'])
-                                    <span class="flex shrink-0 gap-0.5 text-accent" role="img" aria-label="{{ __('public.home.rating', ['stars' => $review['rating']]) }}">
-                                        @foreach (range(1, 5) as $star)
-                                            @svg('lucide-star', ['class' => 'h-3.5 w-3.5 '.($star <= $review['rating'] ? 'fill-current' : 'text-gray-300'), 'aria-hidden' => 'true'])
-                                        @endforeach
-                                    </span>
-                                @endif
                             </figcaption>
                         </figure>
                     </li>
