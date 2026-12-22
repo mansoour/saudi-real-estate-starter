@@ -15,7 +15,7 @@
 @if ($services !== [])
 <section class="home-section-soft" aria-labelledby="home-services-title" data-test="home-services">
     <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div data-reveal class="mx-auto max-w-2xl text-center">
+        <div data-reveal class="max-w-2xl md:mx-auto md:text-center">
             <p class="home-pill">{{ $homepage->text('public.home.services_kicker') }}</p>
             <h2 id="home-services-title" class="mt-5 font-display text-4xl font-black leading-tight text-gray-900 sm:text-5xl">{{ $homepage->text('public.home.services_title') }}</h2>
             <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.services_intro') }}</p>

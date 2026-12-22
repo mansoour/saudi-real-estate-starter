@@ -797,21 +797,38 @@ details[data-animate] > :not(summary) {
 .project-stat.is-available { background: #e7f5ec; color: #14532d; }
 .project-stat.is-reserved { background: #fdf3dc; color: #854d0e; }
 .project-stat.is-sold { background: #eeeeec; color: #44403c; }
-.project-street { fill: #e7dcc6; }
+.project-plan-ground { fill: #f4f0e6; }
+.project-street { fill: #d8d3c7; }
+.project-street-label { fill: #8a8377; font-size: 15px; font-weight: 600; pointer-events: none; }
 .project-plot { cursor: pointer; outline: none; transition: opacity 150ms ease; }
-.project-plot rect, polygon.project-plot { stroke: #fff; stroke-width: 2; transition: fill 150ms ease, stroke 150ms ease; }
+.project-plot rect, polygon.project-plot { stroke: #b4a790; stroke-width: 1.2; transition: fill 150ms ease, stroke 150ms ease; }
 polygon.project-plot { stroke-width: .3; vector-effect: non-scaling-stroke; }
-.project-plot.is-available rect, polygon.project-plot.is-available { fill: #34a36b; }
-.project-plot.is-reserved rect, polygon.project-plot.is-reserved { fill: #e3a72f; }
-.project-plot.is-sold rect, polygon.project-plot.is-sold { fill: #b8b2a7; }
+.project-plot.is-available rect { fill: #fffaf2; }
+polygon.project-plot.is-available { fill: #34a36b; }
+.project-plot.is-reserved rect { fill: #f8e2a8; }
+polygon.project-plot.is-reserved { fill: #e3a72f; }
+.project-plot.is-sold rect { fill: #d9d3c8; }
+polygon.project-plot.is-sold { fill: #b8b2a7; }
 polygon.project-plot { fill-opacity: .7; }
-.project-plot:hover rect, .project-plot:focus-visible rect, polygon.project-plot:hover, polygon.project-plot:focus-visible { stroke: rgb(var(--brand-900)); stroke-width: 4; }
+.project-plot:hover rect, .project-plot:focus-visible rect { stroke: rgb(var(--brand-800)); stroke-width: 3; }
+polygon.project-plot:hover, polygon.project-plot:focus-visible { stroke: rgb(var(--brand-900)); stroke-width: 4; }
 polygon.project-plot:hover, polygon.project-plot:focus-visible { stroke-width: 2; fill-opacity: .9; }
-.project-plot.is-selected rect, polygon.project-plot.is-selected { stroke: rgb(var(--brand-900)); stroke-width: 6; }
+.project-plot.is-selected rect { fill: rgb(var(--brand-700)); stroke: rgb(var(--brand-900)); stroke-width: 3; }
+polygon.project-plot.is-selected { stroke: rgb(var(--brand-900)); stroke-width: 6; }
 polygon.project-plot.is-selected { stroke-width: 3; fill-opacity: 1; }
-.project-plot-number { fill: #fff; font-size: 30px; font-weight: 800; pointer-events: none; }
-.project-plot-area { fill: rgb(255 255 255 / .85); font-size: 17px; font-weight: 600; pointer-events: none; }
-.project-plot.is-sold .project-plot-number, .project-plot.is-sold .project-plot-area { fill: #57534e; }
+.project-plot-number { fill: #2a2a28; font-size: 26px; font-weight: 800; pointer-events: none; }
+.project-plot-area { fill: #8a8377; font-size: 14px; font-weight: 600; pointer-events: none; }
+.project-plot.is-sold .project-plot-number { fill: #6b655c; }
+.project-plot.is-selected .project-plot-number, .project-plot.is-selected .project-plot-area { fill: #fff; }
+.project-plot-empty { fill: #fbf8f2; stroke: #d9cfbd; stroke-width: 1; stroke-dasharray: 4 3; }
+.project-amenity { stroke: #b4a790; stroke-width: 1.2; }
+.project-amenity.is-park { fill: #cde4c4; } .project-amenity.is-mosque { fill: #e7ddc5; } .project-amenity.is-school { fill: #dbe6f2; }
+.project-amenity.is-commercial { fill: #efdfcd; } .project-amenity.is-parking { fill: #e4e2de; } .project-amenity.is-playground { fill: #f3e3c6; }
+.project-amenity.is-clubhouse { fill: #e2dcee; } .project-amenity.is-pool { fill: #cbe6ef; } .project-amenity.is-empty { fill: #f8f5ee; stroke-dasharray: 4 3; }
+.project-amenity-label { font-size: 22px; font-weight: 700; fill: #5c5446; pointer-events: none; }
+.project-amenity-label.is-park { fill: #3e6b34; } .project-amenity-label.is-mosque { fill: #6a5a2f; } .project-amenity-label.is-pool, .project-amenity-label.is-school { fill: #2f5a73; }
+.project-swatch { display: inline-block; width: .95rem; height: .95rem; border-radius: .25rem; border: 1px solid #b4a790; }
+.project-swatch.is-available { background: #fffaf2; } .project-swatch.is-reserved { background: #f8e2a8; } .project-swatch.is-sold { background: #d9d3c8; }
 .project-badge { border-radius: 999px; padding: .25rem .75rem; font-size: .75rem; font-weight: 700; }
 .project-badge.is-available { background: #e7f5ec; color: #14532d; }
 .project-badge.is-reserved { background: #fdf3dc; color: #854d0e; }
@@ -1769,7 +1786,7 @@ textarea.form-field { min-height: 6rem; }
 .prop-card-tab::before { inset-block-start: 0; inset-inline-start: 100%; }
 .prop-card-tab::after { inset-block-start: 100%; inset-inline-start: 0; }
 [dir="rtl"] .prop-card-tab::before, [dir="rtl"] .prop-card-tab::after { background: radial-gradient(circle at 0 100%, transparent calc(var(--notch) - .5px), #fff var(--notch)); }
-.prop-card-notch { position: absolute; inset-block-end: 0; inset-inline-end: 0; background: var(--ground); padding-block-start: .55rem; padding-inline-start: .55rem; border-start-start-radius: 1.4rem; }
+.prop-card-notch { position: absolute; z-index: 1; inset-block-end: 0; inset-inline-end: 0; background: var(--ground); padding-block-start: .55rem; padding-inline-start: .55rem; border-start-start-radius: 1.4rem; }
 .prop-card-notch::before, .prop-card-notch::after { content: ""; position: absolute; width: var(--notch); height: var(--notch); background: radial-gradient(circle at 0 0, transparent calc(var(--notch) - .5px), var(--ground) var(--notch)); }
 .prop-card-notch::before { inset-block-end: 100%; inset-inline-end: 0; }
 .prop-card-notch::after { inset-block-end: 0; inset-inline-end: 100%; }

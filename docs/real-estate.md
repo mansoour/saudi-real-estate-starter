@@ -221,9 +221,22 @@ Projects (App\Models\Project, App\Models\ProjectPlot):
   available area.
 - **The interactive plan:** with a plan picture, staff draw each plot on it (click its corners,
   finish); once every plot is drawn the page shows the picture with the plots coloured by status.
-  Until then the plots are laid out automatically in blocks of ten between streets. Tapping a plot
-  shows its number, area, status and price, with a WhatsApp link that names the plot.
-- **Demo data:** "مخطط الأفق السكني" in Al Qirawan, 40 plots (21 available, 5 reserved, 14 sold).
+  Until then the page draws the plan from its **template** (Admin → Projects → the plan template),
+  in the style of Saudi plan drawings: blocks across and down, each block's top and bottom half
+  either plots or an amenity (park, mosque, school, shops, parking, playground, clubhouse, pool,
+  open space), and the street widths (top, between rows, between blocks, bottom, which can be a
+  commercial road). Tapping a plot shows its number, area, status and price (Western digits), with
+  a WhatsApp link that names the plot.
+- **The plan PDF (المخطط):** an uploaded PDF is offered when there is one; otherwise a designed PDF
+  is made from the project in the site's colours and font (App\Services\Projects\ProjectBrochure,
+  view projects/brochure-pdf): a cover, the about text and counts, the features and pictures, the
+  plan as drawn from the template, the areas with prices from, every plot or unit with its price
+  and status, and how to get in touch. It is cached per language until the project or its plots
+  change.
+- **Demo data:** "مخطط الأفق السكني" in Al Qirawan, 40 plots (21 available, 5 reserved, 14 sold),
+  and the housing compound "مجمع واحة النرجس السكني" in Al Narjis, 24 villas of 300 and 360 m² from
+  1,850,000 riyals (15 available, 4 reserved, 5 sold) around a clubhouse, a pool, a park, a
+  playground, a mosque and parking.
 
 The home search's price ranges are worked out from the listed properties for each tab (all, buy,
 rent) at round numbers, with how many properties each holds (App\Support\PriceRanges); with fewer

@@ -65,6 +65,7 @@ class DemoSeeder extends Seeder
         $this->properties($admin);
         $this->requests($admin);
         $this->projects($admin);
+        $this->compound($admin);
 
         DB::table('settings')->updateOrInsert(['key' => self::SETTING], ['value' => json_encode($this->created), 'created_at' => now(), 'updated_at' => now()]);
         $this->command?->info('Demo data added. Sign in as admin@demo.example.test / '.self::PASSWORD.'.');
@@ -262,6 +263,10 @@ class DemoSeeder extends Seeder
                 'en' => "Power, water, sewage and fibre\nPaved, lit streets\nA park and a mosque inside the plan\nCorner plots on two streets\nMinutes from King Salman Road\nDeeds ready for transfer",
             ],
             'city' => 'riyadh', 'district' => 'al_qirawan', 'latitude' => 24.8560, 'longitude' => 46.5760,
+            // Three blocks across, two rows; the last block holds the park and the mosque.
+            'plan_layout' => ['columns' => 3, 'rows' => 2, 'per_row' => 4, 'commercial' => true,
+                'streets' => ['top' => 20, 'middle' => 20, 'side' => 15, 'bottom' => 36],
+                'blocks' => [...array_fill(0, 5, ['top' => 'plots', 'bottom' => 'plots']), ['top' => 'park', 'bottom' => 'mosque']]],
             'status' => 'published', 'published_at' => now()->subDays(3), 'created_by' => $admin->id,
         ]);
         $this->keep($project);
@@ -277,6 +282,56 @@ class DemoSeeder extends Seeder
             ]));
         }
         foreach (['land-plot.webp', 'new-villa.webp'] as $order => $photo) {
+            $path = 'projects/'.$project->id.'/images-'.Str::lower(Str::random(20)).'.webp';
+            Storage::disk(Project::DISK)->put($path, (string) file_get_contents(database_path('seeders/demo-images/'.$photo)));
+            $this->keep($project->images()->create(['path' => $path, 'sort_order' => $order + 1]));
+        }
+    }
+
+    /**
+     * A housing compound to show a development of homes: 24 villas of 300 and 360 m² in Al Narjis,
+     * Riyadh, with prices, a clubhouse, a pool, a park, a playground, a mosque and parking.
+     */
+    private function compound(User $admin): void
+    {
+        $project = Project::query()->create([
+            'slug' => 'narjis-oasis-compound',
+            'kind' => 'residential',
+            'title' => ['ar' => 'مجمع واحة النرجس السكني', 'en' => 'Narjis Oasis Residential Compound'],
+            'description' => [
+                'ar' => 'مجمع سكني مسوّر في حي النرجس شمال الرياض، يضم 24 فيلا دورين وملحق بمساحات أراضٍ 300 و360 م² ومسطحات بناء من 380 إلى 450 م². بوابة واحدة بحراسة على مدار الساعة، ونادٍ للسكان ومسبح وحديقة وملعب أطفال ومسجد ومواقف للزوار. التسليم جاهز مع ضمانات على الهيكل والتمديدات، والتمويل متاح من البنوك.',
+                'en' => 'A gated compound in Al Narjis, north Riyadh: 24 two-storey villas with a roof annex on plots of 300 and 360 m², with 380 to 450 m² of built area. One guarded gate around the clock, a residents\' clubhouse, a pool, a park, a children\'s playground, a mosque and visitor parking. Ready to move in, with warranties on the structure and services, and bank finance available.',
+            ],
+            'features' => [
+                'ar' => "مجمع مسوّر ببوابة وحراسة على مدار الساعة\n5 غرف نوم وصالة ومجلس وغرفة خادمة\nملحق علوي وسطح خاص لكل فيلا\nنادٍ للسكان ومسبح مشترك\nحديقة وملعب أطفال ومسجد داخل المجمع\nتكييف مركزي وعزل حراري ومائي\nضمان 10 سنوات على الهيكل وسنتين على التمديدات\nتمويل بنكي متاح ودفعة أولى ميسرة",
+                'en' => "A gated compound with a guarded gate around the clock\nFive bedrooms, a living room, a majlis and a maid's room\nA roof annex and a private roof for every villa\nA residents' clubhouse and a shared pool\nA park, a playground and a mosque inside the compound\nCentral air conditioning and thermal and water insulation\nA 10-year structural warranty and two years on services\nBank finance available with an easy first payment",
+            ],
+            'city' => 'riyadh', 'district' => 'al_narjis', 'latitude' => 24.8432, 'longitude' => 46.6655,
+            // Three blocks across, two rows; the clubhouse and pool sit in the middle of the top row, the
+            // park and playground and the mosque and parking at the corners of the bottom row.
+            'plan_layout' => ['columns' => 3, 'rows' => 2, 'per_row' => 4, 'commercial' => false,
+                'streets' => ['top' => 15, 'middle' => 12, 'side' => 12, 'bottom' => 20],
+                'blocks' => [
+                    ['top' => 'plots', 'bottom' => 'plots'], ['top' => 'clubhouse', 'bottom' => 'pool'], ['top' => 'plots', 'bottom' => 'plots'],
+                    ['top' => 'park', 'bottom' => 'playground'], ['top' => 'plots', 'bottom' => 'plots'], ['top' => 'mosque', 'bottom' => 'parking'],
+                ]],
+            'status' => 'published', 'published_at' => now()->subDay(), 'created_by' => $admin->id,
+        ]);
+        $this->keep($project);
+
+        $sold = [1, 6, 9, 14, 20];
+        $reserved = [4, 11, 17, 23];
+        foreach (range(1, 24) as $number) {
+            $corner = in_array($number % 4, [0, 1], true);
+            $this->keep($project->plots()->create([
+                'number' => (string) $number,
+                'area' => $corner ? 360 : 300,
+                'price' => $corner ? 2150000 : 1850000,
+                'status' => in_array($number, $sold, true) ? 'sold' : (in_array($number, $reserved, true) ? 'reserved' : 'available'),
+                'sort_order' => $number,
+            ]));
+        }
+        foreach (['modern-villa.webp', 'villa-front.webp', 'duplex-narjis.webp', 'majlis.webp'] as $order => $photo) {
             $path = 'projects/'.$project->id.'/images-'.Str::lower(Str::random(20)).'.webp';
             Storage::disk(Project::DISK)->put($path, (string) file_get_contents(database_path('seeders/demo-images/'.$photo)));
             $this->keep($project->images()->create(['path' => $path, 'sort_order' => $order + 1]));

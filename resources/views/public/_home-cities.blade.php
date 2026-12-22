@@ -14,7 +14,7 @@
                 <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.cities_intro') }}</p>
             </div>
             @if (app(\App\Support\SitePages::class)->url('cities'))
-                <a href="{{ route('cities.index') }}" class="inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-brand-700" data-test="home-cities-all">
+                <a href="{{ route('cities.index') }}" class="ms-auto inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-brand-700 sm:ms-0" data-test="home-cities-all">
                     {{ $homepage->text('public.home.cities_all') }}
                     <span class="step-link-arrow" aria-hidden="true">@svg('lucide-arrow-up-right', 'h-3.5 w-3.5 rtl:-scale-x-100')</span>
                 </a>

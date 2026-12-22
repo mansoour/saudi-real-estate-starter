@@ -51,6 +51,41 @@ class ProjectsTest extends TestCase
         $this->get($project->fresh()->brochureUrl())->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
 
+    public function test_staff_lay_out_the_plan_template_and_visitors_get_a_generated_plan_pdf(): void
+    {
+        Storage::fake(Project::DISK);
+        $staff = $this->staff('property_manager');
+        $fields = [
+            'title' => ['en' => 'Fixture Oasis Compound'], 'kind' => 'residential', 'status' => 'published',
+            'layout' => ['columns' => 2, 'rows' => 1, 'per_row' => 2, 'commercial' => '0',
+                'streets' => ['top' => 15, 'middle' => 12, 'side' => 12, 'bottom' => 20],
+                'blocks' => [['top' => 'plots', 'bottom' => 'plots'], ['top' => 'clubhouse', 'bottom' => 'pool']]],
+        ];
+
+        // A street width outside the list is refused.
+        $this->actingAsStaff($staff)->post(route('admin.projects.store'), array_replace_recursive($fields, ['layout' => ['streets' => ['top' => 13]]]))
+            ->assertSessionHasErrors('layout.streets.top');
+        $this->post(route('admin.projects.store'), $fields)->assertRedirect();
+        $project = Project::query()->sole();
+        $this->assertSame('pool', $project->planLayout()['blocks'][1]['bottom']);
+        $this->assertSame(4, $project->planCapacity());
+
+        $this->post(route('admin.projects.plots.store', $project), ['from' => 1, 'count' => 4, 'area' => 300]);
+        $plot = $project->plots()->where('number', '1')->sole();
+        $this->put(route('admin.projects.plots.update', $project), ['plots' => [$plot->id => ['number' => '1', 'area' => 300, 'price' => 1850000, 'status' => 'available']]]);
+        auth()->logout();
+
+        // The page draws the template: streets, the amenities and the plots, with prices in Western digits.
+        $this->withSession(['locale' => 'ar'])->get($project->url())->assertOk()
+            ->assertSee('data-test="plan-drawing"', false)->assertSee(__('projects.plan.amenities.pool', [], 'ar'))
+            ->assertSee('1,850,000');
+
+        // With no uploaded file, the plan PDF is made from the project.
+        $this->assertStringEndsWith('/'.$project->slug.'.pdf', $project->brochureUrl());
+        $this->get($project->brochureUrl())->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get(str_replace($project->slug.'.pdf', 'other.pdf', $project->brochureUrl()))->assertNotFound();
+    }
+
     public function test_a_draft_is_hidden_from_visitors_and_plots_can_be_drawn_on_the_plan_picture(): void
     {
         Storage::fake(Project::DISK);

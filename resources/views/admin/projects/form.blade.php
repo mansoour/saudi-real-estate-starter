@@ -73,6 +73,56 @@
                     </div>
                 </div>
             </section>
+
+            {{-- The plan template: the grid of blocks, plots a row, street widths, and what fills each half block. --}}
+            @php($layout = $project->exists ? $project->planLayout() : (new \App\Models\Project)->planLayout())
+            <section class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5" data-test="plan-layout"
+                     x-data="{
+                        columns: @js(old('layout.columns', $layout['columns'])), rows: @js(old('layout.rows', $layout['rows'])), perRow: @js(old('layout.per_row', $layout['per_row'])),
+                        blocks: @js(old('layout.blocks', $layout['blocks'])), plots: @js($project->exists ? $project->plots->count() : 0),
+                        get count() { return this.columns * this.rows },
+                        block(i) { while (this.blocks.length <= i) { this.blocks.push({ top: 'plots', bottom: 'plots' }) } return this.blocks[i] },
+                        get capacity() { let total = 0; for (let i = 0; i < this.count; i++) { const b = this.block(i); total += (b.top === 'plots' ? +this.perRow : 0) + (b.bottom === 'plots' ? +this.perRow : 0) } return total }
+                     }">
+                <h2 class="font-semibold">{{ __('projects.admin.layout.title') }}</h2>
+                <p class="text-xs text-gray-500">{{ __('projects.admin.layout.hint') }}</p>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div><x-input-label for="plan-columns" :value="__('projects.admin.layout.columns')" /><input id="plan-columns" name="layout[columns]" type="number" min="1" max="6" x-model.number="columns" class="{{ $field }}"></div>
+                    <div><x-input-label for="plan-rows" :value="__('projects.admin.layout.rows')" /><input id="plan-rows" name="layout[rows]" type="number" min="1" max="8" x-model.number="rows" class="{{ $field }}"></div>
+                    <div><x-input-label for="plan-per-row" :value="__('projects.admin.layout.per_row')" /><input id="plan-per-row" name="layout[per_row]" type="number" min="2" max="8" x-model.number="perRow" class="{{ $field }}"></div>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-4">
+                    @foreach (['top', 'middle', 'side', 'bottom'] as $street)
+                        <div>
+                            <x-input-label :for="'plan-street-'.$street" :value="__('projects.admin.layout.'.$street)" />
+                            <select id="plan-street-{{ $street }}" name="layout[streets][{{ $street }}]" class="{{ $field }}">
+                                @foreach (\App\Models\Project::STREET_WIDTHS as $width)
+                                    <option value="{{ $width }}" @selected((int) old('layout.streets.'.$street, $layout['streets'][$street]) === $width)>{{ __('projects.plan.street', ['width' => $width]) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endforeach
+                </div>
+                <label class="flex items-center gap-2 text-sm"><input type="hidden" name="layout[commercial]" value="0"><input type="checkbox" name="layout[commercial]" value="1" @checked(old('layout.commercial', $layout['commercial'])) class="rounded border-gray-300"> {{ __('projects.admin.layout.commercial') }}</label>
+                <div class="grid gap-3" :style="'grid-template-columns: repeat(' + columns + ', minmax(0, 1fr))'" dir="ltr">
+                    <template x-for="i in count" :key="i">
+                        <fieldset class="space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-3" :dir="document.documentElement.dir">
+                            <legend class="px-1 text-xs font-semibold text-gray-700" x-text="@js(__('projects.admin.layout.block', ['number' => '__n__'])).replace('__n__', i)"></legend>
+                            @foreach (['top', 'bottom'] as $half)
+                                <label class="block text-[11px] text-gray-500">{{ __('projects.admin.layout.half_'.$half) }}
+                                    <select :name="'layout[blocks][' + (i - 1) + '][{{ $half }}]'" x-model="block(i - 1).{{ $half }}" class="mt-0.5 block w-full rounded-md border-gray-300 text-xs">
+                                        <option value="plots">{{ __('projects.admin.layout.plots') }}</option>
+                                        @foreach (\App\Models\Project::AMENITIES as $amenity)
+                                            <option value="{{ $amenity }}">{{ __('projects.plan.amenities.'.$amenity) }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                            @endforeach
+                        </fieldset>
+                    </template>
+                </div>
+                <p class="text-sm" :class="capacity < plots ? 'text-amber-700' : 'text-gray-600'" x-text="@js(__('projects.admin.layout.capacity', ['capacity' => '__c__', 'count' => '__p__'])).replace('__c__', capacity).replace('__p__', plots)"></p>
+            </section>
         </div>
 
         <div class="space-y-6">
@@ -118,6 +168,7 @@
                         <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="remove_brochure" value="1" class="rounded border-gray-300"> {{ __('projects.admin.remove_brochure') }}</label>
                     @endif
                     <input id="brochure" type="file" name="brochure" accept="application/pdf" class="mt-2 block w-full text-sm">
+                    <p class="mt-1 text-xs text-gray-500">{{ __('projects.admin.brochure_hint') }}</p>
                     <x-input-error :messages="$errors->get('brochure')" class="mt-1" />
                 </div>
             </section>

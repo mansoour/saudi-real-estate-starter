@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\ProjectImage;
+use App\Services\Projects\ProjectBrochure;
 use App\Support\OptimizedImage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -47,6 +48,12 @@ class ProjectController extends Controller
     public function file(Request $request, Project $project, string $file, string $name): Response
     {
         abort_unless($project->isPublic() || $request->user()?->can('properties.manage'), 404);
+        // No uploaded plan PDF: one made from the project, in the page's language.
+        if ($file === 'brochure' && ! $project->brochure_path) {
+            abort_unless($name === $project->slug.'.pdf', 404);
+
+            return app(ProjectBrochure::class)->response($project, (string) $request->query('in', app()->getLocale()));
+        }
         $path = match ($file) {
             'plan' => $project->plan_path,
             'brochure' => $project->brochure_path,

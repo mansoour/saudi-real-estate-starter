@@ -126,10 +126,15 @@ return [
                 'again' => 'Subscribe again',
             ],
         ],
+        'point_titles' => [
+            'news' => 'New properties first',
+            'tips' => 'Practical advice',
+            'stop' => 'Leave any time',
+        ],
         'points' => [
-            'news' => 'Product news and new features.',
-            'tips' => 'Tips to get more from :brand.',
-            'stop' => 'Unsubscribe any time from the link at the foot of every email.',
+            'news' => 'New listings and projects as they go up, before anyone else.',
+            'tips' => 'Short guides on buying, renting, selling and valuing property from :brand.',
+            'stop' => 'Unsubscribe from the link at the bottom of every email.',
         ],
     ],
     'reviews' => [

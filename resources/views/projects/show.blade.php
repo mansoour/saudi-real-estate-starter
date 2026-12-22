@@ -1,7 +1,7 @@
 {{--
     A project's page: its type, name and place; how many plots are available, reserved and sold and the smallest one
-    still available; call, WhatsApp and the brochure; the interactive plan (the plan picture with the plots drawn on it,
-    else the plots laid out in blocks), where tapping a plot shows its number, area, status and price; the pictures,
+    still available; call, WhatsApp and the plan PDF; the interactive plan (the plan picture with the plots drawn on it,
+    else the plan drawn from its template: blocks, streets and amenities), where tapping a plot shows its number, area, status and price; the pictures,
     features, about, the map and every plot in a list.
 --}}
 @php
@@ -15,7 +15,10 @@
     $smallest = $project->smallestAvailableArea();
     $currency = (string) config('saas.currency', 'SAR');
     $drawn = $project->plotsAreDrawn();
-    $plan = $drawn ? null : $project->autoPlan();
+    $plan = $drawn ? null : $project->planDrawing();
+    // The project's word for what it sells: plot (land) or unit (homes, shops).
+    $noun = __('projects.nouns.'.$project->kind);
+    $nounTitle = __('projects.noun_titles.'.$project->kind);
     $brochureSize = $project->brochure_size ? ($project->brochure_size >= 1048576
         ? __('projects.mb', ['size' => $number(round($project->brochure_size / 1048576, 1))])
         : __('projects.kb', ['size' => $number((int) ceil($project->brochure_size / 1024))])) : null;
@@ -25,8 +28,8 @@
         'area' => $plot->area !== null ? __('projects.area', ['area' => $number($plot->area)]) : null,
         'status' => $plot->status,
         'status_label' => __('projects.statuses.'.$plot->status),
-        'price' => $plot->price !== null ? \App\Billing\Money::amount((float) $plot->price, $currency) : null,
-        'ask' => $whatsapp ? 'https://wa.me/'.$whatsapp.'?text='.rawurlencode(__('projects.ask_message', ['number' => $plot->number, 'project' => $title])) : null,
+        'price' => $plot->price !== null ? $number($plot->price)."\u{00A0}".\App\Billing\Money::symbol($currency) : null,
+        'ask' => $whatsapp ? 'https://wa.me/'.$whatsapp.'?text='.rawurlencode(__('projects.ask_message', ['noun' => __('projects.nouns.'.$project->kind), 'number' => $plot->number, 'project' => $title])) : null,
     ])->values();
     $tone = ['available' => 'is-available', 'reserved' => 'is-reserved', 'sold' => 'is-sold'];
     app(\App\Support\PageMeta::class)->describe(\Illuminate\Support\Str::limit(strip_tags((string) $project->localized('description')), 160) ?: $project->locationLabel());
@@ -60,7 +63,7 @@
                     @foreach (['available', 'reserved', 'sold'] as $status)
                         <div class="project-stat {{ $tone[$status] }}">
                             <dd class="text-3xl font-black tabular-nums">{{ $number($counts[$status]) }}</dd>
-                            <dt class="mt-1 text-sm font-medium">{{ __('projects.counts.'.$status) }}</dt>
+                            <dt class="mt-1 text-sm font-medium">{{ __('projects.count_label', ['noun' => __('projects.nouns_many.'.$project->kind), 'status' => __('projects.counts.'.$status)]) }}</dt>
                         </div>
                     @endforeach
                     <div class="project-stat">
@@ -76,7 +79,7 @@
                     <div data-reveal class="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8" data-test="project-about">
                         <h2 class="font-display text-2xl font-bold text-gray-900">{{ __('projects.about') }}</h2>
                         <p class="mt-5 whitespace-pre-line leading-loose text-gray-700">{{ $description }}</p>
-                        @if ($project->plots->isNotEmpty())<p class="mt-4 text-sm text-gray-500">{{ __('projects.about_hint') }}</p>@endif
+                        @if ($project->plots->isNotEmpty())<p class="mt-4 text-sm text-gray-500">{{ __('projects.about_hint', ['noun' => $noun]) }}</p>@endif
                     </div>
                 @endif
                 @if ($features = $project->featureList())
@@ -97,7 +100,7 @@
                     <div data-reveal class="min-w-0 rounded-3xl border border-gray-200 bg-white p-4 sm:p-6">
                         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                             <h2 id="plan-title" class="font-display text-2xl font-bold text-gray-900">{{ __('projects.plan_title') }}</h2>
-                            <p class="text-sm text-gray-500">{{ __('projects.plan_hint') }}</p>
+                            <p class="text-sm text-gray-500">{{ __('projects.plan_hint', ['noun' => $noun]) }}</p>
                         </div>
                         @if ($drawn)
                             <div class="relative overflow-hidden rounded-2xl">
@@ -105,33 +108,53 @@
                                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="project-plan absolute inset-0 h-full w-full" role="group" aria-label="{{ __('projects.plots') }}">
                                     @foreach ($project->plots as $plot)
                                         <polygon points="{{ collect($plot->shape)->map(fn ($point) => $point[0].','.$point[1])->implode(' ') }}" class="project-plot {{ $tone[$plot->status] }}" :class="selected && selected.id === {{ $plot->id }} && 'is-selected'"
-                                                 tabindex="0" role="button" aria-label="{{ __('projects.plot') }} {{ $plot->number }} · {{ __('projects.statuses.'.$plot->status) }}" @click="pick({{ $plot->id }})" @keydown.enter.prevent="pick({{ $plot->id }})" @keydown.space.prevent="pick({{ $plot->id }})" data-plot="{{ $plot->number }}"></polygon>
+                                                 tabindex="0" role="button" aria-label="{{ $nounTitle }} {{ $plot->number }} · {{ __('projects.statuses.'.$plot->status) }}" @click="pick({{ $plot->id }})" @keydown.enter.prevent="pick({{ $plot->id }})" @keydown.space.prevent="pick({{ $plot->id }})" data-plot="{{ $plot->number }}"></polygon>
                                     @endforeach
                                 </svg>
                             </div>
                         @else
-                            <div class="-mx-1 overflow-x-auto px-1 pb-2"><svg viewBox="0 0 {{ $plan['width'] }} {{ $plan['height'] }}" class="project-plan block h-auto w-full min-w-[640px] rounded-2xl bg-[#f3ead9] lg:min-w-0" role="group" aria-label="{{ __('projects.plots') }}">
-                                @foreach ($plan['streets'] as $street)
-                                    <rect x="{{ $street['x'] }}" y="{{ $street['y'] }}" width="{{ $street['w'] }}" height="{{ $street['h'] }}" class="project-street"></rect>
+                            {{-- The plan drawn from its template, like a printed Saudi plan: plots between labelled streets, with its park, mosque… --}}
+                            <div class="-mx-1 overflow-x-auto px-1 pb-2" dir="ltr">
+                                <svg viewBox="0 0 {{ $plan['width'] }} {{ $plan['height'] }}" class="project-plan block h-auto w-full min-w-[640px] rounded-2xl lg:min-w-0" role="group" aria-label="{{ __('projects.plots_titles.'.$project->kind) }}" data-test="plan-drawing">
+                                    <rect x="0" y="0" width="{{ $plan['width'] }}" height="{{ $plan['height'] }}" rx="22" class="project-plan-ground"></rect>
+                                    @foreach ($plan['streets'] as $street)
+                                        <rect x="{{ $street['x'] }}" y="{{ $street['y'] }}" width="{{ $street['w'] }}" height="{{ $street['h'] }}" class="project-street"></rect>
+                                        @php($cx = $street['x'] + $street['w'] / 2)
+                                        @php($cy = $street['y'] + $street['h'] / 2)
+                                        <text x="{{ $cx }}" y="{{ $cy }}" text-anchor="middle" dominant-baseline="middle" class="project-street-label" @if ($street['vertical']) transform="rotate(-90 {{ $cx }} {{ $cy }})" @endif>{{ $street['label'] }}</text>
+                                    @endforeach
+                                    @foreach ($plan['amenities'] as $amenity)
+                                        <rect x="{{ $amenity['x'] }}" y="{{ $amenity['y'] }}" width="{{ $amenity['w'] }}" height="{{ $amenity['h'] }}" class="project-amenity is-{{ $amenity['kind'] }}"></rect>
+                                        @if ($amenity['kind'] !== 'empty')<text x="{{ $amenity['x'] + $amenity['w'] / 2 }}" y="{{ $amenity['y'] + $amenity['h'] / 2 }}" text-anchor="middle" dominant-baseline="middle" class="project-amenity-label is-{{ $amenity['kind'] }}">{{ __('projects.plan.amenities.'.$amenity['kind']) }}</text>@endif
+                                    @endforeach
+                                    @foreach ($plan['plots'] as ['plot' => $plot, 'x' => $x, 'y' => $y, 'w' => $w, 'h' => $h])
+                                        @if ($plot)
+                                            <g class="project-plot {{ $tone[$plot->status] }}" :class="selected && selected.id === {{ $plot->id }} && 'is-selected'" tabindex="0" role="button"
+                                               aria-label="{{ $nounTitle }} {{ $plot->number }} · {{ __('projects.statuses.'.$plot->status) }}" @click="pick({{ $plot->id }})" @keydown.enter.prevent="pick({{ $plot->id }})" @keydown.space.prevent="pick({{ $plot->id }})" data-plot="{{ $plot->number }}">
+                                                <rect x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}"></rect>
+                                                <text x="{{ $x + $w / 2 }}" y="{{ $y + $h / 2 - 8 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-number">{{ $plot->number }}</text>
+                                                @if ($plot->area !== null)<text x="{{ $x + $w / 2 }}" y="{{ $y + $h / 2 + 20 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-area">{{ $number($plot->area) }}</text>@endif
+                                            </g>
+                                        @else
+                                            <rect x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" class="project-plot-empty"></rect>
+                                        @endif
+                                    @endforeach
+                                </svg>
+                            </div>
+                            <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-600" aria-label="{{ __('projects.plan.legend') }}">
+                                @foreach (['available', 'reserved', 'sold'] as $status)
+                                    <li class="flex items-center gap-2"><span class="project-swatch {{ $tone[$status] }}" aria-hidden="true"></span>{{ __('projects.statuses.'.$status) }}</li>
                                 @endforeach
-                                @foreach ($plan['plots'] as ['plot' => $plot, 'x' => $x, 'y' => $y, 'w' => $w, 'h' => $h])
-                                    <g class="project-plot {{ $tone[$plot->status] }}" :class="selected && selected.id === {{ $plot->id }} && 'is-selected'" tabindex="0" role="button"
-                                       aria-label="{{ __('projects.plot') }} {{ $plot->number }} · {{ __('projects.statuses.'.$plot->status) }}" @click="pick({{ $plot->id }})" @keydown.enter.prevent="pick({{ $plot->id }})" @keydown.space.prevent="pick({{ $plot->id }})" data-plot="{{ $plot->number }}">
-                                        <rect x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" rx="6"></rect>
-                                        <text x="{{ $x + $w / 2 }}" y="{{ $y + $h / 2 - 6 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-number">{{ $plot->number }}</text>
-                                        @if ($plot->area !== null)<text x="{{ $x + $w / 2 }}" y="{{ $y + $h / 2 + 20 }}" text-anchor="middle" dominant-baseline="middle" class="project-plot-area">{{ $number($plot->area) }}</text>@endif
-                                    </g>
-                                @endforeach
-                            </svg></div>
+                            </ul>
                         @endif
                     </div>
 
                     <aside data-reveal="end" style="--reveal-delay: 150ms" class="min-w-0 space-y-4 lg:sticky lg:top-24">
                         <div class="rounded-3xl border border-gray-200 bg-white p-5" aria-live="polite" data-test="plot-panel">
-                            <template x-if="!plot"><p class="text-sm text-gray-500">{{ __('projects.plan_pick') }}</p></template>
+                            <template x-if="!plot"><p class="text-sm text-gray-500">{{ __('projects.plan_pick', ['noun' => $noun]) }}</p></template>
                             <template x-if="plot">
                                 <div>
-                                    <p class="text-xs font-semibold text-gray-500">{{ __('projects.plot_number') }}</p>
+                                    <p class="text-xs font-semibold text-gray-500">{{ __('projects.plot_number', ['noun' => $noun]) }}</p>
                                     <div class="mt-1 flex items-center justify-between gap-3">
                                         <p class="font-display text-4xl font-black text-gray-900 tabular-nums" x-text="plot.number"></p>
                                         <span class="project-badge" :class="'is-' + plot.status" x-text="plot.status_label"></span>
@@ -192,13 +215,13 @@
             {{-- Every plot; choosing one shows it on the plan. --}}
             @if ($project->plots->isNotEmpty())
                 <section aria-labelledby="plots-title" data-test="project-plots">
-                    <h2 id="plots-title" class="font-display text-2xl font-bold text-gray-900">{{ __('projects.plots') }}</h2>
+                    <h2 id="plots-title" class="font-display text-2xl font-bold text-gray-900">{{ __('projects.plots_titles.'.$project->kind) }}</h2>
                     <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                         @foreach ($project->plots as $plot)
                             <li>
                                 <button type="button" class="project-plot-card {{ $tone[$plot->status] }}" :class="selected && selected.id === {{ $plot->id }} && 'is-selected'"
                                         @click="pick({{ $plot->id }}); document.getElementById('plan').scrollIntoView({ behavior: 'smooth', block: 'start' })">
-                                    <span class="block text-xs text-gray-500">{{ __('projects.plot') }}</span>
+                                    <span class="block text-xs text-gray-500">{{ $nounTitle }}</span>
                                     <span class="block text-2xl font-black tabular-nums text-gray-900">{{ $plot->number }}</span>
                                     <span class="mt-1 block text-xs text-gray-600">{{ __('projects.plot_line', ['area' => $plot->area !== null ? __('projects.area', ['area' => $number($plot->area)]) : '—', 'status' => __('projects.statuses.'.$plot->status)]) }}</span>
                                 </button>

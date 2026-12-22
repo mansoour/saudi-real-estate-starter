@@ -58,5 +58,6 @@
             @endif
         </p>
     </div>
-    <span class="prop-card-notch" aria-hidden="true"><span class="prop-card-cta">{{ __('properties.card.view') }}</span></span>
+    {{-- The pill opens the property too (the title is the link people focus). --}}
+    <span class="prop-card-notch"><a href="{{ $property->url() }}" class="prop-card-cta" tabindex="-1" aria-hidden="true" data-test="card-view">{{ __('properties.card.view') }}</a></span>
 </article>

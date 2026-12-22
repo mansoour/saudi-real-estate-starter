@@ -42,7 +42,7 @@
                                         <span class="block text-xs font-semibold text-gray-500">{{ __('projects.smallest') }}</span>
                                     </p>
                                 </div>
-                                <span class="prop-card-notch" aria-hidden="true"><span class="prop-card-cta">{{ __('properties.card.view') }}</span></span>
+                                <span class="prop-card-notch"><a href="{{ $project->url() }}" class="prop-card-cta" tabindex="-1" aria-hidden="true" data-test="card-view">{{ __('properties.card.view') }}</a></span>
                             </article>
                         </li>
                     @endforeach
