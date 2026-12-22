@@ -7,7 +7,7 @@
         $details = [];
         foreach (\App\Services\Properties\PropertyRequests::DETAILS[$item->kind] as $key) {
             $value = $item->detail($key);
-            if ($value === null || $value === '' || in_array($key, ['latitude', 'longitude'], true)) {
+            if ($value === null || $value === '' || $value === false || $value === [] || in_array($key, ['latitude', 'longitude'], true)) {
                 continue;
             }
             $details[] = match ($key) {
@@ -20,6 +20,17 @@
                 'area', 'area_min' => [__('requests.fields.'.$key), __('properties.area_value', ['area' => number_format((float) $value)]), false],
                 'bedrooms' => [__($item->kind === 'wanted' ? 'requests.fields.bedrooms_min' : 'requests.fields.bedrooms'), $value, false],
                 'ad_license' => [__('requests.fields.ad_license'), $value, true],
+                'title' => [__('requests.fields.listing_title'), $value, false],
+                'rent_period' => [__('properties.admin.fields.rent_period'), __('properties.rent_periods.'.$value), false],
+                'negotiable' => [__('properties.admin.fields.negotiable'), __('requests.admin.yes'), false],
+                'living_rooms', 'floor', 'street_width', 'streets_count' => [__('properties.admin.fields.'.$key), $value, false],
+                'facing' => [__('properties.admin.fields.facing'), __('properties.facings.'.$value), false],
+                'furnishing' => [__('properties.admin.fields.furnishing'), __('properties.furnishing.'.$value), false],
+                'usage' => [__('properties.admin.fields.usage'), __('properties.usages.'.$value), false],
+                'condition' => [__('properties.admin.fields.condition'), __('properties.conditions.'.$value), false],
+                'amenities', 'utilities' => [__('requests.listing.'.$key), collect((array) $value)->map(fn ($code) => __('properties.'.$key.'.'.$code))->implode(__('requests.admin.list_separator')), false],
+                'ad_license_expires_on' => [__('properties.admin.fields.ad_license_expires_on'), $value, true],
+                'fal_licence' => [__('properties.admin.fields.fal_licence'), $value, true],
                 default => [__('requests.fields.'.$key), $value, false],
             };
         }
@@ -116,6 +127,8 @@
                                         @case('created') {{ __('requests.manage.events.created') }} @break
                                         @case('assigned') {{ $d['to'] ?? null ? __('requests.manage.events.assigned', ['name' => $d['to']]) : __('requests.manage.events.unassigned') }} @break
                                         @case('note') {{ __('requests.manage.events.note') }} @break
+                                        @case('listing_property') {{ __($d['listed'] ?? false ? 'requests.manage.events.listing_listed' : 'requests.manage.events.listing_draft', ['reference' => $d['property'] ?? '']) }} @break
+                                        @case('listing_published') {{ __('requests.manage.events.listing_published', ['reference' => $d['property'] ?? '']) }} @break
                                         @case('receipt_uploaded') {{ __('requests.manage.events.receipt_uploaded', ['account' => $d['account'] ?? '']) }} @break
                                         @default {{ __('requests.manage.events.'.($d['action'] ?? 'start'), ['amount' => $d['amount'] ?? '']) }}
                                     @endswitch
@@ -135,8 +148,20 @@
             @if ($item->kind === 'listing')
                 <section class="rounded-lg border border-gray-200 bg-white p-5" data-test="request-convert">
                     <h2 class="font-semibold text-gray-900">{{ __('requests.admin.convert') }}</h2>
-                    @if ($item->listedProperty)
-                        <p class="mt-2 text-sm text-gray-700">{{ __('requests.admin.converted') }}</p>
+                    @if ($item->listedProperty && $item->listedProperty->status === 'draft')
+                        {{-- The owner's listing waits: staff check (and can edit) the draft, then list it. --}}
+                        <p class="mt-2 text-sm text-gray-700" data-test="listing-awaiting">{{ __('requests.admin.listing_awaiting') }}</p>
+                        @can('properties.manage')
+                            <a href="{{ route('admin.properties.edit', $item->listedProperty) }}" class="mt-2 inline-flex text-sm font-medium text-brand-700 underline">{{ __('requests.admin.listing_review', ['reference' => $item->listedProperty->reference()]) }}</a>
+                            <form method="POST" action="{{ route('admin.requests.action', $item) }}" class="mt-3" data-test="listing-approve">
+                                @csrf
+                                <input type="hidden" name="action" value="approve_listing">
+                                @if ($item->email)<label class="mb-2 flex items-center gap-2 text-sm"><input type="checkbox" name="notify" value="1" checked class="rounded border-gray-300 text-brand-600"> {{ __('requests.manage.notify', ['email' => $item->email]) }}</label>@endif
+                                <x-primary-button>{{ __('requests.manage.actions.approve_listing') }}</x-primary-button>
+                            </form>
+                        @endcan
+                    @elseif ($item->listedProperty)
+                        <p class="mt-2 text-sm text-gray-700">{{ __('requests.admin.listing_live') }}</p>
                         @can('properties.manage')
                             <a href="{{ route('admin.properties.edit', $item->listedProperty) }}" class="mt-2 inline-flex text-sm font-medium text-brand-700 underline">{{ $item->listedProperty->reference() }}</a>
                         @endcan

@@ -110,6 +110,7 @@ class RequestFormController extends Controller
         $form->update([
             'is_enabled' => $request->boolean('is_enabled'),
             'requires_login' => $request->boolean('requires_login'),
+            'auto_publish' => $form->key === 'listing' && $request->boolean('auto_publish'),
             'payment_mode' => $data['payment_mode'],
             'payment_amount' => $data['payment_mode'] === 'none' ? null : $data['payment_amount'],
             'payment_total' => $data['payment_mode'] === 'deposit' ? ($data['payment_total'] ?? null) : null,

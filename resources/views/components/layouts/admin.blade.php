@@ -8,6 +8,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-white font-sans text-gray-900 antialiased">
+        <x-logo-preloader />
         <x-skip-link />
         {{-- While the next page or an AI task loads: a bar along the top, then a badge (resources/js/page-loader.ts). --}}
         <div class="hidden" data-page-loader data-test="page-loader">

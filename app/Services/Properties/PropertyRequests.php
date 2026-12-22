@@ -15,6 +15,7 @@ use App\Security\Recaptcha;
 use App\Support\RealEstateCatalog;
 use App\Support\UploadStorage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -41,7 +42,8 @@ final class PropertyRequests
         'viewing' => [],
         'interest' => [],
         'wanted' => ['purpose', 'type', 'city', 'district', 'budget_min', 'budget_max', 'bedrooms', 'area_min'],
-        'listing' => ['purpose', 'type', 'city', 'district', 'address', 'price', 'area', 'bedrooms', 'bathrooms', 'age_years', 'ad_license', 'latitude', 'longitude'],
+        'listing' => ['purpose', 'type', 'title', 'city', 'district', 'address', 'price', 'rent_period', 'negotiable', 'area', 'bedrooms', 'bathrooms', 'living_rooms', 'floor',
+            'age_years', 'street_width', 'streets_count', 'facing', 'furnishing', 'usage', 'condition', 'amenities', 'utilities', 'ad_license', 'ad_license_expires_on', 'fal_licence', 'latitude', 'longitude'],
         'valuation' => ['type', 'city', 'district', 'address', 'area', 'age_years', 'reason'],
     ];
 
@@ -91,16 +93,34 @@ final class PropertyRequests
                 'bedrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
                 'area_min' => ['nullable', 'integer', 'min:0', 'max:99999999'],
             ],
+            // Everything staff enter for a property (Admin > Properties), so an owner's listing can go up as it is.
             'listing' => $place + [
                 'purpose' => ['required', 'string', Rule::in($config['purposes'])],
                 'type' => ['required', 'string', Rule::in($types)],
+                'title' => ['nullable', 'string', 'max:200'],
                 'address' => ['nullable', 'string', 'max:255'],
-                'price' => ['nullable', 'integer', 'min:0', 'max:999999999'],
+                'price' => ['required', 'integer', 'min:1', 'max:999999999'],
+                'rent_period' => ['nullable', Rule::requiredIf(fn () => request()->input('purpose') === 'rent'), Rule::in($config['rent_periods'])],
+                'negotiable' => ['nullable', 'boolean'],
                 'area' => ['nullable', 'integer', 'min:1', 'max:99999999'],
                 'bedrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
                 'bathrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
+                'living_rooms' => ['nullable', 'integer', 'min:0', 'max:50'],
+                'floor' => ['nullable', 'integer', 'min:-5', 'max:200'],
                 'age_years' => ['nullable', 'integer', 'min:0', 'max:200'],
-                'ad_license' => ['nullable', 'string', 'max:40'],
+                'street_width' => ['nullable', 'integer', 'min:1', 'max:200'],
+                'streets_count' => ['nullable', 'integer', 'min:1', 'max:4'],
+                'facing' => ['nullable', Rule::in($config['facings'])],
+                'furnishing' => ['nullable', Rule::in($config['furnishing'])],
+                'usage' => ['nullable', Rule::in($config['usages'])],
+                'condition' => ['nullable', Rule::in($config['conditions'])],
+                'amenities' => ['nullable', 'array'],
+                'amenities.*' => [Rule::in($config['amenities'])],
+                'utilities' => ['nullable', 'array'],
+                'utilities.*' => [Rule::in($config['utilities'])],
+                'ad_license' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9-]+$/'],
+                'ad_license_expires_on' => ['nullable', 'date'],
+                'fal_licence' => ['nullable', 'string', 'regex:/^[0-9]{6,15}$/'],
                 'latitude' => ['nullable', 'numeric', 'between:16,33', 'required_with:longitude'],
                 'longitude' => ['nullable', 'numeric', 'between:34,56', 'required_with:latitude'],
                 'photos' => ['nullable', 'array', 'max:'.(int) $config['listing_photos']],
@@ -234,6 +254,13 @@ final class PropertyRequests
             $request->images()->create(['path' => $path, 'sort_order' => $position + 1]);
         }
 
+        // An owner's listing becomes a property at once: a draft until staff approve it, or listed straight away
+        // when the form says so (Admin > Request forms) and it costs nothing (a paid one goes up once its payment is confirmed).
+        if ($kind === 'listing') {
+            $property = $this->listingProperty($request, $user?->id, publish: ($form['auto_publish'] ?? false) && ! $charges);
+            $request->record('listing_property', ['property' => $property->reference(), 'listed' => $property->status === 'available']);
+        }
+
         StaffAlerts::send('staff_property_request', [
             'reference' => $request->reference(),
             'request_kind' => $kind,
@@ -276,5 +303,103 @@ final class PropertyRequests
             'amount' => Money::amount((float) $request->payment_amount, (string) config('saas.currency', 'SAR')),
             'account' => $account->name(),
         ], route('admin.requests.show', $request));
+    }
+
+    /**
+     * The property an owner's listing request becomes: everything they entered, their pictures copied
+     * over, and the request linked to it. A draft for staff to check, or listed straight away
+     * ($publish). Titled by the owner, else "<type> in <district>, <city>" in each language.
+     */
+    public function listingProperty(PropertyRequest $request, ?int $createdBy, bool $publish = false): Property
+    {
+        return DB::transaction(function () use ($request, $createdBy, $publish) {
+            $d = fn (string $key) => $request->detail($key);
+            $catalog = app(RealEstateCatalog::class);
+            $purpose = in_array($d('purpose'), config('real_estate.purposes'), true) ? $d('purpose') : 'sale';
+            $type = in_array($d('type'), $catalog->allTypeCodes(), true) ? $d('type') : ($catalog->typeCodes()[0] ?? 'apartment');
+            $city = in_array($d('city'), $catalog->allCityCodes(), true) ? $d('city') : ($catalog->cityCodes()[0] ?? 'riyadh');
+            $district = in_array($d('district'), $catalog->allDistrictCodes($city), true) ? $d('district') : null;
+            $rooms = $catalog->typeHasRooms($type);
+            $locale = $request->locale ?: 'ar';
+            $pick = fn (string $key, array $allowed) => in_array($d($key), $allowed, true) ? $d($key) : null;
+
+            $title = [];
+            foreach (['en', 'ar'] as $language) {
+                $place = collect([$district ? $this->inLocale($language, fn () => $catalog->districtName($city, $district)) : null, $this->inLocale($language, fn () => $catalog->cityName($city))])
+                    ->filter()->implode(__('properties.location_separator', [], $language));
+                $title[$language] = __('requests.admin.convert_title', ['type' => $this->inLocale($language, fn () => $catalog->typeName($type)), 'place' => $place], $language);
+            }
+            if (filled($d('title'))) {
+                $title[$locale] = (string) $d('title');
+            }
+
+            $property = Property::query()->create([
+                'slug' => 'new-'.Str::lower(Str::random(12)),
+                'purpose' => $purpose,
+                'type' => $type,
+                'status' => $publish ? 'available' : 'draft',
+                'published_at' => $publish ? now() : null,
+                'title' => $title,
+                'description' => $request->message ? [$locale => $request->message] : null,
+                'address' => $d('address') ? [$locale => (string) $d('address')] : null,
+                'city' => $city,
+                'district' => $district,
+                'latitude' => $d('latitude'),
+                'longitude' => $d('longitude'),
+                'price' => (int) ($d('price') ?? 0),
+                'rent_period' => $purpose === 'rent' ? ($pick('rent_period', config('real_estate.rent_periods')) ?? 'yearly') : null,
+                'negotiable' => (bool) $d('negotiable'),
+                'area' => $d('area'),
+                'bedrooms' => $rooms ? $d('bedrooms') : null,
+                'bathrooms' => $d('bathrooms'),
+                'living_rooms' => $rooms ? $d('living_rooms') : null,
+                'floor' => $rooms ? $d('floor') : null,
+                'age_years' => $d('age_years'),
+                'street_width' => $d('street_width'),
+                'streets_count' => $d('streets_count'),
+                'facing' => $pick('facing', config('real_estate.facings')),
+                'furnishing' => $pick('furnishing', config('real_estate.furnishing')),
+                'usage' => $pick('usage', config('real_estate.usages')),
+                'condition' => $pick('condition', config('real_estate.conditions')),
+                'amenities' => array_values(array_intersect((array) $d('amenities'), config('real_estate.amenities'))) ?: null,
+                'utilities' => array_values(array_intersect((array) $d('utilities'), config('real_estate.utilities'))) ?: null,
+                'ad_license' => $d('ad_license'),
+                'ad_license_expires_on' => $d('ad_license_expires_on'),
+                'fal_licence' => $d('fal_licence'),
+                'created_by' => $createdBy,
+            ]);
+            $property->refreshSlug();
+
+            foreach ($request->images()->orderBy('sort_order')->get() as $position => $image) {
+                $path = 'properties/'.$property->id.'/'.basename($image->path);
+                Storage::disk(Property::DISK)->copy($image->path, $path);
+                $property->images()->create(['path' => $path, 'sort_order' => $position + 1]);
+            }
+            $request->forceFill(['listed_property_id' => $property->id])->save();
+
+            return $property;
+        });
+    }
+
+    /** An owner's listing goes up: its property becomes available from now on. */
+    public function publishListing(PropertyRequest $request): void
+    {
+        $property = $request->listedProperty;
+        if ($property && $property->status === 'draft') {
+            $property->forceFill(['status' => 'available', 'published_at' => $property->published_at ?? now()])->save();
+            $request->record('listing_published', ['property' => $property->reference()]);
+        }
+    }
+
+    /** Runs $read with the site in $language, for names kept in every language. */
+    private function inLocale(string $language, \Closure $read): string
+    {
+        $current = app()->getLocale();
+        app()->setLocale($language);
+        try {
+            return (string) $read();
+        } finally {
+            app()->setLocale($current);
+        }
     }
 }

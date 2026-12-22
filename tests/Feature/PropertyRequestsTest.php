@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\PropertyRequestReceivedMail;
 use App\Models\Property;
 use App\Models\PropertyRequest;
+use App\Models\RequestForm;
 use App\Notifications\MemberNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -98,42 +99,68 @@ class PropertyRequestsTest extends TestCase
         $this->assertSame('inheritance', PropertyRequest::query()->where('kind', 'valuation')->sole()->detail('reason'));
     }
 
-    public function test_an_owner_lists_a_property_with_pictures_and_staff_turn_it_into_a_draft_property(): void
+    public function test_an_owners_full_listing_waits_as_a_draft_until_property_staff_approve_it(): void
     {
         Storage::fake('media');
         Mail::fake();
 
-        $this->get(route('requests.listing'))->assertOk()->assertSee('name="photos[]"', false);
+        $this->get(route('requests.listing'))->assertOk()->assertSee('name="photos[]"', false)
+            ->assertSee('data-test="listing-details"', false)->assertSee('name="amenities[]"', false)->assertSee('name="fal_licence"', false);
         $this->post(route('requests.listing.store'), $this->contact([
-            'purpose' => 'sale', 'type' => 'villa', 'city' => 'riyadh', 'district' => 'hittin', 'price' => '2400000', 'area' => '500', 'bedrooms' => '5',
+            'purpose' => 'rent', 'type' => 'villa', 'city' => 'riyadh', 'district' => 'hittin', 'title' => 'Fixture corner villa', 'price' => '180000', 'rent_period' => 'yearly',
+            'negotiable' => '1', 'area' => '500', 'bedrooms' => '5', 'living_rooms' => '2', 'street_width' => '20', 'streets_count' => '2', 'facing' => 'north',
+            'furnishing' => 'furnished', 'condition' => 'used', 'amenities' => ['parking', 'garden'], 'utilities' => ['water'], 'ad_license' => '7100012345', 'fal_licence' => '1200012345',
             'photos' => [UploadedFile::fake()->image('front.jpg', 800, 600), UploadedFile::fake()->image('garden.jpg', 800, 600)],
         ]))->assertSessionHasNoErrors()->assertRedirect(route('requests.listing'));
 
         $request = PropertyRequest::query()->sole();
         $this->assertCount(2, $request->images);
-        Storage::disk('media')->assertExists($request->images[0]->path);
-
         // Owners' pictures are for staff only.
         $this->get($request->images[0]->url())->assertRedirect();
 
+        // A draft property with everything the owner entered, not on the site.
+        $property = Property::query()->sole();
+        $this->assertSame([$property->id, 'draft', 'rent', 'yearly', true, 2, 'north', ['parking', 'garden'], ['water'], '1200012345', 2],
+            [$request->listed_property_id, $property->status, $property->purpose, $property->rent_period, $property->negotiable, $property->streets_count, $property->facing, $property->amenities, $property->utilities, $property->fal_licence, $property->images()->count()]);
+        $this->assertSame('Fixture corner villa', $property->title['en']);
+        $this->get(route('properties.index'))->assertDontSee('Fixture corner villa');
+
+        // Support staff see it waiting; only staff who manage properties approve it.
         $support = $this->staff('support');
-        $this->actingAsStaff($support)->get(route('admin.requests.show', $request))->assertOk()->assertSee('data-test="request-convert"', false)->assertDontSee(route('admin.requests.convert', $request), false);
-        $this->actingAsStaff($support)->get($request->images[0]->url())->assertOk();
+        $this->actingAsStaff($support)->get(route('admin.requests.show', $request))->assertOk()->assertSee('data-test="listing-awaiting"', false)->assertDontSee('data-test="listing-approve"', false);
+        $this->actingAsStaff($support)->post(route('admin.requests.action', $request), ['action' => 'approve_listing'])->assertNotFound();
         $this->actingAsStaff($support)->post(route('admin.requests.convert', $request))->assertForbidden();
 
         $manager = $this->staff('property_manager');
-        $response = $this->actingAsStaff($manager)->post(route('admin.requests.convert', $request));
+        $this->actingAsStaff($manager)->get(route('admin.requests.show', $request))->assertSee('data-test="listing-approve"', false)->assertSee('data-test="page-preloader"', false);
+        $this->actingAsStaff($manager)->post(route('admin.requests.action', $request), ['action' => 'approve_listing'])->assertRedirect();
+        $this->assertSame(['available', 'completed'], [$property->fresh()->status, $request->fresh()->status]);
+        $this->assertNotNull($property->fresh()->published_at);
+        auth()->logout();
+        $this->get(route('properties.index'))->assertSee('Fixture corner villa');
 
-        $property = Property::query()->sole();
-        $response->assertRedirect(route('admin.properties.edit', $property));
-        $this->assertSame(['draft', 'sale', 'villa', 'hittin', 5, 2], [$property->status, $property->purpose, $property->type, $property->district, $property->bedrooms, $property->images()->count()]);
-        $this->assertSame('Villa in Hittin, Riyadh', $property->title['en']);
-        $this->assertEquals(2400000, $property->price);
-        Storage::disk('media')->assertExists($property->images()->first()->path);
-        $this->assertSame(['completed', $property->id], [$request->fresh()->status, $request->fresh()->listed_property_id]);
-
-        // Only once.
+        // Once listed, nothing is left to approve or convert.
+        $this->actingAsStaff($manager)->post(route('admin.requests.action', $request), ['action' => 'approve_listing'])->assertNotFound();
         $this->actingAsStaff($manager)->post(route('admin.requests.convert', $request))->assertNotFound();
+    }
+
+    public function test_listings_can_go_up_without_review_once_free_or_once_paid(): void
+    {
+        Storage::fake('media');
+        Mail::fake();
+        $listing = fn (string $title) => $this->contact(['purpose' => 'sale', 'type' => 'villa', 'city' => 'riyadh', 'title' => $title, 'price' => '1500000']);
+        RequestForm::query()->where('key', 'listing')->sole()->update(['auto_publish' => true]);
+
+        $this->post(route('requests.listing.store'), $listing('Fixture free listing'))->assertSessionHasNoErrors();
+        $this->assertSame('available', Property::query()->sole()->status);
+
+        RequestForm::query()->where('key', 'listing')->sole()->update(['payment_mode' => 'full', 'payment_amount' => 100]);
+        $this->post(route('requests.listing.store'), $listing('Fixture paid listing'));
+        $request = PropertyRequest::query()->latest('id')->first();
+        $this->assertSame(['draft', 'pending'], [$request->listedProperty->status, $request->payment_status]);
+
+        $this->actingAsStaff($this->staff())->post(route('admin.requests.action', $request), ['action' => 'mark_paid', 'amount' => '100'])->assertRedirect();
+        $this->assertSame('available', $request->listedProperty->fresh()->status);
     }
 
     public function test_staff_follow_up_requests_by_kind_and_status(): void

@@ -11,16 +11,14 @@ use App\Models\PropertyRequestImage;
 use App\Models\RequestForm;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Services\Properties\PropertyRequests;
 use App\Support\OptimizedImage;
-use App\Support\RealEstateCatalog;
 use App\Support\UploadStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,9 +32,9 @@ use Symfony\Component\HttpFoundation\Response;
 class PropertyRequestController extends Controller
 {
     /** What staff can do with a request (action()). */
-    public const ACTIONS = ['start', 'complete', 'close', 'cancel', 'reopen', 'mark_paid', 'waive', 'refund', 'reject_receipt'];
+    public const ACTIONS = ['start', 'complete', 'close', 'cancel', 'reopen', 'mark_paid', 'waive', 'refund', 'reject_receipt', 'approve_listing'];
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly PropertyRequests $requests) {}
 
     public function index(Request $request): View
     {
@@ -134,6 +132,7 @@ class PropertyRequestController extends Controller
             abort(404);
         }
         abort_if($action === 'reject_receipt' && $request->payment_status !== 'review', 404);
+        abort_if($action === 'approve_listing' && ($request->listedProperty?->status !== 'draft' || ! $httpRequest->user()->can('properties.manage')), 404);
         if ($action === 'refund' && (float) $data['amount'] > $request->refundable() + 0.001) {
             throw ValidationException::withMessages(['amount' => __('requests.manage.refund_too_much', ['amount' => Money::amount($request->refundable(), $currency)])]);
         }
@@ -148,6 +147,8 @@ class PropertyRequestController extends Controller
             'waive' => $request->fill(['payment_status' => 'waived']),
             // The receipt does not match: the visitor is asked to send another, with the reason.
             'reject_receipt' => $request->fill(['payment_status' => 'pending', 'receipt_note' => $data['note'] ?? null]),
+            // The owner's listing is checked: its property goes up, and the request is done.
+            'approve_listing' => $request->fill(['status' => 'completed', 'handled_at' => now()]),
             'refund' => $request->fill([
                 'refunded_amount' => round((float) $request->refunded_amount + (float) $data['amount'], 2),
                 'refunded_at' => now(),
@@ -157,6 +158,10 @@ class PropertyRequestController extends Controller
             $request->payment_status = $request->refundable() < 0.01 ? 'refunded' : 'partly_refunded';
         }
         $request->save();
+        if ($action === 'approve_listing'
+            || ($action === 'mark_paid' && $request->kind === 'listing' && (RequestForm::for('listing')['auto_publish'] ?? false))) {
+            $this->requests->publishListing($request);
+        }
 
         $request->record(in_array($action, ['mark_paid', 'waive', 'refund', 'reject_receipt'], true) ? 'payment' : 'status', array_filter([
             'action' => $action,
@@ -204,71 +209,12 @@ class PropertyRequestController extends Controller
         abort_unless($httpRequest->user()->can('properties.manage'), 403);
         abort_unless($request->kind === 'listing' && $request->listed_property_id === null, 404);
 
-        $property = DB::transaction(function () use ($httpRequest, $request) {
-            $d = fn (string $key) => $request->detail($key);
-            $purpose = in_array($d('purpose'), config('real_estate.purposes'), true) ? $d('purpose') : 'sale';
-            $catalog = app(RealEstateCatalog::class);
-            $type = in_array($d('type'), $catalog->allTypeCodes(), true) ? $d('type') : ($catalog->typeCodes()[0] ?? 'apartment');
-            $city = in_array($d('city'), $catalog->allCityCodes(), true) ? $d('city') : ($catalog->cityCodes()[0] ?? 'riyadh');
-            $district = in_array($d('district'), $catalog->allDistrictCodes($city), true) ? $d('district') : null;
-            $rooms = $catalog->typeHasRooms($type);
-
-            $title = [];
-            foreach (['en', 'ar'] as $locale) {
-                $place = collect([$district ? $this->inLocale($locale, fn () => $catalog->districtName($city, $district)) : null, $this->inLocale($locale, fn () => $catalog->cityName($city))])
-                    ->filter()->implode(__('properties.location_separator', [], $locale));
-                $title[$locale] = __('requests.admin.convert_title', ['type' => $this->inLocale($locale, fn () => $catalog->typeName($type)), 'place' => $place], $locale);
-            }
-
-            $property = Property::query()->create([
-                'slug' => 'new-'.Str::lower(Str::random(12)),
-                'purpose' => $purpose,
-                'type' => $type,
-                'status' => 'draft',
-                'title' => $title,
-                'description' => $request->message ? [$request->locale ?: 'ar' => $request->message] : null,
-                'address' => $d('address') ? [$request->locale ?: 'ar' => (string) $d('address')] : null,
-                'city' => $city,
-                'district' => $district,
-                'latitude' => $d('latitude'),
-                'longitude' => $d('longitude'),
-                'price' => (int) ($d('price') ?? 0),
-                'rent_period' => $purpose === 'rent' ? 'yearly' : null,
-                'area' => $d('area'),
-                'bedrooms' => $rooms ? $d('bedrooms') : null,
-                'bathrooms' => $d('bathrooms'),
-                'age_years' => $d('age_years'),
-                'ad_license' => $d('ad_license'),
-                'created_by' => $httpRequest->user()->id,
-            ]);
-            $property->refreshSlug();
-
-            foreach ($request->images as $position => $image) {
-                $path = 'properties/'.$property->id.'/'.basename($image->path);
-                Storage::disk(Property::DISK)->copy($image->path, $path);
-                $property->images()->create(['path' => $path, 'sort_order' => $position + 1]);
-            }
-
-            $request->forceFill(['listed_property_id' => $property->id, 'status' => 'completed', 'handled_at' => $request->handled_at ?? now()])->save();
-
-            return $property;
-        });
+        $property = $this->requests->listingProperty($request, $httpRequest->user()->id);
+        $request->forceFill(['status' => 'completed', 'handled_at' => $request->handled_at ?? now()])->save();
 
         $this->audit->record('properties.created', $property, ['reference' => $property->reference(), 'request' => $request->reference()]);
 
         return redirect()->route('admin.properties.edit', $property)->with('status', 'created');
-    }
-
-    /** Runs $read with the site in $locale, for names kept in every language. */
-    private function inLocale(string $locale, \Closure $read): string
-    {
-        $current = app()->getLocale();
-        app()->setLocale($locale);
-        try {
-            return (string) $read();
-        } finally {
-            app()->setLocale($current);
-        }
     }
 
     /** A picture an owner sent (staff only). */

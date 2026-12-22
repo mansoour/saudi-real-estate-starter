@@ -40,6 +40,9 @@
             <h2 class="font-semibold">{{ __('requests.forms.settings') }}</h2>
             <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="is_enabled" value="1" @checked(old('is_enabled', $form->is_enabled)) class="mt-0.5 rounded border-gray-300 text-brand-600"><span>{{ __('requests.forms.enabled') }}<span class="block text-xs text-gray-500">{{ __('requests.forms.enabled_hint') }}</span></span></label>
             <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="requires_login" value="1" @checked(old('requires_login', $form->requires_login)) class="mt-0.5 rounded border-gray-300 text-brand-600"><span>{{ __('requests.forms.requires_login') }}<span class="block text-xs text-gray-500">{{ __('requests.forms.requires_login_hint') }}</span></span></label>
+            @if ($form->key === 'listing')
+                <label class="flex items-start gap-2 text-sm" data-test="request-form-auto-publish"><input type="checkbox" name="auto_publish" value="1" @checked(old('auto_publish', $form->auto_publish)) class="mt-0.5 rounded border-gray-300 text-brand-600"><span>{{ __('requests.forms.auto_publish') }}<span class="block text-xs text-gray-500">{{ __('requests.forms.auto_publish_hint') }}</span></span></label>
+            @endif
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <x-input-label for="payment_mode" :value="__('requests.forms.payment')" />
