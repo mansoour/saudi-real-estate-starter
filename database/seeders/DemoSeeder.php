@@ -19,7 +19,7 @@ use RuntimeException;
  * DEMO DATA FOR LOCAL DEVELOPMENT AND SALES DEMOS ONLY.
  *
  * Everything here is fictional: accounts on demo.example.test, a showcase of properties for sale and rent in
- * Riyadh, Jeddah, Khobar and Dammam with their photos (database/seeders/demo-images), and blog posts. Reviews are
+ * Riyadh, Jeddah, Khobar, Dammam and Bisha with their photos (database/seeders/demo-images), and blog posts. Reviews are
  * left to the illustrative cards the home page shows until real ones are published. Refuses to run in production. Every row it creates is recorded under the `demo_data`
  * setting, so `php artisan saas:remove-sample-data` removes exactly these and nothing else.
  *
@@ -31,6 +31,9 @@ class DemoSeeder extends Seeder
     public const SETTING = 'demo_data';
 
     public const PASSWORD = 'password';
+
+    /** The listings the home page features. */
+    private const FEATURED = ['Classic villa in Hittin', 'New villa in Al Qirawan', 'Corner villa in Al Yasmin'];
 
     /** @var array<class-string<Model>, list<int>> */
     private array $created = [];
@@ -97,7 +100,7 @@ class DemoSeeder extends Seeder
      */
     private function properties(User $admin): void
     {
-        // [purpose, type, city, district, title en, title ar, price, rent period, area, bedrooms, bathrooms, lat, lng, amenities, featured, age, condition, photos, description en, description ar]
+        // [purpose, type, city, district, title en, title ar, price, rent period, area, bedrooms, bathrooms, lat, lng, amenities, (unused), age, condition, photos, description en, description ar]; FEATURED picks the home page's.
         $rows = [
             ['sale', 'villa', 'riyadh', 'al_malqa', 'Modern villa in Al Malqa', 'فيلا حديثة في الملقا', 3950000, null, 450, 5, 6, 24.8152, 46.6105, ['parking', 'maid_room', 'driver_room', 'central_ac', 'roof', 'garden'], true, 2, 'new_occupied', ['modern-villa.webp', 'majlis.webp'],
                 'A two-storey villa on a quiet street in Al Malqa, finished in travertine with a private garden, a family majlis and a roof terrace. Five bedrooms with their own bathrooms, maid and driver rooms, and a two-car garage.',
@@ -138,11 +141,14 @@ class DemoSeeder extends Seeder
             ['sale', 'villa', 'riyadh', 'al_nakheel', 'Najdi-style villa in Al Nakheel', 'فيلا بطراز نجدي في النخيل', 5600000, null, 625, 6, 7, 24.7480, 46.6320, ['parking', 'garden', 'maid_room', 'driver_room', 'central_ac', 'annex'], true, 3, 'used', ['najdi-villa.webp'],
                 'A villa in the Najdi style in Al Nakheel, with carved wooden doors, a courtyard garden and a separate guest majlis.',
                 'فيلا بالطراز النجدي في النخيل، بأبواب خشبية منقوشة وحديقة داخلية ومجلس ضيوف مستقل.'],
+            ['sale', 'villa', 'bisha', 'al_nakheel', 'Villa with a palm garden in Bisha', 'فيلا بحديقة نخيل في بيشة', 1850000, null, 700, 5, 6, 20.0140, 42.6090, ['parking', 'garden', 'pool', 'maid_room', 'split_ac'], false, 3, 'used', ['bisha-villa.webp'],
+                'A stone villa in Al Nakheel, Bisha, on a large plot with a palm garden, a private pool and a covered majlis facing the mountains.',
+                'فيلا حجرية في حي النخيل ببيشة، على أرض واسعة بحديقة نخيل ومسبح خاص ومجلس مطل على الجبال.'],
             ['sale', 'villa', 'riyadh', 'al_sahafa', 'Family villa in Al Sahafa', 'فيلا عائلية في الصحافة', 2750000, null, 375, 5, 5, 24.8005, 46.6322, ['parking', 'maid_room', 'split_ac', 'roof'], false, 2, 'new_occupied', ['villa-front.webp'],
                 'A family villa in Al Sahafa with a garage, five bedrooms and a roof terrace, near the Northern Ring Road.',
                 'فيلا عائلية في الصحافة بكراج وخمس غرف نوم وسطح، قرب الطريق الدائري الشمالي.'],
         ];
-        foreach ($rows as $index => [$purpose, $type, $city, $district, $en, $ar, $price, $period, $area, $bedrooms, $bathrooms, $lat, $lng, $amenities, $featured, $age, $condition, $photos, $aboutEn, $aboutAr]) {
+        foreach ($rows as $index => [$purpose, $type, $city, $district, $en, $ar, $price, $period, $area, $bedrooms, $bathrooms, $lat, $lng, $amenities, , $age, $condition, $photos, $aboutEn, $aboutAr]) {
             $residential = in_array($type, ['villa', 'apartment', 'duplex', 'townhouse'], true);
             $property = Property::query()->create([
                 'slug' => 'showcase-'.Str::lower(Str::random(10)), 'purpose' => $purpose, 'type' => $type, 'status' => 'available',
@@ -155,7 +161,7 @@ class DemoSeeder extends Seeder
                 'usage' => in_array($type, ['office', 'shop'], true) ? 'commercial' : 'residential', 'condition' => $condition,
                 'utilities' => ['electricity', 'water', 'sewage', 'paved_street'], 'streets_count' => $en === 'Corner villa in Al Yasmin' ? 2 : 1,
                 'ad_license' => (string) (7100000000 + $index * 37919 + 1201), 'ad_license_expires_on' => now()->addMonths(6 + $index % 6)->toDateString(),
-                'is_featured' => $featured, 'created_by' => $admin->id, 'published_at' => now()->subDays(1 + $index * 2),
+                'is_featured' => in_array($en, self::FEATURED, true), 'created_by' => $admin->id, 'published_at' => now()->subDays(1 + $index * 2),
             ]);
             $property->refreshSlug();
             $this->keep($property);

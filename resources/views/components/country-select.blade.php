@@ -26,7 +26,7 @@
         <span x-show="! selected" class="flex-1 text-gray-400">{{ __('ui.country_select.choose') }}</span>
         @svg('lucide-chevron-down', 'h-4 w-4 shrink-0 text-gray-400', ['aria-hidden' => 'true'])
     </button>
-    <div x-show="open" x-cloak x-transition.opacity class="absolute z-30 mt-1 w-full min-w-[16rem] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl">
+    <div x-show="open" x-cloak x-transition.opacity class="absolute z-30 mt-1 w-full min-w-[16rem] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-[0_10px_28px_-12px_rgb(0_0_0/.2)]">
         <div class="border-b border-gray-100 p-2">
             <input x-ref="search" x-model="query" @input="active = 0" @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="options[active] && choose(options[active].code)"
                    type="search" placeholder="{{ __('ui.country_select.search') }}" aria-label="{{ __('ui.country_select.search') }}"

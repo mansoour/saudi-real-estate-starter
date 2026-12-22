@@ -34,6 +34,7 @@ class PropertyRequestUpdatedMail extends Mailable implements ShouldQueue
                 'refunded' => Money::amount((float) $this->request->refunded_amount, (string) config('saas.currency', 'SAR')),
             ]),
             'staffMessage' => $this->staffMessage,
+            'paymentUrl' => $this->request->payment_status === 'pending' ? $this->request->paymentUrl() : null,
         ]);
     }
 }

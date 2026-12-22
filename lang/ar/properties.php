@@ -127,6 +127,8 @@ return [
         'featured' => 'مميز',
         'negotiable' => 'قابل للتفاوض',
         'no_picture' => 'لا توجد صورة بعد',
+        'previous_picture' => 'الصورة السابقة',
+        'next_picture' => 'الصورة التالية',
     ],
     'show' => [
         'breadcrumb' => 'موقعك في الموقع',

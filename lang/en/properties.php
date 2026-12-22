@@ -127,6 +127,8 @@ return [
         'featured' => 'Featured',
         'negotiable' => 'Negotiable',
         'no_picture' => 'No picture yet',
+        'previous_picture' => 'Previous picture',
+        'next_picture' => 'Next picture',
     ],
     'show' => [
         'breadcrumb' => 'Where you are',

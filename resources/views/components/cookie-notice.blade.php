@@ -16,7 +16,7 @@
 @if ($show)
     <div id="cookie-notice" role="region" aria-label="{{ __('ui.cookies.label') }}" data-test="cookie-notice"
          class="cookie-notice fixed inset-x-3 bottom-3 z-40 sm:inset-x-auto sm:bottom-5 sm:start-5 sm:w-[24rem]">
-        <div class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-2xl dark:bg-surface">
+        <div class="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-[0_12px_32px_-12px_rgb(0_0_0/.22)] dark:bg-surface">
             <div class="flex items-start gap-3 p-4 sm:p-5">
                 <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-800 to-brand-600 text-accent shadow-sm" aria-hidden="true">@svg('lucide-cookie', 'h-6 w-6', ['aria-hidden' => 'true'])</span>
                 <div class="min-w-0 flex-1">

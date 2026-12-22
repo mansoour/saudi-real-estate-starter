@@ -86,6 +86,18 @@ encrypted with `APP_KEY` (ADR-013). Keep `APP_KEY` away from where database back
 6. **Processes**: add the scheduler cron line and the queue worker ([operations.md](operations.md)).
 
 
+## The office's payment accounts
+
+Requests that cost something (a valuation's deposit, for example) are paid by bank or wallet
+transfer into the office's accounts. Add Teezaar's Al Rajhi account and its e-wallets once:
+
+```sh
+php artisan db:seed --class=OfficeSeeder --force
+```
+
+It adds nothing while any payment account exists; change them later in Admin > Billing >
+Payment accounts.
+
 ## Client preview with the showcase listings
 
 For a preview the client looks at before launch, deploy as above with `APP_ENV=staging` (keep

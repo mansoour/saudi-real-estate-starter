@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Support\OptimizedImage;
 use App\Support\RealEstateCatalog;
+use App\Support\UploadStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ use Symfony\Component\HttpFoundation\Response;
 class PropertyRequestController extends Controller
 {
     /** What staff can do with a request (action()). */
-    public const ACTIONS = ['start', 'complete', 'close', 'cancel', 'reopen', 'mark_paid', 'waive', 'refund'];
+    public const ACTIONS = ['start', 'complete', 'close', 'cancel', 'reopen', 'mark_paid', 'waive', 'refund', 'reject_receipt'];
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -84,7 +85,7 @@ class PropertyRequestController extends Controller
     public function show(PropertyRequest $request): View
     {
         return view('admin.requests.show', [
-            'item' => $request->load(['property', 'listedProperty', 'user', 'assignee', 'images', 'events.user']),
+            'item' => $request->load(['property', 'listedProperty', 'user', 'assignee', 'images', 'events.user', 'paymentAccount']),
             'staff' => User::query()->permission('requests.manage')->orderBy('name')->get(['id', 'name'])
                 ->merge(User::role('owner')->orderBy('name')->get(['id', 'name']))->unique('id')->values(),
         ]);
@@ -124,6 +125,7 @@ class PropertyRequestController extends Controller
             'notify' => ['nullable', 'boolean'],
             'amount' => [Rule::requiredIf(in_array($action, ['mark_paid', 'refund'], true)), 'nullable', 'numeric', 'min:0.01', 'max:10000000'],
             'reference' => ['nullable', 'string', 'max:120'],
+            'note' => ['nullable', 'string', 'max:300'],
         ]);
         $staff = $httpRequest->user();
         $currency = (string) config('saas.currency', 'SAR');
@@ -131,6 +133,7 @@ class PropertyRequestController extends Controller
         if (in_array($action, ['mark_paid', 'waive', 'refund'], true) && $request->payment_status === null) {
             abort(404);
         }
+        abort_if($action === 'reject_receipt' && $request->payment_status !== 'review', 404);
         if ($action === 'refund' && (float) $data['amount'] > $request->refundable() + 0.001) {
             throw ValidationException::withMessages(['amount' => __('requests.manage.refund_too_much', ['amount' => Money::amount($request->refundable(), $currency)])]);
         }
@@ -143,6 +146,8 @@ class PropertyRequestController extends Controller
             'reopen' => $request->fill(['status' => 'in_progress', 'handled_at' => null]),
             'mark_paid' => $request->fill(['payment_status' => 'paid', 'paid_amount' => $data['amount'], 'payment_reference' => $data['reference'] ?? null, 'paid_at' => now()]),
             'waive' => $request->fill(['payment_status' => 'waived']),
+            // The receipt does not match: the visitor is asked to send another, with the reason.
+            'reject_receipt' => $request->fill(['payment_status' => 'pending', 'receipt_note' => $data['note'] ?? null]),
             'refund' => $request->fill([
                 'refunded_amount' => round((float) $request->refunded_amount + (float) $data['amount'], 2),
                 'refunded_at' => now(),
@@ -153,7 +158,7 @@ class PropertyRequestController extends Controller
         }
         $request->save();
 
-        $request->record(in_array($action, ['mark_paid', 'waive', 'refund'], true) ? 'payment' : 'status', array_filter([
+        $request->record(in_array($action, ['mark_paid', 'waive', 'refund', 'reject_receipt'], true) ? 'payment' : 'status', array_filter([
             'action' => $action,
             'status' => $request->status,
             'payment' => $request->payment_status,
@@ -169,6 +174,14 @@ class PropertyRequestController extends Controller
         }
 
         return redirect()->route('admin.requests.show', $request)->with('status', 'action-done');
+    }
+
+    /** The visitor's transfer receipt, kept privately. */
+    public function receipt(PropertyRequest $request, UploadStorage $storage): Response
+    {
+        abort_unless($request->receipt_path, 404);
+
+        return $storage->response($request->receipt_path, (string) ($request->receipt_type ?: 'application/octet-stream'));
     }
 
     public function destroy(PropertyRequest $request): RedirectResponse

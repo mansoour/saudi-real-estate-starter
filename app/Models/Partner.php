@@ -18,10 +18,10 @@ class Partner extends Model
     public const STATUSES = ['pending', 'approved', 'rejected', 'suspended'];
 
     /** Wallets paid to a mobile number. Add your market's wallets here and in lang partners.methods. */
-    public const WALLETS = ['wallet'];
+    public const WALLETS = ['wallet', 'stcpay', 'urpay', 'alinmapay', 'barq', 'mobilypay', 'tiqmo', 'friendipay'];
 
     /** Banks paid to an IBAN. Add your market's banks here and in lang partners.methods. */
-    public const BANKS = ['bank'];
+    public const BANKS = ['bank', 'alrajhi', 'snb', 'riyad', 'alinma', 'albilad', 'sab', 'anb', 'bsf', 'aljazira'];
 
     protected $hidden = ['iban', 'payout_phone'];
 

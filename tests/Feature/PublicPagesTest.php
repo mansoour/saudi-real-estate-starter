@@ -88,6 +88,16 @@ class PublicPagesTest extends TestCase
         $this->get('/')->assertDontSee('data-test="home-properties"', false)->assertDontSee('data-test="home-cities"', false);
     }
 
+    public function test_bisha_leads_the_cities_english_pages_use_the_english_logo_and_the_footer_offers_the_newsletter(): void
+    {
+        $this->get(route('cities.index'))->assertOk()->assertSeeInOrder(['data-test="city-card-bisha"', 'data-test="city-card-riyadh"'], false)
+            ->assertSee(asset('images/cities/bisha.webp'), false);
+        $this->get('/')->assertSee(asset('images/brand/full-color-en.svg'), false)->assertSee(asset('images/brand/full-reverse-en.svg'), false)
+            ->assertSee('data-test="site-footer"', false)->assertSee(route('newsletter.show'), false)
+            ->assertSeeInOrder([asset('images/home/hero.webp'), asset('images/home/hero-3.webp'), asset('images/home/hero-5.webp')], false);
+        $this->withSession(['locale' => 'ar'])->get('/')->assertSee(asset('images/brand/full-color.svg'), false)->assertDontSee('full-color-en.svg', false);
+    }
+
     public function test_the_fal_licence_shows_in_the_footer_about_contact_and_on_properties_once_set(): void
     {
         $property = Property::factory()->create();

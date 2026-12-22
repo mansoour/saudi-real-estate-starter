@@ -55,12 +55,12 @@ class PaymentAccount extends Model
         return [...($kind === 'bank' ? Partner::BANKS : Partner::WALLETS), self::OTHER];
     }
 
-    /** A wallet's logo (its official app icon), when there is one; banks show an icon instead. */
+    /** The wallet's (its app icon, images/wallets) or the bank's (images/banks) logo, when there is one; others show an icon. */
     public function logoUrl(): ?string
     {
-        return $this->kind === 'wallet' && is_file(public_path('images/wallets/'.$this->provider.'.webp'))
-            ? asset('images/wallets/'.$this->provider.'.webp')
-            : null;
+        $file = $this->kind === 'wallet' ? 'images/wallets/'.$this->provider.'.webp' : 'images/banks/'.$this->provider.'.svg';
+
+        return is_file(public_path($file)) ? asset($file) : null;
     }
 
     /** The bank's or wallet's name, e.g. "Al Rajhi Bank" or "STC Pay". */

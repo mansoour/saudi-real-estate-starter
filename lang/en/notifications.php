@@ -204,6 +204,10 @@ AI: :ai_calls tasks, $:ai_cost',
             'title' => 'Advertising licences to renew: :count',
             'body' => 'Ended: :expired. The others end soon. Renew them or take the listings down.',
         ],
+        'staff_request_receipt' => [
+            'title' => 'Transfer receipt for request :reference',
+            'body' => 'From :name: :amount into :account. Confirm it or ask for another.',
+        ],
     ],
     'security' => [
         'password_changed' => [
@@ -490,6 +494,10 @@ AI: :ai_calls tasks, $:ai_cost',
             'staff_ad_licences' => [
                 'label' => 'Advertising licences',
                 'hint' => 'Each morning, listed properties whose REGA advertising licence has ended or ends soon.',
+            ],
+            'staff_request_receipt' => [
+                'label' => 'Request transfer receipts',
+                'hint' => 'A visitor uploads the receipt of a deposit or fee they transferred for a request.',
             ],
         ],
     ],

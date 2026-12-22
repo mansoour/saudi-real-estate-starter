@@ -31,32 +31,15 @@ return [
         'failed' => 'Signing in did not complete. Please try again.',
         'no_email' => 'This account did not give us a verified email address. Sign up with email and password instead.',
     ],
-    'aside' => [
-        'login' => [
-            'title' => 'Welcome back',
-            'text' => 'Everything you added is kept: your tasks, your plan and your settings.',
-            'points' => ['Your tasks in one place', 'Updates in the Chrome extension', 'Alerts where you choose'],
-        ],
-        'register' => [
-            'title' => 'Start with :brand for free',
-            'text' => 'Tasks, an AI assistant, a community and plans that grow with you, in one place.',
-            'points' => ['A free trial to try everything', 'An AI assistant for writing and review', 'A community to learn from'],
-        ],
-        'forgot' => [
-            'title' => 'Back to work in a moment',
-            'text' => 'Choose a new password from the link we email you; everything you added stays as it is.',
-            'points' => ['A secure link to your email', 'Your information is kept', 'Sign in again right away'],
-        ],
-    ],
     'login' => [
         'heading' => 'Welcome back',
-        'subheading' => 'Sign in to carry on where you left off.',
         'new_here' => 'New to :brand?',
         'create_account' => 'Create an account',
         'title' => 'Log in',
         'submit' => 'Log in',
         'forgot' => 'Forgot your password?',
         'no_account' => 'New here? Create an account',
+        'subheading' => 'Sign in to see your saved properties and requests.',
     ],
     'register' => [
         'referral' => [
@@ -66,14 +49,13 @@ return [
                 'social_media' => 'Social media',
                 'search' => 'Google or another search engine',
                 'friend' => 'A friend or family member',
-                'school' => 'My school',
-                'event' => 'An event',
+                'listing_site' => 'A property listing site',
+                'property_sign' => 'Our sign on a property',
                 'ads' => 'An advertisement',
                 'other' => 'Somewhere else',
                 'work' => 'Work or a colleague',
             ],
         ],
-        'subheading' => 'Create your free account in a minute. No card needed.',
         'log_in' => 'Log in',
         'closed' => 'New sign-ups are paused at the moment.',
         'title' => 'Create your account',
@@ -86,6 +68,7 @@ return [
         'marketing_hint' => 'Optional. You can change this any time in your notification settings.',
         'terms_link' => 'Terms of use',
         'privacy_link' => 'Privacy policy notice',
+        'subheading' => 'Create your account in a minute to save properties and follow your requests.',
     ],
     'forgot' => [
         'title' => 'Reset your password',
@@ -173,6 +156,35 @@ return [
             'line' => 'Here is your code to sign in to :brand:',
             'expires' => 'It expires in :minutes minutes.',
             'ignore' => 'If you did not ask for this code, ignore this email.',
+        ],
+    ],
+    'aside' => [
+        'login' => [
+            'title' => 'Welcome back',
+            'text' => 'Your saved properties and your requests are where you left them.',
+            'points' => [
+                '0' => 'Your favourite properties in one place',
+                '1' => 'Follow every request and viewing',
+                '2' => 'Alerts when something changes',
+            ],
+        ],
+        'register' => [
+            'title' => 'Find your next home with :brand',
+            'text' => 'Save the properties you like, book viewings and follow your requests from one account.',
+            'points' => [
+                '0' => 'Save properties and compare them later',
+                '1' => 'Book a viewing in a minute',
+                '2' => 'A team that follows up with you',
+            ],
+        ],
+        'forgot' => [
+            'title' => 'Back in a moment',
+            'text' => 'Choose a new password from the link we email you; your saved properties and requests stay as they are.',
+            'points' => [
+                '0' => 'A secure link to your email',
+                '1' => 'Your information is kept',
+                '2' => 'Sign in again right away',
+            ],
         ],
     ],
 ];

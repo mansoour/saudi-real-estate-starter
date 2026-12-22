@@ -50,8 +50,8 @@ return [
     // new and in_progress are open; completed (done), closed (ended without an outcome) and
     // cancelled are not.
     'request_statuses' => ['new', 'in_progress', 'completed', 'closed', 'cancelled'],
-    // A request that costs something: waiting, paid, no payment needed, or (partly) paid back.
-    'payment_statuses' => ['pending', 'paid', 'waived', 'refunded', 'partly_refunded'],
+    // A request that costs something: waiting, a transfer receipt to check, paid, no payment needed, or (partly) paid back.
+    'payment_statuses' => ['pending', 'review', 'paid', 'waived', 'refunded', 'partly_refunded'],
     // When a viewing suits the visitor.
     'viewing_times' => ['morning', 'afternoon', 'evening'],
     // Why someone wants a valuation.

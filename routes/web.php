@@ -172,6 +172,7 @@ Route::post('/properties/{property:slug}/favorite', [FavoriteController::class, 
 Route::get('/forms/{key}', [CustomRequestFormController::class, 'show'])->where('key', '[a-z0-9-]+')->name('forms.show');
 Route::post('/forms/{key}', [CustomRequestFormController::class, 'store'])->where('key', '[a-z0-9-]+')->middleware('throttle:requests')->name('forms.store');
 Route::get('/requests/{request}/payment', [PropertyRequestController::class, 'payment'])->whereNumber('request')->middleware('signed')->name('requests.payment');
+Route::post('/requests/{request}/payment', [PropertyRequestController::class, 'receipt'])->whereNumber('request')->middleware(['signed', 'throttle:10,1'])->name('requests.payment.receipt');
 Route::post('/properties/{property:slug}/requests', [PropertyRequestController::class, 'storeForProperty'])->where('property', '[a-z0-9-]+')->middleware('throttle:requests')->name('properties.requests.store');
 // Requests from visitors (App\Services\Properties\PropertyRequests), each to Admin > Requests.
 foreach (['wanted' => '/request-property', 'listing' => '/list-your-property', 'valuation' => '/valuation-request'] as $requestKind => $requestPath) {
@@ -737,6 +738,7 @@ Route::prefix('admin')
                 Route::get('/{request}', 'show')->whereNumber('request')->name('show');
                 Route::put('/{request}', 'update')->whereNumber('request')->name('update');
                 Route::post('/{request}/action', 'action')->whereNumber('request')->name('action');
+                Route::get('/{request}/receipt', 'receipt')->whereNumber('request')->name('receipt');
                 Route::delete('/{request}', 'destroy')->whereNumber('request')->name('destroy');
                 Route::post('/{request}/convert', 'convert')->whereNumber('request')->name('convert');
             });

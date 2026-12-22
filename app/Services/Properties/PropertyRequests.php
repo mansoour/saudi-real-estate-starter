@@ -2,8 +2,10 @@
 
 namespace App\Services\Properties;
 
+use App\Billing\Money;
 use App\Billing\Payments\Checkout;
 use App\Mail\PropertyRequestReceivedMail;
+use App\Models\PaymentAccount;
 use App\Models\Property;
 use App\Models\PropertyRequest;
 use App\Models\RequestForm;
@@ -11,6 +13,7 @@ use App\Models\User;
 use App\Notifications\StaffAlerts;
 use App\Security\Recaptcha;
 use App\Support\RealEstateCatalog;
+use App\Support\UploadStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -209,6 +212,7 @@ final class PropertyRequests
             'payment_status' => $charges ? 'pending' : null,
             'payment_mode' => $charges ? $form['payment_mode'] : null,
             'payment_amount' => $charges ? $form['payment_amount'] : null,
+            'payment_total' => $charges && $form['payment_mode'] === 'deposit' ? ($form['payment_total'] ?? null) : null,
             'kind' => $kind,
             'status' => 'new',
             'property_id' => $property?->id,
@@ -247,5 +251,30 @@ final class PropertyRequests
         }
 
         return $request;
+    }
+
+    /**
+     * The visitor paid by bank or wallet transfer: their receipt is kept privately, the request
+     * waits for staff to check it, and staff who handle requests are told.
+     */
+    public function receipt(PropertyRequest $request, PaymentAccount $account, UploadedFile $file): void
+    {
+        $path = 'payment-receipts/requests/'.$request->id.'/'.Str::lower(Str::random(24)).'.'.strtolower($file->extension() ?: 'jpg');
+        UploadStorage::disk()->put($path, (string) file_get_contents($file->getRealPath()));
+        if ($request->receipt_path) {
+            UploadStorage::disk()->delete($request->receipt_path);
+        }
+        $request->update([
+            'payment_account_id' => $account->id, 'receipt_path' => $path, 'receipt_type' => $file->getMimeType(),
+            'receipt_uploaded_at' => now(), 'receipt_note' => null, 'payment_status' => 'review',
+        ]);
+        $request->record('receipt_uploaded', ['account' => $account->name()]);
+
+        StaffAlerts::send('staff_request_receipt', [
+            'reference' => $request->reference(),
+            'name' => $request->name,
+            'amount' => Money::amount((float) $request->payment_amount, (string) config('saas.currency', 'SAR')),
+            'account' => $account->name(),
+        ], route('admin.requests.show', $request));
     }
 }

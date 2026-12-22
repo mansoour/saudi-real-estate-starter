@@ -21,7 +21,7 @@
      ]))" x-cloak data-test="auth-overlay">
     <div x-show="open" x-transition.opacity class="fixed inset-0 z-[70] bg-black/50 backdrop-blur-[2px]" @click="close()" aria-hidden="true"></div>
     <div x-show="open" x-transition class="fixed inset-0 z-[71] flex items-center justify-center overflow-y-auto p-4" @keydown.escape.window="open && close()">
-        <section role="dialog" aria-modal="true" aria-labelledby="auth-title" class="auth-panel relative w-full max-w-md rounded-3xl bg-[#fff] p-6 shadow-2xl sm:p-8" @click.stop>
+        <section role="dialog" aria-modal="true" aria-labelledby="auth-title" class="auth-panel relative w-full max-w-md rounded-3xl bg-[#fff] p-6 shadow-[0_12px_32px_-12px_rgb(0_0_0/.22)] sm:p-8" @click.stop>
             <button type="button" class="absolute end-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100" @click="close()" aria-label="{{ __('auth.code_login.close') }}">@svg('lucide-x', 'h-5 w-5', ['aria-hidden' => 'true'])</button>
 
             <div class="flex flex-col items-center text-center">

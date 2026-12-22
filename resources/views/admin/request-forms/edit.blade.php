@@ -53,6 +53,12 @@
                     <x-input-label for="payment_amount" :value="__('requests.forms.amount', ['currency' => config('saas.currency', 'SAR')])" />
                     <input id="payment_amount" name="payment_amount" type="number" min="1" step="0.01" dir="ltr" value="{{ old('payment_amount', $form->payment_amount) }}" class="{{ $field }}" :disabled="mode === 'none'">
                 </div>
+                <div x-show="mode === 'deposit'" x-cloak class="sm:col-span-2">
+                    <x-input-label for="payment_total" :value="__('requests.forms.total', ['currency' => config('saas.currency', 'SAR')])" />
+                    <input id="payment_total" name="payment_total" type="number" min="1" step="0.01" dir="ltr" value="{{ old('payment_total', $form->payment_total) }}" class="{{ $field }}" :disabled="mode !== 'deposit'">
+                    <p class="mt-1 text-xs text-gray-500">{{ __('requests.forms.total_hint') }}</p>
+                    <x-input-error :messages="$errors->get('payment_total')" class="mt-1" />
+                </div>
             </div>
             <p class="text-xs text-gray-500">{{ __('requests.forms.payment_hint') }}</p>
         </section>

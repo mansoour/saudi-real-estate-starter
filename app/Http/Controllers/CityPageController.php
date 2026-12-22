@@ -22,8 +22,9 @@ class CityPageController extends Controller
         $counts = SiteStats::byCity();
 
         return view('cities.index', [
+            // In the order staff set (Admin > Properties > Cities).
             'cities' => collect($this->catalog->cityCodes())->map(fn (string $code) => [...$this->catalog->city($code), 'code' => $code, 'count' => $counts[$code] ?? 0])
-                ->sortByDesc('count')->values()->all(),
+                ->values()->all(),
         ]);
     }
 

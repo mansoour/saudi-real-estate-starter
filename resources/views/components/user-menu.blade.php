@@ -30,7 +30,7 @@
             </span>
         </button>
         <div x-show="open" x-cloak x-transition:leave="transition ease-in duration-100" x-transition:leave-end="opacity-0 -translate-y-1"
-             class="user-menu-panel absolute end-0 z-40 mt-2 w-72 space-y-2 rounded-3xl border border-gray-200 bg-white p-2 shadow-xl" role="menu">
+             class="user-menu-panel absolute end-0 z-40 mt-2 w-72 space-y-2 rounded-3xl border border-gray-200 bg-white p-2 shadow-[0_10px_28px_-12px_rgb(0_0_0/.2)]" role="menu">
             <div class="flex items-center gap-3 px-2 pb-1 pt-2">
                 @if ($photo = $user->avatarUrl())
                     <img src="{{ $photo }}" alt="" class="user-menu-avatar h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-accent ring-offset-2">

@@ -17,6 +17,10 @@
 @elseif ($charges)
     <p @class(['flex items-start gap-2 rounded-xl px-4 py-3 text-sm', 'bg-white/10 text-white/90' => $dark, 'bg-sage text-brand-900' => ! $dark]) data-test="request-cost">
         @svg('lucide-wallet', 'mt-0.5 h-4 w-4 shrink-0', ['aria-hidden' => 'true'])
-        {{ __('requests.cost.'.$form['payment_mode'], ['amount' => \App\Billing\Money::amount((float) $form['payment_amount'], (string) config('saas.currency', 'SAR'))]) }}
+        @if ($form['payment_mode'] === 'deposit' && ($form['payment_total'] ?? 0) > 0)
+            {{ __('requests.cost.deposit_of_total', ['amount' => \App\Billing\Money::amount((float) $form['payment_amount'], (string) config('saas.currency', 'SAR')), 'total' => \App\Billing\Money::amount((float) $form['payment_total'], (string) config('saas.currency', 'SAR'))]) }}
+        @else
+            {{ __('requests.cost.'.$form['payment_mode'], ['amount' => \App\Billing\Money::amount((float) $form['payment_amount'], (string) config('saas.currency', 'SAR'))]) }}
+        @endif
     </p>
 @endif

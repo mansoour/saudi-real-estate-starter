@@ -116,6 +116,7 @@
                                         @case('created') {{ __('requests.manage.events.created') }} @break
                                         @case('assigned') {{ $d['to'] ?? null ? __('requests.manage.events.assigned', ['name' => $d['to']]) : __('requests.manage.events.unassigned') }} @break
                                         @case('note') {{ __('requests.manage.events.note') }} @break
+                                        @case('receipt_uploaded') {{ __('requests.manage.events.receipt_uploaded', ['account' => $d['account'] ?? '']) }} @break
                                         @default {{ __('requests.manage.events.'.($d['action'] ?? 'start'), ['amount' => $d['amount'] ?? '']) }}
                                     @endswitch
                                     @if ($d['reference'] ?? null)<span class="font-mono text-xs text-gray-500" dir="ltr">· {{ $d['reference'] }}</span>@endif
@@ -202,6 +203,15 @@
                         @if ($item->paid_amount !== null)
                             <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.paid') }}</dt><dd class="font-medium">{{ \App\Billing\Money::amount((float) $item->paid_amount, $currency) }}</dd></div>
                         @endif
+                        @if ($item->payment_total !== null)
+                            <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.payment.total') }}</dt><dd class="font-medium">{{ \App\Billing\Money::amount((float) $item->payment_total, $currency) }}</dd></div>
+                        @endif
+                        @if ($item->paymentAccount)
+                            <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.paid_into') }}</dt><dd class="font-medium">{{ $item->paymentAccount->name() }}</dd></div>
+                        @endif
+                        @if ($item->receipt_path)
+                            <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.receipt') }}</dt><dd><a href="{{ route('admin.requests.receipt', $item) }}" target="_blank" rel="noopener" class="font-medium text-brand-700 underline" data-test="request-receipt-link">{{ __('requests.manage.receipt_open') }}</a> <span class="text-xs text-gray-500">{{ $item->receipt_uploaded_at?->timezone(config('saas.business_timezone'))->translatedFormat('j M, H:i') }}</span></dd></div>
+                        @endif
                         @if ($item->payment_reference)
                             <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.reference') }}</dt><dd class="font-mono text-xs" dir="ltr">{{ $item->payment_reference }}</dd></div>
                         @endif
@@ -209,7 +219,7 @@
                             <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.refunded') }}</dt><dd class="font-medium text-red-700">{{ \App\Billing\Money::amount((float) $item->refunded_amount, $currency) }}</dd></div>
                         @endif
                     </dl>
-                    @if (in_array($item->payment_status, ['pending', 'waived'], true))
+                    @if (in_array($item->payment_status, ['pending', 'review', 'waived'], true))
                         <form method="POST" action="{{ route('admin.requests.action', $item) }}" class="space-y-2 border-t border-gray-100 pt-4" data-test="request-mark-paid">
                             @csrf
                             <input type="hidden" name="action" value="mark_paid">
@@ -228,6 +238,16 @@
                                 <x-primary-button>{{ __('requests.manage.actions.mark_paid') }}</x-primary-button>
                             </div>
                         </form>
+                        @if ($item->payment_status === 'review')
+                            <form method="POST" action="{{ route('admin.requests.action', $item) }}" class="space-y-2 border-t border-gray-100 pt-4" data-test="request-reject-receipt">
+                                @csrf
+                                <input type="hidden" name="action" value="reject_receipt">
+                                <x-input-label for="reject_note" :value="__('requests.manage.reject_note')" />
+                                <input id="reject_note" name="note" maxlength="300" class="block w-full rounded-md border-gray-300 text-sm shadow-sm">
+                                @if ($notify)<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="notify" value="1" checked class="rounded border-gray-300 text-brand-600"> {{ __('requests.manage.notify', ['email' => $item->email]) }}</label>@endif
+                                <x-secondary-button type="submit">{{ __('requests.manage.actions.reject_receipt') }}</x-secondary-button>
+                            </form>
+                        @endif
                         @if ($item->payment_status === 'pending')
                             <form method="POST" action="{{ route('admin.requests.action', $item) }}">
                                 @csrf

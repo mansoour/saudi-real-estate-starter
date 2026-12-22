@@ -1149,7 +1149,7 @@ html[dir='ltr'] [dir='rtl']:not(.text-center, .truncate, textarea, blockquote, .
 .plan-card--featured {
     border-color: rgb(var(--primary) / 0.35);
     background-color: color-mix(in srgb, rgb(var(--accent)) 12%, rgb(var(--surface)));
-    box-shadow: 0 18px 40px -26px rgb(var(--primary) / 0.5);
+    box-shadow: 0 6px 16px -10px rgb(var(--primary) / 0.3);
 }
 .plan-card-top { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem; }
 .plan-card-features { flex: 1; border-top: 1px solid rgb(var(--border)); padding: 1.5rem; }
@@ -1481,7 +1481,7 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 /* Home page (Teezaar design): sand pills, dark green buttons, the opening's fade over its picture, the search card, the about frame and the property row. */
 .home-pill { display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; background: rgb(var(--sage)); padding: .35rem .9rem; font-size: .75rem; font-weight: 500; color: rgb(var(--text)); }
 .home-pill::before { content: ""; width: .5rem; height: .5rem; border-radius: 999px; background: rgb(var(--accent)); }
-.home-btn { display: inline-flex; align-items: center; gap: .6rem; border-radius: 999px; background: rgb(var(--brand-fill-800)); padding: .85rem 1.6rem; font-size: .875rem; font-weight: 500; color: #fff; box-shadow: 0 10px 24px -14px rgb(var(--brand-fill-900)); transition: background-color 150ms ease, transform 150ms ease; }
+.home-btn { display: inline-flex; align-items: center; gap: .6rem; border-radius: 999px; background: rgb(var(--brand-fill-800)); padding: .85rem 1.6rem; font-size: .875rem; font-weight: 500; color: #fff; box-shadow: 0 4px 12px -6px rgb(var(--brand-fill-900) / .35); transition: background-color 150ms ease, transform 150ms ease; }
 .home-btn:hover { background: rgb(var(--brand-fill-900)); transform: translateY(-1px); }
 .home-btn:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }
 .home-arrow { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 1px solid rgb(var(--border)); background: rgb(var(--surface)); color: rgb(var(--text)); transition: background-color 150ms ease, color 150ms ease; }
@@ -1516,7 +1516,7 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 [dir="rtl"] .home-search-field select { background-position: left 0 center; }
 .home-search-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgb(var(--sage)); color: rgb(var(--brand-800)); }
 
-.home-about-frame { overflow: hidden; aspect-ratio: 5 / 4; border-radius: 2rem; border-start-start-radius: 1rem; border-end-end-radius: 5rem; border-start-end-radius: 5rem; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .35); }
+.home-about-frame { overflow: hidden; aspect-ratio: 5 / 4; border-radius: 2rem; border-start-start-radius: 1rem; border-end-end-radius: 5rem; border-start-end-radius: 5rem; box-shadow: 0 8px 24px -12px rgb(0 0 0 / .18); }
 
 .home-track { scrollbar-width: none; }
 .home-track::-webkit-scrollbar { display: none; }
@@ -1531,10 +1531,15 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 @media (max-width: 767px) { .combo-panel { position: absolute; inset-inline: -0.5rem; } }
 
 /* Cities: tall photo cards with the name over a dark fade. */
-.home-service { display: flex; height: 100%; flex-direction: column; border-radius: 1.75rem; border: 1px solid rgb(var(--border)); background: rgb(var(--surface)); padding: 1.75rem; box-shadow: 0 20px 40px -32px rgb(0 0 0 / .45); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-.home-service:hover { transform: translateY(-4px); border-color: rgb(var(--accent) / .7); box-shadow: 0 28px 50px -30px rgb(0 0 0 / .5); }
+.picture-arrow { position: absolute; top: 50%; z-index: 10; display: flex; height: 2rem; width: 2rem; transform: translateY(-50%); align-items: center; justify-content: center; border-radius: 999px; background: rgb(255 255 255 / .92); color: rgb(var(--gray-900)); box-shadow: 0 2px 8px -3px rgb(0 0 0 / .2); transition: opacity .2s ease, background-color .2s ease; }
+.picture-arrow:hover { background: #fff; }
+.picture-arrow:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+.picture-arrow--large { height: 2.5rem; width: 2.5rem; }
+@media (hover: hover) { .group .picture-arrow:not(.picture-arrow--large) { opacity: 0; } .group:hover .picture-arrow, .picture-arrow:focus-visible { opacity: 1; } }
+.home-service { display: flex; height: 100%; flex-direction: column; border-radius: 1.75rem; border: 1px solid rgb(var(--border)); background: rgb(var(--surface)); padding: 1.75rem; box-shadow: 0 2px 10px -4px rgb(0 0 0 / .06); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.home-service:hover { transform: translateY(-4px); border-color: rgb(var(--accent) / .7); box-shadow: 0 8px 20px -10px rgb(0 0 0 / .12); }
 .home-service:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }
-.city-card { position: relative; display: flex; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 1.75rem; background: rgb(var(--brand-fill-800)); box-shadow: 0 20px 40px -28px rgb(0 0 0 / .55); }
+.city-card { position: relative; display: flex; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 1.75rem; background: rgb(var(--brand-fill-800)); box-shadow: 0 6px 18px -10px rgb(0 0 0 / .22); }
 .city-card:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }
 
 /* The heart on a property: white and round, filled gold once kept. */
@@ -1546,10 +1551,10 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 
 /* Sign-in window (components/auth-overlay): its main button in the site's dark green. Pressed, it sinks a
    little; busy (a code on its way), it keeps its colour with a spinner and a "sending" label. */
-.auth-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .75rem 1.6rem; border-radius: 999px; background: rgb(var(--brand-fill-800)); color: #fff; font-weight: 600; box-shadow: 0 10px 24px -12px rgb(var(--brand-fill-900)); transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+.auth-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: .75rem 1.6rem; border-radius: 999px; background: rgb(var(--brand-fill-800)); color: #fff; font-weight: 600; box-shadow: 0 4px 12px -6px rgb(var(--brand-fill-900) / .35); transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
 .auth-btn:hover { background: rgb(var(--brand-fill-900)); }
 .auth-btn:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }
-.auth-btn:active:not(:disabled) { transform: translateY(1px) scale(.985); box-shadow: 0 4px 12px -6px rgb(var(--brand-fill-900) / .6); }
+.auth-btn:active:not(:disabled) { transform: translateY(1px) scale(.985); box-shadow: 0 2px 6px -3px rgb(var(--brand-fill-900) / .3); }
 .auth-btn:disabled { cursor: not-allowed; opacity: .55; transform: none; box-shadow: none; }
 .auth-btn[aria-busy="true"] { cursor: progress; opacity: .9; background: rgb(var(--brand-fill-900)); color: #fff; }
 .auth-spinner { width: 1.15rem; height: 1.15rem; flex-shrink: 0; animation: auth-spin .7s linear infinite; }

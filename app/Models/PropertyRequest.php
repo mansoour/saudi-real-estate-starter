@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\URL;
  * with pictures), or a valuation. What it is about is in `details`, by kind.
  */
 #[Fillable([
-    'kind', 'status', 'payment_status', 'payment_mode', 'payment_amount', 'paid_amount', 'payment_reference', 'paid_at', 'refunded_amount', 'refunded_at', 'property_id', 'user_id', 'name', 'phone', 'email', 'preferred_date', 'preferred_time',
+    'kind', 'status', 'payment_status', 'payment_mode', 'payment_amount', 'payment_total', 'paid_amount', 'payment_reference', 'payment_account_id', 'receipt_path', 'receipt_type', 'receipt_uploaded_at', 'receipt_note', 'paid_at', 'refunded_amount', 'refunded_at', 'property_id', 'user_id', 'name', 'phone', 'email', 'preferred_date', 'preferred_time',
     'message', 'details', 'locale', 'assigned_to', 'staff_note', 'handled_at', 'listed_property_id',
 ])]
 class PropertyRequest extends Model
@@ -28,7 +28,7 @@ class PropertyRequest extends Model
     protected function casts(): array
     {
         return [
-            'details' => 'array', 'preferred_date' => 'date', 'handled_at' => 'datetime', 'payment_amount' => 'decimal:2',
+            'details' => 'array', 'preferred_date' => 'date', 'handled_at' => 'datetime', 'payment_amount' => 'decimal:2', 'payment_total' => 'decimal:2', 'receipt_uploaded_at' => 'datetime',
             'paid_amount' => 'decimal:2', 'paid_at' => 'datetime', 'refunded_amount' => 'decimal:2', 'refunded_at' => 'datetime',
         ];
     }
@@ -43,6 +43,12 @@ class PropertyRequest extends Model
     public function listedProperty(): BelongsTo
     {
         return $this->belongsTo(Property::class, 'listed_property_id');
+    }
+
+    /** The bank or wallet account the visitor paid into. @return BelongsTo<PaymentAccount, $this> */
+    public function paymentAccount(): BelongsTo
+    {
+        return $this->belongsTo(PaymentAccount::class);
     }
 
     /** @return BelongsTo<User, $this> */
@@ -95,6 +101,12 @@ class PropertyRequest extends Model
     public function paymentUrl(): ?string
     {
         return $this->payment_status ? URL::signedRoute('requests.payment', $this) : null;
+    }
+
+    /** Where the payment page sends the transfer receipt. */
+    public function receiptUrl(): string
+    {
+        return URL::signedRoute('requests.payment.receipt', $this);
     }
 
     /** What kind of request it is, in words: a built-in kind, or the name of a form staff made. */

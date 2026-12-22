@@ -39,6 +39,11 @@ class LocalizedUrls
     {
         $parts = parse_url($url);
         parse_str($parts['query'] ?? '', $query);
+        // A signed address (a request's payment page, say) stays as it is: another parameter would
+        // break its signature, and the language chosen is kept in the session anyway.
+        if (isset($query['signature'])) {
+            return $url;
+        }
         unset($query[self::PARAMETER]);
 
         if ($locale !== $this->defaultLocale()) {

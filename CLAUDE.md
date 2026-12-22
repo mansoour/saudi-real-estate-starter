@@ -43,5 +43,8 @@ Building on it: [docs/adding-a-feature.md](docs/adding-a-feature.md). The store:
 - Commit subjects start with `feat:`, `fix:`, or `chore:`. Stage explicit paths. Never
   commit `.claude/`, `.env`, build output, or dumps. No co-author trailers.
 - Cache plain arrays only, never models/collections (Laravel 13 cache hardening).
+- Cards with an icon, a title, a description and a button (website, app and admin): the icon sits
+  beside the title on one row, never above it; the description and the button follow underneath.
+  Example: the service cards in the home page's services section.
 
 @AGENTS.md

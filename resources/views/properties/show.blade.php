@@ -52,10 +52,15 @@
         <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div class="min-w-0 space-y-8">
                 {{-- Pictures: the chosen one large, the others to pick from. --}}
-                <section aria-label="{{ __('properties.show.pictures') }}" x-data="{ image: @js($images->first()?->url(800)) }">
-                    <div class="aspect-[16/10] overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
+                <section aria-label="{{ __('properties.show.pictures') }}" x-data="{ pictures: @js($images->map(fn ($picture) => $picture->url(800))->values()), shown: 0, step(by) { this.shown = (this.shown + by + this.pictures.length) % this.pictures.length } }">
+                    <div class="group/gallery relative aspect-[16/10] overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
                         @if ($images->isNotEmpty())
-                            <img :src="image" src="{{ $images->first()->url(800) }}" alt="{{ $title }}" class="h-full w-full object-cover">
+                            <img :src="pictures[shown]" src="{{ $images->first()->url(800) }}" alt="{{ $title }}" class="h-full w-full object-cover">
+                            @if ($images->count() > 1)
+                                <button type="button" @click="step(-1)" class="picture-arrow picture-arrow--large start-3" aria-label="{{ __('properties.card.previous_picture') }}" data-test="gallery-previous">@svg('lucide-chevron-left', 'h-5 w-5 rtl:rotate-180', ['aria-hidden' => 'true'])</button>
+                                <button type="button" @click="step(1)" class="picture-arrow picture-arrow--large end-3" aria-label="{{ __('properties.card.next_picture') }}" data-test="gallery-next">@svg('lucide-chevron-right', 'h-5 w-5 rtl:rotate-180', ['aria-hidden' => 'true'])</button>
+                                <span class="absolute bottom-3 end-3 rounded-full bg-gray-900/70 px-2.5 py-1 text-xs font-medium text-white" dir="ltr" aria-hidden="true"><span x-text="shown + 1">1</span> / {{ $images->count() }}</span>
+                            @endif
                         @else
                             <span class="flex h-full w-full items-center justify-center text-gray-300">@svg('lucide-building-2', 'h-16 w-16', ['aria-hidden' => 'true'])</span>
                         @endif
@@ -63,7 +68,7 @@
                     @if ($images->count() > 1)
                         <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
                             @foreach ($images as $picture)
-                                <button type="button" class="h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-gray-200 focus:ring-2 focus:ring-brand-500" @click="image = @js($picture->url(800))" aria-label="{{ __('properties.show.show_picture', ['number' => $loop->iteration]) }}">
+                                <button type="button" class="h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 focus:ring-2 focus:ring-brand-500" :class="shown === {{ $loop->index }} ? 'border-brand-700' : 'border-transparent'" @click="shown = {{ $loop->index }}" aria-label="{{ __('properties.show.show_picture', ['number' => $loop->iteration]) }}">
                                     <img src="{{ $picture->url(480) }}" alt="" loading="lazy" class="h-full w-full object-cover">
                                 </button>
                             @endforeach

@@ -67,6 +67,7 @@ class RequestFormController extends Controller
         $data = $request->validate([
             'payment_mode' => ['required', Rule::in(RequestForm::PAYMENT_MODES)],
             'payment_amount' => ['nullable', Rule::requiredIf($request->input('payment_mode') !== 'none'), 'numeric', 'min:1', 'max:10000000'],
+            'payment_total' => ['nullable', 'numeric', 'min:1', 'max:10000000', 'gte:payment_amount'],
             'fields' => ['nullable', 'array', 'max:20'],
             'fields.*.key' => ['nullable', 'string', 'regex:/^[a-z0-9_]{3,40}$/', 'distinct'],
             'fields.*.label' => ['required', 'array'],
@@ -111,6 +112,7 @@ class RequestFormController extends Controller
             'requires_login' => $request->boolean('requires_login'),
             'payment_mode' => $data['payment_mode'],
             'payment_amount' => $data['payment_mode'] === 'none' ? null : $data['payment_amount'],
+            'payment_total' => $data['payment_mode'] === 'deposit' ? ($data['payment_total'] ?? null) : null,
             'fields' => $fields,
         ]);
         $this->audit->record('request_forms.updated', $form, ['form' => $form->key, 'enabled' => $form->is_enabled, 'questions' => count($fields)]);

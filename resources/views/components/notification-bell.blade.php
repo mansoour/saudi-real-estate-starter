@@ -11,7 +11,7 @@
         <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-haspopup="true"
                 aria-label="{{ $unread > 0 ? trans_choice('notifications.bell.label', $unread, ['count' => $unread]) : __('notifications.title') }}"
                 class="relative inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-            @svg('lucide-bell', 'h-5 w-5', ['aria-hidden' => 'true'])
+            @svg('lucide-bell', 'h-5 w-5 fill-current', ['aria-hidden' => 'true'])
             @if ($unread > 0)
                 <span class="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white" data-test="unread-count">{{ $unread > 99 ? '99+' : $unread }}</span>
             @endif

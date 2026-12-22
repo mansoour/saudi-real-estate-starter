@@ -49,7 +49,7 @@ class UpdateHomepageSectionRequest extends FormRequest
             $rules['remove_image'] = ['sometimes', 'boolean'];
         }
         if ($section === 'hero') {
-            foreach (['slide_1', 'slide_2'] as $slot) {
+            foreach (array_diff(Homepage::HERO_SLIDES, ['image']) as $slot) {
                 $rules[$slot] = $rules['image'];
                 $rules['remove_'.$slot] = ['sometimes', 'boolean'];
             }

@@ -33,6 +33,7 @@ class PropertyRequestReceivedMail extends Mailable implements ShouldQueue
             'kindLabel' => $this->request->kindLabel(),
             'propertyTitle' => $property?->localized('title'),
             'propertyUrl' => $property?->isPublic() ? $property->url() : null,
+            'paymentUrl' => $this->request->payment_status === 'pending' ? $this->request->paymentUrl() : null,
         ]);
     }
 }

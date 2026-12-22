@@ -23,14 +23,17 @@ class Homepage
     /** Sections with a picture staff upload (the opening picture, the about picture). */
     public const IMAGE_SECTIONS = ['hero', 'about'];
 
-    /** The opening's pictures, in the order the carousel shows them: two street-level homes, then the main picture. */
-    public const HERO_SLIDES = ['slide_1', 'slide_2', 'image'];
+    /** The opening's pictures, in the order the carousel shows them: street-level homes around the main picture. */
+    public const HERO_SLIDES = ['slide_1', 'slide_2', 'image', 'slide_3', 'slide_4', 'slide_5'];
 
     /** The pictures shipped with the site, shown until staff upload their own: [path under public, width, height]. */
     private const DEFAULT_IMAGES = [
         'hero' => ['images/home/hero.webp', 1920, 817],
         'hero.slide_1' => ['images/home/hero-1.webp', 1920, 819],
         'hero.slide_2' => ['images/home/hero-2.webp', 1920, 819],
+        'hero.slide_3' => ['images/home/hero-3.webp', 1920, 819],
+        'hero.slide_4' => ['images/home/hero-4.webp', 1920, 817],
+        'hero.slide_5' => ['images/home/hero-5.webp', 1920, 817],
         'about' => ['images/home/about.webp', 1200, 900],
     ];
 
@@ -90,7 +93,7 @@ class Homepage
             'metrics' => self::METRICS, 'figures' => [],
             'show_cta' => true, 'show_samples' => true,
             'background' => null, 'overlay' => self::FINAL_OVERLAY,
-            'image' => null, 'slide_1' => null, 'slide_2' => null, 'video_url' => null, 'mirror' => false,
+            'image' => null, 'slide_1' => null, 'slide_2' => null, 'slide_3' => null, 'slide_4' => null, 'slide_5' => null, 'video_url' => null, 'mirror' => false,
         ], self::SECTION_DEFAULTS[$section] ?? [], $this->all()[$section] ?? []);
     }
 

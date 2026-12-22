@@ -13,5 +13,11 @@
 </x-mail::button>
 @endif
 
+@if ($paymentUrl)
+<x-mail::button :url="$paymentUrl">
+{{ __('requests.mail.pay') }}
+</x-mail::button>
+@endif
+
 {{ __('requests.mail.next') }}
 </x-mail::message>

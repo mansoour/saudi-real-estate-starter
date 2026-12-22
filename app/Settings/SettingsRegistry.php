@@ -36,7 +36,7 @@ class SettingsRegistry
 
             new SettingDefinition('security.registration_open', 'boolean', true, nullable: false, group: 'security'),
             new SettingDefinition('security.referral_question', 'boolean', true, nullable: false, group: 'security'),
-            new SettingDefinition('security.referral_options', 'choices', ['social_media', 'search', 'friend', 'event', 'ads', 'other'], nullable: false, group: 'security', options: ['social_media', 'search', 'friend', 'work', 'school', 'event', 'ads', 'other']),
+            new SettingDefinition('security.referral_options', 'choices', ['social_media', 'search', 'friend', 'listing_site', 'property_sign', 'ads', 'other'], nullable: false, group: 'security', options: ['social_media', 'search', 'friend', 'listing_site', 'property_sign', 'work', 'ads', 'other']),
             new SettingDefinition('security.email_verification', 'boolean', true, nullable: false, group: 'security'),
             new SettingDefinition('security.password_min_length', 'integer', 8, ['min:8', 'max:64'], nullable: false, group: 'security'),
             new SettingDefinition('security.password_mixed_case', 'boolean', true, nullable: false, group: 'security'),

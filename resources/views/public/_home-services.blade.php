@@ -20,9 +20,12 @@
             @foreach ($services as $key => [$route, $icon])
                 <li data-reveal style="--reveal-delay: {{ $loop->index * 80 }}ms" data-test="home-service-{{ $key }}">
                     <a href="{{ route($route) }}" class="home-service group">
-                        <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-sage text-brand-800 transition group-hover:bg-brand-800 group-hover:text-accent" aria-hidden="true">@svg('lucide-'.$icon, 'h-6 w-6')</span>
-                        <h3 class="mt-5 font-display text-xl font-black text-gray-900">{{ $homepage->text('public.home.services.'.$key.'.title') }}</h3>
-                        <p class="mt-2 grow text-sm leading-relaxed text-gray-600">{{ $homepage->text('public.home.services.'.$key.'.body') }}</p>
+                        {{-- The icon beside the title (project rule for cards), the description and the link underneath. --}}
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sage text-brand-800 transition group-hover:bg-brand-800 group-hover:text-accent" aria-hidden="true">@svg('lucide-'.$icon, 'h-6 w-6')</span>
+                            <h3 class="font-display text-lg font-black leading-snug text-gray-900">{{ $homepage->text('public.home.services.'.$key.'.title') }}</h3>
+                        </div>
+                        <p class="mt-4 grow text-sm leading-relaxed text-gray-600">{{ $homepage->text('public.home.services.'.$key.'.body') }}</p>
                         <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">{{ $homepage->text('public.home.services.'.$key.'.cta') }} @svg('lucide-arrow-right', 'h-4 w-4 transition group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5', ['aria-hidden' => 'true'])</span>
                     </a>
                 </li>

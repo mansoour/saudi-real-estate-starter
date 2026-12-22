@@ -145,10 +145,12 @@
         <div class="final-cta-glow" aria-hidden="true"></div>
         <div class="final-cta-inner mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div data-reveal class="final-cta-copy text-center">
-                <span class="final-cta-badge mx-auto mb-7 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent" aria-hidden="true">
-                    @svg('lucide-key-round', 'h-6 w-6', ['aria-hidden' => 'true'])
-                </span>
-                <h2 id="final-title" class="font-display text-2xl font-black sm:text-3xl">{{ $homepage->text('public.home.final_title') }}</h2>
+                <div class="flex items-center justify-center gap-4">
+                    <span class="final-cta-badge flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent" aria-hidden="true">
+                        @svg('lucide-key-round', 'h-6 w-6', ['aria-hidden' => 'true'])
+                    </span>
+                    <h2 id="final-title" class="font-display text-2xl font-black sm:text-3xl">{{ $homepage->text('public.home.final_title') }}</h2>
+                </div>
                 <p class="mx-auto mt-4 max-w-xl leading-relaxed opacity-80">{{ $homepage->text('public.home.final_body') }}</p>
                 <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
                     <a href="{{ route('properties.index') }}" class="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 font-medium text-on-accent hover:bg-accent/90">

@@ -37,8 +37,10 @@
         {{-- Still need help: the contact form, WhatsApp when it is on, and how soon we reply. --}}
         <aside class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 to-brand-700 p-6 text-white lg:sticky lg:top-24" data-test="help-contact">
             <div class="pointer-events-none absolute -end-12 -top-12 h-40 w-40 rounded-full bg-accent/20 blur-2xl" aria-hidden="true"></div>
-            <span class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-accent text-brand-900" aria-hidden="true">@svg('lucide-life-buoy', 'h-5 w-5')</span>
-            <h2 class="relative mt-4 font-display text-xl font-bold">{{ __('public.help.need_help.title') }}</h2>
+            <div class="relative flex items-center gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-brand-900" aria-hidden="true">@svg('lucide-life-buoy', 'h-5 w-5')</span>
+                <h2 class="font-display text-xl font-bold">{{ __('public.help.need_help.title') }}</h2>
+            </div>
             <p class="relative mt-2 text-sm leading-relaxed text-white/80">{{ __('public.help.need_help.text') }}</p>
             <div class="relative mt-5 space-y-2">
                 <a href="{{ route('contact') }}" class="flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-brand-900 hover:bg-accent/90">@svg('lucide-mail', 'h-4 w-4', ['aria-hidden' => 'true']){{ __('public.help.need_help.form') }}</a>

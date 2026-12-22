@@ -1,4 +1,4 @@
-{{-- The home page's opening: three pictures taking turns (Admin → Home page → Opening; street-level homes and a villa until staff upload their own) under a fade, the headline with its last word in green, two buttons, and the property search card (location, type, price range). Shown while the animated hero is off. --}}
+{{-- The home page's opening: six pictures taking turns (Admin → Home page → Opening; street-level homes and a villa until staff upload their own) under a fade, the headline with its last word in green, two buttons, and the property search card (location, type, price range). Shown while the animated hero is off. --}}
 @php
     $heroSlides = $homepage->heroSlides();
     $mirror = $homepage->section('hero')['mirror'];
@@ -86,7 +86,7 @@
                 </label>
             @endforeach
         </div>
-        <div class="home-search grid gap-1 rounded-[1.75rem] bg-white p-3 shadow-[0_20px_50px_-20px_rgb(0_0_0/.25)] md:grid-cols-[1.3fr_1fr_1fr_auto] md:items-center md:rounded-full md:p-2.5 md:ps-6">
+        <div class="home-search grid gap-1 rounded-[1.75rem] bg-white p-3 shadow-[0_8px_24px_-12px_rgb(0_0_0/.16)] md:grid-cols-[1.3fr_1fr_1fr_auto] md:items-center md:rounded-full md:p-2.5 md:ps-6">
             <x-combo-field id="location" icon="map-pin" :label="__('public.home.search.location')" :placeholder="__('public.home.search.location_placeholder')" :empty="__('public.home.search.nothing')" :items="$locationItems" :fields="['city', 'district']" />
             <x-combo-field id="type" icon="house" class="md:border-s md:border-gray-200" :label="__('public.home.search.type')" :placeholder="__('public.home.search.any_type')" :empty="__('public.home.search.nothing')" :items="$typeItems" :fields="['type']" />
             <x-combo-field id="price" icon="tag" :label="__('public.home.search.price')" :placeholder="__('public.home.search.any_price')" :empty="__('public.home.search.nothing')" :items="$priceItems" :fields="['min_price', 'max_price']" />

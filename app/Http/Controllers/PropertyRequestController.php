@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PropertyRequestForm;
+use App\Models\PaymentAccount;
 use App\Models\Property;
 use App\Models\PropertyRequest;
 use App\Models\RequestForm;
@@ -10,6 +11,7 @@ use App\Services\Properties\PropertyRequests;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Visitors' requests: "Request a property", "List your property" and "Valuation request" pages,
@@ -56,12 +58,28 @@ class PropertyRequestController extends Controller
         return $this->sent($saved, $property->url().'#request');
     }
 
-    /** What a request costs and whether it is paid; online payment opens once a gateway is connected. */
+    /** What a request costs, where it stands, and the bank and wallet accounts to pay it into. */
     public function payment(PropertyRequest $request): View
     {
         abort_unless($request->payment_status !== null, 404);
 
-        return view('requests.payment', ['item' => $request->load('property')]);
+        return view('requests.payment', [
+            'item' => $request->load(['property', 'paymentAccount']),
+            'accounts' => PaymentAccount::query()->active()->get(),
+        ]);
+    }
+
+    /** The visitor's transfer receipt and the account they paid into, for staff to confirm. */
+    public function receipt(Request $httpRequest, PropertyRequest $request): RedirectResponse
+    {
+        abort_unless(in_array($request->payment_status, ['pending', 'review'], true), 404);
+        $data = $httpRequest->validate([
+            'payment_account_id' => ['required', 'integer', Rule::exists('payment_accounts', 'id')->where('is_active', true)],
+            'receipt' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+        ]);
+        $this->requests->receipt($request, PaymentAccount::query()->findOrFail($data['payment_account_id']), $data['receipt']);
+
+        return redirect($request->paymentUrl())->with('status', 'receipt-sent');
     }
 
     /** A form that needs an account: visitors sign in first and come back to it. */

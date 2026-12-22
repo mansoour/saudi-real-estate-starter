@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Cache;
  * required, what it costs (a deposit or the full price) and staff's own questions. Keys:
  * wanted, listing, valuation, and property (the viewing / interest box on a property's page).
  */
-#[Fillable(['key', 'is_custom', 'name', 'intro', 'is_enabled', 'requires_login', 'payment_mode', 'payment_amount', 'fields', 'sort_order'])]
+#[Fillable(['key', 'is_custom', 'name', 'intro', 'is_enabled', 'requires_login', 'payment_mode', 'payment_amount', 'payment_total', 'fields', 'sort_order'])]
 class RequestForm extends Model
 {
     use HasLocalizedFields;
@@ -26,11 +26,11 @@ class RequestForm extends Model
     /** The kinds of question staff can add. */
     public const FIELD_TYPES = ['text', 'textarea', 'number', 'date', 'select', 'checkbox'];
 
-    private const CACHE_KEY = 'request_forms.v1';
+    private const CACHE_KEY = 'request_forms.v2';
 
     protected function casts(): array
     {
-        return ['is_enabled' => 'boolean', 'is_custom' => 'boolean', 'name' => 'array', 'intro' => 'array', 'requires_login' => 'boolean', 'payment_amount' => 'decimal:2', 'fields' => 'array'];
+        return ['is_enabled' => 'boolean', 'is_custom' => 'boolean', 'name' => 'array', 'intro' => 'array', 'requires_login' => 'boolean', 'payment_amount' => 'decimal:2', 'payment_total' => 'decimal:2', 'fields' => 'array'];
     }
 
     protected static function booted(): void
@@ -42,7 +42,7 @@ class RequestForm extends Model
     /**
      * Every form's settings as plain arrays, read once and kept until staff change them.
      *
-     * @return array<string, array{enabled: bool, requires_login: bool, payment_mode: string, payment_amount: ?float, fields: list<array<string, mixed>>, custom: bool, name: array<string, string>, intro: array<string, string>}>
+     * @return array<string, array{enabled: bool, requires_login: bool, payment_mode: string, payment_amount: ?float, payment_total: ?float, fields: list<array<string, mixed>>, custom: bool, name: array<string, string>, intro: array<string, string>}>
      */
     public static function settings(): array
     {
@@ -54,14 +54,15 @@ class RequestForm extends Model
             'requires_login' => $form->requires_login,
             'payment_mode' => $form->payment_mode,
             'payment_amount' => $form->payment_amount !== null ? (float) $form->payment_amount : null,
+            'payment_total' => $form->payment_total !== null ? (float) $form->payment_total : null,
             'fields' => array_values($form->fields ?? []),
         ]])->all());
     }
 
-    /** @return array{enabled: bool, requires_login: bool, payment_mode: string, payment_amount: ?float, fields: list<array<string, mixed>>} */
+    /** @return array{enabled: bool, requires_login: bool, payment_mode: string, payment_amount: ?float, payment_total: ?float, fields: list<array<string, mixed>>} */
     public static function for(string $key): array
     {
-        return self::settings()[$key] ?? ['enabled' => true, 'requires_login' => false, 'payment_mode' => 'none', 'payment_amount' => null, 'fields' => [], 'custom' => false, 'name' => [], 'intro' => []];
+        return self::settings()[$key] ?? ['enabled' => true, 'requires_login' => false, 'payment_mode' => 'none', 'payment_amount' => null, 'payment_total' => null, 'fields' => [], 'custom' => false, 'name' => [], 'intro' => []];
     }
 
     /** @return array<string, array<string, mixed>> The forms staff added, key => settings. */
