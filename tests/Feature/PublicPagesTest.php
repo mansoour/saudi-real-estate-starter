@@ -259,6 +259,14 @@ class PublicPagesTest extends TestCase
             ->assertSee('rel="apple-touch-icon"', false);
     }
 
+    public function test_every_footer_credits_the_developer(): void
+    {
+        $this->get(route('about'))->assertOk()
+            ->assertSee('data-test="footer-credit"', false)
+            ->assertSee('href="https://mansoour.com"', false)
+            ->assertSee('>Mansoour</a>', false);
+    }
+
     public function test_emails_end_with_the_notice_the_policies_and_the_copyright(): void
     {
         $user = User::factory()->create();

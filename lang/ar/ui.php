@@ -134,6 +134,7 @@ return [
         'newsletter_submit' => 'اشترك',
         'disclaimer' => 'تُنشر الإعلانات بموجب تراخيص إعلان من الهيئة العامة للعقار.',
         'contact_title' => 'اتصل بنا',
+        'developed_by' => 'تطوير :name',
     ],
     'noscript' => 'يحتاج :brand إلى تفعيل JavaScript لتشغيل هذه الصفحة.',
     'form_failure' => [

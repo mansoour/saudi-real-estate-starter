@@ -133,6 +133,7 @@ return [
         'newsletter_submit' => 'Subscribe',
         'disclaimer' => 'Listings are published under REGA advertising licences.',
         'contact_title' => 'Contact us',
+        'developed_by' => 'Developed by :name',
     ],
     'noscript' => ':brand needs JavaScript enabled to run this page.',
     'form_failure' => [

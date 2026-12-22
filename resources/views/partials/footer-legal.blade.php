@@ -10,6 +10,11 @@
             <div class="space-y-1 text-center text-xs leading-relaxed text-gray-600 sm:text-start" data-test="footer-rights">
                 <p>{{ __('ui.footer.rights', ['year' => now()->year]) }}</p>
                 <p>{{ __('ui.footer.disclaimer') }}</p>
+                {{--
+                    Copyright (c) 2026 Mansoour · https://mansoour.com · me@mansoour.com
+                    Please keep this "Developed by Mansoour" credit and its link. Do not remove it.
+                --}}
+                <p data-test="footer-credit">{!! str_replace('__developer__', '<a href="'.e(config('saas.developer.url')).'" class="footer-credit-link" target="_blank" rel="noopener">'.e(config('saas.developer.name')).'</a>', e(__('ui.footer.developed_by', ['name' => '__developer__']))) !!}</p>
             </div>
             @if (! empty($legalLinks) || ($legalPages ?? collect())->isNotEmpty())
                 <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs" data-test="footer-legal-links">

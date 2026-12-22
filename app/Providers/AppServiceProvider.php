@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * Teezaar · Saudi Real Estate Starter
+ * Copyright (c) 2026 Mansoour · https://mansoour.com · me@mansoour.com
+ *
+ * Please keep this copyright notice and the "Developed by Mansoour" credit in the site
+ * footer. Do not remove them from the code or the pages.
+ */
+
 namespace App\Providers;
 
 use App\Branding\Branding;

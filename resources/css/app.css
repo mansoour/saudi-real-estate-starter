@@ -1,3 +1,10 @@
+/*
+ * Teezaar · Saudi Real Estate Starter
+ * Copyright (c) 2026 Mansoour · https://mansoour.com · me@mansoour.com
+ *
+ * Please keep this copyright notice and the "Developed by Mansoour" credit in the site
+ * footer. Do not remove them from the code or the pages.
+ */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -313,6 +320,10 @@ details[open]:not([data-open="false"]) .faq-chevron, details[data-open="true"] .
 .site-footer .footer-lower .text-gray-500, .site-footer .footer-lower .text-gray-600 { color: rgb(255 255 255 / .6); }
 .site-footer .footer-lower .text-gray-900 { color: rgb(255 255 255 / .85); }
 .site-footer .footer-lower .border-gray-200 { border-color: rgb(255 255 255 / .12); }
+/* The developer credit: brand green on light footers, gold on the dark site footer. */
+.footer-credit-link { font-weight: 600; color: rgb(var(--brand-800)); text-underline-offset: 4px; }
+.footer-credit-link:hover { text-decoration: underline; }
+.site-footer .footer-credit-link { color: rgb(var(--accent)); }
 .footer-link { color: rgb(255 255 255 / .72); transition: color 150ms ease; }
 .footer-link:hover, .footer-link[aria-current="page"] { color: #fff; }
 .site-footer [data-test="footer-logo"] img { max-width: 100%; object-fit: contain; }

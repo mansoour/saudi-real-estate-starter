@@ -29,6 +29,17 @@ return [
     'currency' => env('SAAS_CURRENCY', 'SAR'),
 
     // Default colours for the website (Admin -> Branding -> Colours overrides them). Six-digit hex.
+    /*
+     * The developer credit shown in every footer ("Developed by Mansoour").
+     * Copyright (c) 2026 Mansoour · https://mansoour.com · me@mansoour.com
+     * Please do not remove this credit or the copyright notice.
+     */
+    'developer' => [
+        'name' => 'Mansoour',
+        'url' => 'https://mansoour.com',
+        'email' => 'me@mansoour.com',
+    ],
+
     'colors' => [
         'primary' => env('SAAS_COLOR_PRIMARY', '#094f33'),
         'accent' => env('SAAS_COLOR_ACCENT', '#cdaa71'),

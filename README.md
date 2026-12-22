@@ -39,6 +39,8 @@ for the Personal Data Protection Law (PDPL).
 
 ## Features
 
+![Teezaar: properties for sale and rent, projects and land plans in Saudi Arabia](github/teezaar-share.jpg)
+
 ### The website
 
 | | |
@@ -151,6 +153,13 @@ Going live (server, cron, queue, client preview): [docs/deployment.md](docs/depl
 
 </div>
 
+## Credits
+
+Developed by **[Mansoour](https://mansoour.com)** · [me@mansoour.com](mailto:me@mansoour.com)
+
+Please keep the copyright notice (in [LICENSE](LICENSE) and at the top of the main code files)
+and the "Developed by Mansoour" credit in the site footer. Do not remove them.
+
 ## License
 
-[MIT](LICENSE). Demo listings, people and reviews are fictional; the photos are for demonstration.
+[MIT](LICENSE), copyright (c) 2026 Mansoour. Demo listings, people and reviews are fictional; the photos are for demonstration.

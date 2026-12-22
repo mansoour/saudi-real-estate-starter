@@ -107,5 +107,13 @@
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "homepage": "https://teezaar.mror.top"
+    "homepage": "https://teezaar.mror.top",
+    "authors": [
+        {
+            "name": "Mansoour",
+            "email": "me@mansoour.com",
+            "homepage": "https://mansoour.com",
+            "role": "Developer"
+        }
+    ]
 }
