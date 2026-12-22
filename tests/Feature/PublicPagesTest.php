@@ -6,6 +6,7 @@ use App\Branding\Branding;
 use App\Branding\Homepage;
 use App\Branding\Styling;
 use App\Localization\MissingTranslationRecorder;
+use App\Models\Faq;
 use App\Models\Page;
 use App\Models\Property;
 use App\Models\Testimonial;
@@ -260,10 +261,14 @@ class PublicPagesTest extends TestCase
             ->assertSee('id="how-it-works"', false)
             ->assertSee('data-test="about-steps"', false)
             ->assertSee(__('public.about.steps.visit.title'))
-            ->assertSee(__('public.home.stats.properties'))
+            ->assertSee('data-test="about-services"', false)
+            ->assertSee(__('public.about.services.valuation.title'))
             ->assertSee('href="'.route('properties.index').'"', false)
-            ->assertSee(__('public.how.limits_title'))
             ->assertSee('"@type":"AboutPage"', false);
+
+        // The common questions from Admin > FAQs, numbered.
+        Faq::query()->create(['question' => ['en' => 'Fixture question?', 'ar' => 'سؤال؟'], 'answer' => ['en' => 'Fixture answer.', 'ar' => 'جواب.'], 'is_published' => true, 'sort_order' => 1]);
+        $this->get(route('about'))->assertSee('data-test="about-faq"', false)->assertSee('Fixture question?');
 
         // The old "How it works" address keeps its links and search ranking.
         $this->get('/how-it-works')->assertStatus(301)->assertRedirect('/about#how-it-works');
