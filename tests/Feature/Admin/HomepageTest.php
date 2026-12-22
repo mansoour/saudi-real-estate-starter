@@ -217,4 +217,17 @@ class HomepageTest extends TestCase
 
         $this->get('/')->assertSee(Number::format(12500, locale: 'en'));
     }
+
+    public function test_staff_choose_the_about_layout_and_the_wide_card_is_the_default(): void
+    {
+        $this->get('/')->assertSee('home-about-card', false)->assertSee(__('public.home.about_tagline'));
+
+        $owner = $this->staff('owner');
+        $this->actingAsStaff($owner)->get(route('admin.homepage.edit'))->assertSee('data-test="about-layout"', false);
+        $this->put(route('admin.homepage.sections.update', 'about'), ['enabled' => '1', 'layout' => 'classic'])->assertRedirect();
+        $this->put(route('admin.homepage.sections.update', 'about'), ['enabled' => '1', 'layout' => 'odd'])->assertSessionHasErrors('layout');
+        auth()->logout();
+
+        $this->get('/')->assertSee('home-about-frame', false)->assertDontSee('home-about-card', false)->assertSee('data-test="home-stats"', false);
+    }
 }

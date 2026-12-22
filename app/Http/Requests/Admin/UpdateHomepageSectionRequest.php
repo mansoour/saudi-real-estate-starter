@@ -39,6 +39,9 @@ class UpdateHomepageSectionRequest extends FormRequest
                 $rules["figures.{$metric}.value"] = ['nullable', 'integer', 'min:0', 'max:1000000000'];
             }
         }
+        if ($section === 'about') {
+            $rules['layout'] = ['sometimes', Rule::in(Homepage::ABOUT_LAYOUTS)];
+        }
         if ($section === 'final') {
             $rules['background'] = ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120', 'dimensions:min_width=640,max_width=6000,max_height=4000'];
             $rules['remove_background'] = ['sometimes', 'boolean'];

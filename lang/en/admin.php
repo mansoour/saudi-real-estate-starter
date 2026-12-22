@@ -1057,6 +1057,13 @@ return [
         'video_hint' => 'Shows a "Watch tour" button that plays the video over the page. Leave empty to hide it.',
         'video_invalid' => 'Enter a YouTube video link.',
         'stats_hint' => 'Up to three figures beside About, after the FAL licence number (Admin, Settings, Contact), counting up as visitors scroll to them. Years of experience is a number you set; the others can be counted from the site (deals: properties sold or rented).',
+        'about_layout' => [
+            'label' => 'Layout',
+            'card' => 'Wide card',
+            'card_hint' => 'The picture with a short line on it, beside the text and a row of figures.',
+            'classic' => 'Classic',
+            'classic_hint' => 'Three columns: the framed picture, the text, and the figures in a list.',
+        ],
     ],
     'styling' => [
         'title' => 'Styling',

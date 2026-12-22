@@ -81,6 +81,23 @@
                             </div>
                         @endif
                     @endif
+                    @if ($section === 'about')
+                        {{-- Which of the two About layouts the home page shows. --}}
+                        <fieldset class="space-y-2" data-test="about-layout">
+                            <legend class="text-sm font-medium text-gray-700">{{ __('admin.homepage.about_layout.label') }}</legend>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                @foreach (\App\Branding\Homepage::ABOUT_LAYOUTS as $layout)
+                                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-4 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                                        <input type="radio" name="layout" value="{{ $layout }}" @checked(old('layout', $settings['layout'] ?? 'card') === $layout) class="mt-0.5 border-gray-300 text-brand-600">
+                                        <span>
+                                            <span class="block text-sm font-semibold text-gray-900">{{ __('admin.homepage.about_layout.'.$layout) }}</span>
+                                            <span class="block text-xs text-gray-500">{{ __('admin.homepage.about_layout.'.$layout.'_hint') }}</span>
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                    @endif
                     @if (in_array($section, ['about', 'properties', 'services', 'cities'], true))
                         <p class="text-sm text-gray-600">{{ __('admin.homepage.section_hints.'.$section) }}</p>
                     @endif

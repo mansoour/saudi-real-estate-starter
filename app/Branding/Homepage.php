@@ -62,6 +62,9 @@ class Homepage
      */
     public const STAT_MODES = ['live', 'fixed', 'boost'];
 
+    /** How the About section is laid out: one wide card, or the classic three columns. */
+    public const ABOUT_LAYOUTS = ['card', 'classic'];
+
     /** The closing section's darkening over its picture, in percent, until staff set it. */
     public const FINAL_OVERLAY = 60;
 
@@ -70,6 +73,7 @@ class Homepage
         'testimonials' => ['show_samples' => false],
         // The shipped opening picture has its building on the left: flipped on left-to-right pages it sits opposite the headline.
         'hero' => ['mirror' => true],
+        'about' => ['layout' => 'card'],
         // Placeholder figures for staff to confirm in Homepage > Statistics.
         'stats' => ['metrics' => ['years', 'deals', 'properties'], 'figures' => [
             'years' => ['mode' => 'fixed', 'value' => 12], 'deals' => ['mode' => 'fixed', 'value' => 480], 'properties' => ['mode' => 'fixed', 'value' => 15],
@@ -86,7 +90,7 @@ class Homepage
     public function section(string $section): array
     {
         return array_replace([
-            'enabled' => true, 'texts' => [], 'animate' => true,
+            'enabled' => true, 'texts' => [], 'animate' => true, 'layout' => null,
             'metrics' => self::METRICS, 'figures' => [],
             'show_cta' => true, 'show_samples' => true,
             'background' => null, 'overlay' => self::FINAL_OVERLAY,
@@ -269,6 +273,7 @@ class Homepage
             'enabled' => (bool) $values['enabled'], 'texts' => $values['texts'] ?? [], ...$pictures,
             'video_url' => $section === 'hero' ? (($values['video_url'] ?? null) ?: null) : null,
             'mirror' => $section === 'hero' && (bool) ($values['mirror'] ?? false),
+            'layout' => $section === 'about' && in_array($values['layout'] ?? null, self::ABOUT_LAYOUTS, true) ? $values['layout'] : null,
         ], $actor);
         foreach ($obsolete as $path) {
             Storage::disk('media')->delete($path);
