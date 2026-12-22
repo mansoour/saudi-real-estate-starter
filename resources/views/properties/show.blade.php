@@ -31,7 +31,18 @@
         'offers' => ['@type' => 'Offer', 'price' => number_format((float) $property->price, 2, '.', ''), 'priceCurrency' => config('saas.currency', 'SAR'),
             'availability' => $property->isListed() ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut'],
     ], fn ($value) => $value !== null);
+    // The first photo, for link previews (og:image).
+    $shareFrom = $property->images->first();
 @endphp
+@if ($shareFrom && $property->isPublic())
+    @push('head')
+        {{-- Link previews show this property's own first photo, cut to a wide JPEG. --}}
+        <meta property="og:image" content="{{ route('share.property', $property).'?v='.\App\Support\SharePicture::version($shareFrom->path) }}">
+        <meta property="og:image:width" content="{{ \App\Support\SharePicture::WIDTH }}">
+        <meta property="og:image:height" content="{{ \App\Support\SharePicture::HEIGHT }}">
+        <meta property="og:image:alt" content="{{ $property->localized('title') }}">
+    @endpush
+@endif
 <x-layouts.public :title="$title">
     <x-structured-data :items="[$listing]" />
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" data-test="property-page">

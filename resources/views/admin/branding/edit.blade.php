@@ -40,6 +40,23 @@
                 </div>
             @endforeach
 
+            {{-- The picture apps show when a link to the site is shared. --}}
+            <div data-test="branding-share" class="border-t border-gray-100 pt-4">
+                <x-input-label for="share" :value="__('admin.branding.share')" />
+                @if ($shareUrl = $service->shareUrl())
+                    <div class="mt-1 flex items-center gap-3">
+                        <img src="{{ $shareUrl }}" alt="" class="h-20 w-auto rounded border border-gray-100">
+                        <label class="flex items-center gap-1 text-xs text-red-700">
+                            <input type="checkbox" name="remove_share" value="1" class="rounded border-gray-300">
+                            {{ __('admin.branding.remove') }}
+                        </label>
+                    </div>
+                @endif
+                <input id="share" name="share" type="file" accept="image/png,image/jpeg,image/webp" class="mt-2 block w-full text-sm">
+                <p class="mt-1 text-xs text-gray-500">{{ __('admin.branding.share_hint') }}</p>
+                <x-input-error :messages="$errors->get('share')" class="mt-1" />
+            </div>
+
             {{-- The pictures beside the sign-in and sign-up forms. --}}
             <h3 class="border-t border-gray-100 pt-4 text-sm font-semibold text-gray-900">{{ __('admin.branding.auth_backgrounds') }}</h3>
             @foreach (['login_bg' => $service->authBackgroundUrl('login'), 'register_bg' => $service->authBackgroundUrl('register')] as $kind => $url)

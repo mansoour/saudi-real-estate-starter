@@ -7,6 +7,7 @@ use App\Branding\Footer;
 use App\Branding\Styling;
 use App\Http\Controllers\Controller;
 use App\Localization\LocaleRegistry;
+use App\Support\SharePicture;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,8 @@ class BrandingController extends Controller
             'favicon' => ['nullable', 'file', 'mimes:png,ico', 'max:256'],
             'login_bg' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=1000,min_height=1000,max_width=5000,max_height=5000'],
             'register_bg' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=1000,min_height=1000,max_width=5000,max_height=5000'],
+            'share' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=1200,min_height=600,max_width=5000,max_height=5000'],
+            'remove_share' => ['boolean'],
             'remove_logo' => ['boolean'],
             'remove_logo_en' => ['boolean'],
             'remove_favicon' => ['boolean'],
@@ -48,7 +51,7 @@ class BrandingController extends Controller
             'cookie_text' => array_filter($data['cookie_text'] ?? [], fn ($v) => filled($v)),
         ];
 
-        foreach (['logo', 'logo_en', 'favicon', 'login_bg', 'register_bg'] as $kind) {
+        foreach (['logo', 'logo_en', 'favicon', 'login_bg', 'register_bg', 'share'] as $kind) {
             if ($request->boolean("remove_{$kind}")) {
                 $this->deleteFile($branding->path($kind));
                 $values["{$kind}_path"] = null;
@@ -67,6 +70,14 @@ class BrandingController extends Controller
 
     private function store(UploadedFile $file, string $kind): string
     {
+        // The share cover is cut to the size apps show (1200 × 630) and kept as a JPEG.
+        if ($kind === 'share' && ($jpeg = SharePicture::cover($file->getContent(), SharePicture::WIDTH, SharePicture::HEIGHT)) !== null) {
+            $path = 'branding/share-'.Str::random(8).'.jpg';
+            Branding::disk()->put($path, $jpeg);
+
+            return $path;
+        }
+
         $extension = strtolower($file->getClientOriginalExtension()) === 'ico' ? 'ico' : ($file->guessExtension() === 'jpeg' ? 'jpg' : $file->guessExtension());
         $path = "branding/{$kind}-".Str::random(8).'.'.$extension;
         Branding::disk()->put($path, $file->getContent());

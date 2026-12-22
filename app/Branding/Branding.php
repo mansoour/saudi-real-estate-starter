@@ -31,7 +31,7 @@ class Branding
     public function __construct(private readonly AuditLogger $audit) {}
 
     /**
-     * @return array{name: array<string, string>, logo_path: string|null, logo_en_path: string|null, favicon_path: string|null, login_bg_path: string|null, register_bg_path: string|null, cookie_notice: bool, cookie_text: array<string, string>}
+     * @return array{name: array<string, string>, logo_path: string|null, logo_en_path: string|null, favicon_path: string|null, login_bg_path: string|null, register_bg_path: string|null, share_path: string|null, cookie_notice: bool, cookie_text: array<string, string>}
      */
     public function all(): array
     {
@@ -48,6 +48,7 @@ class Branding
             'favicon_path' => $stored['favicon_path'] ?? null,
             'login_bg_path' => $stored['login_bg_path'] ?? null,
             'register_bg_path' => $stored['register_bg_path'] ?? null,
+            'share_path' => $stored['share_path'] ?? null,
             'cookie_notice' => (bool) ($stored['cookie_notice'] ?? true),
             'cookie_text' => $stored['cookie_text'] ?? [],
         ];
@@ -138,6 +139,12 @@ class Branding
         $page = $page === 'forgot' ? 'login' : $page;
 
         return in_array($page, ['login', 'register'], true) ? $this->fileUrl($page.'_bg') : null;
+    }
+
+    /** The picture for shared links (og:image), when one is uploaded; else ShareImage makes one. */
+    public function shareUrl(): ?string
+    {
+        return $this->fileUrl('share');
     }
 
     public function cookieNotice(): bool

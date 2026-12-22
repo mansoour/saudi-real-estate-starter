@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Project;
+use App\Models\Property;
+use App\Support\SharePicture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -122,5 +124,27 @@ class ProjectsTest extends TestCase
         auth()->logout();
         $this->get($project->url())->assertNotFound();
         $this->get(route('projects.index'))->assertDontSee('Fixture Draft Plan');
+    }
+
+    public function test_shared_property_and_project_links_show_their_own_first_photo(): void
+    {
+        Storage::fake('media');
+        $png = UploadedFile::fake()->image('photo.png', 1000, 1000)->getContent();
+        Storage::disk('media')->put('fixture/villa.png', $png);
+        $property = Property::factory()->create(['title' => ['en' => 'Fixture shared villa']]);
+        $property->images()->create(['path' => 'fixture/villa.png', 'sort_order' => 1]);
+        $project = Project::query()->create(['slug' => 'fixture-shared-plan', 'kind' => 'land', 'title' => ['en' => 'Fixture shared plan'], 'status' => 'published', 'published_at' => now()]);
+        $project->images()->create(['path' => 'fixture/villa.png', 'sort_order' => 1]);
+
+        foreach ([[$property->url(), route('share.property', $property)], [$project->url(), route('share.project', $project)]] as [$page, $picture]) {
+            $address = $picture.'?v='.SharePicture::version('fixture/villa.png');
+            $this->get($page)->assertOk()->assertSee('<meta property="og:image" content="'.e($address).'">', false)->assertSee('<meta property="og:image:width" content="1200">', false);
+            $jpeg = $this->get($address)->assertOk()->assertHeader('Content-Type', 'image/jpeg')->getContent();
+            $this->assertSame([SharePicture::WIDTH, SharePicture::HEIGHT], array_slice(getimagesizefromstring($jpeg), 0, 2));
+        }
+
+        // Not for pages visitors cannot open.
+        $project->update(['status' => 'draft']);
+        $this->get(route('share.project', $project))->assertNotFound();
     }
 }

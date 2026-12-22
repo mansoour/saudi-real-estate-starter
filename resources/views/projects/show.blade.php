@@ -35,7 +35,18 @@
     ])->values();
     $tone = ['available' => 'is-available', 'reserved' => 'is-reserved', 'sold' => 'is-sold'];
     app(\App\Support\PageMeta::class)->describe(\Illuminate\Support\Str::limit(strip_tags((string) $project->localized('description')), 160) ?: $project->locationLabel());
+    // The first photo, for link previews (og:image).
+    $shareFrom = $project->images->first();
 @endphp
+@if ($shareFrom && $project->isPublic())
+    @push('head')
+        {{-- Link previews show this project's own first photo, cut to a wide JPEG. --}}
+        <meta property="og:image" content="{{ route('share.project', $project).'?v='.\App\Support\SharePicture::version($shareFrom->path) }}">
+        <meta property="og:image:width" content="{{ \App\Support\SharePicture::WIDTH }}">
+        <meta property="og:image:height" content="{{ \App\Support\SharePicture::HEIGHT }}">
+        <meta property="og:image:alt" content="{{ $project->localized('title') }}">
+    @endpush
+@endif
 <x-layouts.public :title="$title">
     <div class="public-canvas" x-data="{ plots: @js($plots), selected: null, pick(id) { this.selected = this.plots.find((plot) => plot.id === id) || null }, get plot() { return this.selected } }">
         <div class="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">

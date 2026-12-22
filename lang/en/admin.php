@@ -1129,6 +1129,8 @@ return [
         'cookie_text' => 'Notice text',
         'cookie_text_hint' => 'Leave empty for the default: “:default”',
         'edit_policy' => 'Edit the cookie policy page',
+        'share' => 'Picture for shared links',
+        'share_hint' => 'Shown when a link to the site is shared on WhatsApp, X, LinkedIn or Telegram. PNG, JPG or WebP up to 4 MB, at least 1200 × 600 (1200 × 630 is ideal); it is cut to 1200 × 630. Properties and projects use their own first photo. Without one, a picture is made from the logo.',
     ],
     'sections' => [
         'payment_accounts' => 'Payment accounts',

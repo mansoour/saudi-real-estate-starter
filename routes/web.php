@@ -89,6 +89,7 @@ use App\Http\Controllers\RequestInvoiceController;
 use App\Http\Controllers\ResendWebhookController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ShareImageController;
+use App\Http\Controllers\SharePictureController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TelegramAccountController;
 use App\Http\Controllers\TelegramWebhookController;
@@ -143,6 +144,9 @@ Route::get('/for-sale', [PropertyController::class, 'sale'])->name('properties.s
 Route::get('/for-rent', [PropertyController::class, 'rent'])->name('properties.rent');
 Route::get('/properties/{property:slug}', [PropertyController::class, 'show'])->where('property', '[a-z0-9-]+')->name('properties.show');
 Route::get('/media/properties/{image}/{file}', [PropertyController::class, 'image'])->whereNumber('image')->name('media.property-image');
+// Link-preview pictures (og:image): a property's or project's first photo as a wide JPEG.
+Route::get('/media/share/properties/{property:slug}.jpg', [SharePictureController::class, 'property'])->where('property', '[a-z0-9-]+')->name('share.property');
+Route::get('/media/share/projects/{project:slug}.jpg', [SharePictureController::class, 'project'])->where('project', '[a-z0-9-]+')->name('share.project');
 Route::get('/cities', [CityPageController::class, 'index'])->name('cities.index');
 Route::get('/cities/{city}', [CityPageController::class, 'show'])->where('city', '[a-z][a-z0-9_]*')->name('cities.show');
 Route::get('/cities/{city}/{district}', [CityPageController::class, 'district'])->where(['city' => '[a-z][a-z0-9_]*', 'district' => '[a-z][a-z0-9_]*'])->name('cities.district');
@@ -171,7 +175,7 @@ Route::post('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'un
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 // The link-preview picture made from the current logo (versioned by the logo).
 Route::get('/media/branding/share.png', ShareImageController::class)->name('branding.share-image');
-Route::get('/media/branding/{kind}', BrandingMediaController::class)->whereIn('kind', ['logo', 'logo_en', 'favicon', 'login_bg', 'register_bg'])->name('media.branding');
+Route::get('/media/branding/{kind}', BrandingMediaController::class)->whereIn('kind', ['logo', 'logo_en', 'favicon', 'login_bg', 'register_bg', 'share'])->name('media.branding');
 Route::get('/media/avatars/{user}', [MemberProfileController::class, 'avatar'])->name('media.avatar');
 Route::post('/live/ping', [LiveController::class, 'ping'])->middleware(['throttle:30,1', KeepFlashMessages::class])->name('live.ping');
 Route::get('/live/activity', [LiveController::class, 'activity'])->middleware(['throttle:30,1', KeepFlashMessages::class])->name('live.activity');

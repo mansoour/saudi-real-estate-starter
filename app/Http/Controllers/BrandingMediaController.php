@@ -7,7 +7,7 @@ use App\Support\OptimizedImage;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The site logo and browser-tab icon uploaded in administration. Raster images only (an
+ * The site logo, browser-tab icon, sign-in pictures and share cover uploaded in administration. Raster images only (an
  * SVG served from this origin could run scripts). Versioned URLs, cached long.
  */
 class BrandingMediaController extends Controller
@@ -20,6 +20,17 @@ class BrandingMediaController extends Controller
         $type = self::TYPES[strtolower(pathinfo((string) $path, PATHINFO_EXTENSION))] ?? null;
 
         abort_unless($path && $type && Branding::disk()->exists($path), 404);
+
+        $headers = [
+            'Content-Type' => $type,
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+        // The share cover stays the JPEG it was cut to: link-preview apps read JPEG reliably,
+        // and a cache in front of the site must not keep a WebP copy for them.
+        if ($kind === 'share') {
+            return Branding::disk()->response($path, null, $headers);
+        }
 
         return app(OptimizedImage::class)->response(Branding::disk(), $path, [
             'Content-Type' => $type,

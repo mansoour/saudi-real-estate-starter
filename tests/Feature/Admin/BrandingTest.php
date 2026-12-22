@@ -68,6 +68,16 @@ class BrandingTest extends TestCase
         $this->actingAsStaff($owner)->put(route('admin.branding.update'), $this->form(['logo' => UploadedFile::fake()->image('new-logo.png', 300, 80)]));
         $this->app->forgetInstance(Branding::class);
         $this->assertNotSame($first, app(ShareImage::class)->url());
+
+        // An uploaded share cover comes first, cut to 1200 x 630.
+        $this->actingAsStaff($owner)->put(route('admin.branding.update'), $this->form(['share' => UploadedFile::fake()->image('cover.png', 1600, 900)]))->assertSessionHasNoErrors();
+        $this->app->forgetInstance(Branding::class);
+        $cover = app(ShareImage::class)->url();
+        $this->assertStringContainsString(route('media.branding', 'share'), $cover);
+        $this->get('/about')->assertSee('<meta property="og:image" content="'.e($cover).'">', false);
+        $picture = $this->get($cover)->assertOk()->assertHeader('Content-Type', 'image/jpeg')->streamedContent();
+        $this->assertSame([ShareImage::WIDTH, ShareImage::HEIGHT], array_slice(getimagesizefromstring($picture), 0, 2));
+        $this->actingAsStaff($owner)->put(route('admin.branding.update'), $this->form(['share' => UploadedFile::fake()->image('small.png', 600, 300)]))->assertSessionHasErrors('share');
     }
 
     public function test_sign_in_and_sign_up_pages_show_their_own_background_picture(): void
