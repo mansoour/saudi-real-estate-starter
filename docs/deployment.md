@@ -121,3 +121,14 @@ Also before going live:
 - Admin > Live cards: switch sample cards off, so only real activity shows.
 - Admin > Home page > Opening: replace the three opening pictures with the office's own if wanted.
 - Publish real reviews (Admin > Reviews); they replace the illustrative cards on the home page.
+
+## The first blog articles
+
+Ten Arabic articles for readers in Saudi Arabia, each with a cover photo, ready to publish once:
+
+```sh
+php artisan db:seed --class=BlogPostsSeeder --force
+```
+
+An article whose address already exists is skipped, so running it again never duplicates or
+overwrites an edited post. Edit or unpublish them later in Admin > Blog.

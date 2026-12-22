@@ -32,7 +32,7 @@
         @endif
 
         @if ($commentsOpen)
-            <form method="POST" action="{{ route('blog.comments.store', $post) }}" class="mt-6 space-y-4 rounded-2xl border border-gray-200 p-5" data-test="comment-form">
+            <form method="POST" action="{{ route('blog.comments.store', $post) }}" class="mt-6 space-y-4 rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface" data-test="comment-form">
                 @csrf
                 <h3 class="font-semibold text-gray-900">{{ __('blog.comments.add') }}</h3>
                 @guest

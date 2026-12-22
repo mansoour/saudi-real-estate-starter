@@ -39,9 +39,6 @@ return [
     ],
     'contents' => 'In this article',
     'faq_title' => 'Common questions',
-    'cta_title' => 'Get more done with :brand',
-    'cta_body' => 'See the plans, start free and upgrade when you need more.',
-    'cta_register' => 'Create a free account',
     'related' => 'Related articles',
     'draft_preview' => 'This is an unpublished draft. Only staff can see it, and it won\'t appear in search results.',
     'comments' => [
@@ -58,4 +55,8 @@ return [
         'published' => 'Thanks! Your comment has been posted.',
     ],
     'cta_contact' => 'Contact us',
+    'cta_title' => 'Looking for your next property?',
+    'cta_body' => 'Browse :brand\'s licensed, checked listings, or tell us what you need and our team will find it for you.',
+    'cta_browse' => 'Browse properties',
+    'cta_request' => 'Request a property',
 ];

@@ -127,7 +127,7 @@
         @endif
 
         @if (count($contents) >= 3)
-            <nav aria-labelledby="contents-title" class="blog-contents mt-8 rounded-3xl border border-gray-200 bg-brand-50 p-6" data-test="blog-contents">
+            <nav aria-labelledby="contents-title" class="blog-contents mt-8 rounded-3xl border border-gray-200 bg-white p-6 dark:bg-surface" data-test="blog-contents">
                 <h2 id="contents-title" class="flex items-center gap-2 font-semibold text-gray-900">@svg('lucide-list', 'h-4 w-4 text-brand-600', ['aria-hidden' => 'true']){{ __('blog.contents') }}</h2>
                 <ol class="mt-4 space-y-2 text-sm">
                     @foreach ($contents as $heading)
@@ -172,14 +172,22 @@
             </section>
         @endif
 
-        <aside class="mt-12 rounded-2xl bg-brand-50 p-6 text-center" data-test="blog-cta">
-            <p class="font-display text-xl font-bold text-gray-900">{{ __('blog.cta_title', ['brand' => $branding->name()]) }}</p>
-            <p class="mt-2 text-gray-600">{{ __('blog.cta_body') }}</p>
-            <div class="mt-4 flex flex-wrap justify-center gap-3">
-                <a href="{{ route('contact') }}" class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-on-primary hover:bg-brand-700">{{ __('blog.cta_contact') }}</a>
-                @guest
-                    <a href="{{ route('register') }}" class="rounded-md border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">{{ __('blog.cta_register') }}</a>
-                @endguest
+        {{-- After the article: the office's own next step, a property to browse or one to ask for. --}}
+        @php($wantedUrl = app(\App\Support\SitePages::class)->url('wanted'))
+        <aside class="relative mt-12 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 to-brand-700 p-6 text-white sm:p-8" data-test="blog-cta">
+            <div class="pointer-events-none absolute -end-16 -top-16 h-48 w-48 rounded-full bg-accent/25 blur-3xl" aria-hidden="true"></div>
+            <div class="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-4">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-brand-900" aria-hidden="true">@svg('lucide-house-plus', 'h-6 w-6')</span>
+                    <div>
+                        <p class="font-display text-xl font-bold">{{ __('blog.cta_title') }}</p>
+                        <p class="mt-1.5 max-w-md text-sm leading-relaxed text-white/80">{{ __('blog.cta_body', ['brand' => $branding->name()]) }}</p>
+                    </div>
+                </div>
+                <div class="flex shrink-0 flex-wrap gap-3">
+                    <a href="{{ route('properties.index') }}" class="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-brand-900 hover:bg-accent/90">{{ __('blog.cta_browse') }}</a>
+                    <a href="{{ $wantedUrl ?? route('contact') }}" class="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/30 hover:bg-white/10">{{ $wantedUrl ? __('blog.cta_request') : __('blog.cta_contact') }}</a>
+                </div>
             </div>
         </aside>
 
