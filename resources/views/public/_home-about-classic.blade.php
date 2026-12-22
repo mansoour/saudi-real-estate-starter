@@ -13,7 +13,7 @@
 @endphp
 <section class="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="home-about-title" data-test="home-about">
     <div @class(['grid items-center gap-12 lg:gap-10', 'lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.1fr)_minmax(0,.85fr)]' => $hasFigures, 'lg:grid-cols-2' => ! $hasFigures])>
-        <div data-reveal class="home-about-frame">
+        <div data-reveal="start" class="home-about-frame">
             <img src="{{ $aboutImage['url'] }}" alt="{{ $homepage->text('public.home.about_title') }}" width="{{ $aboutImage['width'] }}" height="{{ $aboutImage['height'] }}" loading="lazy" decoding="async" class="h-full w-full object-cover" data-test="home-about-image">
         </div>
         <div data-reveal style="--reveal-delay: 80ms">
@@ -25,7 +25,7 @@
             @endif
         </div>
         @if ($hasFigures)
-            <div data-reveal style="--reveal-delay: 160ms" class="lg:border-s lg:border-gray-300 lg:ps-10">
+            <div data-reveal="end" style="--reveal-delay: 200ms" class="lg:border-s lg:border-gray-300 lg:ps-10">
                 <h3 id="home-figures-title" class="sr-only">{{ $homepage->text('public.home.about_figures') }}</h3>
                 <ul class="space-y-6" aria-labelledby="home-figures-title" data-test="home-stats">
                     @if ($falLicence)

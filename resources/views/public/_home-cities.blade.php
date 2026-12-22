@@ -20,7 +20,7 @@
                 </a>
             @endif
         </div>
-        <ol class="step-row mt-10" @mouseleave="hover(null)">
+        <ol data-reveal class="step-row mt-10" style="--reveal-delay: 150ms" @mouseleave="hover(null)">
             @foreach ($homeCities as $city)
                 <li class="step-card" data-step-card style="--i: {{ $loop->index }}" :class="{ 'is-open': shown() === {{ $loop->index }} }" @class(['is-open' => $loop->first])
                     @mouseenter="hover({{ $loop->index }})" @focusin="open = {{ $loop->index }}" @click="open = {{ $loop->index }}" tabindex="0" data-test="home-city-{{ $city['code'] }}">

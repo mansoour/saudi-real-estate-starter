@@ -1,4 +1,4 @@
-{{-- Administration navigation, grouped by purpose: the overview, daily work, site content, growth, property setup, settings and the system. Each item: [route, active pattern, label key, permission, Lucide icon], or the name of a section of pages shown as tabs (App\Support\AdminSections); a group shows only when one of its items is allowed. Items waiting on staff show a count (App\Support\AdminBadges). --}}
+{{-- Administration navigation, grouped by purpose: the overview, daily tasks, property settings, clients and marketing, site content, settings and the system. Each item: [route, active pattern, label key, permission, Lucide icon], or the name of a section of pages shown as tabs (App\Support\AdminSections); a group shows only when one of its items is allowed. Items waiting on staff show a count (App\Support\AdminBadges). --}}
 @php
     $P = \App\Enums\Permission::class;
     $groups = [
@@ -14,6 +14,19 @@
             ['admin.support.index', 'admin.support.*', 'admin.nav.support', $P::SupportAccess, 'life-buoy'],
             'chats',
         ],
+        // How properties and requests are described: forms, types, cities.
+        'property_setup' => [
+            ['admin.request-forms.index', 'admin.request-forms.*', 'admin.nav.request_forms', $P::RequestsManage, 'clipboard-list'],
+            ['admin.property-types.index', 'admin.property-types.*', 'admin.nav.property_types', $P::PropertiesManage, 'shapes'],
+            ['admin.cities.index', ['admin.cities.*', 'admin.districts.*'], 'admin.nav.cities', $P::PropertiesManage, 'map-pinned'],
+        ],
+        // Reaching people: members and the team, campaigns, announcements and the Telegram bot.
+        'growth' => [
+            'members',
+            'marketing',
+            ['admin.announcements.index', 'admin.announcements.*', 'admin.nav.announcements', $P::AnnouncementsSend, 'megaphone'],
+            'telegram',
+        ],
         // What visitors read on the site.
         'content' => [
             ['admin.homepage.edit', 'admin.homepage.*', 'admin.homepage.title', $P::BrandingManage, 'house'],
@@ -24,19 +37,6 @@
             ['admin.faqs.index', 'admin.faqs.*', 'admin.nav.faqs', $P::FaqsManage, 'circle-help'],
             ['admin.site-notices.index', 'admin.site-notices.*', 'admin.nav.site_notices', $P::NoticesManage, 'panel-top'],
             ['admin.live-cards', 'admin.live-cards', 'admin.nav.live_cards', $P::SettingsManage, 'sparkles'],
-        ],
-        // Reaching people: members and the team, campaigns, announcements and the Telegram bot.
-        'growth' => [
-            'members',
-            'marketing',
-            ['admin.announcements.index', 'admin.announcements.*', 'admin.nav.announcements', $P::AnnouncementsSend, 'megaphone'],
-            'telegram',
-        ],
-        // How properties and requests are described: forms, types, cities.
-        'property_setup' => [
-            ['admin.request-forms.index', 'admin.request-forms.*', 'admin.nav.request_forms', $P::RequestsManage, 'clipboard-list'],
-            ['admin.property-types.index', 'admin.property-types.*', 'admin.nav.property_types', $P::PropertiesManage, 'shapes'],
-            ['admin.cities.index', ['admin.cities.*', 'admin.districts.*'], 'admin.nav.cities', $P::PropertiesManage, 'map-pinned'],
         ],
         // How the site looks, speaks and connects.
         'settings' => [

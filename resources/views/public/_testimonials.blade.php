@@ -17,7 +17,7 @@
 @if (app(\App\Settings\SettingsService::class)->get('engagement.testimonials') && $reviews->isNotEmpty())
     <section class="home-testimonials mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8" aria-labelledby="testimonials-title" data-test="testimonials">
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] lg:items-center">
-            <div data-reveal>
+            <div data-reveal="start">
                 <p class="home-pill">{{ $homepage->text('public.home.testimonials_kicker') }}</p>
                 <h2 id="testimonials-title" class="mt-5 font-display text-4xl font-black leading-tight text-gray-900">{{ $homepage->text('public.home.testimonials_title') }}</h2>
                 <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.testimonials_intro') }}</p>
@@ -30,7 +30,7 @@
             </div>
             <ul @class(['grid gap-5', 'md:grid-cols-3' => $reviews->count() === 3 || $reviews->count() > 4, 'md:grid-cols-2' => in_array($reviews->count(), [2, 4], true), 'max-w-md' => $reviews->count() === 1])>
                 @foreach ($reviews as $review)
-                    <li data-reveal class="min-w-0" style="--reveal-delay: {{ $loop->index * 100 }}ms">
+                    <li data-reveal="zoom" class="min-w-0" style="--reveal-delay: {{ 150 + $loop->index * 120 }}ms">
                         {{-- The sister store's review card: a large quote mark, the stars, the words, and the author in a cut-out at the bottom corner. --}}
                         <figure class="review-card">
                             <div class="flex items-start justify-between gap-3">

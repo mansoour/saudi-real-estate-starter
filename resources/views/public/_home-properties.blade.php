@@ -15,7 +15,7 @@
     </div>
     <div x-ref="track" class="home-track mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4" tabindex="0" aria-label="{{ $homepage->text('public.home.properties_title') }}">
         @foreach ($featuredProperties as $property)
-            <div class="w-[85%] shrink-0 snap-start sm:w-[calc(50%-.75rem)] lg:w-[calc(33.333%-1rem)]">
+            <div data-reveal class="w-[85%] shrink-0 snap-start sm:w-[calc(50%-.75rem)] lg:w-[calc(33.333%-1rem)]" style="--reveal-delay: {{ min($loop->index, 3) * 120 }}ms">
                 @include('properties._card', ['property' => $property])
             </div>
         @endforeach

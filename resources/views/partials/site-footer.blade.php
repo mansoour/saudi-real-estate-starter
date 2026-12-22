@@ -99,10 +99,10 @@
                             <h2 class="font-sans font-semibold text-white">{{ __('ui.footer.contact_title') }}</h2>
                             <ul class="mt-4 space-y-2">
                                 @if ($footerEmail !== '')
-                                    <li><a href="mailto:{{ $footerEmail }}" class="footer-link" dir="ltr">{{ $footerEmail }}</a></li>
+                                    <li><a href="mailto:{{ $footerEmail }}" class="footer-link inline-flex items-center gap-2.5">@svg('lucide-mail', 'h-4 w-4 shrink-0 text-accent', ['aria-hidden' => 'true'])<span dir="ltr">{{ $footerEmail }}</span></a></li>
                                 @endif
                                 @if ($footerPhone !== '')
-                                    <li><a href="tel:{{ \App\Support\MobileNumber::normalize($footerPhone) ?? $footerPhone }}" class="footer-link tabular-nums" dir="ltr">{{ \App\Support\MobileNumber::local($footerPhone) }}</a></li>
+                                    <li><a href="tel:{{ \App\Support\MobileNumber::normalize($footerPhone) ?? $footerPhone }}" class="footer-link inline-flex items-center gap-2.5">@svg('lucide-phone', 'h-4 w-4 shrink-0 text-accent', ['aria-hidden' => 'true'])<span class="tabular-nums" dir="ltr">{{ \App\Support\MobileNumber::local($footerPhone) }}</span></a></li>
                                 @endif
                             </ul>
                         </div>
