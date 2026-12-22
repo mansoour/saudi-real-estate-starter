@@ -2,8 +2,17 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "mansoour/real-estate",
     "type": "project",
-    "description": "A bilingual (English and Arabic) real estate website on Laravel.",
-    "keywords": ["laravel", "framework"],
+    "description": "Teezaar: the Saudi real estate starter. A bilingual (Arabic and English) real estate website and admin on Laravel, with listings, projects and land plans, client requests and payments.",
+    "keywords": [
+        "laravel",
+        "real-estate",
+        "saudi-arabia",
+        "arabic",
+        "rtl",
+        "bilingual",
+        "property-listings",
+        "land-plans"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
@@ -97,5 +106,6 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "homepage": "https://teezaar.mror.top"
 }
