@@ -3,7 +3,6 @@
 namespace App\Services\Properties;
 
 use App\Billing\Money;
-use App\Billing\Payments\Checkout;
 use App\Mail\PropertyRequestReceivedMail;
 use App\Models\PaymentAccount;
 use App\Models\Property;
@@ -12,6 +11,7 @@ use App\Models\RequestForm;
 use App\Models\User;
 use App\Notifications\StaffAlerts;
 use App\Security\Recaptcha;
+use App\Support\MobileNumber;
 use App\Support\RealEstateCatalog;
 use App\Support\UploadStorage;
 use Illuminate\Http\UploadedFile;
@@ -60,7 +60,7 @@ final class PropertyRequests
         $rules = [
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:20', function (string $attribute, mixed $value, \Closure $fail) {
-                if (! is_string($value) || Checkout::normalizeMobile($value) === null) {
+                if (! is_string($value) || MobileNumber::normalize($value) === null) {
                     $fail(__('requests.errors.phone'));
                 }
             }],
@@ -238,7 +238,7 @@ final class PropertyRequests
             'property_id' => $property?->id,
             'user_id' => $user?->id,
             'name' => trim((string) $data['name']),
-            'phone' => Checkout::normalizeMobile((string) $data['phone']),
+            'phone' => MobileNumber::normalize((string) $data['phone']),
             'email' => ($data['email'] ?? null) ?: null,
             'preferred_date' => $kind === 'viewing' ? ($data['preferred_date'] ?? null) : null,
             'preferred_time' => $kind === 'viewing' ? ($data['preferred_time'] ?? null) : null,

@@ -32,18 +32,6 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
-            @php($store = app(\App\Store\Store::class))
-            @php($cartCount = $store->enabled() && ! $store->catalogOnly() ? app(\App\Store\Cart\CartService::class)->count(app(\App\Store\Cart\CartService::class)->current(request())) : 0)
-            {{-- The cart shows once something is in it: the shop is optional on this site. --}}
-            @if ($cartCount > 0)
-                <a href="{{ route('cart.show') }}" class="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100" data-test="header-cart">
-                    @svg('lucide-shopping-cart', 'h-5 w-5 rtl:-scale-x-100', ['aria-hidden' => 'true'])
-                    <span class="sr-only">{{ trans_choice('store.cart.header', $cartCount, ['count' => $cartCount]) }}</span>
-                    @if ($cartCount > 0)
-                        <span class="absolute -end-0.5 -top-0.5 min-w-[1.1rem] rounded-full bg-brand-600 px-1 text-center text-[10px] font-bold leading-[1.1rem] text-on-primary tabular-nums" aria-hidden="true">{{ $cartCount > 99 ? '99+' : $cartCount }}</span>
-                    @endif
-                </a>
-            @endif
             <x-notification-bell />
             @guest
                 <x-theme-switcher />

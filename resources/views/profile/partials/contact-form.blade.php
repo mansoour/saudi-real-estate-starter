@@ -33,7 +33,7 @@
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">@svg('lucide-'.$icon, 'h-4 w-4', ['aria-hidden' => 'true'])</span>
                 <div class="min-w-0 flex-1">
                     <p class="text-xs text-gray-500">{{ __('auth.fields.'.$field) }}</p>
-                    <p class="truncate font-semibold text-gray-900"><bdi dir="ltr">{{ $current ? ($field === 'phone' ? \App\Billing\Payments\Checkout::localMobile($current) : $current) : __('account.contact.none') }}</bdi></p>
+                    <p class="truncate font-semibold text-gray-900"><bdi dir="ltr">{{ $current ? ($field === 'phone' ? \App\Support\MobileNumber::local($current) : $current) : __('account.contact.none') }}</bdi></p>
                 </div>
                 @if ($current && $verified)
                     <span class="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">@svg('lucide-badge-check', 'h-3.5 w-3.5', ['aria-hidden' => 'true']) {{ __('account.contact.verified') }}</span>
@@ -49,7 +49,7 @@
                 {{-- Step 2: the code sent to the new address. --}}
                 <form method="POST" action="{{ route('account.contact.confirm') }}" class="mt-4 space-y-3 border-t border-gray-100 pt-4">
                     @csrf
-                    <p class="text-sm text-gray-700">{{ __('account.contact.code_sent') }} <bdi dir="ltr" class="font-semibold">{{ $field === 'phone' ? \App\Billing\Payments\Checkout::localMobile($pending['value']) : $pending['value'] }}</bdi></p>
+                    <p class="text-sm text-gray-700">{{ __('account.contact.code_sent') }} <bdi dir="ltr" class="font-semibold">{{ $field === 'phone' ? \App\Support\MobileNumber::local($pending['value']) : $pending['value'] }}</bdi></p>
                     <div>
                         <x-input-label :for="'contact-code-'.$field" :value="__('account.password.code')" :required="true" />
                         <x-text-input :id="'contact-code-'.$field" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" class="mt-1 block w-full text-center font-display text-xl tracking-[.4em]" placeholder="------" required autofocus />

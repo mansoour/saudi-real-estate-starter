@@ -4,8 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\AiCall;
 use App\Models\AnalyticsSession;
-use App\Models\Order;
-use App\Models\Payment;
+use App\Models\PropertyRequest;
 use App\Models\User;
 use App\Notifications\StaffAlerts;
 use Illuminate\Console\Attributes\Description;
@@ -13,7 +12,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('saas:staff-daily-report')]
-#[Description('Yesterday in numbers (visits, members, checkouts, payments, AI cost) for staff who receive the daily report')]
+#[Description('Yesterday in numbers (visits, members, requests, payments, AI cost) for staff who receive the daily report')]
 class StaffDailyReportCommand extends Command
 {
     /** Yesterday, Riyadh time: a handful of counts, each one query, sent as one staff alert. */
@@ -25,7 +24,7 @@ class StaffDailyReportCommand extends Command
         $to = $day->copy()->endOfDay()->utc();
 
         $visits = AnalyticsSession::query()->where('day', $day->toDateString());
-        $paid = Payment::query()->where('status', Payment::PAID)->whereBetween('paid_at', [$from, $to]);
+        $paid = PropertyRequest::query()->whereNotNull('paid_at')->whereBetween('paid_at', [$from, $to]);
 
         StaffAlerts::send('staff_daily_report', [
             'date' => $day->toDateString(),
@@ -33,10 +32,9 @@ class StaffDailyReportCommand extends Command
             'visitors' => (clone $visits)->distinct()->count('visitor_id'),
             'views' => (int) (clone $visits)->sum('page_views'),
             'members' => User::query()->whereBetween('created_at', [$from, $to])->count(),
-            'checkouts' => Order::query()->whereBetween('created_at', [$from, $to])->count(),
-            'paid' => Order::query()->whereBetween('paid_at', [$from, $to])->count(),
+            'requests' => PropertyRequest::query()->whereBetween('created_at', [$from, $to])->count(),
             'payments' => (clone $paid)->count(),
-            'amount' => number_format((float) (clone $paid)->sum('amount'), 2).' SAR',
+            'amount' => number_format((float) (clone $paid)->sum('paid_amount'), 2).' '.config('saas.currency', 'SAR'),
             'ai_calls' => AiCall::query()->whereBetween('created_at', [$from, $to])->count(),
             'ai_cost' => number_format((float) AiCall::query()->whereBetween('created_at', [$from, $to])->sum('cost_usd'), 2),
         ], route('admin.dashboard'));

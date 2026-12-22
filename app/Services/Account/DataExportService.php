@@ -3,14 +3,9 @@
 namespace App\Services\Account;
 
 use App\Models\ChatContact;
-use App\Models\CustomerAddress;
-use App\Models\Order;
-use App\Models\Payment;
-use App\Models\ProductReview;
 use App\Models\SocialAccount;
 use App\Models\SupportConversation;
 use App\Models\User;
-use App\Models\WishlistItem;
 use App\Services\Audit\AuditLogger;
 
 /**
@@ -56,21 +51,11 @@ class DataExportService
                     'channel' => $t->channel, 'username' => $t->username, 'phone' => $t->phone, 'name' => $t->displayName(), 'language' => $t->speaks(), 'linked_at' => $t->linked_at?->toIso8601String(),
                     'messages' => $t->messages->map(fn ($m) => ['from' => $m->direction === 'in' ? 'you' : 'bot', 'message' => $m->body, 'sent_at' => $m->created_at?->toIso8601String()])->all(),
                 ])->all(),
-            'payments' => Payment::query()->with('order:id,number')->where('user_id', $user->id)->orderBy('id')->get()
-                ->map(fn (Payment $p) => ['reference' => $p->reference(), 'order' => $p->order?->number, 'amount' => (string) $p->amount, 'currency' => $p->currency, 'status' => $p->status, 'payment_method' => $p->payment_method, 'mobile' => $p->customer_mobile, 'created_at' => $p->created_at?->toIso8601String(), 'paid_at' => $p->paid_at?->toIso8601String(), 'refunded_at' => $p->refunded_at?->toIso8601String()])->all(),
+            // What they paid for their requests (deposits, fees) and any refunds.
+            'request_payments' => $user->propertyRequests()->whereNotNull('payment_status')->orderBy('id')->get()
+                ->map(fn ($request) => ['reference' => $request->reference(), 'status' => $request->payment_status, 'due' => (string) $request->payment_amount, 'paid' => (string) $request->paid_amount,
+                    'refunded' => (string) $request->refunded_amount, 'currency' => (string) config('saas.currency', 'SAR'), 'paid_at' => $request->paid_at?->toIso8601String()])->all(),
             // Their support conversations: what they sent and our replies (never staff notes).
-            'orders' => Order::query()->with('items')->where('user_id', $user->id)->orderBy('id')->get()
-                ->map(fn (Order $o) => [
-                    'number' => $o->number, 'status' => $o->status, 'payment' => $o->payment_status, 'paid_by' => $o->payment_method, 'total' => (string) $o->total, 'currency' => $o->currency,
-                    'name' => $o->customer_name, 'email' => $o->customer_email, 'phone' => $o->customer_phone, 'address' => $o->shipping_address, 'note' => $o->customer_note,
-                    'items' => $o->items->map(fn ($i) => ['name' => $i->displayName(), 'variant' => $i->variantLabel(), 'quantity' => $i->quantity, 'total' => (string) $i->total])->all(),
-                    'placed_at' => $o->created_at?->toIso8601String(), 'paid_at' => $o->paid_at?->toIso8601String(),
-                ])->all(),
-            'addresses' => CustomerAddress::query()->where('user_id', $user->id)->orderBy('id')->get()
-                ->map(fn (CustomerAddress $a) => ['label' => $a->label, ...$a->toShipping(), 'default' => $a->is_default])->all(),
-            'wishlist' => WishlistItem::query()->with('product')->where('user_id', $user->id)->get()->map(fn (WishlistItem $w) => $w->product?->localized('name'))->filter()->values()->all(),
-            'product_reviews' => ProductReview::query()->with('product')->where('user_id', $user->id)->get()
-                ->map(fn (ProductReview $r) => ['product' => $r->product?->localized('name'), 'rating' => $r->rating, 'title' => $r->title, 'review' => $r->body, 'written_at' => $r->created_at?->toIso8601String()])->all(),
             'support_conversations' => SupportConversation::query()->with(['messages' => fn ($q) => $q->where('direction', '!=', 'note')])->where('user_id', $user->id)->orderBy('id')->get()
                 ->map(fn (SupportConversation $c) => [
                     'subject' => $c->subject, 'email' => $c->email, 'topic' => $c->topic, 'status' => $c->status, 'started_at' => $c->created_at?->toIso8601String(),

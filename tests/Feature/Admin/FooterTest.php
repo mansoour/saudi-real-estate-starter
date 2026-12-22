@@ -4,7 +4,6 @@ namespace Tests\Feature\Admin;
 
 use App\Branding\Branding;
 use App\Branding\Footer;
-use App\Settings\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -52,7 +51,7 @@ class FooterTest extends TestCase
         ]))->assertSessionHasNoErrors();
         $this->app['auth']->forgetGuards();
 
-        $this->assertSame('float', app(Footer::class)->sealOnPhone('store.checkout', true));
+        $this->assertSame('float', app(Footer::class)->sealOnPhone('requests.payment', true));
         $this->get(route('about'))->assertSee('data-phone="footer"', false)->assertSee("removeAttribute('data-position')", false);
         // The visitors' finder is in the app, which has no footer for it.
         $this->get(route('dashboard'))->assertSee('data-test="footer-sbc-seal"', false)->assertSee('data-seal-hide-mobile', false);
@@ -80,18 +79,6 @@ class FooterTest extends TestCase
             ->assertSee(__('ui.footer.disclaimer'))->assertSee(__('ui.footer.rights', ['year' => now()->year]));
         $this->withSession(['locale' => 'ar'])->get('/')->assertSee('Fixture Arabic footer');
         $this->assertDatabaseHas('audit_logs', ['action' => 'footer.updated']);
-    }
-
-    public function test_the_payment_provider_line_names_the_provider_in_use_and_can_be_switched_off(): void
-    {
-        $this->get('/')->assertSee('data-test="footer-payment-provider"', false)->assertSee(__('billing.providers.tuwaiqpay'));
-        app(SettingsService::class)->update(['payments.provider' => 'paymob'], $this->staff());
-        $this->get('/')->assertSee(__('billing.providers.paymob'))->assertDontSee(__('billing.providers.tuwaiqpay'));
-
-        $this->actingAsStaff($this->staff())->put(route('admin.branding.footer.update'), $this->form(['show_payment_provider' => '0']))->assertSessionHasNoErrors();
-
-        $this->assertFalse(app(Footer::class)->all()['show_payment_provider']);
-        $this->get('/')->assertDontSee('data-test="footer-payment-provider"', false);
     }
 
     public function test_many_social_links_and_each_store_are_editable_and_toggleable(): void

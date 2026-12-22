@@ -12,8 +12,8 @@ The product brief and feature list live in [docs/real-estate.md](docs/real-estat
 What is included and how to rebrand: [README.md](README.md). Architecture:
 [docs/architecture.md](docs/architecture.md). Settled decisions:
 [docs/decisions.md](docs/decisions.md). Local commands: [docs/development.md](docs/development.md).
-Building on it: [docs/adding-a-feature.md](docs/adding-a-feature.md). The store:
-[docs/store.md](docs/store.md).
+Building on it: [docs/adding-a-feature.md](docs/adding-a-feature.md). There is no shop:
+payments are only for requests and owner listings, by bank or e-wallet transfer (ADR-020).
 
 ## Toolchain on this machine (adjust for yours)
 

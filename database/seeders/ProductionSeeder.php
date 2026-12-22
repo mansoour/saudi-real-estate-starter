@@ -27,11 +27,9 @@ class ProductionSeeder extends Seeder
         'owner' => null,
         'content_editor' => ['admin.access', 'blog.manage', 'pages.manage', 'faqs.manage', 'knowledge.manage', 'testimonials.manage'],
         'support' => ['admin.access', 'chats.inbox', 'requests.manage', 'support.access', 'users.activity', 'users.live', 'users.view'],
-        'billing' => ['admin.access', 'billing.manage', 'billing.view', 'features.manage'],
+        'billing' => ['admin.access', 'billing.manage', 'billing.view', 'features.manage', 'requests.manage'],
         'translator' => ['admin.access', 'translations.edit'],
         'property_manager' => ['admin.access', 'properties.manage', 'requests.manage'],
-        'store_manager' => ['admin.access', 'store.view', 'store.orders', 'store.refunds', 'store.products', 'store.setup', 'billing.view'],
-        'fulfilment' => ['admin.access', 'store.view', 'store.orders'],
     ];
 
     public function run(): void
@@ -139,14 +137,11 @@ class ProductionSeeder extends Seeder
             'staff_ad_licences' => [['owner', 'property_manager'], true],
             'staff_new_member' => [['owner', 'support'], false],
             'staff_partner_application' => [['owner', 'billing'], true], 'staff_partner_payout_request' => [['owner', 'billing'], true],
-            'staff_payment_receipt' => [['owner', 'billing', 'store_manager'], true],
+            'staff_request_receipt' => [['owner', 'property_manager', 'billing'], true],
             'staff_blog_comment' => [['owner', 'content_editor'], true],
             'staff_email_failed' => [['owner'], false],
             'staff_health_failing' => [['owner'], true], 'staff_new_review' => [['owner', 'content_editor'], true],
             'staff_chat_message' => [['owner', 'support'], false], 'staff_knowledge_review' => [['owner', 'content_editor'], false],
-            'staff_new_order' => [['owner', 'store_manager', 'fulfilment'], true], 'staff_order_paid_late' => [['owner', 'store_manager'], true],
-            'staff_manual_delivery' => [['owner', 'store_manager', 'fulfilment'], true], 'staff_order_request' => [['owner', 'store_manager'], true],
-            'staff_low_stock' => [['owner', 'store_manager'], true], 'staff_product_review' => [['owner', 'store_manager'], false],
         ];
         foreach ($alerts as $type => [$roles, $email]) {
             DB::table('staff_alert_settings')->insertOrIgnore([

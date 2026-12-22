@@ -17,27 +17,6 @@ class AdminSections
     public static function all(): array
     {
         return [
-            // The store's day: orders to prepare and ship, customers' requests, and how sales go.
-            'orders' => ['label' => 'admin.sections.orders', 'icon' => 'shopping-bag', 'tabs' => [
-                ['route' => 'admin.store.orders.index', 'active' => 'admin.store.orders.*', 'label' => 'store.admin.nav.orders', 'icon' => 'shopping-bag', 'permission' => Permission::StoreView],
-                ['route' => 'admin.store.requests.index', 'active' => 'admin.store.requests.*', 'label' => 'store.admin.nav.requests', 'icon' => 'undo-2', 'permission' => Permission::StoreView],
-                ['route' => 'admin.store.sales', 'active' => 'admin.store.sales', 'label' => 'store.admin.nav.sales', 'icon' => 'chart-column', 'permission' => Permission::StoreView],
-            ]],
-            // What the store sells: products, how they are grouped, their stock and reviews.
-            'catalog' => ['label' => 'admin.sections.catalog', 'icon' => 'package', 'tabs' => [
-                ['route' => 'admin.store.products.index', 'active' => 'admin.store.products.*', 'label' => 'store.admin.nav.products', 'icon' => 'package', 'permission' => Permission::StoreView],
-                ['route' => 'admin.store.categories.index', 'active' => 'admin.store.categories.*', 'label' => 'store.admin.nav.categories', 'icon' => 'folder-tree', 'permission' => Permission::ProductsManage],
-                ['route' => 'admin.store.brands.index', 'active' => 'admin.store.brands.*', 'label' => 'store.admin.nav.brands', 'icon' => 'tag', 'permission' => Permission::ProductsManage],
-                ['route' => 'admin.store.inventory.index', 'active' => 'admin.store.inventory.*', 'label' => 'store.admin.nav.inventory', 'icon' => 'warehouse', 'permission' => Permission::StoreView],
-                ['route' => 'admin.store.reviews.index', 'active' => 'admin.store.reviews.*', 'label' => 'store.admin.nav.reviews', 'icon' => 'star', 'permission' => Permission::ProductsManage],
-            ]],
-            // How the store works: shipping, coupons and its settings.
-            'store_setup' => ['label' => 'admin.sections.store_setup', 'icon' => 'store', 'tabs' => [
-                ['route' => 'admin.store.shipping.index', 'active' => 'admin.store.shipping.*', 'label' => 'store.admin.nav.shipping', 'icon' => 'truck', 'permission' => Permission::StoreSetup],
-                ['route' => 'admin.store.coupons.index', 'active' => 'admin.store.coupons.*', 'label' => 'store.admin.nav.coupons', 'icon' => 'ticket-percent', 'permission' => Permission::StoreSetup],
-                ['route' => 'admin.store.settings', 'active' => 'admin.store.settings', 'label' => 'store.admin.nav.settings', 'icon' => 'sliders-horizontal', 'permission' => Permission::StoreSetup],
-            ]],
-            // How the site is doing: visitors, who is on now, where sign-ups come from, what AI costs.
             'insights' => ['label' => 'admin.sections.insights', 'icon' => 'chart-no-axes-combined', 'tabs' => [
                 ['route' => 'admin.visits.index', 'active' => 'admin.visits.*', 'label' => 'admin.nav.visits', 'icon' => 'chart-no-axes-combined', 'permission' => Permission::UsersLive],
                 ['route' => 'admin.live.index', 'active' => 'admin.live.*', 'label' => 'admin.nav.live', 'icon' => 'radio', 'permission' => Permission::UsersLive],
@@ -50,9 +29,9 @@ class AdminSections
                 ['route' => 'admin.roles.index', 'active' => 'admin.roles.*', 'label' => 'admin.nav.roles', 'icon' => 'shield-check', 'permission' => Permission::RolesManage],
                 ['route' => 'admin.staff-alerts.index', 'active' => 'admin.staff-alerts.*', 'label' => 'admin.nav.staff_alerts', 'icon' => 'bell-ring', 'permission' => Permission::RolesManage],
             ]],
-            // Money in: what customers pay for orders, and the accounts they can pay into.
-            'billing' => ['label' => 'admin.sections.billing', 'icon' => 'badge-dollar-sign', 'tabs' => [
-                ['route' => 'admin.payments.index', 'active' => 'admin.payments.*', 'label' => 'admin.nav.payments', 'icon' => 'receipt', 'permission' => Permission::BillingView],
+            // Money in: what visitors pay for requests and owner listings, and the accounts they pay into.
+            'billing' => ['label' => 'admin.nav.payments', 'icon' => 'receipt', 'tabs' => [
+                ['route' => 'admin.payments.index', 'active' => 'admin.payments.*', 'label' => 'admin.nav.payments', 'icon' => 'receipt', 'permission' => Permission::RequestsManage],
                 ['route' => 'admin.payment-accounts.index', 'active' => 'admin.payment-accounts.*', 'label' => 'admin.sections.payment_accounts', 'icon' => 'landmark', 'permission' => Permission::BillingManage],
             ]],
             // Bringing people in: partners, tracked links and the newsletter.

@@ -9,10 +9,11 @@ export function createAppRouter(history: RouterHistory = createWebHistory('/app'
     const router = createRouter({
         history,
         routes: [
-            // The member's area: an overview, the properties they keep and the requests they sent.
+            // The member's area: an overview, the properties they keep, the requests they sent and what they paid for them.
             { path: '/', name: 'home', component: () => import('@/pages/HomePage.vue'), meta: { auth: true } },
             { path: '/favorites', name: 'favorites', component: () => import('@/pages/FavoritesPage.vue'), meta: { auth: true } },
             { path: '/requests', name: 'requests', component: () => import('@/pages/RequestsPage.vue'), meta: { auth: true } },
+            { path: '/payments', name: 'payments', component: () => import('@/pages/PaymentsPage.vue'), meta: { auth: true } },
             // Old addresses of pages that are gone.
             { path: '/start', redirect: { name: 'home' } },
             { path: '/tasks', redirect: { name: 'home' } },

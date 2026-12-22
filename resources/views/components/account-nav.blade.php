@@ -1,20 +1,13 @@
 {{-- Sub-menu across the member's account pages, with the page open marked. --}}
 @php
     $items = [
-        // Your orders first, then you, keeping the account safe and in touch, then your data.
-        ['orders.index', 'orders.*', 'shopping-bag', 'ui.account_nav.orders'],
-        ['downloads.index', 'downloads.index', 'download', 'ui.account_nav.downloads'],
-        ['addresses.index', 'addresses.*', 'map-pin', 'ui.account_nav.addresses'],
-        ['wishlist.index', 'wishlist.index', 'heart', 'ui.account_nav.wishlist'],
+        // You first, then keeping the account safe and in touch, then your data. Favourites, requests and payments are in the member app (/app).
         ['profile.edit', 'profile.edit', 'settings', 'ui.account_nav.account'],
         ['member-profile.edit', 'member-profile.edit', 'id-card', 'ui.account_nav.member_profile'],
         ['account.security', 'account.security', 'shield-check', 'ui.account_nav.security'],
         ['notifications.settings', 'notifications.settings', 'bell-ring', 'ui.account_nav.notification_settings'],
         ['account.privacy', 'account.privacy', 'database', 'ui.account_nav.privacy'],
     ];
-    if (! app(\App\Settings\SettingsService::class)->get('store.wishlist')) {
-        $items = array_values(array_filter($items, fn (array $item) => $item[0] !== 'wishlist.index'));
-    }
     // Members in the partner program, whatever the state of their application.
     if (auth()->check() && \App\Models\Partner::query()->where('user_id', auth()->id())->exists()) {
         array_splice($items, (int) array_search('account.privacy', array_column($items, 0), true), 0, [['partners.dashboard', 'partners.dashboard', 'handshake', 'ui.account_nav.partners']]);

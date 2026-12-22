@@ -6,10 +6,7 @@ use App\Localization\LocalizedUrls;
 use App\Models\BlogCategory;
 use App\Models\Page;
 use App\Models\Post;
-use App\Models\Product;
 use App\Models\Property;
-use App\Models\StoreBrand;
-use App\Models\StoreCategory;
 use App\Services\Seo\IndexNow;
 use App\Support\RealEstateCatalog;
 use App\Support\SitePages;
@@ -137,22 +134,6 @@ class SitemapController extends Controller
                     }
                 }
             }
-        }
-
-        // The shop, its categories and brands, and every product on sale (hidden with the shop when it is off).
-        if (Product::query()->visible()->exists()) {
-            $pages[] = [route('shop.index'), Carbon::parse((string) Product::query()->visible()->max('updated_at'))];
-            StoreCategory::query()->where('is_active', true)->whereHas('products', fn ($query) => $query->visible())->get(['slug', 'updated_at'])
-                ->each(function (StoreCategory $category) use (&$pages): void {
-                    $pages[] = [route('shop.category', $category->slug), $category->updated_at];
-                });
-            StoreBrand::query()->where('is_active', true)->whereHas('products', fn ($query) => $query->visible())->get(['slug', 'updated_at'])
-                ->each(function (StoreBrand $brand) use (&$pages): void {
-                    $pages[] = [route('shop.brand', $brand->slug), $brand->updated_at];
-                });
-            Product::query()->visible()->get(['slug', 'updated_at'])->each(function (Product $product) use (&$pages): void {
-                $pages[] = [route('shop.product', $product->slug), $product->updated_at];
-            });
         }
 
         if (Post::query()->published()->exists()) {

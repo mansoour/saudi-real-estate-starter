@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\MemberPaymentResource;
 use App\Http\Resources\MemberRequestResource;
 use App\Http\Resources\PropertyCardResource;
 use Illuminate\Http\Request;
@@ -32,6 +33,14 @@ class MemberPropertyController extends Controller
     {
         return MemberRequestResource::collection(
             $request->user()->propertyRequests()->with('property')->latest('id')->paginate(30)
+        );
+    }
+
+    /** What the member paid or owes for their requests (deposits, fees, refunds), newest first. */
+    public function payments(Request $request): AnonymousResourceCollection
+    {
+        return MemberPaymentResource::collection(
+            $request->user()->propertyRequests()->whereNotNull('payment_status')->with('paymentAccount')->latest('id')->paginate(30)
         );
     }
 }

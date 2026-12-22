@@ -48,10 +48,6 @@ return [
         'privacy' => 'Data and privacy',
         'notification_settings' => 'Notification settings',
         'member_profile' => 'Your profile',
-        'orders' => 'Orders',
-        'downloads' => 'Downloads',
-        'wishlist' => 'Wishlist',
-        'addresses' => 'Addresses',
     ],
     'cookies' => [
         'close' => 'Close',
@@ -99,7 +95,6 @@ return [
         'partners' => 'Partner program',
         'cookies' => 'Cookie policy',
         'open_app' => 'Open the app',
-        'shop' => 'Shop',
         'properties' => 'Properties',
         'sale' => 'Buy',
         'rent' => 'Rent',

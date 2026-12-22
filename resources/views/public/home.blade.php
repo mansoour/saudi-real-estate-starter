@@ -43,39 +43,6 @@
         @include('public._testimonials')
     @endif
 
-    {{-- The shop: its categories and featured products (Admin, Homepage; shown while the shop is open). --}}
-    @if ($storeCategories->isNotEmpty())
-    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-labelledby="home-categories-title" data-test="home-categories">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="home-categories-title" class="font-display text-2xl font-black text-gray-900">{{ __('store.home.categories') }}</h2>
-            <a href="{{ route('shop.index') }}" class="text-sm font-semibold text-brand-700 hover:underline">{{ __('store.home.shop_all') }}</a>
-        </div>
-        <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            @foreach ($storeCategories as $category)
-                <a href="{{ route('shop.category', $category->slug) }}" class="group relative flex aspect-[4/3] items-end overflow-hidden rounded-2xl border border-gray-200 bg-brand-50 p-4">
-                    @if ($category->image_path)<img src="{{ route('media.store-category', $category) }}?w=480" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition group-hover:scale-105"><span class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" aria-hidden="true"></span>@endif
-                    <span @class(['relative font-semibold', 'text-white' => $category->image_path, 'text-brand-900' => ! $category->image_path])>{{ $category->localized('name') }}</span>
-                </a>
-            @endforeach
-        </div>
-    </section>
-    @endif
-
-    @if ($featuredProducts->isNotEmpty())
-    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" aria-labelledby="home-products-title" data-test="home-products">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="home-products-title" class="font-display text-2xl font-black text-gray-900">{{ __('store.home.products') }}</h2>
-            <a href="{{ route('shop.index') }}" class="text-sm font-semibold text-brand-700 hover:underline">{{ __('store.home.shop_all') }}</a>
-        </div>
-        <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            @foreach ($featuredProducts as $product)
-                @include('store._product-card', ['product' => $product])
-            @endforeach
-        </div>
-    </section>
-    @endif
-
-
     @if ($homepage->enabled('features'))
         @include('public._how-we-help')
     @endif

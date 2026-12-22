@@ -41,11 +41,6 @@
                         @endif
                     </p>
                 @endif
-                {{-- The online payment provider in use (Admin > Integrations), unless switched off under Branding, Footer. --}}
-                @php($paymentProvider = app(\App\Billing\Payments\Checkout::class)->provider())
-                @if ($footer['show_payment_provider'] ?? true)
-                <p class="font-semibold" data-test="footer-payment-provider">{{ __('ui.footer.payment_provider_before') }} <a href="{{ $paymentProvider === 'paymob' ? 'https://paymob.com/' : 'https://tuwaiqpay.com.sa/' }}" class="underline" target="_blank" rel="noopener noreferrer">{{ __('billing.providers.'.$paymentProvider) }}</a>{{ __('ui.footer.payment_provider_after') }}</p>
-                @endif
                 @if ($contact = $footerService->localized($footer['contact_text']))<p class="whitespace-pre-line">{{ $contact }}</p>@endif
             </div>
             <div class="ms-auto flex max-w-full flex-col items-center gap-3">

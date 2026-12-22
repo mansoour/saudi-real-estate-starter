@@ -40,10 +40,9 @@ server can stall them.
 - `DemoSeeder` (local and staging only, never in production): fictional accounts on
   `demo.example.test` with the password `password`:
   - `admin@demo.example.test`: owner
-  - `member@demo.example.test`: a member, with tasks
+  - `member@demo.example.test`: a member
   - `customer@demo.example.test`: another member
-  plus sample blog posts, testimonials, a small shop and an announcement, all labelled as
-  sample data. Remove them with `php artisan saas:remove-sample-data`.
+  plus showcase listings with photos and sample blog posts, all fictional. Remove them with `php artisan saas:remove-sample-data`.
 
 For a production database run `php artisan db:seed --class=ProductionSeeder` only, then give
 yourself the owner role after registering: `php artisan saas:grant-role you@example.com owner`.

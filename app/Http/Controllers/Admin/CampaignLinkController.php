@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
 /**
  * Members → Campaign links: tracked links for each platform and campaign, each with a short address
  * (example.com/go/{slug}), and what they brought in the period chosen: clicks, visits, visitors, sign-ups,
- * checkouts, payments and revenue, by link and by platform (other tagged visits included).
+ * requests, payments and revenue, by link and by platform (other tagged visits included).
  */
 class CampaignLinkController extends Controller
 {
@@ -39,7 +39,7 @@ class CampaignLinkController extends Controller
             ->when($filters['source'] ?? null, fn ($q, string $source) => $q->where('source', $source))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('campaign', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('slug', 'like', '%'.addcslashes($search, '%_\\').'%')))
             ->orderByDesc('is_active')->orderBy('source')->orderBy('name')->get();
-        $empty = ['visits' => 0, 'visitors' => 0, 'signups' => 0, 'checkouts' => 0, 'paid' => 0, 'revenue' => 0.0];
+        $empty = ['visits' => 0, 'visitors' => 0, 'signups' => 0, 'requests' => 0, 'paid' => 0, 'revenue' => 0.0];
         $stats = $links->mapWithKeys(fn (CampaignLink $link) => [$link->id => $byTags[$link->key()] ?? $empty])->all();
         $totals = $empty;
         foreach ($stats as $row) {

@@ -86,7 +86,7 @@ class NotificationsTest extends TestCase
         $label = fn (string $type) => __("notifications.preferences.types.{$type}.label");
 
         $page = $this->actingAs($member)->get(route('notifications.settings'))->assertOk()
-            ->assertSeeInOrder([__('notifications.preferences.groups.security'), __('notifications.preferences.groups.orders'), $label('order_paid')])
+            ->assertSeeInOrder([__('notifications.preferences.groups.security'), $label('new_login'), __('notifications.preferences.groups.news')])
             ->assertDontSee($label('partner_status'))->assertDontSee($label('welcome'));
         $this->assertSame(['database', 'mail'], NotificationCatalog::channels($member, 'welcome'), 'on whatever was saved before');
         $this->assertSame(['database', 'mail'], NotificationCatalog::channels($member, 'review_approved'));

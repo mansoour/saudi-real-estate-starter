@@ -19,8 +19,8 @@ The starter's foundation, with the parts a real estate site does not need taken 
 - **Content:** a blog, reviews, FAQs and help, custom pages, legal pages, SEO and a sitemap.
 - **Messages:** a support inbox, email, notifications, Telegram and WhatsApp bots and a knowledge-base assistant.
 - **Marketing:** a partner program (to become the marketer program), campaign links, a newsletter, tracking tags.
-- **Payments and shop:** cards, mada and Apple Pay (Paymob or Tuwaiq Pay), Tabby and Tamara, bank
-  transfer and cash on delivery, with the shop, cart and checkout kept for now.
+- **Payments:** request forms and owner listings can cost a deposit or a fee, paid by bank or
+  e-wallet transfer with a receipt staff confirm (Admin > Payments; members see theirs in /app).
 
 ## Tech stack
 
@@ -61,8 +61,6 @@ More detail, including the commands to run before every commit, is in
 | [docs/adding-a-feature.md](docs/adding-a-feature.md) | Building a new feature the project's way |
 | [docs/ai-and-features.md](docs/ai-and-features.md) | AI features, the knowledge base and allowances |
 | [docs/localization.md](docs/localization.md) | Languages and translations |
-| [docs/store.md](docs/store.md) | The shop |
-| [docs/paymob.md](docs/paymob.md) | Paymob payments |
 | [docs/deployment.md](docs/deployment.md) | Going live |
 | [docs/operations.md](docs/operations.md) | Running the site |
 

@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Localization\LocalizedUrls;
 use App\Models\User;
-use App\Store\Orders\OrderMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -90,11 +89,6 @@ class MemberNotification extends Notification implements ShouldQueue
             'title' => $text['title'],
             'body' => $text['body'],
         ], $this->url);
-
-        // An order email: what was bought, the amounts, and any delivery or tracking.
-        if (str_starts_with($this->type, 'order_') && isset($this->params['order'])) {
-            app(OrderMail::class)->append($mail, (int) $this->params['order'], $this->type);
-        }
 
         // News emails: one click to leave the newsletter, or the settings for every other email.
         if ($this->type === 'announcement') {

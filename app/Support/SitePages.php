@@ -41,7 +41,6 @@ class SitePages
         'wanted' => ['requests.wanted', 'requests.wanted.', 'text', true, ['requests.wanted', 'requests.wanted.store']],
         'listing' => ['requests.listing', 'requests.listing.', 'text', true, ['requests.listing', 'requests.listing.store']],
         'valuation' => ['requests.valuation', 'requests.valuation.', 'text', true, ['requests.valuation', 'requests.valuation.store']],
-        'shop' => ['shop.index', 'store.shop.', 'text', true, ['shop.*', 'cart.*', 'store.checkout*', 'wishlist.*']],
         'about' => ['about', 'public.about.', 'replace', true, ['about', 'how-it-works']],
         'reviews' => ['reviews.index', 'public.reviews.', 'text', true, ['reviews.*']],
         'blog' => ['blog.index', 'blog.', 'text', true, ['blog.*']],
@@ -80,17 +79,14 @@ class SitePages
     }
 
     /**
-     * Pages whose links leave the site: those hidden under Admin > Pages, the shop while it is
-     * switched off in Store > Settings, and the blog while it is switched off in Settings > Blog.
+     * Pages whose links leave the site: those hidden under Admin > Pages,
+     * and the blog while it is switched off in Settings > Blog.
      *
      * @return list<string>
      */
     private function hiddenKeys(): array
     {
         $hidden = (array) $this->settings->get('pages.hidden');
-        if (! $this->settings->get('store.enabled')) {
-            $hidden[] = 'shop';
-        }
         if (! $this->settings->get('blog.enabled')) {
             $hidden[] = 'blog';
         }

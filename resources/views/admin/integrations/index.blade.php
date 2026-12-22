@@ -19,30 +19,18 @@
         <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('admin.integrations.ai.'.str_replace(['ai-', '-'], ['', '_'], session('status'))) }}</p>
     @elseif (session('status') === 'ai-test-failed')
         <p role="alert" class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{{ __('admin.integrations.ai.test_failed') }}</p>
-    @elseif (in_array(session('status'), ['payments-saved', 'payments-test-ok', 'payments-webhook-created'], true))
-        <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('admin.integrations.payments.status.'.str_replace(['payments-', '-'], ['', '_'], session('status'))) }}</p>
-    @elseif (in_array(session('status'), ['paymob-saved', 'paymob-test-ok'], true))
-        <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('admin.integrations.paymob.status.'.str_replace(['paymob-', '-'], ['', '_'], session('status'))) }}</p>
-    @elseif (session('status') === 'paymob-test-failed')
-        <p role="alert" class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{{ __('admin.integrations.paymob.status.test_failed') }} {{ __('admin.integrations.paymob.reasons.'.(session('paymob-reason') ?? 'provider_error')) }}</p>
-    @elseif (in_array(session('status'), ['tabby-saved', 'tamara-saved', 'tabby-webhook-ok', 'tamara-webhook-ok'], true))
-        <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('admin.integrations.instalments.status.'.str_replace(['tabby-', 'tamara-', '-'], ['', '', '_'], session('status'))) }}</p>
-    @elseif (in_array(session('status'), ['tabby-webhook-failed', 'tamara-webhook-failed'], true))
-        <p role="alert" class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{{ __('admin.integrations.instalments.status.webhook_failed') }} {{ __('admin.integrations.instalments.reasons.'.(session('instalments-reason') ?? 'provider_error')) }}</p>
-    @elseif (session('status') === 'payments-test-failed')
-        <p role="alert" class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800" data-test="payments-test-failed">{{ __('admin.integrations.payments.status.test_failed') }} {{ __('admin.integrations.payments.reasons.'.(session('payments-reason') ?? 'provider_error')) }}</p>
     @elseif (in_array(session('status'), ['secret-saved', 'secret-removed'], true))
         <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('admin.integrations.'.str_replace('-', '_', session('status'))) }}</p>
     @endif
 
     @php
-        $icons = ['mail' => 'mail', 'ai' => 'sparkles', 'backups' => 'archive', 'storage' => 'cloud', 'recaptcha' => 'shield-check', 'maps' => 'map', 'payments' => 'credit-card', 'paymob' => 'credit-card', 'tabby' => 'calendar-clock', 'tamara' => 'calendar-clock', 'social' => 'log-in', 'tawked' => 'smartphone', 'whatsapp' => 'message-circle', 'x' => 'twitter'];
-        // In the order staff set them up: email and AI, payments, the chat apps and sign-in, then files and backups.
-        $order = ['mail', 'ai', 'maps', 'payments', 'paymob', 'tabby', 'tamara', 'whatsapp', 'x', 'social', 'tawked', 'recaptcha', 'storage', 'backups'];
+        $icons = ['mail' => 'mail', 'ai' => 'sparkles', 'backups' => 'archive', 'storage' => 'cloud', 'recaptcha' => 'shield-check', 'maps' => 'map', 'social' => 'log-in', 'tawked' => 'smartphone', 'whatsapp' => 'message-circle', 'x' => 'twitter'];
+        // In the order staff set them up: email and AI, maps, the chat apps and sign-in, then files and backups.
+        $order = ['mail', 'ai', 'maps', 'whatsapp', 'x', 'social', 'tawked', 'recaptcha', 'storage', 'backups'];
         $integrations = collect($integrations)->sortBy(fn ($integration, $name) => array_search($name, $order, true) === false ? 99 : array_search($name, $order, true))->all();
         $tabs = collect($integrations)->map(fn ($integration, $name) => ['label' => __("admin.integrations.tab_names.{$name}"), 'icon' => $integration['configured'] ? 'circle-check' : 'circle-alert', 'tone' => $integration['configured'] ? 'text-green-600' : 'text-amber-500'])->all();
         // A test or save of one service comes back to its tab.
-        $statusTab = preg_match('/^(mail|storage|ai|payments|paymob|tabby|tamara)-/', (string) session('status'), $match) ? $match[1] : null;
+        $statusTab = preg_match('/^(mail|storage|ai)-/', (string) session('status'), $match) ? $match[1] : null;
     @endphp
     <x-admin.tabs id="integrations" :label="__('admin.integrations.title')" :tabs="$tabs" :initial="$statusTab">
         @foreach ($integrations as $name => $integration)
@@ -211,195 +199,6 @@
                             @endunless
                         </div>
                     </form>
-                @elseif ($name === 'paymob')
-                    <form method="POST" action="{{ route('admin.integrations.paymob') }}" enctype="multipart/form-data" class="mt-4 space-y-4 border-t border-gray-100 pt-4 text-sm" data-test="paymob-options">
-                        @csrf
-                        @method('PUT')
-                        <label class="flex items-center gap-2">
-                            <input type="hidden" name="enabled" value="0">
-                            <input type="checkbox" name="enabled" value="1" @checked($paymob['enabled']) class="rounded border-gray-300">
-                            {{ __('admin.integrations.paymob.enabled') }}
-                        </label>
-                        <label class="flex items-start gap-2">
-                            <input type="hidden" name="embedded" value="0">
-                            <input type="checkbox" name="embedded" value="1" @checked($paymob['embedded']) class="mt-0.5 rounded border-gray-300">
-                            <span>{{ __('admin.integrations.paymob.embedded') }}<span class="block text-xs text-gray-500">{{ __('admin.integrations.paymob.embedded_hint') }}</span></span>
-                        </label>
-                        <fieldset>
-                            <legend class="font-medium text-gray-700">{{ __('admin.integrations.paymob.provider') }}</legend>
-                            <div class="mt-2 flex flex-wrap gap-4">
-                                @foreach (['paymob', 'tuwaiqpay'] as $provider)
-                                    <label class="flex items-center gap-2">
-                                        <input type="radio" name="provider" value="{{ $provider }}" @checked($paymob['provider'] === $provider) class="border-gray-300">
-                                        {{ __('admin.integrations.paymob.providers.'.$provider) }}
-                                    </label>
-                                @endforeach
-                            </div>
-                            <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.paymob.provider_hint') }}</p>
-                        </fieldset>
-                        <div class="grid gap-4 sm:grid-cols-2">
-                            <div>
-                                <x-input-label for="paymob-card" :value="__('admin.integrations.paymob.card_integration')" />
-                                <x-text-input id="paymob-card" name="card_integration_id" inputmode="numeric" dir="ltr" :value="$paymob['card']" class="mt-1 block w-full" />
-                                <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.paymob.card_integration_hint') }}</p>
-                            </div>
-                            <div>
-                                <x-input-label for="paymob-apple" :value="__('admin.integrations.paymob.applepay_integration')" />
-                                <x-text-input id="paymob-apple" name="applepay_integration_id" inputmode="numeric" dir="ltr" :value="$paymob['apple']" class="mt-1 block w-full" />
-                                <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.paymob.applepay_integration_hint') }}</p>
-                            </div>
-                        </div>
-                        <div class="rounded-md border border-gray-200 p-3" data-test="paymob-apple-domain">
-                            <x-input-label for="paymob-apple-file" :value="__('admin.integrations.paymob.apple_domain')" />
-                            <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.paymob.apple_domain_hint') }}</p>
-                            <p class="mt-1 font-mono text-xs" dir="ltr">{{ url('/.well-known/apple-developer-merchantid-domain-association') }}</p>
-                            @if ($paymob['apple_file'])
-                                <p class="mt-2 text-xs font-medium text-green-700">{{ __('admin.integrations.paymob.apple_domain_saved') }}</p>
-                                <label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" name="remove_apple_domain_file" value="1" class="rounded border-gray-300"> {{ __('admin.integrations.paymob.apple_domain_remove') }}</label>
-                            @endif
-                            <input id="paymob-apple-file" type="file" name="apple_domain_file" class="mt-2 block w-full text-xs">
-                        </div>
-                        @foreach ($errors->getBag('paymob')->all() as $message)
-                            <p class="text-sm text-red-600">{{ $message }}</p>
-                        @endforeach
-                        <x-primary-button>{{ __('ui.actions.save') }}</x-primary-button>
-                    </form>
-                    <div class="mt-4 space-y-3 border-t border-gray-100 pt-4 text-sm">
-                        <div class="rounded-md bg-gray-50 p-3" data-test="paymob-callback">
-                            <p class="font-medium text-gray-800">{{ __('admin.integrations.paymob.callback') }}</p>
-                            <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.paymob.callback_hint') }}</p>
-                            <p class="mt-2 break-all rounded bg-white px-2 py-1 font-mono text-xs" dir="ltr">{{ route('webhooks.paymob') }}</p>
-                        </div>
-                        <form method="POST" action="{{ route('admin.integrations.paymob-test') }}">
-                            @csrf
-                            <x-secondary-button type="submit" :disabled="! $masked['paymob_api_key']">{{ __('admin.integrations.paymob.test') }}</x-secondary-button>
-                        </form>
-                    </div>
-                @elseif (in_array($name, ['tabby', 'tamara'], true))
-                    @php
-                        $options = $instalments[$name];
-                    @endphp
-                    <form method="POST" action="{{ route('admin.integrations.instalments', $name) }}" class="mt-4 space-y-4 border-t border-gray-100 pt-4 text-sm" data-test="{{ $name }}-options">
-                        @csrf
-                        @method('PUT')
-                        <label class="flex items-center gap-2 font-medium">
-                            <input type="hidden" name="enabled" value="0">
-                            <input type="checkbox" name="enabled" value="1" @checked($options['enabled']) class="rounded border-gray-300">
-                            {{ __("admin.integrations.{$name}.enabled") }}
-                        </label>
-                        @if ($name === 'tabby')
-                            <div>
-                                <x-input-label for="tabby-merchant-code" :value="__('admin.integrations.tabby.merchant_code')" />
-                                <x-text-input id="tabby-merchant-code" name="merchant_code" dir="ltr" :value="old('merchant_code', $options['merchant_code'])" class="mt-1 block w-full sm:w-80" />
-                                <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.tabby.merchant_code_hint') }}</p>
-                            </div>
-                        @else
-                            <div>
-                                <x-input-label for="tamara-environment" :value="__('admin.integrations.tamara.environment')" />
-                                <select id="tamara-environment" name="environment" class="mt-1 block rounded-md border-gray-300 text-sm shadow-sm">
-                                    @foreach (['sandbox', 'production'] as $environment)
-                                        <option value="{{ $environment }}" @selected($options['environment'] === $environment)>{{ __('admin.integrations.instalments.environments.'.$environment) }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        @endif
-                        @foreach ($errors->getBag($name)->all() as $message)
-                            <p class="text-sm text-red-600">{{ $message }}</p>
-                        @endforeach
-                        <x-primary-button>{{ __('ui.actions.save') }}</x-primary-button>
-                    </form>
-                    <div class="mt-4 space-y-3 border-t border-gray-100 pt-4 text-sm">
-                        <div class="rounded-md bg-gray-50 p-3" data-test="{{ $name }}-webhook">
-                            <p class="font-medium text-gray-800">{{ __('admin.integrations.instalments.webhook') }}</p>
-                            <p class="mt-1 text-xs text-gray-500">{{ __("admin.integrations.{$name}.webhook_hint") }}</p>
-                            <p class="mt-2 break-all rounded bg-white px-2 py-1 font-mono text-xs" dir="ltr">{{ route('webhooks.'.$name) }}</p>
-                        </div>
-                        <form method="POST" action="{{ route('admin.integrations.instalments-webhook', $name) }}">
-                            @csrf
-                            <x-secondary-button type="submit" :disabled="! $integration['configured']">{{ __('admin.integrations.instalments.register') }}</x-secondary-button>
-                        </form>
-                    </div>
-                @elseif ($name === 'payments')
-                    @php
-                        $values = $payments['values'];
-                        $chosen = explode(',', (string) $values['payments.methods']);
-                    @endphp
-                    <form method="POST" action="{{ route('admin.integrations.payments') }}" class="mt-4 space-y-4 border-t border-gray-100 pt-4 text-sm" data-test="payments-options">
-                        @csrf
-                        @method('PUT')
-                        <label class="flex items-center gap-2 font-medium">
-                            <input type="hidden" name="enabled" value="0">
-                            <input type="checkbox" name="enabled" value="1" @checked($values['payments.enabled']) class="rounded border-gray-300">
-                            {{ __('admin.integrations.payments.enabled') }}
-                        </label>
-                        <div class="grid gap-4 sm:grid-cols-2">
-                            <div>
-                                <x-input-label for="payments-environment" :value="__('admin.integrations.payments.environment')" />
-                                <select id="payments-environment" name="environment" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
-                                    @foreach (['uat', 'production'] as $environment)
-                                        <option value="{{ $environment }}" @selected($values['payments.environment'] === $environment)>{{ __('admin.integrations.payments.environments.'.$environment) }}</option>
-                                    @endforeach
-                                </select>
-                                <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.payments.environment_hint') }}</p>
-                            </div>
-                            <div>
-                                <x-input-label for="payments-username-type" :value="__('admin.integrations.payments.username_type')" />
-                                <select id="payments-username-type" name="username_type" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">
-                                    @foreach (['MOBILE', 'EMAIL'] as $type)
-                                        <option value="{{ $type }}" @selected($values['payments.username_type'] === $type)>{{ __('admin.integrations.payments.username_types.'.strtolower($type)) }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div>
-                                <x-input-label for="payments-bill-days" :value="__('admin.integrations.payments.bill_days')" />
-                                <x-text-input id="payments-bill-days" name="bill_days" type="number" min="1" max="30" :value="$values['payments.bill_days']" class="mt-1 block w-32" />
-                                <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.payments.bill_days_hint') }}</p>
-                            </div>
-                        </div>
-                        <fieldset>
-                            <legend class="font-medium text-gray-700">{{ __('admin.integrations.payments.methods') }}</legend>
-                            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-                                @foreach ($payments['methods'] as $method)
-                                    <label class="flex items-center gap-2">
-                                        <input type="checkbox" name="methods[]" value="{{ $method }}" @checked(in_array($method, $chosen, true)) class="rounded border-gray-300">
-                                        {{ __('billing.methods.'.strtolower($method)) }}
-                                    </label>
-                                @endforeach
-                            </div>
-                        </fieldset>
-                        <label class="flex items-center gap-2">
-                            <input type="hidden" name="include_vat" value="0">
-                            <input type="checkbox" name="include_vat" value="1" @checked($values['payments.include_vat']) class="rounded border-gray-300">
-                            {{ __('admin.integrations.payments.include_vat') }}
-                        </label>
-                        @foreach ($errors->getBag('payments')->all() as $message)
-                            <p class="text-sm text-red-600">{{ $message }}</p>
-                        @endforeach
-                        <x-primary-button>{{ __('admin.common.save') }}</x-primary-button>
-                    </form>
-
-                    <div class="mt-4 space-y-3 border-t border-gray-100 pt-4 text-sm">
-                        <form method="POST" action="{{ route('admin.integrations.payments-test') }}">
-                            @csrf
-                            <x-secondary-button type="submit" :disabled="! $integration['configured']">{{ __('admin.integrations.payments.test') }}</x-secondary-button>
-                        </form>
-                        <div class="rounded-md bg-gray-50 p-3" data-test="payments-webhook">
-                            <p class="font-medium text-gray-800">{{ __('admin.integrations.payments.webhook') }}</p>
-                            <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.payments.webhook_hint') }}</p>
-                            @if (session('payments-webhook-url'))
-                                <p class="mt-2 break-all rounded bg-white px-2 py-1 font-mono text-xs" dir="ltr" data-test="payments-webhook-url">{{ session('payments-webhook-url') }}</p>
-                                <p class="mt-1 text-xs text-amber-700">{{ __('admin.integrations.payments.webhook_once') }}</p>
-                            @elseif ($masked['tuwaiqpay_webhook_token'])
-                                <p class="mt-2 font-mono text-xs text-gray-600" dir="ltr">{{ url('/webhooks/tuwaiqpay') }}/{{ $masked['tuwaiqpay_webhook_token'] }}</p>
-                            @endif
-                            <form method="POST" action="{{ route('admin.integrations.payments-webhook') }}" class="mt-2"
-                                  @if ($masked['tuwaiqpay_webhook_token']) onsubmit="return confirm(@js(__('admin.integrations.payments.webhook_replace_confirm')))" @endif>
-                                @csrf
-                                <x-secondary-button type="submit">{{ __('admin.integrations.payments.'.($masked['tuwaiqpay_webhook_token'] ? 'webhook_replace' : 'webhook_create')) }}</x-secondary-button>
-                            </form>
-                        </div>
-                        <p class="text-xs text-gray-500">{{ __('admin.integrations.payments.support_note') }}</p>
-                    </div>
                 @elseif ($name === 'recaptcha')
                     <a href="{{ route('admin.settings.edit') }}#settings-security" class="mt-4 inline-block text-sm text-brand-700 underline">{{ __('admin.integrations.recaptcha.settings') }}</a>
                 @endif

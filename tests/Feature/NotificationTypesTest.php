@@ -85,7 +85,7 @@ class NotificationTypesTest extends TestCase
     public function test_staff_alerts_appear_in_settings_only_for_staff_who_receive_them(): void
     {
         $member = User::factory()->create();
-        $this->actingAs($member)->get(route('notifications.settings'))->assertSee('data-test="notification-group-orders"', false)->assertDontSee('data-test="notification-group-staff"', false);
+        $this->actingAs($member)->get(route('notifications.settings'))->assertSee('data-test="notification-group-security"', false)->assertDontSee('data-test="notification-group-staff"', false);
 
         $support = $this->staff('support');
         $this->actingAsStaff($support)->get(route('notifications.settings'))->assertSee('data-test="notification-group-staff"', false)

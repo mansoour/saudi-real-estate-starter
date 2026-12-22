@@ -18,7 +18,7 @@ class Homepage
     /** @var array<string, mixed>|null */
     private ?array $values = null;
 
-    public const SECTIONS = ['hero', 'about', 'properties', 'testimonials', 'services', 'cities', 'categories', 'products', 'stats', 'features', 'steps', 'banner', 'faq', 'final'];
+    public const SECTIONS = ['hero', 'about', 'properties', 'testimonials', 'services', 'cities', 'stats', 'features', 'steps', 'banner', 'faq', 'final'];
 
     /** Sections with a picture staff upload (the opening picture, the about picture). */
     public const IMAGE_SECTIONS = ['hero', 'about'];
@@ -70,9 +70,6 @@ class Homepage
         'testimonials' => ['show_samples' => false],
         // The shipped opening picture has its building on the left: flipped on left-to-right pages it sits opposite the headline.
         'hero' => ['mirror' => true],
-        // The shop stays for staff to fill later; its sections stay off the home page until they switch them on.
-        'categories' => ['enabled' => false],
-        'products' => ['enabled' => false],
         // Placeholder figures for staff to confirm in Homepage > Statistics.
         'stats' => ['metrics' => ['years', 'deals', 'properties'], 'figures' => [
             'years' => ['mode' => 'fixed', 'value' => 12], 'deals' => ['mode' => 'fixed', 'value' => 480], 'properties' => ['mode' => 'fixed', 'value' => 15],

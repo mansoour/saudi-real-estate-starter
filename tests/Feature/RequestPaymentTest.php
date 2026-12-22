@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\PaymentAccount;
 use App\Models\PropertyRequest;
+use App\Models\User;
 use App\Support\UploadStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\ActsAsStaff;
 use Tests\TestCase;
 
@@ -51,6 +53,30 @@ class RequestPaymentTest extends TestCase
             ->assertSee('data-test="request-pricing"', false)->assertSee('form="request-form"', false)->assertSee('data-test="pricing-submit"', false)
             ->assertDontSee('data-test="request-submit"', false)->assertDontSee('data-test="request-cost"', false);
         $this->get(route('requests.wanted'))->assertOk()->assertSee('data-test="request-submit"', false)->assertDontSee('data-test="request-pricing"', false);
+    }
+
+    public function test_staff_see_every_payment_with_receipts_first_and_members_see_their_own_in_the_app(): void
+    {
+        $member = User::factory()->create();
+        $account = PaymentAccount::factory()->create(['provider' => 'alrajhi']);
+        $review = PropertyRequest::factory()->create(['user_id' => $member->id, 'name' => 'Fixture Payer', 'payment_status' => 'review', 'payment_mode' => 'deposit', 'payment_amount' => 50, 'payment_account_id' => $account->id]);
+        $paid = PropertyRequest::factory()->create(['name' => 'Fixture Other', 'payment_status' => 'paid', 'payment_mode' => 'full', 'payment_amount' => 100, 'paid_amount' => 100, 'paid_at' => now()]);
+        PropertyRequest::factory()->create(['name' => 'Fixture Free']);
+
+        // Admin > Payments: requests that cost something, receipts to check first, filtered by status; staff who handle requests only.
+        $this->actingAsStaff($this->staff('property_manager'))->get(route('admin.payments.index'))->assertOk()
+            ->assertSeeInOrder(['data-test="payment-row-'.$review->id.'"', 'data-test="payment-row-'.$paid->id.'"'], false)
+            ->assertDontSee('Fixture Free')->assertSee(__('partners.methods.alrajhi'));
+        $this->get(route('admin.payments.index', ['status' => 'paid']))->assertSee('Fixture Other')->assertDontSee('Fixture Payer');
+        $this->actingAsStaff($this->staff('translator'))->get(route('admin.payments.index'))->assertForbidden();
+
+        // The member's own payments in the app, with the payment page while a receipt is being checked.
+        auth()->logout();
+        Sanctum::actingAs($member);
+        $payments = $this->getJson(route('api.v1.payments.index'))->assertOk()->json('data');
+        $this->assertCount(1, $payments);
+        $this->assertSame([$review->reference(), 'review', __('partners.methods.alrajhi')], [$payments[0]['reference'], $payments[0]['status'], $payments[0]['paid_into']]);
+        $this->assertNotNull($payments[0]['url']);
     }
 
     public function test_switching_language_on_the_payment_page_keeps_its_signed_address(): void

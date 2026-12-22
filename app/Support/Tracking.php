@@ -2,10 +2,8 @@
 
 namespace App\Support;
 
-use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\Product;
-use App\Models\ProductVariant;
+use App\Models\Property;
+use App\Models\PropertyRequest;
 use App\Settings\SettingsService;
 use Illuminate\Http\Request;
 
@@ -14,10 +12,10 @@ use Illuminate\Http\Request;
  * each on once its id is entered. They load only for visitors who chose "Accept all" in the
  * cookie notice (the cookie_notice cookie set to "all"); nothing is sent before.
  *
- * The shop's events are collected here as they happen (a product viewed, added to the cart,
- * checkout started, an order placed) and written into the page by <x-tracking />, which sends
- * each to every tag in its own words. An event that happens before a redirect (adding to the
- * cart) waits in the session for the next page. A purchase is sent once per order.
+ * The site's events are collected here as they happen (a property viewed, a request or listing
+ * sent) and written into the page by <x-tracking />, which sends each to every tag in its own
+ * words. An event that happens before a redirect (a request sent) waits in the session for the
+ * next page.
  */
 class Tracking
 {
@@ -28,8 +26,6 @@ class Tracking
     public const CONSENT = 'all';
 
     private const SESSION = 'tracking.events';
-
-    private const TRACKED_ORDERS = 'tracking.orders';
 
     public function __construct(private readonly SettingsService $settings) {}
 
@@ -50,54 +46,16 @@ class Tracking
         return $request->cookie('cookie_notice') === self::CONSENT;
     }
 
-    /** A product page seen. */
-    public function viewItem(Product $product): void
+    /** A property page seen. */
+    public function viewProperty(Property $property): void
     {
-        $this->push('view_item', $this->products([[$product, null, 1, (float) $product->price]]));
+        $this->push('view_item', $this->item((string) $property->reference(), (string) $property->localized('title'), (float) $property->price));
     }
 
-    /** Added to the cart (sent on the page that follows). */
-    public function addToCart(Product $product, ?ProductVariant $variant, int $quantity): void
+    /** A request or an owner's listing sent (shown on the page that follows): a lead for the office. */
+    public function lead(PropertyRequest $request): void
     {
-        $price = $variant ? $variant->effectivePrice() : (float) $product->price;
-        $this->later('add_to_cart', $this->products([[$product, $variant, $quantity, $price]]));
-    }
-
-    /**
-     * Checkout opened with these lines.
-     *
-     * @param  iterable<object{product: Product, variant: ?ProductVariant, quantity: int, unitPrice: float}>  $lines
-     */
-    public function beginCheckout(iterable $lines): void
-    {
-        $rows = [];
-        foreach ($lines as $line) {
-            $rows[] = [$line->product, $line->variant, $line->quantity, $line->unitPrice];
-        }
-        $this->push('begin_checkout', $this->products($rows));
-    }
-
-    /** An order placed (or paid, when paid online), once per order in this browser. */
-    public function purchase(Request $request, Order $order): void
-    {
-        $tracked = (array) $request->session()->get(self::TRACKED_ORDERS, []);
-        if (! $this->active() || in_array($order->id, $tracked, true)) {
-            return;
-        }
-        $request->session()->put(self::TRACKED_ORDERS, array_slice([...$tracked, $order->id], -20));
-        $this->push('purchase', [
-            'transaction_id' => (string) $order->number,
-            'currency' => $order->currency,
-            'value' => round((float) $order->total, 2),
-            'tax' => round((float) $order->tax_amount, 2),
-            'shipping' => round((float) $order->shipping_amount, 2),
-            'items' => $order->items->map(fn (OrderItem $item) => [
-                'id' => (string) ($item->sku ?: $item->product_id),
-                'name' => $item->displayName(),
-                'price' => round((float) $item->unit_price, 2),
-                'quantity' => (int) $item->quantity,
-            ])->values()->all(),
-        ]);
+        $this->later('generate_lead', $this->item($request->reference(), $request->kindLabel(), (float) ($request->payment_amount ?? 0)));
     }
 
     /**
@@ -131,23 +89,13 @@ class Tracking
         }
     }
 
-    /**
-     * @param  list<array{0: Product, 1: ?ProductVariant, 2: int, 3: float}>  $rows
-     * @return array{currency: string, value: float, items: list<array{id: string, name: string, price: float, quantity: int}>}
-     */
-    private function products(array $rows): array
+    /** @return array{currency: string, value: float, items: list<array{id: string, name: string, price: float, quantity: int}>} */
+    private function item(string $id, string $name, float $value): array
     {
-        $items = array_map(fn (array $row) => [
-            'id' => (string) ($row[1]?->sku ?: $row[0]->sku ?: $row[0]->id),
-            'name' => trim((string) $row[0]->localized('name').($row[1] ? ' '.$row[1]->name() : '')),
-            'price' => round($row[3], 2),
-            'quantity' => $row[2],
-        ], $rows);
-
         return [
             'currency' => (string) config('saas.currency', 'SAR'),
-            'value' => round(array_sum(array_map(fn (array $item) => $item['price'] * $item['quantity'], $items)), 2),
-            'items' => $items,
+            'value' => round($value, 2),
+            'items' => [['id' => $id, 'name' => $name, 'price' => round($value, 2), 'quantity' => 1]],
         ];
     }
 }

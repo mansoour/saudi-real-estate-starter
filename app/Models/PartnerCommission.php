@@ -25,12 +25,6 @@ class PartnerCommission extends Model
         return $this->belongsTo(Partner::class);
     }
 
-    /** @return BelongsTo<Payment, $this> */
-    public function payment(): BelongsTo
-    {
-        return $this->belongsTo(Payment::class);
-    }
-
     /** The state people see: waiting for the refund window, ready to pay, paid or cancelled. */
     public function state(): string
     {

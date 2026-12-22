@@ -12,7 +12,6 @@ Decisions behind the choices below: [decisions.md](decisions.md). Local commands
 | Member app | Vue 3 + TypeScript + vue-i18n + Pinia | `/app/*` | session cookie via Sanctum |
 | Blog | Blade | `/blog` | none |
 | Administration | Blade + Alpine | `/admin` | session + `admin.access` + two-factor |
-| Shop | Blade + Alpine | `/shop`, `/cart` | optional session |
 | API | Laravel, versioned | `/api/v1` | Sanctum session cookie |
 | Telegram and WhatsApp bots | webhooks | `/webhooks/*` | signed webhooks, linked accounts |
 
@@ -23,14 +22,14 @@ Alpine and Vue never share a page: the Vue shell (`resources/views/app-shell.bla
 
 ```
 app/
-  Billing/              features and allowances (FeatureCatalog, Entitlements, FeatureUsage), payments (Paymob, Tuwaiq Pay, transfers), Money
+  Billing/              features and allowances (FeatureCatalog, Entitlements, FeatureUsage), Money
   Branding/             name, logo, colours (Styling), homepage, hero, footer, site menu
   Console/Commands/     saas:* commands (grant-role, remove-sample-data, ...)
   Enums/Permission.php  stable permission names (authorize by permission, never by role name)
   Exceptions/ApiException.php   expected API failures with stable codes
   Http/
     ApiErrorRenderer.php        JSON error envelope for /api/*
-    Controllers/{Api/V1,Admin,Auth,Store}/
+    Controllers/{Api/V1,Admin,Auth}/
     Middleware/                 locale, feature switches, security headers
     Requests/                   Form Requests
     Resources/                  explicit API field selection
@@ -41,7 +40,6 @@ app/
   Operations/           health report, backups, cache clearing
   Policies/             ownership rules (TaskPolicy, ...)
   Services/             Ai, Analytics, Audit, Blog, Chats, Knowledge, Studio, Telegram, WhatsApp, ...
-  Store/                the shop: catalog, cart, orders, order payments, shipping
   Settings/             SettingsRegistry (every non-secret setting), SecretStore (encrypted keys)
 resources/app/src/      Vue member app (api/, components/, pages/, stores/, router/, i18n/)
 ```
@@ -104,8 +102,8 @@ action, target, result, IP). Metadata keys that look like secrets are dropped.
 Every `/admin` page requires sign-in, a verified email, the `admin.access` permission and, when
 `SAAS_ADMIN_TWO_FACTOR` or Settings > Security asks for it, two-factor sign-in (ADR-012). Locked out? `php artisan saas:reset-two-factor {email}`.
 
-Main areas: overview, the shop (orders, catalog, setup), members and roles, features, payments
-and partners, blog (posts, ideas, covers), Studio (social posts),
+Main areas: overview, properties, requests and their payments (with the payment accounts), request
+forms, cities and types, members and roles, features, partners, blog (posts, ideas, covers), Studio (social posts),
 FAQs, pages and the site menu, homepage and hero, branding and styling, translations, support
 inbox, chats (Telegram, WhatsApp, knowledge base), visits and live visitors, notifications and
 staff alerts, settings, integrations, site health and the audit log.
@@ -134,7 +132,7 @@ start-up by `SecretStore`; shown masked only (ADR-013).
 ## Homepage
 
 `App\Branding\Homepage` stores section visibility and localized text overrides under `homepage` in
-the settings table: hero, shop categories and products, stats, features, tools, banner,
+the settings table: hero, about, services, properties, cities, stats, features, tools, banner,
 testimonials, FAQ and the final call to action. The animated hero (`App\Branding\Hero`) has its own editor with three
 scenes of neutral artwork in `public/hero/web/`.
 

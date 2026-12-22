@@ -6,6 +6,7 @@ use App\Models\Property;
 use App\Models\PropertyImage;
 use App\Services\Properties\PropertySearch;
 use App\Support\OptimizedImage;
+use App\Support\Tracking;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -37,6 +38,7 @@ class PropertyController extends Controller
     public function show(Request $request, Property $property): View
     {
         abort_unless($property->isPublic() || $request->user()?->can('properties.manage'), 404);
+        app(Tracking::class)->viewProperty($property);
 
         // Counted once per visitor session.
         $seen = (array) $request->session()->get('properties.viewed', []);

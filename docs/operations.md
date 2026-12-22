@@ -49,12 +49,13 @@ Every sent email is logged at `/admin/emails` (kept 180 days,
 Integrations. Replies to the support address can land in the support inbox (Admin > Integrations >
 Email receiving).
 
-## Payments (Tuwaiq Pay and transfers)
+## Payments (transfers for requests)
 
-Online card payments use Tuwaiq Pay (keys and webhook secret in Admin > Integrations; webhook at
-`/webhooks/tuwaiq-pay`). Bank transfer and e-wallet payments use the accounts listed in Admin >
-Billing > Payment accounts; members upload a receipt and billing staff confirm it. To use another provider, add a client
-next to `App\Billing\Payments\TuwaiqPayClient` and switch `PaymentMethods`.
+Request forms that cost something (Admin > Request forms: a deposit or the full price) are paid by
+bank or e-wallet transfer into the accounts in Admin > Payments > Payment accounts. The visitor
+uploads the receipt on the request's payment page; staff who handle requests confirm it, refund it or
+ask for another on the request, and Admin > Payments lists every payment with receipts to check
+first. Members see theirs under Payments in /app. There is no online card payment (ADR-020).
 
 ## Search engines (IndexNow)
 

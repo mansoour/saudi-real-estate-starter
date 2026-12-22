@@ -51,7 +51,7 @@
             <thead class="bg-gray-50 text-xs text-gray-500">
                 <tr>
                     <th scope="col" class="px-3 py-2 text-start">{{ __('admin.campaign_links.columns.link') }}</th>
-                    @foreach (['clicks', 'visits', 'visitors', 'signups', 'checkouts', 'paid', 'revenue'] as $column)
+                    @foreach (['clicks', 'visits', 'visitors', 'signups', 'requests', 'paid', 'revenue'] as $column)
                         <th scope="col" class="px-3 py-2 text-end">{{ __('admin.campaign_links.columns.'.$column) }}</th>
                     @endforeach
                 </tr>
@@ -87,7 +87,7 @@
                         <td class="px-3 py-3 text-end tabular-nums">{{ number_format($row['visits']) }}</td>
                         <td class="px-3 py-3 text-end tabular-nums">{{ number_format($row['visitors']) }}</td>
                         <td class="px-3 py-3 text-end tabular-nums">{{ number_format($row['signups']) }}<span class="block text-xs text-gray-500">{{ $rate($row['signups'], $row['visitors']) }}</span></td>
-                        <td class="px-3 py-3 text-end tabular-nums">{{ number_format($row['checkouts']) }}</td>
+                        <td class="px-3 py-3 text-end tabular-nums">{{ number_format($row['requests']) }}</td>
                         <td class="px-3 py-3 text-end tabular-nums">{{ number_format($row['paid']) }}</td>
                         <td class="px-3 py-3 text-end tabular-nums">{{ $money($row['revenue']) }}</td>
                     </tr>

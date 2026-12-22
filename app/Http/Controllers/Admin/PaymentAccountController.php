@@ -2,34 +2,27 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Billing\Payments\Checkout;
-use App\Billing\Payments\PaymentMethods;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentAccount;
 use App\Services\Audit\AuditLogger;
-use App\Settings\SettingsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * The bank accounts and wallets members can pay into by hand (Admin → Billing → Payment
- * accounts), with how long staff take to confirm a receipt and how long a member has to
- * upload it. Checkout offers the active ones beside online payment.
+ * The bank accounts and wallets visitors pay into by transfer for a request or an owner's listing
+ * (Admin > Payments > Payment accounts). A request's payment page offers the active ones, and
+ * the visitor sends the receipt staff confirm on the request.
  */
 class PaymentAccountController extends Controller
 {
-    public function __construct(private readonly AuditLogger $audit, private readonly SettingsService $settings) {}
+    public function __construct(private readonly AuditLogger $audit) {}
 
     public function index(): View
     {
         return view('admin.payment-accounts.index', [
-            'accounts' => PaymentAccount::query()->withCount('payments')->orderBy('sort_order')->orderBy('id')->get(),
-            'reviewHours' => (int) $this->settings->get('payments.review_hours'),
-            'transferDays' => (int) $this->settings->get('payments.transfer_days'),
-            'methodsEnabled' => (array) $this->settings->get('payments.methods_enabled'),
-            'onlineOn' => app(Checkout::class)->available(),
+            'accounts' => PaymentAccount::query()->withCount('propertyRequests')->orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }
 
@@ -49,37 +42,13 @@ class PaymentAccountController extends Controller
         return redirect()->route('admin.payment-accounts.index')->with('status', 'saved');
     }
 
-    /** Payments made to it keep their record (the account link is cleared). */
+    /** Requests paid into it keep their record (the account link is cleared). */
     public function destroy(PaymentAccount $paymentAccount): RedirectResponse
     {
         $paymentAccount->delete();
         $this->audit->record('payment_accounts.deleted', null, ['provider' => $paymentAccount->provider, 'account_name' => $paymentAccount->account_name]);
 
         return redirect()->route('admin.payment-accounts.index')->with('status', 'deleted');
-    }
-
-    /**
-     * The ways to pay switched on at checkout. An online method also needs online payment
-     * (Tuwaiq Pay) on under Integrations; until then it shows as coming soon.
-     */
-    public function methods(Request $request): RedirectResponse
-    {
-        $codes = $request->validate(['methods' => ['array'], 'methods.*' => [Rule::in(array_keys(PaymentMethods::METHODS))]])['methods'] ?? [];
-        $this->settings->update(['payments.methods_enabled' => array_values(array_unique($codes))], $request->user());
-        $this->audit->record('payments.methods_updated', null, ['methods' => $codes]);
-
-        return redirect()->route('admin.payment-accounts.index')->with('status', 'methods-saved');
-    }
-
-    public function settings(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'review_hours' => ['required', 'integer', 'min:1', 'max:72'],
-            'transfer_days' => ['required', 'integer', 'min:1', 'max:14'],
-        ]);
-        $this->settings->update(['payments.review_hours' => (int) $data['review_hours'], 'payments.transfer_days' => (int) $data['transfer_days']], $request->user());
-
-        return redirect()->route('admin.payment-accounts.index')->with('status', 'settings-saved');
     }
 
     /**

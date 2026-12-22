@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\ChatContact;
-use App\Models\Payment;
 use App\Models\Post;
+use App\Models\PropertyRequest;
 use App\Models\User;
 use App\Notifications\MemberNotification;
 use App\Notifications\StaffAlertSettings;
@@ -68,13 +68,12 @@ class NewStaffAlertsTest extends TestCase
     public function test_the_daily_report_reaches_staff(): void
     {
         $this->on('staff_daily_report');
-        $payment = Payment::factory()->create(['customer_name' => 'Fixture Payer']);
-        $payment->update(['status' => Payment::PAID, 'paid_at' => now()]);
+        PropertyRequest::factory()->create(['payment_status' => 'paid', 'paid_amount' => 29, 'paid_at' => now()]);
 
         $this->travel(1)->days();
         $this->artisan('saas:staff-daily-report')->assertSuccessful();
         $report = $this->sent('staff_daily_report')[0];
-        $this->assertSame([1, '29.00 SAR'], [$report->params['payments'], $report->params['amount']]);
+        $this->assertSame([1, 1, '29.00 SAR'], [$report->params['requests'], $report->params['payments'], $report->params['amount']]);
         $this->assertSame(now(config('saas.business_timezone'))->subDay()->toDateString(), $report->params['date']);
     }
 }

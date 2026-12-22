@@ -20,7 +20,7 @@ class PageTitles
 {
     /** App pages (/app/…) by their first segment => translation key: the names in the app's own menu (resources/app/src/router). */
     private const APP_PAGES = [
-        '' => 'app.tabs.home', 'favorites' => 'app.tabs.favorites', 'requests' => 'app.tabs.requests',
+        '' => 'app.tabs.home', 'favorites' => 'app.tabs.favorites', 'requests' => 'app.tabs.requests', 'payments' => 'app.tabs.payments',
     ];
 
     /** @var array<string, string> */

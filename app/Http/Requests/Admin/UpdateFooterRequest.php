@@ -32,7 +32,7 @@ class UpdateFooterRequest extends FormRequest
             }
         };
         $rules = [
-            'show_logo' => ['required', 'boolean'], 'show_tagline' => ['required', 'boolean'], 'show_payment_provider' => ['sometimes', 'boolean'],
+            'show_logo' => ['required', 'boolean'], 'show_tagline' => ['required', 'boolean'],
             'seal_enabled' => ['required', 'boolean'], 'seal_token' => ['nullable', 'required_if_accepted:seal_enabled', 'string', 'regex:/^[A-Za-z0-9+\/=]{16,512}$/D'],
             'seal_pages' => ['sometimes', 'array'], 'seal_pages.*' => [Rule::in(Footer::SEAL_PAGES)],
             'seal_mobile' => ['sometimes', 'boolean'], 'seal_desktop' => ['sometimes', 'boolean'],

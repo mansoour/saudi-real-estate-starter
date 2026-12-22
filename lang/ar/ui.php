@@ -49,10 +49,6 @@ return [
         'privacy' => 'البيانات والخصوصية',
         'notification_settings' => 'إعدادات الإشعارات',
         'member_profile' => 'ملفك الشخصي',
-        'orders' => 'الطلبات',
-        'downloads' => 'التنزيلات',
-        'wishlist' => 'المفضلة',
-        'addresses' => 'العناوين',
     ],
     'cookies' => [
         'close' => 'إغلاق',
@@ -100,7 +96,6 @@ return [
         'partners' => 'برنامج الشركاء',
         'cookies' => 'سياسة ملفات تعريف الارتباط',
         'open_app' => 'افتح التطبيق',
-        'shop' => 'المتجر',
         'properties' => 'العقارات',
         'sale' => 'بيع',
         'rent' => 'إيجار',

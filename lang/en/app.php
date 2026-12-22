@@ -38,6 +38,7 @@ return [
         'home' => 'Overview',
         'favorites' => 'Favourites',
         'requests' => 'My requests',
+        'payments' => 'Payments',
     ],
     'theme' => [
         'label' => 'Theme',
@@ -301,4 +302,15 @@ return [
         'payment' => 'Pay',
     ],
     'more' => 'Show more',
+    'payments' => [
+        'intro' => 'What you paid or still owe for your requests: deposits, fees and any refunds.',
+        'empty' => 'No payments yet. Requests that cost something show here.',
+        'sent_on' => 'Sent on :date',
+        'total' => 'Full price',
+        'paid' => 'Paid',
+        'refunded' => 'Refunded',
+        'paid_into' => 'Paid into',
+        'pay' => 'Pay and send the receipt',
+        'resend' => 'Send another receipt',
+    ],
 ];

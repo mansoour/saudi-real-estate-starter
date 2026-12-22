@@ -1,6 +1,6 @@
 {{--
     Marketing tags (App\Support\Tracking): Google Analytics 4 and the Meta, TikTok and Snap pixels,
-    with the shop's events for this page. Nothing loads until the visitor chose "Accept all" in the
+    with the site's events for this page (a property viewed, a request sent). Nothing loads until the visitor chose "Accept all" in the
     cookie notice; when they do on this page, the cookie notice starts it (window.saasTracking.start).
     Each event is sent to every tag in its own words.
 --}}
@@ -63,9 +63,7 @@
                 var count = items.reduce(function (sum, item) { return sum + item.quantity; }, 0);
                 var names = {
                     view_item: ['ViewContent', 'ViewContent', 'VIEW_CONTENT'],
-                    add_to_cart: ['AddToCart', 'AddToCart', 'ADD_CART'],
-                    begin_checkout: ['InitiateCheckout', 'InitiateCheckout', 'START_CHECKOUT'],
-                    purchase: ['Purchase', 'CompletePayment', 'PURCHASE'],
+                    generate_lead: ['Lead', 'SubmitForm', 'SIGN_UP'],
                 }[event.name];
                 if (! names) { return; }
                 if (w.gtag) {

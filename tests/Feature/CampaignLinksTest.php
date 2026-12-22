@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CampaignLink;
-use App\Models\Order;
+use App\Models\PropertyRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -58,18 +58,18 @@ class CampaignLinksTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('admin.campaign-links.index'))->assertForbidden();
     }
 
-    public function test_each_link_shows_the_visits_sign_ups_orders_and_payments_it_brought(): void
+    public function test_each_link_shows_the_visits_sign_ups_requests_and_payments_it_brought(): void
     {
         $link = CampaignLink::factory()->create(['name' => 'Fixture Reel']);
         $member = User::factory()->create(['created_at' => now()]);
         $this->visit('tiktok', 'video', 'fixture_campaign');
         $this->visit('TikTok', 'video', 'fixture_campaign', $member);
         $this->visit('instagram', 'story', 'typed_by_hand');
-        Order::factory()->create(['user_id' => $member->id, 'total' => 39, 'paid_at' => now()]);
+        PropertyRequest::factory()->create(['user_id' => $member->id, 'payment_status' => 'paid', 'paid_amount' => 39, 'paid_at' => now()]);
 
         $page = $this->actingAsStaff($this->staff('owner'))->get(route('admin.campaign-links.index'))->assertOk()->assertSee('Fixture Reel');
         $stats = $page->viewData('stats')[$link->id];
-        $this->assertSame([2, 2, 1, 1, 1, 39.0], [$stats['visits'], $stats['visitors'], $stats['signups'], $stats['checkouts'], $stats['paid'], $stats['revenue']]);
+        $this->assertSame([2, 2, 1, 1, 1, 39.0], [$stats['visits'], $stats['visitors'], $stats['signups'], $stats['requests'], $stats['paid'], $stats['revenue']]);
         $this->assertArrayHasKey('instagram|story|typed_by_hand', $page->viewData('others'));
         $this->assertSame(2, $page->viewData('sources')['tiktok']['visits']);
     }

@@ -3,6 +3,21 @@
 Architecture decision records: the *why* behind non-obvious choices. Newest first. Numbers
 are stable because code comments refer to them (for example `ADR-013`).
 
+## ADR-020: no shop; payments only for requests and owner listings, by transfer
+
+**Decision:** the shop (catalog, cart, checkout, orders, shipping, coupons, digital downloads,
+saved addresses and product favourites) and the online payment providers it used (Paymob,
+Tuwaiq Pay, Tabby, Tamara, their webhooks and scheduled checks) are removed, with their tables
+(`2026_12_22_210000_remove_the_shop`). A request form or an owner's listing can cost a deposit or
+the full price (Admin > Request forms); it is paid by bank or e-wallet transfer into the accounts
+in Admin > Payments > Payment accounts, with a receipt kept privately that staff confirm, refund
+or send back on the request. The payment lives on the request itself (`property_requests`), not in
+a separate payments table. ADR-018 describes the removed shop and is kept for history.
+
+**Why:** the office sells no products; it takes deposits and fees for its services. A transfer and a
+receipt are how Saudi clients pay offices today, need no gateway contract, and keep every payment
+next to the request it is for (decided with the owner on 2026-12-22).
+
 ## ADR-019: the real estate site drops plans, the community and the Chrome extension
 
 **Decision:** subscription plans (pricing, checkout, subscriptions, trials, extra-use packs,
@@ -17,6 +32,8 @@ keeping that code would cost maintenance and confuse the administration (decided
 owner on 2026-12-21, see [real-estate.md](real-estate.md)).
 
 ## ADR-018: shop orders reuse the starter's payments; an order keeps a copy of what was bought
+
+Superseded by ADR-020 (the shop is removed); kept for history.
 
 **Decision:** an order's payment is an ordinary `Payment` with `order_id`, through the same
 providers, webhook, scheduled check and transfer review as plans had; `PaymentSync::activate()`
@@ -96,7 +113,7 @@ Forum notifications reach the app through the notifications API.
 
 Supersedes ADR-009.
 
-**Decision:** integration keys (Resend, Gemini, Tuwaiq Pay, YCloud, X, social sign-in, storage
+**Decision:** integration keys (Resend, Gemini, YCloud, X, social sign-in, Google Maps, Tawked, storage
 keys, the backup archive password) are saved under Admin > Integrations in `integration_secrets`,
 encrypted with `APP_KEY`. `App\Settings\SecretStore` copies them into configuration at start-up,
 so code keeps reading `config('services.resend.key')` and the like. Saved values are shown masked

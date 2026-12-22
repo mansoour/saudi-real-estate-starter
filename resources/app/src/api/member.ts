@@ -20,6 +20,26 @@ export interface PropertyCard {
     area: string | null;
 }
 
+export type PaymentStatus = 'pending' | 'review' | 'paid' | 'waived' | 'refunded' | 'partly_refunded';
+
+/** What the member paid or owes for a request (App\Http\Resources\MemberPaymentResource). */
+export interface MemberPayment {
+    id: number;
+    reference: string;
+    kind_label: string;
+    status: PaymentStatus;
+    status_label: string;
+    mode_label: string;
+    due: string;
+    total: string | null;
+    paid: string | null;
+    refunded: string | null;
+    paid_into: string | null;
+    paid_at: string | null;
+    created_at: string | null;
+    url: string | null;
+}
+
 /** One of the member's requests (App\Http\Resources\MemberRequestResource). */
 export interface MemberRequest {
     id: number;
@@ -31,7 +51,7 @@ export interface MemberRequest {
     summary: string | null;
     preferred_date: string | null;
     property: { title: string; url: string | null } | null;
-    payment: { status: 'pending' | 'paid' | 'waived' | 'refunded' | 'partly_refunded'; label: string; amount: string; url: string | null } | null;
+    payment: { status: PaymentStatus; label: string; amount: string; url: string | null } | null;
     created_at: string | null;
 }
 
@@ -52,5 +72,6 @@ export function memberApi(api: ApiClient) {
         favorites: (page = 1) => api.get<Page<PropertyCard>>(`/favorites?page=${page}`),
         forget: (id: number) => api.delete<void>(`/favorites/${id}`),
         requests: (page = 1) => api.get<Page<MemberRequest>>(`/requests?page=${page}`),
+        payments: (page = 1) => api.get<Page<MemberPayment>>(`/payments?page=${page}`),
     };
 }

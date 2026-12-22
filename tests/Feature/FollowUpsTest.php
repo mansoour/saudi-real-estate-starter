@@ -71,7 +71,6 @@ class FollowUpsTest extends TestCase
         $onTelegram = ['database', 'mail', TelegramChannel::class];
         $this->assertTrue(NotificationCatalog::chatReplacesEmail('follow_up_onboarding', $onTelegram));
         $this->assertTrue(NotificationCatalog::chatReplacesEmail('announcement', ['database', 'mail', WhatsAppChannel::class]));
-        $this->assertFalse(NotificationCatalog::chatReplacesEmail('order_paid', $onTelegram), 'orders are still emailed');
         $this->assertFalse(NotificationCatalog::chatReplacesEmail('security', $onTelegram));
         $this->assertFalse(NotificationCatalog::chatReplacesEmail('announcement', ['database', 'mail']), 'no chat channel: email stays');
 

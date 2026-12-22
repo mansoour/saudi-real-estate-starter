@@ -9,18 +9,13 @@
         'properties' => [
             ['admin.properties.index', 'admin.properties.*', 'admin.nav.properties', $P::PropertiesManage, 'building-2'],
             ['admin.requests.index', 'admin.requests.*', 'admin.nav.requests', $P::RequestsManage, 'inbox'],
+            'billing',
             ['admin.request-forms.index', 'admin.request-forms.*', 'admin.nav.request_forms', $P::RequestsManage, 'clipboard-list'],
             ['admin.property-types.index', 'admin.property-types.*', 'admin.nav.property_types', $P::PropertiesManage, 'shapes'],
             ['admin.cities.index', ['admin.cities.*', 'admin.districts.*'], 'admin.nav.cities', $P::PropertiesManage, 'map-pinned'],
         ],
-        'store' => [
-            'orders',
-            'catalog',
-            'store_setup',
-        ],
         'members' => [
             'members',
-            'billing',
         ],
         'marketing' => [
             'marketing',

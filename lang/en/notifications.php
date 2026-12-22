@@ -41,10 +41,6 @@ return [
             'title' => ':subject',
             'body' => ':message',
         ],
-        'staff_payment_receipt' => [
-            'title' => ':name sent a transfer receipt',
-            'body' => ':amount, :reference. Confirm or reject it.',
-        ],
         'staff_partner_payout_request' => [
             'title' => ':name asked for a transfer',
             'body' => ':amount is ready to transfer.',
@@ -97,8 +93,8 @@ return [
             'title' => 'Daily report: :date',
             'body' => 'Visits: :visits (:visitors visitors, :views pages)
 New members: :members
-Orders: :checkouts placed, :paid paid
-Payments: :payments (:amount)
+Requests: :requests
+Payments confirmed: :payments (:amount)
 AI: :ai_calls tasks, $:ai_cost',
         ],
         'staff_blog_comment' => [
@@ -123,78 +119,6 @@ AI: :ai_calls tasks, $:ai_cost',
         'follow_up_inactive' => [
             'title' => 'Everything is where you left it',
             'body' => 'Your tasks, plan and settings are waiting. Sign in to pick up where you left off.',
-        ],
-        'order_placed' => [
-            'title' => 'Order #:number placed',
-            'body' => 'Total :total, paid by :method. We will keep you posted.',
-        ],
-        'order_paid' => [
-            'title' => 'Payment received for order #:number',
-            'body' => 'Thank you. We are preparing your order.',
-        ],
-        'order_shipped' => [
-            'title' => 'Order #:number is on its way',
-            'body' => 'Shipped with :carrier. Tracking number: :tracking.',
-        ],
-        'order_shipment' => [
-            'title' => 'Update on order #:number',
-            'body' => 'Your parcel: :status.',
-        ],
-        'order_delivered' => [
-            'title' => 'Order #:number delivered',
-            'body' => 'We hope you enjoy it. Tell us how it went.',
-        ],
-        'order_digital' => [
-            'title' => 'Your items from order #:number are ready',
-            'body' => 'Your downloads, codes or access details are below and on your order page.',
-        ],
-        'order_cancelled' => [
-            'title' => 'Order #:number cancelled',
-            'body' => 'Reason: :reason',
-        ],
-        'order_refunded' => [
-            'title' => 'Refund for order #:number',
-            'body' => ':amount is on its way back to you.',
-        ],
-        'order_message' => [
-            'title' => 'Message about order #:number',
-            'body' => ':message',
-        ],
-        'order_request_answered' => [
-            'title' => 'Your :type request for order #:number',
-            'body' => 'Your request was :answer. :note',
-        ],
-        'cart_reminder' => [
-            'title' => 'You left something in your cart',
-            'body' => ':count items are waiting for you.',
-        ],
-        'review_reply' => [
-            'title' => 'The store replied to your review',
-            'body' => 'About :product.',
-        ],
-        'staff_new_order' => [
-            'title' => 'New order #:number: :total',
-            'body' => 'From :name.',
-        ],
-        'staff_order_paid_late' => [
-            'title' => 'Order #:number was paid after it lapsed',
-            'body' => ':name paid :total; the order is open again. Check its stock.',
-        ],
-        'staff_manual_delivery' => [
-            'title' => 'Order #:number needs delivering by hand',
-            'body' => ':items',
-        ],
-        'staff_order_request' => [
-            'title' => 'Request on order #:number',
-            'body' => ':name asks for a :type.',
-        ],
-        'staff_low_stock' => [
-            'title' => 'Running low: :product',
-            'body' => ':count left.',
-        ],
-        'staff_product_review' => [
-            'title' => 'New review of :product',
-            'body' => ':name gave :rating out of 5.',
         ],
         'staff_property_request' => [
             'title' => 'New request :reference: :request_kind',
@@ -296,7 +220,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'account' => 'Account',
             'news' => 'News',
             'staff' => 'Staff alerts',
-            'orders' => 'Orders',
         ],
         'types' => [
             'new_login' => [
@@ -326,10 +249,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'team_message' => [
                 'label' => 'Messages from the team',
                 'hint' => 'A message the :brand team writes to you.',
-            ],
-            'staff_payment_receipt' => [
-                'label' => 'Transfer receipts',
-                'hint' => 'A member uploads a bank or wallet transfer receipt to confirm.',
             ],
             'staff_partner_payout_request' => [
                 'label' => 'Partner transfer requests',
@@ -385,7 +304,7 @@ AI: :ai_calls tasks, $:ai_cost',
             ],
             'staff_daily_report' => [
                 'label' => 'Daily report',
-                'hint' => 'Every morning: yesterday’s visits, members, checkouts, payments and AI cost.',
+                'hint' => 'Every morning: yesterday’s visits, members, requests, payments and AI cost.',
             ],
             'staff_blog_comment' => [
                 'label' => 'New blog comments',
@@ -414,78 +333,6 @@ AI: :ai_calls tasks, $:ai_cost',
             'follow_up_inactive' => [
                 'label' => 'While you are away',
                 'hint' => 'A note after a long time without signing in.',
-            ],
-            'order_placed' => [
-                'label' => 'Orders placed',
-                'hint' => 'Your order is received.',
-            ],
-            'order_paid' => [
-                'label' => 'Payments',
-                'hint' => 'Your payment for an order is confirmed.',
-            ],
-            'order_shipped' => [
-                'label' => 'Shipping',
-                'hint' => 'Your order leaves our store.',
-            ],
-            'order_shipment' => [
-                'label' => 'Shipment updates',
-                'hint' => 'Your parcel is out for delivery or came back.',
-            ],
-            'order_delivered' => [
-                'label' => 'Deliveries',
-                'hint' => 'Your order is delivered.',
-            ],
-            'order_digital' => [
-                'label' => 'Digital deliveries',
-                'hint' => 'What you bought online is ready.',
-            ],
-            'order_cancelled' => [
-                'label' => 'Cancellations',
-                'hint' => 'An order of yours is cancelled.',
-            ],
-            'order_refunded' => [
-                'label' => 'Refunds',
-                'hint' => 'Money from an order is given back.',
-            ],
-            'order_message' => [
-                'label' => 'Messages about orders',
-                'hint' => 'The store writes to you about an order.',
-            ],
-            'order_request_answered' => [
-                'label' => 'Answers to requests',
-                'hint' => 'The store answers your cancellation or return request.',
-            ],
-            'cart_reminder' => [
-                'label' => 'Cart reminders',
-                'hint' => 'You left items in your cart.',
-            ],
-            'review_reply' => [
-                'label' => 'Review replies',
-                'hint' => 'The store replies to your review.',
-            ],
-            'staff_new_order' => [
-                'label' => 'New orders',
-                'hint' => 'An order is paid, or placed with cash on delivery.',
-            ],
-            'staff_order_paid_late' => [
-                'label' => 'Orders paid late',
-                'hint' => 'An order is paid after it was cancelled for not being paid.',
-            ],
-            'staff_manual_delivery' => [
-                'label' => 'Deliveries by hand',
-                'hint' => 'A paid digital item waits for staff (manual, or no codes or files left).',
-            ],
-            'staff_order_request' => [
-                'label' => 'Customer requests',
-                'hint' => 'A customer asks to cancel or return.',
-            ],
-            'staff_low_stock' => [
-                'label' => 'Low stock',
-                'hint' => 'A product reaches its warning level.',
-            ],
-            'staff_product_review' => [
-                'label' => 'Product reviews',
-                'hint' => 'A customer reviews a product.',
             ],
             'staff_property_request' => [
                 'label' => 'Visitors\' requests',

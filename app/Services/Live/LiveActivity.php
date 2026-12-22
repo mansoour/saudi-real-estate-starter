@@ -2,7 +2,6 @@
 
 namespace App\Services\Live;
 
-use App\Models\Order;
 use App\Models\Property;
 use App\Models\PropertyRequest;
 use App\Support\RealEstateCatalog;
@@ -14,8 +13,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Activity for the live cards: someone booked a viewing, showed interest in a property, saved
- * one to their favourites, asked for a valuation, or ordered from the shop.
- * Never who did it, never private text: only the property, the city or the product. Pages ask only
+ * one to their favourites, or asked for a valuation.
+ * Never who did it, never private text: only the property or the city. Pages ask only
  * for what happened since they opened, so a card always means "just now". Cached briefly as
  * plain arrays.
  */
@@ -26,7 +25,7 @@ class LiveActivity
 
     private const LIMIT = 5;
 
-    public const TYPES = ['viewing_booked', 'interest_shown', 'favorite_added', 'valuation_requested', 'order_placed'];
+    public const TYPES = ['viewing_booked', 'interest_shown', 'favorite_added', 'valuation_requested'];
 
     /** The kinds a sample card can be: about one of the listed properties. */
     public const SAMPLE_TYPES = ['viewing_booked', 'interest_shown', 'favorite_added'];
@@ -95,8 +94,8 @@ class LiveActivity
     }
 
     /**
-     * Requests (viewings, interest, valuations), favourites and paid orders since then, each named
-     * by its property, its city or its first item.
+     * Requests (viewings, interest, valuations) and favourites since then, each named by its
+     * property or its city.
      *
      * @return Collection<int, array{type: string, name: string, at: CarbonInterface}>
      */
@@ -123,11 +122,8 @@ class LiveActivity
             'name' => (string) $properties->get($favorite->property_id)?->localized('title', $locale),
             'at' => Carbon::parse($favorite->created_at),
         ]);
-        $orders = Order::query()->with('items')->where('paid_at', '>=', $since)
-            ->latest('paid_at')->limit($limit)->get()
-            ->map(fn (Order $order) => ['type' => 'order_placed', 'name' => (string) $order->items->first()?->displayName($locale), 'at' => $order->paid_at]);
 
-        return $requests->concat($saved)->concat($orders)
+        return $requests->concat($saved)
             ->filter(fn (array $event) => $event['name'] !== '')
             ->sortByDesc('at')->take($limit)
             ->values();

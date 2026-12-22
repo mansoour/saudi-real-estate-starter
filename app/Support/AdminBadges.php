@@ -6,8 +6,6 @@ use App\Enums\Permission;
 use App\Models\ChatContact;
 use App\Models\ChatMessage;
 use App\Models\KnowledgeQuestion;
-use App\Models\Order;
-use App\Models\OrderRequest;
 use App\Models\PropertyRequest;
 use App\Models\SupportConversation;
 use App\Models\User;
@@ -42,9 +40,9 @@ final class AdminBadges
                     ->where(fn (Builder $q) => $q->whereNull('chat_contacts.inbox_read_at')->orWhereColumn('chat_messages.created_at', '>', 'chat_contacts.inbox_read_at')))->count() : 0,
             'knowledge' => $user->can(Permission::KnowledgeManage->value)
                 ? KnowledgeQuestion::query()->whereIn('status', KnowledgeQuestion::NEEDS_REVIEW)->count() : 0,
-            // Paid (or cash on delivery) orders waiting to be prepared, and customers' open requests.
-            'orders' => $user->can(Permission::StoreView->value)
-                ? Order::query()->toFulfil()->count() + OrderRequest::query()->where('status', 'open')->count() : 0,
+            // Transfer receipts waiting to be checked.
+            'billing' => $user->can(Permission::RequestsManage->value)
+                ? PropertyRequest::query()->where('payment_status', 'review')->count() : 0,
         ]);
     }
 

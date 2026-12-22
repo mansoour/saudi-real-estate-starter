@@ -12,7 +12,7 @@ running (scheduler, queue, backups, alerts, updates) is in [operations.md](opera
 | Web server | Nginx or Apache (or LiteSpeed) with the document root at `public/`, HTTPS only |
 | Node | 22, only to build the front end (`npm run build`); not needed at run time |
 | Processes | cron for the scheduler and one queue worker ([operations.md](operations.md)) |
-| Outbound HTTPS | Resend, Gemini, Tuwaiq Pay, Telegram, YCloud and your storage provider, for the integrations you use |
+| Outbound HTTPS | Resend, Gemini, Telegram, YCloud and your storage provider, for the integrations you use |
 
 One application server is enough to start. To run several, put sessions, cache and queue on Redis
 and switch the `media` disk to object storage.

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\RequestForm;
 use App\Services\Properties\PropertyRequests;
+use App\Support\Tracking;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class CustomRequestFormController extends Controller
             array_filter((array) __('requests.fields'), 'is_string'),
         );
         $saved = $this->requests->submit($key, $data, $request->user());
+        app(Tracking::class)->lead($saved);
 
         return $saved->payment_status === 'pending'
             ? redirect()->to($saved->paymentUrl())

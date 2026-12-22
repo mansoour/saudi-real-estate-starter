@@ -53,10 +53,8 @@ notifies staff by email and WhatsApp.
   commission, and the marketer sees it in the portal.
 - **Remove:** subscription plans (pricing, billing, usage limits), the community forum and
   the Chrome extension.
-- **Keep:** the shop, cart and checkout stay for now, empty: no demo products or categories,
-  and its sections are off the home page (2026-12-21). Staff can add categories and products
-  in Admin > Store and switch the sections on in Admin > Home page. The member app (`/app`)
-  stays too.
+- **Keep:** the member app (`/app`): favourites, requests and payments. The shop was kept empty
+  at first, then removed with its online payments on 2026-12-22 (ADR-020).
 
 ## Build plan
 
@@ -123,8 +121,8 @@ notifies staff by email and WhatsApp.
   why us, how it works, reviews, questions and a closing call. Every section is switched on or
   off and reworded in Admin > Home page. The starter's animated hero is still there, off by
   default.
-- **Shop:** kept but empty, and off the home page. Add categories and products in Admin >
-  Store, then switch on the shop sections in Admin > Home page if wanted.
+- **Payments:** request forms and owner listings can cost a deposit or a fee, paid by bank or
+  e-wallet transfer with a receipt (Admin > Payments). There is no shop.
 - **About, help, reviews, contact:** written for a real estate office. The help questions are
   seeded once (Admin > FAQs edits them).
 - **Policies:** privacy, terms, cookies and refunds are written for a licensed real estate
@@ -151,7 +149,7 @@ notifies staff by email and WhatsApp.
   featured properties in a scrolling row, and client reviews. The opening and About pictures
   and the tour video are set in Admin > Home page; until then the shipped photos
   (`public/images/home`) show, the opening flipped on English pages. The other sections (services, cities, counts, why us, how it works,
-  questions, closing call, shop) are off and can be switched on there.
+  questions, closing call) are off and can be switched on there.
 - **Header:** the menu (Home, Properties, About, Reviews, Blog, Contact) and a "Browse
   properties" button; it is clear over the home page's opening until the page scrolls.
 - **Footer:** dark green, with quick links, services, property types, the newsletter and the

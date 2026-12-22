@@ -79,7 +79,7 @@
                                 @endphp
                                 <tr>
                                     <td class="px-4 py-2 text-gray-600">{{ $date($commission->created_at) }}</td>
-                                    <td class="px-4 py-2">@if ($commission->payment)<a href="{{ route('admin.payments.show', $commission->payment) }}" class="text-brand-700 underline">{{ $commission->payment->reference() }}</a>@else<span class="text-xs text-gray-500" dir="auto">{{ $commission->note ?? ($commission->amount < 0 ? __('partners.dashboard.refund_adjustment') : '—') }}</span>@endif</td>
+                                    <td class="px-4 py-2"><span class="text-xs text-gray-500" dir="auto">{{ $commission->note ?? ($commission->amount < 0 ? __('partners.dashboard.refund_adjustment') : '—') }}</span></td>
                                     <td class="px-4 py-2 tabular-nums">{{ \App\Billing\Money::amount((float) $commission->base_amount, $commission->currency) }}</td>
                                     <td class="px-4 py-2 font-semibold tabular-nums">{{ \App\Billing\Money::amount((float) $commission->amount, $commission->currency) }} <span class="text-xs font-normal text-gray-500">{{ $commission->percent }}%</span></td>
                                     <td class="px-4 py-2 text-xs">{{ __("partners.dashboard.states.{$state}") }}@if ($state === 'pending') · {{ $date($commission->available_at) }}@endif</td>

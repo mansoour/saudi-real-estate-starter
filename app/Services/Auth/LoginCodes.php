@@ -2,11 +2,11 @@
 
 namespace App\Services\Auth;
 
-use App\Billing\Payments\Checkout;
 use App\Models\LoginCode;
 use App\Models\User;
 use App\Notifications\LoginCodeNotification;
 use App\Services\WhatsApp\YCloudClient;
+use App\Support\MobileNumber;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -70,7 +70,7 @@ class LoginCodes
 
         return match ($channel) {
             'email' => filter_var($value, FILTER_VALIDATE_EMAIL) ? mb_strtolower($value) : null,
-            'phone' => Checkout::normalizeMobile($value),
+            'phone' => MobileNumber::normalize($value),
             default => null,
         };
     }

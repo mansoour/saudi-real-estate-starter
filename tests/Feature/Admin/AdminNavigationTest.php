@@ -20,8 +20,8 @@ class AdminNavigationTest extends TestCase
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.dashboard'))->assertOk()
             ->assertSeeInOrder([
                 __('admin.sections.insights'),
-                __('admin.nav.groups.store'), __('admin.sections.orders'), __('admin.sections.catalog'), __('admin.sections.store_setup'),
-                __('admin.nav.groups.members'), __('admin.nav.members'), __('admin.sections.billing'),
+                __('admin.nav.groups.properties'), __('admin.nav.requests'), __('admin.nav.payments'), __('admin.nav.request_forms'),
+                __('admin.nav.groups.members'), __('admin.nav.members'),
                 __('admin.nav.groups.marketing'), __('admin.sections.marketing'),
                 __('admin.nav.groups.website'), __('admin.homepage.title'), __('admin.nav.branding'),
                 __('admin.nav.groups.communication'), __('admin.nav.support'),

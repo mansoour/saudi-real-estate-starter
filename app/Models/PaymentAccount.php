@@ -11,9 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * An account members can pay into by hand (Admin → Billing → Payment accounts): a bank
- * account for a transfer, or a mobile wallet (STC Pay, urpay, Barq…). A member who pays this
- * way uploads the receipt, and staff confirm it before the plan starts.
+ * An account visitors pay into by hand (Admin > Payments > Payment accounts): a bank account for
+ * a transfer, or a mobile wallet (STC Pay, urpay, Barq…). A visitor paying for a request this way
+ * uploads the receipt, and staff confirm it on the request.
  */
 #[Fillable(['kind', 'provider', 'label', 'account_name', 'iban', 'account_number', 'phone', 'note', 'is_active', 'sort_order'])]
 class PaymentAccount extends Model
@@ -33,10 +33,10 @@ class PaymentAccount extends Model
         return ['note' => 'array', 'is_active' => 'boolean', 'sort_order' => 'integer'];
     }
 
-    /** @return HasMany<Payment, $this> */
-    public function payments(): HasMany
+    /** The requests visitors paid into this account. @return HasMany<PropertyRequest, $this> */
+    public function propertyRequests(): HasMany
     {
-        return $this->hasMany(Payment::class);
+        return $this->hasMany(PropertyRequest::class);
     }
 
     /**

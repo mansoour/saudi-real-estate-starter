@@ -38,7 +38,7 @@ class Footer
         // Empty until staff fill them in (Admin -> Branding -> Footer): registration details,
         // the business seal and logos are set per site; the social accounts start as the office's own.
         return [
-            'show_logo' => true, 'show_tagline' => false, 'show_payment_provider' => true,
+            'show_logo' => true, 'show_tagline' => false,
             'description' => ['ar' => __('ui.footer.description', [], 'ar'), 'en' => __('ui.footer.description', [], 'en')],
             'legal_text' => ['en' => '', 'ar' => ''],
             'contact_text' => ['en' => (string) config('saas.support_email'), 'ar' => (string) config('saas.support_email')],
@@ -115,7 +115,7 @@ class Footer
     {
         return match (true) {
             ! $this->all()['seal_mobile'] => 'off',
-            str_starts_with((string) $route, 'store.checkout') => 'float',
+            $route === 'requests.payment' => 'float',
             $hasFooter => 'footer',
             default => 'off',
         };
@@ -159,7 +159,6 @@ class Footer
         foreach (['show_logo', 'show_tagline', 'seal_enabled'] as $flag) {
             $values[$flag] = (bool) $values[$flag];
         }
-        $values['show_payment_provider'] = (bool) ($values['show_payment_provider'] ?? $current['show_payment_provider'] ?? true);
         $values['seal_pages'] = array_values(array_intersect(self::SEAL_PAGES, (array) ($values['seal_pages'] ?? [])));
         $values['seal_mobile'] = (bool) ($values['seal_mobile'] ?? true);
         $values['seal_desktop'] = (bool) ($values['seal_desktop'] ?? true);

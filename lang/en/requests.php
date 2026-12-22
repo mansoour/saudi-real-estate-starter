@@ -410,4 +410,25 @@ return [
         'submit' => 'Send and continue to payment',
         'next' => 'After sending, the payment page shows where to transfer :amount; then you upload the receipt.',
     ],
+    'payments_admin' => [
+        'title' => 'Payments',
+        'intro' => 'What visitors paid for requests and owners\' listings. Receipts waiting to be checked come first; open a request to confirm a payment, refund it or ask for another receipt.',
+        'accounts' => 'Payment accounts',
+        'all' => 'All',
+        'search' => 'Name, mobile, reference or R-00012',
+        'empty' => 'No payments yet.',
+        'totals' => [
+            'review' => 'Receipts to check',
+            'paid_month' => 'Paid this month',
+            'paid_all' => 'Paid in all',
+            'refunded_all' => 'Refunded in all',
+        ],
+        'columns' => [
+            'request' => 'Request',
+            'visitor' => 'Visitor',
+            'due' => 'Due',
+            'paid' => 'Paid',
+            'account' => 'Paid into',
+        ],
+    ],
 ];

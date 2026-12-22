@@ -28,7 +28,7 @@
          data-sample="{{ $samples ? (int) $settings->get('engagement.activity_sample_minutes') * 60000 : 0 }}"
          class="activity-card fixed bottom-4 start-4 z-30 flex w-80 max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-[0_10px_28px_-12px_rgb(0_0_0/.2)]">
         <span class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-800 text-accent" aria-hidden="true">
-            @foreach (['viewing_booked' => 'calendar-check', 'interest_shown' => 'heart-handshake', 'favorite_added' => 'heart', 'valuation_requested' => 'calculator', 'order_placed' => 'shopping-bag'] as $type => $icon)
+            @foreach (['viewing_booked' => 'calendar-check', 'interest_shown' => 'heart-handshake', 'favorite_added' => 'heart', 'valuation_requested' => 'calculator'] as $type => $icon)
                 <span data-icon="{{ $type }}" @if (! $loop->first) hidden @endif>@svg('lucide-'.$icon, 'h-5 w-5')</span>
             @endforeach
             <span class="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white"></span>

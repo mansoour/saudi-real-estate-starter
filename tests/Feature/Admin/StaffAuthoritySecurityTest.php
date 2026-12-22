@@ -56,20 +56,20 @@ class StaffAuthoritySecurityTest extends TestCase
             ->assertSessionHasNoErrors();
     }
 
-    public function test_the_settings_form_does_not_write_payment_page_or_storage_settings(): void
+    public function test_the_settings_form_does_not_write_page_or_storage_settings(): void
     {
         Role::findOrCreate('settings_only', 'web')->givePermissionTo([Permission::AdminAccess->value, Permission::SettingsManage->value]);
         $staff = $this->staff('settings_only');
         $settings = app(SettingsService::class);
-        $before = [$settings->get('payments.environment'), $settings->get('pages.hidden'), $settings->get('storage.r2_places')];
+        $before = [$settings->get('pages.hidden'), $settings->get('storage.r2_places')];
 
         $this->actingAsStaff($staff)->put(route('admin.settings.update'), ['settings' => [
-            'payments_environment' => 'production', 'pages_hidden' => ['about'], 'storage_r2_places' => ['avatars'],
+            'pages_hidden' => ['about'], 'storage_r2_places' => ['avatars'],
         ]]);
 
         app()->forgetInstance(SettingsService::class);
         $settings = app(SettingsService::class);
-        $this->assertSame($before, [$settings->get('payments.environment'), $settings->get('pages.hidden'), $settings->get('storage.r2_places')]);
+        $this->assertSame($before, [$settings->get('pages.hidden'), $settings->get('storage.r2_places')]);
     }
 
     public function test_the_knowledge_test_answers_as_a_member_only_for_staff_who_may_view_members(): void

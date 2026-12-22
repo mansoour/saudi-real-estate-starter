@@ -4,7 +4,6 @@ namespace App\Settings;
 
 use App\Branding\Footer;
 use App\Services\Live\LiveActivity;
-use App\Store\Orders\OrderWhatsApp;
 use App\Support\CloudStorage;
 use App\Support\SitePages;
 use InvalidArgumentException;
@@ -17,7 +16,7 @@ use InvalidArgumentException;
 class SettingsRegistry
 {
     /** Sections of the settings page, in order. */
-    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'store', 'follow_ups', 'blog', 'engagement', 'storage', 'live_cards', 'partners', 'staff_alerts', 'telegram_posts'];
+    public const GROUPS = ['general', 'contact', 'search', 'appearance', 'security', 'maintenance', 'follow_ups', 'blog', 'engagement', 'storage', 'live_cards', 'partners', 'staff_alerts', 'telegram_posts'];
 
     /** @var array<string, SettingDefinition> */
     private array $definitions;
@@ -125,46 +124,11 @@ class SettingsRegistry
             new SettingDefinition('partners.min_payout', 'integer', 100, ['min:0', 'max:100000'], nullable: false, group: 'partners'),
             new SettingDefinition('partners.payout_days', 'integer', 7, ['min:1', 'max:60'], nullable: false, group: 'partners'),
 
-            // The store (Store → Settings): checkout, payment ways, tax, stock, orders, reviews and returns.
-            new SettingDefinition('store.enabled', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.catalog_only', 'boolean', false, nullable: false, group: 'store'),
-            new SettingDefinition('store.guest_checkout', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.phone_required', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.default_country', 'string', 'SA', ['size:2', 'alpha'], nullable: false, group: 'store'),
-            new SettingDefinition('store.min_order', 'integer', 0, ['min:0', 'max:1000000'], nullable: false, group: 'store'),
-            new SettingDefinition('store.pay_online', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.pay_transfer', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.pay_cod', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.pay_tabby', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.pay_tamara', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.cod_max', 'integer', 0, ['min:0', 'max:1000000'], nullable: false, group: 'store'),
-            new SettingDefinition('store.tax_percent', 'decimal', 15.0, ['min:0', 'max:50'], nullable: false, group: 'store'),
-            new SettingDefinition('store.prices_include_tax', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.tax_shipping', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.tax_number', 'string', null, ['max:30'], group: 'store'),
-            new SettingDefinition('store.seller_name', 'string', null, ['max:150'], group: 'store'),
-            new SettingDefinition('store.hold_hours', 'integer', 24, ['min:1', 'max:336'], nullable: false, group: 'store'),
-            new SettingDefinition('store.low_stock', 'integer', 5, ['min:0', 'max:10000'], nullable: false, group: 'store'),
-            new SettingDefinition('store.show_stock', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.complete_after_days', 'integer', 7, ['min:0', 'max:90'], nullable: false, group: 'store'),
-            new SettingDefinition('store.cancel_requests', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.return_days', 'integer', 14, ['min:0', 'max:365'], nullable: false, group: 'store'),
-            new SettingDefinition('store.reviews', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.wishlist', 'boolean', true, nullable: false, group: 'store'),
-            new SettingDefinition('store.download_limit', 'integer', 5, ['min:0', 'max:1000'], nullable: false, group: 'store'),
-            new SettingDefinition('store.download_days', 'integer', 30, ['min:0', 'max:3650'], nullable: false, group: 'store'),
-            new SettingDefinition('store.cart_reminder_hours', 'integer', 0, ['min:0', 'max:336'], nullable: false, group: 'store'),
             // Marketing tags (App\Support\Tracking): each on once its id is entered; they load only after "Accept all".
             new SettingDefinition('tracking.ga4_id', 'string', '', ['max:20', 'regex:/^(G-[A-Z0-9]{4,16})?$/'], nullable: false, group: 'tracking'),
             new SettingDefinition('tracking.meta_pixel_id', 'string', '', ['max:20', 'regex:/^\d{0,20}$/'], nullable: false, group: 'tracking'),
             new SettingDefinition('tracking.tiktok_pixel_id', 'string', '', ['max:30', 'regex:/^[A-Z0-9]{0,30}$/'], nullable: false, group: 'tracking'),
             new SettingDefinition('tracking.snap_pixel_id', 'string', '', ['max:36', 'regex:/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$/'], nullable: false, group: 'tracking'),
-            // WhatsApp (App\Store\Orders\OrderWhatsApp): order updates to the customer's phone, and the cash on delivery confirmation.
-            new SettingDefinition('store.whatsapp_updates', 'boolean', false, nullable: false, group: 'store'),
-            new SettingDefinition('store.whatsapp_types', 'choices', OrderWhatsApp::DEFAULT_TYPES, nullable: false, group: 'store', options: OrderWhatsApp::TYPES),
-            new SettingDefinition('store.cod_confirm', 'boolean', false, nullable: false, group: 'store'),
-            new SettingDefinition('store.cod_confirm_template', 'string', '', ['max:100', 'regex:/^[a-z0-9_]*$/'], nullable: false, group: 'store'),
-            new SettingDefinition('store.checkout_note', 'localized', null, ['max:500'], group: 'store'),
 
             // Minutes between two posts in the same Telegram channel or group (0: each at once), on Telegram → Posts.
             new SettingDefinition('telegram.post_interval_minutes', 'integer', 30, ['min:0', 'max:1440'], nullable: false, group: 'telegram_posts'),
@@ -174,33 +138,6 @@ class SettingsRegistry
 
             new SettingDefinition('maintenance.enabled', 'boolean', false, nullable: false, group: 'maintenance'),
             new SettingDefinition('maintenance.message', 'localized', null, ['max:500'], group: 'maintenance'),
-
-            // Online payments (Tuwaiq Pay), managed on the Integrations page, not the Settings page.
-            new SettingDefinition('payments.enabled', 'boolean', false, nullable: false, group: 'payments'),
-            // Which online payment takes payments (one at a time): Paymob, or Tuwaiq Pay kept for later.
-            new SettingDefinition('payments.provider', 'choice', 'tuwaiqpay', nullable: false, group: 'payments', options: ['paymob', 'tuwaiqpay']),
-            new SettingDefinition('paymob.enabled', 'boolean', false, nullable: false, group: 'payments'),
-            new SettingDefinition('paymob.embedded', 'boolean', true, nullable: false, group: 'payments'),
-            new SettingDefinition('paymob.apple_domain_file', 'string', '', ['max:20000'], nullable: false, group: 'payments'),
-            new SettingDefinition('paymob.card_integration_id', 'string', '', ['max:20', 'regex:/^\d*$/'], nullable: false, group: 'payments'),
-            new SettingDefinition('paymob.applepay_integration_id', 'string', '', ['max:20', 'regex:/^\d*$/'], nullable: false, group: 'payments'),
-            // Tabby and Tamara (instalments, shop orders only): on or off and their account details; keys in Integrations.
-            new SettingDefinition('tabby.enabled', 'boolean', false, nullable: false, group: 'payments'),
-            new SettingDefinition('tabby.merchant_code', 'string', '', ['max:64', 'regex:/^[A-Za-z0-9_\-]*$/'], nullable: false, group: 'payments'),
-            new SettingDefinition('tamara.enabled', 'boolean', false, nullable: false, group: 'payments'),
-            new SettingDefinition('tamara.environment', 'choice', 'sandbox', nullable: false, group: 'payments', options: ['sandbox', 'production']),
-            new SettingDefinition('payments.environment', 'choice', 'uat', nullable: false, group: 'payments', options: ['uat', 'production']),
-            new SettingDefinition('payments.username_type', 'choice', 'MOBILE', nullable: false, group: 'payments', options: ['MOBILE', 'EMAIL']),
-            new SettingDefinition('payments.methods', 'string', 'MADA,VISA,MASTER,APPLE_PAY,STC_PAY', ['max:100', 'regex:/^(VISA|MASTER|MADA|AMEX|STC_PAY|APPLE_PAY)(,(VISA|MASTER|MADA|AMEX|STC_PAY|APPLE_PAY))*$/'], nullable: false, group: 'payments'),
-            new SettingDefinition('payments.bill_days', 'integer', 1, ['min:1', 'max:30'], nullable: false, group: 'payments'),
-            new SettingDefinition('payments.include_vat', 'boolean', false, nullable: false, group: 'payments'),
-            // Bank transfer and wallets (Admin → Billing → Payment accounts): the hours staff take to confirm a
-            // receipt (told to members) and the days a member has to upload it before the payment lapses.
-            new SettingDefinition('payments.review_hours', 'integer', 6, ['min:1', 'max:72'], nullable: false, group: 'payments'),
-            new SettingDefinition('payments.transfer_days', 'integer', 3, ['min:1', 'max:14'], nullable: false, group: 'payments'),
-            // The ways to pay switched on at checkout (App\Billing\Payments\PaymentMethods); the rest show as coming soon.
-            new SettingDefinition('payments.methods_enabled', 'choices', ['bank_transfer', 'wallet_transfer'], nullable: false, group: 'payments',
-                options: ['bank_transfer', 'wallet_transfer', 'mada', 'visa', 'mastercard', 'apple_pay', 'samsung_pay', 'google_pay', 'amex', 'maestro', 'tabby', 'tamara']),
 
             new SettingDefinition('appearance.default_locale', 'locale', config('saas.default_locale', 'en'), nullable: false, group: 'appearance'),
             new SettingDefinition('appearance.dark_mode', 'boolean', false, nullable: false, group: 'appearance'),

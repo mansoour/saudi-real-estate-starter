@@ -20,7 +20,7 @@ class CampaignReport
     ];
 
     /**
-     * @return array<string, array{visits: int, visitors: int, signups: int, checkouts: int, paid: int, revenue: float}>
+     * @return array<string, array{visits: int, visitors: int, signups: int, requests: int, paid: int, revenue: float}>
      */
     public function byTags(CarbonInterface $since): array
     {
@@ -28,7 +28,7 @@ class CampaignReport
         $key = fn (object $row) => $row->s.'|'.$row->m.'|'.$row->c;
         $rows = [];
         $add = function (object $row, array $values) use (&$rows, $key) {
-            $rows[$key($row)] = array_merge($rows[$key($row)] ?? ['visits' => 0, 'visitors' => 0, 'signups' => 0, 'checkouts' => 0, 'paid' => 0, 'revenue' => 0.0], $values);
+            $rows[$key($row)] = array_merge($rows[$key($row)] ?? ['visits' => 0, 'visitors' => 0, 'signups' => 0, 'requests' => 0, 'paid' => 0, 'revenue' => 0.0], $values);
         };
         $sessions = fn () => DB::table('analytics_sessions')->whereNotNull('analytics_sessions.utm_source')->where('analytics_sessions.started_at', '>=', $since);
 
@@ -43,20 +43,20 @@ class CampaignReport
             $add($row, ['signups' => (int) $row->signups]);
         }
 
-        // Shop orders placed at or after such a visit by the same visitor's account, those paid and what was paid.
+        // Requests sent at or after such a visit from the same visitor's account, those paid and what was paid.
         foreach ($sessions()->join('analytics_visitors', 'analytics_visitors.id', '=', 'analytics_sessions.visitor_id')
-            ->join('orders', 'orders.user_id', '=', 'analytics_visitors.user_id')->whereColumn('orders.created_at', '>=', 'analytics_sessions.started_at')
-            ->selectRaw("{$this->select()}, count(distinct orders.id) as checkouts, count(distinct case when orders.paid_at is not null then orders.id end) as paid")
+            ->join('property_requests', 'property_requests.user_id', '=', 'analytics_visitors.user_id')->whereColumn('property_requests.created_at', '>=', 'analytics_sessions.started_at')
+            ->selectRaw("{$this->select()}, count(distinct property_requests.id) as requests, count(distinct case when property_requests.paid_at is not null then property_requests.id end) as paid")
             ->groupByRaw($tags)->get() as $row) {
-            $add($row, ['checkouts' => (int) $row->checkouts, 'paid' => (int) $row->paid]);
+            $add($row, ['requests' => (int) $row->requests, 'paid' => (int) $row->paid]);
         }
         foreach ($sessions()->join('analytics_visitors', 'analytics_visitors.id', '=', 'analytics_sessions.visitor_id')
-            ->join('orders', 'orders.user_id', '=', 'analytics_visitors.user_id')->whereColumn('orders.created_at', '>=', 'analytics_sessions.started_at')
-            ->whereNotNull('orders.paid_at')
-            ->selectRaw("{$this->select()}, orders.id as order_id, orders.total as total")
+            ->join('property_requests', 'property_requests.user_id', '=', 'analytics_visitors.user_id')->whereColumn('property_requests.created_at', '>=', 'analytics_sessions.started_at')
+            ->whereNotNull('property_requests.paid_at')
+            ->selectRaw("{$this->select()}, property_requests.id as request_id, property_requests.paid_amount as total")
             ->distinct()->get()->groupBy(fn (object $row) => $key($row)) as $group) {
             $first = $group->first();
-            $add($first, ['revenue' => (float) $group->unique('order_id')->sum('total')]);
+            $add($first, ['revenue' => (float) $group->unique('request_id')->sum('total')]);
         }
 
         return $rows;

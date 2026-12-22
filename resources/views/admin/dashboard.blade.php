@@ -12,10 +12,10 @@
         <p class="text-xs text-gray-500">{{ now()->timezone(config('saas.business_timezone'))->translatedFormat('l j F Y, H:i') }}</p>
     </div>
 
-    {{-- The store's day --}}
-    @if ($storeFigures !== [])
-        <x-admin.stats class="mt-6" data-test="dashboard-store" :items="collect($storeFigures)->map(fn ($data, $figure) => [
-            'label' => __('admin.dashboard.figures.'.$figure), 'value' => $data['value'], 'icon' => $data['icon'], 'tone' => $figure === 'to_prepare' ? 'accent' : 'brand',
+    {{-- The office's day --}}
+    @if ($officeFigures !== [])
+        <x-admin.stats class="mt-6" data-test="dashboard-office" :items="collect($officeFigures)->map(fn ($data, $figure) => [
+            'label' => __('admin.dashboard.figures.'.$figure), 'value' => $data['value'], 'icon' => $data['icon'], 'tone' => $figure === 'listings_waiting' ? 'accent' : 'brand',
         ])->values()->all()" />
     @endif
 
@@ -71,23 +71,20 @@
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
-        @if ($latestOrders->isNotEmpty())
-            <section class="rounded-xl border border-gray-200 bg-white p-5" aria-labelledby="latest-orders-title" data-test="dashboard-orders">
+        @if ($latestRequests->isNotEmpty())
+            <section class="rounded-xl border border-gray-200 bg-white p-5" aria-labelledby="latest-requests-title" data-test="dashboard-requests">
                 <div class="flex items-center justify-between">
-                    <h2 id="latest-orders-title" class="font-semibold">{{ __('admin.dashboard.latest_orders') }}</h2>
-                    <a href="{{ route('admin.store.orders.index') }}" class="text-sm text-brand-700 hover:underline">{{ __('admin.dashboard.see_all') }}</a>
+                    <h2 id="latest-requests-title" class="font-semibold">{{ __('admin.dashboard.latest_requests') }}</h2>
+                    <a href="{{ route('admin.requests.index') }}" class="text-sm text-brand-700 hover:underline">{{ __('admin.dashboard.see_all') }}</a>
                 </div>
                 <ul class="mt-3 divide-y divide-gray-100">
-                    @foreach ($latestOrders as $order)
+                    @foreach ($latestRequests as $item)
                         <li class="flex items-center justify-between gap-3 py-2 text-sm">
-                            <a href="{{ route('admin.store.orders.show', $order) }}" class="min-w-0 hover:underline">
-                                <span class="block truncate font-medium">{{ $order->label() }} · {{ $order->customer_name }}</span>
-                                <span class="block truncate text-xs text-gray-500">{{ trans_choice('store.orders.items_count', $order->items->sum('quantity'), ['count' => $order->items->sum('quantity')]) }} · {{ __('store.payment_methods.'.$order->payment_method) }}</span>
+                            <a href="{{ route('admin.requests.show', $item) }}" class="min-w-0 hover:underline">
+                                <span class="block truncate font-medium"><span dir="ltr">{{ $item->reference() }}</span> · {{ $item->name }}</span>
+                                <span class="block truncate text-xs text-gray-500">{{ $item->kindLabel() }}</span>
                             </a>
-                            <span class="shrink-0 text-end">
-                                <span class="block font-medium tabular-nums">{{ $order->money($order->total) }}</span>
-                                @include('store.orders._status', ['order' => $order])
-                            </span>
+                            <span class="shrink-0 text-xs text-gray-500">{{ $item->created_at->locale(app()->getLocale())->diffForHumans() }}</span>
                         </li>
                     @endforeach
                 </ul>
@@ -121,15 +118,15 @@
                     <a href="{{ route('admin.payments.index') }}" class="text-sm text-brand-700 hover:underline">{{ __('admin.dashboard.see_all') }}</a>
                 </div>
                 <ul class="mt-3 divide-y divide-gray-100">
-                    @foreach ($latestPayments as $payment)
+                    @foreach ($latestPayments as $item)
                         <li class="flex items-center justify-between gap-3 py-2 text-sm">
-                            <a href="{{ route('admin.payments.show', $payment) }}" class="min-w-0 hover:underline">
-                                <span class="block truncate font-medium">{{ $payment->user?->name ?? '—' }}</span>
-                                <span class="block truncate text-xs text-gray-500">{{ $payment->itemLabel() }}</span>
+                            <a href="{{ route('admin.requests.show', $item) }}" class="min-w-0 hover:underline">
+                                <span class="block truncate font-medium">{{ $item->name }}</span>
+                                <span class="block truncate text-xs text-gray-500"><span dir="ltr">{{ $item->reference() }}</span> · {{ $item->kindLabel() }}</span>
                             </a>
                             <span class="shrink-0 text-end">
-                                <span class="block font-medium tabular-nums" dir="ltr">{{ number_format((float) $payment->amount, 2) }} {{ $payment->currency }}</span>
-                                <x-payment-status :status="$payment->status" />
+                                <span class="block font-medium tabular-nums">{{ \App\Billing\Money::amount((float) ($item->paid_amount ?? $item->payment_amount), (string) config('saas.currency', 'SAR')) }}</span>
+                                <span class="text-xs text-gray-500">{{ __('requests.payment.statuses.'.$item->payment_status) }}</span>
                             </span>
                         </li>
                     @endforeach

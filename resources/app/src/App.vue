@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, CircleHelp, FileText, Heart, House, Inbox, LayoutDashboard, LogIn, Menu, PanelLeftClose, PanelLeftOpen, ShieldCheck, X } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, CircleHelp, FileText, Heart, House, Inbox, LayoutDashboard, LogIn, Menu, PanelLeftClose, PanelLeftOpen, Receipt, ShieldCheck, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { startSectionMotion } from '../../js/section-motion';
 import { useI18n } from 'vue-i18n';
@@ -32,6 +32,7 @@ const sectionGroups = computed<SectionGroup[]>(() => [
         { name: 'home', label: 'app.tabs.home', icon: House },
         { name: 'favorites', label: 'app.tabs.favorites', icon: Heart },
         { name: 'requests', label: 'app.tabs.requests', icon: Inbox },
+        { name: 'payments', label: 'app.tabs.payments', icon: Receipt },
     ] },
 ].map((group) => ({ ...group, links: (group.links as Array<SectionGroup['links'][number] & { feature?: string }>).filter((link) => !link.feature || session.hasFeature(link.feature)) }))
     .filter((group) => group.links.length > 0));

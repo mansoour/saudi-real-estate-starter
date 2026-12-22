@@ -8,6 +8,7 @@ use App\Models\Property;
 use App\Models\PropertyRequest;
 use App\Models\RequestForm;
 use App\Services\Properties\PropertyRequests;
+use App\Support\Tracking;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -95,6 +96,7 @@ class PropertyRequestController extends Controller
 
     private function sent(PropertyRequest $saved, string $back): RedirectResponse
     {
+        app(Tracking::class)->lead($saved);
         if ($saved->payment_status === 'pending') {
             return redirect()->to($saved->paymentUrl());
         }

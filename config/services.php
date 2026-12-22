@@ -85,47 +85,6 @@ return [
         'secret_key' => null,
     ],
 
-    // Paymob's Intention API and Unified Checkout (App\Billing\Payments\PaymobClient). The keys are
-    // entered in Admin → Integrations → Paymob; the base address is Paymob's region (Saudi Arabia).
-    'paymob' => [
-        'base_url' => env('PAYMOB_BASE_URL', 'https://ksa.paymob.com'),
-        'secret_key' => null,
-        'public_key' => null,
-        'hmac_secret' => null,
-        'api_key' => null,
-    ],
-
-    // Tabby pay-in-4 for shop orders (App\Billing\Payments\TabbyClient, https://docs.tabby.ai). The
-    // secret key is entered in Admin → Integrations → Tabby; test keys (sk_test_) use the same host.
-    'tabby' => [
-        'base_url' => env('TABBY_BASE_URL', 'https://api.tabby.sa'),
-        'secret_key' => null,
-    ],
-
-    // Tamara instalments for shop orders (App\Billing\Payments\TamaraClient, https://docs.tamara.co).
-    // The API and notification tokens are entered in Admin → Integrations → Tamara.
-    'tamara' => [
-        'api_token' => null,
-        'notification_token' => null,
-        'base_urls' => [
-            'sandbox' => 'https://api-sandbox.tamara.co',
-            'production' => 'https://api.tamara.co',
-        ],
-    ],
-
-    // Tuwaiq Pay one-time bills (App\Billing\Payments\TuwaiqPayClient). The login and the
-    // webhook token are entered in Admin → Integrations; the base URLs come from their docs
-    // (https://tuwaiqpay.com.sa/docs, API v2.0).
-    'tuwaiqpay' => [
-        'username' => null,
-        'password' => null,
-        'webhook_token' => null,
-        'base_urls' => [
-            'uat' => 'https://onboarding-uat.tuwaiqpay.com.sa/api/v1',
-            'production' => 'https://onboarding-prod.tuwaiqpay.com.sa/api/v1',
-        ],
-    ],
-
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

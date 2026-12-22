@@ -8,7 +8,7 @@
         <div class="grid gap-6 lg:grid-cols-2">
             <fieldset class="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
                 <legend class="px-1 font-semibold">{{ __('admin.footer.identity') }}</legend>
-                @foreach (['show_logo', 'show_tagline', 'show_payment_provider'] as $key)
+                @foreach (['show_logo', 'show_tagline'] as $key)
                     <label class="flex items-center gap-2 text-sm">
                         <input type="hidden" name="{{ $key }}" value="0">
                         <input type="checkbox" name="{{ $key }}" value="1" @checked(old($key, $footer[$key] ?? true)) class="rounded border-gray-300 text-brand-600">

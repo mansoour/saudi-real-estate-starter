@@ -13,7 +13,6 @@ use App\Services\Chats\ChatMedia;
 use App\Services\Knowledge\KnowledgeAnswerer;
 use App\Services\Knowledge\KnowledgeLibrary;
 use App\Settings\SettingsService;
-use App\Store\Orders\OrderWhatsApp;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -76,16 +75,6 @@ class WhatsAppConversation
     {
         if ($kind === 'button' && str_starts_with($text, 'fb:')) {
             $this->feedback(substr($text, 3));
-
-            return;
-        }
-
-        // A shop order's confirmation: its Confirm or Cancel button.
-        if ($kind === 'button' && str_starts_with($text, 'cod:')) {
-            $reply = app(OrderWhatsApp::class)->answer($text, (string) $this->contact->phone);
-            if ($reply !== null) {
-                $this->send($reply);
-            }
 
             return;
         }
