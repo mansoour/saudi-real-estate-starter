@@ -1881,3 +1881,10 @@ textarea.form-field { min-height: 6rem; }
 @media (prefers-reduced-motion: reduce) { .auth-spinner { animation-duration: 1.6s; } }
 .password-code-option { display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; border-radius: 1rem; border: 1px solid rgb(var(--text) / .12); background: #fff; transition: border-color .15s ease, background .15s ease; }
 .password-code-option:hover { border-color: rgb(var(--primary)); background: rgb(var(--cream)); }
+
+/*
+ * Arabic letters are joined, so they are never spaced out: every Arabic element gets normal letter
+ * spacing, whatever tracking-* class or rule it carries (kickers, labels, badges, admin headings).
+ * Text marked as another language inside an Arabic page (lang="en") keeps its own spacing.
+ */
+:lang(ar) { letter-spacing: normal !important; }
