@@ -83,6 +83,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyRequestController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\RequestInvoiceController;
 use App\Http\Controllers\ResendWebhookController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ShareImageController;
@@ -144,6 +145,7 @@ Route::post('/properties/{property:slug}/favorite', [FavoriteController::class, 
 // Forms staff added (Admin > Properties > Request forms).
 Route::get('/forms/{key}', [CustomRequestFormController::class, 'show'])->where('key', '[a-z0-9-]+')->name('forms.show');
 Route::post('/forms/{key}', [CustomRequestFormController::class, 'store'])->where('key', '[a-z0-9-]+')->middleware('throttle:requests')->name('forms.store');
+Route::get('/invoices/{request}', RequestInvoiceController::class)->whereNumber('request')->middleware(['signed', 'throttle:30,1'])->name('invoices.show');
 Route::get('/requests/{request}/payment', [PropertyRequestController::class, 'payment'])->whereNumber('request')->middleware('signed')->name('requests.payment');
 Route::post('/requests/{request}/payment', [PropertyRequestController::class, 'receipt'])->whereNumber('request')->middleware(['signed', 'throttle:10,1'])->name('requests.payment.receipt');
 Route::post('/properties/{property:slug}/requests', [PropertyRequestController::class, 'storeForProperty'])->where('property', '[a-z0-9-]+')->middleware('throttle:requests')->name('properties.requests.store');
@@ -572,6 +574,7 @@ Route::prefix('admin')
                 Route::put('/{request}', 'update')->whereNumber('request')->name('update');
                 Route::post('/{request}/action', 'action')->whereNumber('request')->name('action');
                 Route::get('/{request}/receipt', 'receipt')->whereNumber('request')->name('receipt');
+                Route::post('/{request}/invoice/resend', 'resendInvoice')->whereNumber('request')->middleware('throttle:6,1')->name('invoice.resend');
                 Route::delete('/{request}', 'destroy')->whereNumber('request')->name('destroy');
                 Route::post('/{request}/convert', 'convert')->whereNumber('request')->name('convert');
             });

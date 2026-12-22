@@ -61,7 +61,7 @@ class AdminWorkspaceTest extends TestCase
     public function test_the_sidebar_groups_sections_and_marks_the_current_page(): void
     {
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.members.index'))->assertOk()
-            ->assertSee(__('admin.nav.groups.members'))->assertSee(__('admin.nav.groups.system'))
+            ->assertSee(__('admin.nav.groups.growth'))->assertSee(__('admin.nav.groups.system'))
             ->assertSee('aria-current="page"', false);
     }
 

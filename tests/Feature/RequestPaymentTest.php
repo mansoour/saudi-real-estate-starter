@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RequestInvoiceMail;
 use App\Models\PaymentAccount;
 use App\Models\PropertyRequest;
 use App\Models\User;
+use App\Settings\SettingsService;
 use App\Support\UploadStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\ActsAsStaff;
@@ -86,6 +89,39 @@ class RequestPaymentTest extends TestCase
 
         $this->from($url)->post(route('locale.update'), ['locale' => 'ar'])->assertRedirect($url);
         $this->get($url)->assertOk()->assertSee(__('requests.payment.title', [], 'ar'));
+    }
+
+    public function test_a_confirmed_payment_gets_an_invoice_emailed_to_the_member_and_the_office_as_a_pdf(): void
+    {
+        Mail::fake();
+        app(SettingsService::class)->update(['contact.email' => 'office@example.test'], $this->staff());
+        $this->post(route('requests.valuation.store'), [...$this->valuation(), 'email' => 'payer@example.test']);
+        $request = PropertyRequest::query()->sole();
+        $staff = $this->staff();
+
+        $this->actingAsStaff($staff)->post(route('admin.requests.action', $request), ['action' => 'mark_paid', 'amount' => '50'])->assertRedirect();
+        $request->refresh();
+        $this->assertSame('INV-'.now(config('saas.business_timezone'))->year.'-0001', $request->invoice_number);
+        Mail::assertQueued(RequestInvoiceMail::class, fn (RequestInvoiceMail $mail) => $mail->hasTo('payer@example.test') && ! $mail->forOffice);
+        Mail::assertQueued(RequestInvoiceMail::class, fn (RequestInvoiceMail $mail) => $mail->hasTo('office@example.test') && $mail->forOffice);
+
+        // Staff open it, save it and email it again; the number never changes.
+        $this->get(route('admin.requests.show', $request))->assertSee('data-test="request-invoice"', false)->assertSee($request->invoice_number);
+        $this->post(route('admin.requests.invoice.resend', $request))->assertRedirect();
+        Mail::assertQueued(RequestInvoiceMail::class, 4);
+        auth()->logout();
+
+        // Only through its signed link: a PDF, in either language, to open or save.
+        $this->get(route('invoices.show', $request))->assertForbidden();
+        $pdf = $this->get($request->invoiceUrl(false, 'en'))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $this->assertStringStartsWith('attachment', (string) $this->get($request->invoiceUrl(true, 'ar'))->assertOk()->headers->get('Content-Disposition'));
+
+        // A second confirmed payment takes the next number.
+        $this->post(route('requests.valuation.store'), $this->valuation());
+        $second = PropertyRequest::query()->latest('id')->first();
+        $this->actingAsStaff($staff)->post(route('admin.requests.action', $second), ['action' => 'mark_paid', 'amount' => '50']);
+        $this->assertStringEndsWith('-0002', (string) $second->fresh()->invoice_number);
     }
 
     public function test_the_receipt_waits_for_staff_who_confirm_it_or_ask_for_another(): void

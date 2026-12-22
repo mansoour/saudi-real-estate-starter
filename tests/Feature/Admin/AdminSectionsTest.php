@@ -32,7 +32,7 @@ class AdminSectionsTest extends TestCase
         // Insights: visits, who is on now, where sign-ups come from and AI costs.
         $this->actingAsStaff($owner)->get(route('admin.ai-costs.index'))
             ->assertOk()
-            ->assertSee(__('admin.sections.insights'))
+            ->assertSee(__('admin.nav.insights'))
             ->assertSee(route('admin.visits.index'))
             ->assertSee(route('admin.live.index'))
             ->assertSee(route('admin.referrals.index'));

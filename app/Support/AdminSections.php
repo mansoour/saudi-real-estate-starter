@@ -17,14 +17,14 @@ class AdminSections
     public static function all(): array
     {
         return [
-            'insights' => ['label' => 'admin.sections.insights', 'icon' => 'chart-no-axes-combined', 'tabs' => [
+            'insights' => ['label' => 'admin.nav.insights', 'icon' => 'chart-no-axes-combined', 'tabs' => [
                 ['route' => 'admin.visits.index', 'active' => 'admin.visits.*', 'label' => 'admin.nav.visits', 'icon' => 'chart-no-axes-combined', 'permission' => Permission::UsersLive],
                 ['route' => 'admin.live.index', 'active' => 'admin.live.*', 'label' => 'admin.nav.live', 'icon' => 'radio', 'permission' => Permission::UsersLive],
                 ['route' => 'admin.referrals.index', 'active' => 'admin.referrals.*', 'label' => 'admin.sections.referrals', 'icon' => 'chart-pie', 'permission' => Permission::UsersView],
                 ['route' => 'admin.ai-costs.index', 'active' => 'admin.ai-costs.*', 'label' => 'admin.ai_costs.title', 'icon' => 'coins', 'permission' => Permission::AiCostsView],
             ]],
             // The people: members, and the team with its roles and the alerts each role gets.
-            'members' => ['label' => 'admin.nav.members', 'icon' => 'users', 'tabs' => [
+            'members' => ['label' => 'admin.nav.members_team', 'icon' => 'users', 'tabs' => [
                 ['route' => 'admin.members.index', 'active' => 'admin.members.*', 'label' => 'admin.nav.members', 'icon' => 'users', 'permission' => Permission::UsersView],
                 ['route' => 'admin.roles.index', 'active' => 'admin.roles.*', 'label' => 'admin.nav.roles', 'icon' => 'shield-check', 'permission' => Permission::RolesManage],
                 ['route' => 'admin.staff-alerts.index', 'active' => 'admin.staff-alerts.*', 'label' => 'admin.nav.staff_alerts', 'icon' => 'bell-ring', 'permission' => Permission::RolesManage],
@@ -35,12 +35,12 @@ class AdminSections
                 ['route' => 'admin.payment-accounts.index', 'active' => 'admin.payment-accounts.*', 'label' => 'admin.sections.payment_accounts', 'icon' => 'landmark', 'permission' => Permission::BillingManage],
             ]],
             // Bringing people in: partners, tracked links and the newsletter.
-            'marketing' => ['label' => 'admin.sections.marketing', 'icon' => 'rocket', 'tabs' => [
+            'marketing' => ['label' => 'admin.nav.marketing', 'icon' => 'rocket', 'tabs' => [
                 ['route' => 'admin.partners.index', 'active' => 'admin.partners.*', 'label' => 'admin.sections.partners', 'icon' => 'handshake', 'permission' => Permission::BillingView],
                 ['route' => 'admin.campaign-links.index', 'active' => 'admin.campaign-links.*', 'label' => 'admin.campaign_links.title', 'icon' => 'link', 'permission' => Permission::UsersView],
                 ['route' => 'admin.newsletter.index', 'active' => 'admin.newsletter.*', 'label' => 'admin.nav.newsletter', 'icon' => 'mail-plus', 'permission' => Permission::UsersView],
             ]],
-            'knowledge' => ['label' => 'knowledge.admin.nav.title', 'icon' => 'brain', 'tabs' => [
+            'knowledge' => ['label' => 'admin.nav.knowledge', 'icon' => 'brain', 'tabs' => [
                 ['route' => 'admin.knowledge.questions', 'active' => 'admin.knowledge.questions*', 'label' => 'knowledge.admin.nav.questions', 'icon' => 'messages-square', 'permission' => Permission::KnowledgeManage],
                 ['route' => 'admin.knowledge.notes', 'active' => 'admin.knowledge.notes', 'label' => 'knowledge.admin.nav.notes', 'icon' => 'notebook-pen', 'permission' => Permission::KnowledgeManage],
                 ['route' => 'admin.knowledge.sources', 'active' => 'admin.knowledge.sources', 'label' => 'knowledge.admin.nav.sources', 'icon' => 'library', 'permission' => Permission::KnowledgeManage],
@@ -48,13 +48,13 @@ class AdminSections
                 ['route' => 'admin.knowledge.test', 'active' => 'admin.knowledge.test', 'label' => 'knowledge.admin.nav.test', 'icon' => 'flask-conical', 'permission' => Permission::KnowledgeManage],
                 ['route' => 'admin.knowledge.settings', 'active' => 'admin.knowledge.settings', 'label' => 'knowledge.admin.nav.settings', 'icon' => 'sliders-horizontal', 'permission' => Permission::KnowledgeManage],
             ]],
-            'chats' => ['label' => 'chats.admin.nav.title', 'icon' => 'messages-square', 'tabs' => [
+            'chats' => ['label' => 'admin.nav.chats', 'icon' => 'messages-square', 'tabs' => [
                 ['route' => 'admin.chats.inbox', 'active' => ['admin.chats.inbox', 'admin.chats.show'], 'label' => 'chats.admin.nav.inbox', 'icon' => 'inbox', 'permission' => Permission::ChatsInbox],
                 ['route' => 'admin.chats.contacts', 'active' => 'admin.chats.contacts', 'label' => 'chats.admin.nav.contacts', 'icon' => 'user-round-check', 'permission' => Permission::ChatsInbox],
                 ['route' => 'admin.chats.answers', 'active' => 'admin.chats.answers', 'label' => 'chats.admin.nav.answers', 'icon' => 'message-square-reply', 'permission' => Permission::ChatsManage],
                 ['route' => 'admin.chats.channels', 'active' => 'admin.chats.channels', 'label' => 'chats.admin.nav.channels', 'icon' => 'toggle-right', 'permission' => Permission::ChatsManage],
             ]],
-            'telegram' => ['label' => 'telegram.admin.nav.title', 'icon' => 'send', 'tabs' => [
+            'telegram' => ['label' => 'admin.nav.telegram', 'icon' => 'send', 'tabs' => [
                 ['route' => 'admin.telegram.bots', 'active' => 'admin.telegram.bots', 'label' => 'telegram.admin.nav.bots', 'icon' => 'bot', 'permission' => Permission::TelegramManage],
                 ['route' => 'admin.telegram.chats', 'active' => 'admin.telegram.chats', 'label' => 'telegram.admin.nav.chats', 'icon' => 'users-round', 'permission' => Permission::TelegramManage],
                 ['route' => 'admin.telegram.templates', 'active' => 'admin.telegram.templates', 'label' => 'telegram.admin.nav.templates', 'icon' => 'file-pen-line', 'permission' => Permission::TelegramManage],

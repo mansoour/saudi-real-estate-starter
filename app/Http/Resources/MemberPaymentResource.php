@@ -36,6 +36,7 @@ class MemberPaymentResource extends JsonResource
             'paid_at' => $this->paid_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
             'url' => in_array($this->payment_status, ['pending', 'review'], true) ? $this->paymentUrl() : null,
+            'invoice' => $this->invoice_number ? ['number' => $this->invoice_number, 'url' => $this->invoiceUrl(false, app()->getLocale()), 'download' => $this->invoiceUrl(true, app()->getLocale())] : null,
         ];
     }
 }

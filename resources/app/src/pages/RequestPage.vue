@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, CalendarClock, CircleCheck, MessageSquareText, Receipt } from 'lucide-vue-next';
+import { ArrowLeft, CalendarClock, CircleCheck, Download, FileText, MessageSquareText, Receipt } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ApiError } from '@/api/client';
@@ -135,6 +135,10 @@ const preferred = computed(() => [request.value?.preferred_date ? when(request.v
                     <div v-if="request.payment_details.receipt_note" class="mt-4 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
                         <p class="text-xs font-semibold">{{ t('app.requests.receipt_note') }}</p>
                         <p class="mt-1 whitespace-pre-line" dir="auto">{{ request.payment_details.receipt_note }}</p>
+                    </div>
+                    <div v-if="request.payment_details.invoice" class="mt-5 flex flex-wrap gap-2">
+                        <a :href="request.payment_details.invoice.url" target="_blank" rel="noopener" class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-900" data-test="request-invoice"><FileText class="h-4 w-4 text-accent" aria-hidden="true" />{{ t('app.payments.invoice', { number: request.payment_details.invoice.number }) }}</a>
+                        <a :href="request.payment_details.invoice.download" class="inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-brand-800 ring-1 ring-gray-200 hover:bg-gray-50"><Download class="h-4 w-4" aria-hidden="true" />{{ t('app.payments.invoice_download') }}</a>
                     </div>
                     <a v-if="request.payment.url && ['pending', 'review'].includes(request.payment.status)" :href="request.payment.url" class="mt-5 flex w-full items-center justify-center rounded-full bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-900">
                         {{ request.payment.status === 'review' ? t('app.payments.resend') : t('app.payments.pay') }}

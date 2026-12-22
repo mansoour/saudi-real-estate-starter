@@ -14,6 +14,11 @@ in Admin > Payments > Payment accounts, with a receipt kept privately that staff
 or send back on the request. The payment lives on the request itself (`property_requests`), not in
 a separate payments table. ADR-018 describes the removed shop and is kept for history.
 
+When staff confirm a payment, it gets an invoice (`App\Billing\RequestInvoices`): a number per year
+(INV-2026-0001) on the request, a PDF in Arabic or English drawn with mPDF (back as a dependency for
+this) at a signed address, and an email with its links to the member and to the office's contact
+address. It is not a tax invoice: no VAT is charged on these fees.
+
 **Why:** the office sells no products; it takes deposits and fees for its services. A transfer and a
 receipt are how Saudi clients pay offices today, need no gateway contract, and keep every payment
 next to the request it is for (decided with the owner on 2026-12-22).

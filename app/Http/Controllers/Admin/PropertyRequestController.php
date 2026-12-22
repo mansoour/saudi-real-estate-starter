@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Billing\Money;
+use App\Billing\RequestInvoices;
 use App\Http\Controllers\Controller;
 use App\Mail\PropertyRequestUpdatedMail;
 use App\Models\Property;
@@ -182,12 +183,25 @@ class PropertyRequestController extends Controller
             'notified' => (bool) ($data['notify'] ?? false) && $request->email ? true : null,
         ]), $staff);
         $this->audit->record('requests.'.$action, $request, ['reference' => $request->reference()]);
+        // A confirmed payment gets its invoice, emailed to the member and the office.
+        if ($action === 'mark_paid') {
+            app(RequestInvoices::class)->issue($request);
+        }
 
         if (($data['notify'] ?? false) && $request->email) {
             Mail::to($request->email)->locale($request->locale ?: app()->getLocale())->queue(new PropertyRequestUpdatedMail($request, $action, $data['message'] ?? null));
         }
 
         return redirect()->route('admin.requests.show', $request)->with('status', 'action-done');
+    }
+
+    /** Emails a payment's invoice again, to the member and the office. */
+    public function resendInvoice(PropertyRequest $request, RequestInvoices $invoices): RedirectResponse
+    {
+        abort_unless($request->invoice_number, 404);
+        $invoices->send($request);
+
+        return redirect()->route('admin.requests.show', $request)->with('status', 'invoice-resent');
     }
 
     /** The visitor's transfer receipt, kept privately. */

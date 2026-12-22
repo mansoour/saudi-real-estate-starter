@@ -327,6 +327,8 @@ return [
         'pay' => 'Pay and send the receipt',
         'resend' => 'Send another receipt',
         'view_request' => 'View request',
+        'invoice' => 'Invoice :number',
+        'invoice_download' => 'Download PDF',
     ],
     'user_menu' => [
         'dashboard' => 'My account',

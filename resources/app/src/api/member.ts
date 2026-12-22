@@ -38,6 +38,14 @@ export interface MemberPayment {
     paid_at: string | null;
     created_at: string | null;
     url: string | null;
+    invoice: MemberInvoice | null;
+}
+
+/** A confirmed payment's invoice: its number and the PDF to open or save. */
+export interface MemberInvoice {
+    number: string;
+    url: string;
+    download: string;
 }
 
 /** One of the member's requests (App\Http\Resources\MemberRequestResource). */
@@ -69,6 +77,7 @@ export interface MemberRequestDetail extends MemberRequest {
         refunded: string | null;
         paid_into: string | null;
         receipt_note: string | null;
+        invoice: MemberInvoice | null;
     } | null;
     events: { type: string; label: string; message: string | null; at: string | null }[];
 }

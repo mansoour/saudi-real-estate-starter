@@ -1,5 +1,5 @@
 {
-    "version": "34f801231720",
+    "version": "1a950338f536",
     "messages": {
         "app": {
             "brand": "Teezaar",
@@ -325,7 +325,9 @@
                 "paid_into": "Paid into",
                 "pay": "Pay and send the receipt",
                 "resend": "Send another receipt",
-                "view_request": "View request"
+                "view_request": "View request",
+                "invoice": "Invoice {number}",
+                "invoice_download": "Download PDF"
             },
             "user_menu": {
                 "dashboard": "My account",

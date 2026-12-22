@@ -215,6 +215,17 @@
                             <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.refunded') }}</dt><dd class="font-medium text-red-700">{{ \App\Billing\Money::amount((float) $item->refunded_amount, $currency) }}</dd></div>
                         @endif
                     </dl>
+                    {{-- The invoice of a confirmed payment: open it, save it, or email it again. --}}
+                    @if ($item->invoice_number)
+                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sage/60 px-4 py-3" data-test="request-invoice">
+                            <p class="flex items-center gap-2 text-sm">@svg('lucide-file-text', 'h-4 w-4 text-brand-700', ['aria-hidden' => 'true'])<span class="font-semibold text-gray-900">{{ __('invoices.admin.title') }}</span> <span class="font-mono text-xs text-gray-600" dir="ltr">{{ $item->invoice_number }}</span></p>
+                            <div class="flex flex-wrap gap-2 text-sm">
+                                <a href="{{ $item->invoiceUrl() }}" target="_blank" rel="noopener" class="rounded-md px-3 py-1.5 font-semibold text-brand-800 ring-1 ring-brand-300 hover:bg-white">{{ __('invoices.admin.view') }}</a>
+                                <a href="{{ $item->invoiceUrl(true) }}" class="rounded-md px-3 py-1.5 font-semibold text-brand-800 ring-1 ring-brand-300 hover:bg-white">{{ __('invoices.admin.download') }}</a>
+                                <form method="POST" action="{{ route('admin.requests.invoice.resend', $item) }}">@csrf<button type="submit" class="rounded-md bg-brand-800 px-3 py-1.5 font-semibold text-white hover:bg-brand-900">{{ __('invoices.admin.resend') }}</button></form>
+                            </div>
+                        </div>
+                    @endif
                     @if (in_array($item->payment_status, ['pending', 'review', 'waived'], true))
                         <form method="POST" action="{{ route('admin.requests.action', $item) }}" class="space-y-2 border-t border-gray-100 pt-4" data-test="request-mark-paid">
                             @csrf

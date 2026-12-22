@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Download, FileText } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ApiError } from '@/api/client';
@@ -70,6 +71,8 @@ const date = (value: string | null) => (value ? new Date(value).toLocaleDateStri
                         <a v-if="payment.url" :href="payment.url" class="inline-flex items-center rounded-full bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900" data-test="payment-open">
                             {{ payment.status === 'review' ? t('app.payments.resend') : t('app.payments.pay') }}
                         </a>
+                        <a v-if="payment.invoice" :href="payment.invoice.url" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-full bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900" data-test="payment-invoice"><FileText class="h-4 w-4 text-accent" aria-hidden="true" />{{ t('app.payments.invoice', { number: payment.invoice.number }) }}</a>
+                        <a v-if="payment.invoice" :href="payment.invoice.download" class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-brand-800 ring-1 ring-gray-200 hover:bg-gray-50"><Download class="h-4 w-4" aria-hidden="true" />{{ t('app.payments.invoice_download') }}</a>
                         <RouterLink :to="{ name: 'request', params: { id: payment.id } }" class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-brand-800 ring-1 ring-gray-200 hover:bg-gray-50" data-test="payment-request">{{ t('app.payments.view_request') }}</RouterLink>
                     </div>
                 </li>

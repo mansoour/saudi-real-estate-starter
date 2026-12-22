@@ -150,6 +150,7 @@ return [
         'flash' => [
             'saved' => 'Request saved.',
             'deleted' => 'Request deleted.',
+            'invoice-resent' => 'The invoice was emailed again.',
         ],
         'kind' => 'Kind',
         'all_kinds' => 'All',

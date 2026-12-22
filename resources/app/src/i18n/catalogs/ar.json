@@ -1,5 +1,5 @@
 {
-    "version": "4b0a81a7d51d",
+    "version": "ba306dbe3aef",
     "messages": {
         "app": {
             "brand": "تيزار",
@@ -325,7 +325,9 @@
                 "paid_into": "حُوّل إلى",
                 "pay": "ادفع وأرسل الإيصال",
                 "resend": "أرسل إيصالًا آخر",
-                "view_request": "عرض الطلب"
+                "view_request": "عرض الطلب",
+                "invoice": "الفاتورة {number}",
+                "invoice_download": "تحميل PDF"
             },
             "user_menu": {
                 "dashboard": "حسابي",

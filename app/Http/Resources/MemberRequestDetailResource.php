@@ -41,6 +41,7 @@ class MemberRequestDetailResource extends JsonResource
                 'paid_into' => $this->paymentAccount?->name(),
                 // Why a receipt was sent back, written for the member.
                 'receipt_note' => $this->payment_status === 'pending' ? $this->receipt_note : null,
+                'invoice' => $this->invoice_number ? ['number' => $this->invoice_number, 'url' => $this->invoiceUrl(false, app()->getLocale()), 'download' => $this->invoiceUrl(true, app()->getLocale())] : null,
             ] : null,
             // Oldest first: the request's story as it happened.
             'events' => $this->events->sortBy('id')

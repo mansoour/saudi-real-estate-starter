@@ -329,6 +329,8 @@ return [
         'pay' => 'ادفع وأرسل الإيصال',
         'resend' => 'أرسل إيصالًا آخر',
         'view_request' => 'عرض الطلب',
+        'invoice' => 'الفاتورة :number',
+        'invoice_download' => 'تحميل PDF',
     ],
     'user_menu' => [
         'dashboard' => 'حسابي',

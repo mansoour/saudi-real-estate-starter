@@ -1,4 +1,4 @@
-{{-- Administration navigation, grouped by purpose: insights, people and money, marketing, the website, messages and the system. Each item: [route, active pattern, label key, permission, Lucide icon], or the name of a section of pages shown as tabs (App\Support\AdminSections); a group shows only when one of its items is allowed. Items waiting on staff show a count (App\Support\AdminBadges). --}}
+{{-- Administration navigation, grouped by purpose: the overview, daily work, site content, growth, property setup, settings and the system. Each item: [route, active pattern, label key, permission, Lucide icon], or the name of a section of pages shown as tabs (App\Support\AdminSections); a group shows only when one of its items is allowed. Items waiting on staff show a count (App\Support\AdminBadges). --}}
 @php
     $P = \App\Enums\Permission::class;
     $groups = [
@@ -6,45 +6,51 @@
             ['admin.dashboard', 'admin.dashboard', 'admin.nav.overview', null, 'layout-dashboard'],
             'insights',
         ],
-        'properties' => [
-            ['admin.properties.index', 'admin.properties.*', 'admin.nav.properties', $P::PropertiesManage, 'building-2'],
+        // What the team handles every day: requests and their payments, the listings, and messages from people.
+        'work' => [
             ['admin.requests.index', 'admin.requests.*', 'admin.nav.requests', $P::RequestsManage, 'inbox'],
             'billing',
-            ['admin.request-forms.index', 'admin.request-forms.*', 'admin.nav.request_forms', $P::RequestsManage, 'clipboard-list'],
-            ['admin.property-types.index', 'admin.property-types.*', 'admin.nav.property_types', $P::PropertiesManage, 'shapes'],
-            ['admin.cities.index', ['admin.cities.*', 'admin.districts.*'], 'admin.nav.cities', $P::PropertiesManage, 'map-pinned'],
+            ['admin.properties.index', 'admin.properties.*', 'admin.nav.properties', $P::PropertiesManage, 'building-2'],
+            ['admin.support.index', 'admin.support.*', 'admin.nav.support', $P::SupportAccess, 'life-buoy'],
+            'chats',
         ],
-        'members' => [
-            'members',
-        ],
-        'marketing' => [
-            'marketing',
-            ['admin.studio.index', 'admin.studio.*', 'studio.title', $P::BlogManage, 'clapperboard'],
-        ],
-        'website' => [
+        // What visitors read on the site.
+        'content' => [
             ['admin.homepage.edit', 'admin.homepage.*', 'admin.homepage.title', $P::BrandingManage, 'house'],
             ['admin.pages.index', 'admin.pages.*', 'admin.nav.pages', $P::PagesManage, 'file-text'],
             ['admin.blog.index', 'admin.blog.*', 'admin.nav.blog', $P::BlogManage, 'newspaper'],
+            ['admin.studio.index', 'admin.studio.*', 'admin.nav.studio', $P::BlogManage, 'clapperboard'],
             ['admin.testimonials.index', 'admin.testimonials.*', 'admin.nav.testimonials', $P::TestimonialsManage, 'quote'],
             ['admin.faqs.index', 'admin.faqs.*', 'admin.nav.faqs', $P::FaqsManage, 'circle-help'],
             ['admin.site-notices.index', 'admin.site-notices.*', 'admin.nav.site_notices', $P::NoticesManage, 'panel-top'],
             ['admin.live-cards', 'admin.live-cards', 'admin.nav.live_cards', $P::SettingsManage, 'sparkles'],
+        ],
+        // Reaching people: members and the team, campaigns, announcements and the Telegram bot.
+        'growth' => [
+            'members',
+            'marketing',
+            ['admin.announcements.index', 'admin.announcements.*', 'admin.nav.announcements', $P::AnnouncementsSend, 'megaphone'],
+            'telegram',
+        ],
+        // How properties and requests are described: forms, types, cities.
+        'property_setup' => [
+            ['admin.request-forms.index', 'admin.request-forms.*', 'admin.nav.request_forms', $P::RequestsManage, 'clipboard-list'],
+            ['admin.property-types.index', 'admin.property-types.*', 'admin.nav.property_types', $P::PropertiesManage, 'shapes'],
+            ['admin.cities.index', ['admin.cities.*', 'admin.districts.*'], 'admin.nav.cities', $P::PropertiesManage, 'map-pinned'],
+        ],
+        // How the site looks, speaks and connects.
+        'settings' => [
+            ['admin.settings.edit', 'admin.settings.*', 'admin.nav.settings', $P::SettingsManage, 'settings'],
             ['admin.branding.edit', ['admin.branding.*', 'admin.styling.*'], 'admin.nav.branding', $P::BrandingManage, 'palette'],
             ['admin.translations.index', 'admin.translations.*', 'admin.nav.translations', $P::TranslationsEdit, 'languages'],
-        ],
-        'communication' => [
-            ['admin.support.index', 'admin.support.*', 'admin.nav.support', $P::SupportAccess, 'life-buoy'],
-            'chats',
-            'telegram',
-            'knowledge',
-            ['admin.announcements.index', 'admin.announcements.*', 'admin.nav.announcements', $P::AnnouncementsSend, 'megaphone'],
             ['admin.email-templates.index', 'admin.email-templates.*', 'admin.nav.email_templates', $P::EmailTemplatesManage, 'mail-pen'],
-            ['admin.emails.index', 'admin.emails.*', 'admin.nav.emails', $P::EmailsView, 'mail'],
-        ],
-        'system' => [
-            ['admin.settings.edit', 'admin.settings.*', 'admin.nav.settings', $P::SettingsManage, 'settings'],
-            ['admin.features.index', 'admin.features.*', 'admin.nav.features', $P::FeaturesManage, 'toggle-right'],
+            'knowledge',
             ['admin.integrations.index', 'admin.integrations.*', 'admin.nav.integrations', $P::IntegrationsManage, 'plug'],
+            ['admin.features.index', 'admin.features.*', 'admin.nav.features', $P::FeaturesManage, 'toggle-right'],
+        ],
+        // Checking that everything works, and who did what.
+        'system' => [
+            ['admin.emails.index', 'admin.emails.*', 'admin.nav.emails', $P::EmailsView, 'mail'],
             ['admin.health.index', 'admin.health.*', 'admin.nav.health', $P::HealthView, 'activity'],
             ['admin.audit.index', 'admin.audit.*', 'admin.nav.audit', $P::AuditView, 'scroll-text'],
         ],

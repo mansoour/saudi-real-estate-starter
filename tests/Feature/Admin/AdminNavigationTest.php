@@ -19,13 +19,13 @@ class AdminNavigationTest extends TestCase
     {
         $this->actingAsStaff($this->staff('owner'))->get(route('admin.dashboard'))->assertOk()
             ->assertSeeInOrder([
-                __('admin.sections.insights'),
-                __('admin.nav.groups.properties'), __('admin.nav.requests'), __('admin.nav.payments'), __('admin.nav.request_forms'),
-                __('admin.nav.groups.members'), __('admin.nav.members'),
-                __('admin.nav.groups.marketing'), __('admin.sections.marketing'),
-                __('admin.nav.groups.website'), __('admin.homepage.title'), __('admin.nav.branding'),
-                __('admin.nav.groups.communication'), __('admin.nav.support'),
-                __('admin.nav.groups.system'), __('admin.nav.settings'), __('admin.nav.integrations'),
+                __('admin.nav.overview'), __('admin.nav.insights'),
+                __('admin.nav.groups.work'), __('admin.nav.requests'), __('admin.nav.payments'), __('admin.nav.properties'), __('admin.nav.support'),
+                __('admin.nav.groups.content'), __('admin.homepage.title'), __('admin.nav.blog'), __('admin.nav.live_cards'),
+                __('admin.nav.groups.growth'), __('admin.nav.members_team'), __('admin.nav.marketing'),
+                __('admin.nav.groups.property_setup'), __('admin.nav.request_forms'), __('admin.nav.cities'),
+                __('admin.nav.groups.settings'), __('admin.nav.settings'), __('admin.nav.branding'), __('admin.nav.integrations'),
+                __('admin.nav.groups.system'), __('admin.nav.emails'), __('admin.nav.audit'),
             ]);
     }
 

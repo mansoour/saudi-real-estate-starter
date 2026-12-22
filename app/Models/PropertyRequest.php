@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\URL;
  * with pictures), or a valuation. What it is about is in `details`, by kind.
  */
 #[Fillable([
-    'kind', 'status', 'payment_status', 'payment_mode', 'payment_amount', 'payment_total', 'paid_amount', 'payment_reference', 'payment_account_id', 'receipt_path', 'receipt_type', 'receipt_uploaded_at', 'receipt_note', 'paid_at', 'refunded_amount', 'refunded_at', 'property_id', 'user_id', 'name', 'phone', 'email', 'preferred_date', 'preferred_time',
+    'kind', 'status', 'payment_status', 'payment_mode', 'payment_amount', 'payment_total', 'paid_amount', 'payment_reference', 'payment_account_id', 'receipt_path', 'receipt_type', 'receipt_uploaded_at', 'receipt_note', 'paid_at', 'invoice_number', 'invoiced_at', 'refunded_amount', 'refunded_at', 'property_id', 'user_id', 'name', 'phone', 'email', 'preferred_date', 'preferred_time',
     'message', 'details', 'locale', 'assigned_to', 'staff_note', 'handled_at', 'listed_property_id',
 ])]
 class PropertyRequest extends Model
@@ -32,7 +32,7 @@ class PropertyRequest extends Model
     {
         return [
             'details' => 'array', 'preferred_date' => 'date', 'handled_at' => 'datetime', 'payment_amount' => 'decimal:2', 'payment_total' => 'decimal:2', 'receipt_uploaded_at' => 'datetime',
-            'paid_amount' => 'decimal:2', 'paid_at' => 'datetime', 'refunded_amount' => 'decimal:2', 'refunded_at' => 'datetime',
+            'paid_amount' => 'decimal:2', 'paid_at' => 'datetime', 'invoiced_at' => 'datetime', 'refunded_amount' => 'decimal:2', 'refunded_at' => 'datetime',
         ];
     }
 
@@ -149,6 +149,16 @@ class PropertyRequest extends Model
     public function paymentUrl(): ?string
     {
         return $this->payment_status ? URL::signedRoute('requests.payment', $this) : null;
+    }
+
+    /** The invoice of a confirmed payment, as a PDF anyone with the link can open (?download=1 saves it). */
+    public function invoiceUrl(bool $download = false, ?string $locale = null): ?string
+    {
+        if (! $this->invoice_number) {
+            return null;
+        }
+
+        return URL::signedRoute('invoices.show', array_filter(['request' => $this, 'in' => $locale, 'download' => $download ? 1 : null]));
     }
 
     /** Where the payment page sends the transfer receipt. */
