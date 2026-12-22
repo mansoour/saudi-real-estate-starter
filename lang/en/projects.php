@@ -119,4 +119,5 @@ return [
             'done' => 'drawn',
         ],
     ],
+    'call_short' => 'Call us',
 ];

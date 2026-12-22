@@ -49,10 +49,10 @@
             </p>
         @endif
 
-        <div class="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="property-layout mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div class="min-w-0 space-y-8">
                 {{-- Pictures: the chosen one large, the others to pick from. --}}
-                <section aria-label="{{ __('properties.show.pictures') }}" x-data="{ pictures: @js($images->map(fn ($picture) => $picture->url(800))->values()), shown: 0, step(by) { this.shown = (this.shown + by + this.pictures.length) % this.pictures.length } }">
+                <section data-order="pictures" aria-label="{{ __('properties.show.pictures') }}" x-data="{ pictures: @js($images->map(fn ($picture) => $picture->url(800))->values()), shown: 0, step(by) { this.shown = (this.shown + by + this.pictures.length) % this.pictures.length } }">
                     <div class="group/gallery relative aspect-[16/10] overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
                         @if ($images->isNotEmpty())
                             <img :src="pictures[shown]" src="{{ $images->first()->url(800) }}" alt="{{ $title }}" class="h-full w-full object-cover">
@@ -78,7 +78,7 @@
 
                 <section aria-labelledby="details-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
                     <h2 id="details-title" class="font-display text-lg font-bold text-gray-900">{{ __('properties.show.details') }}</h2>
-                    <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-test="property-details">
+                    <dl class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3" data-test="property-details">
                         @foreach ($details as [$key, $value, $icon])
                             <div class="rounded-xl border border-gray-100 bg-gray-50 p-3">
                                 <dt class="flex items-center gap-2 text-xs text-gray-500">@svg('lucide-'.$icon, 'h-4 w-4 shrink-0 text-brand-700', ['aria-hidden' => 'true']) {{ __('properties.show.fields.'.$key) }}</dt>
@@ -98,7 +98,7 @@
                 @if (! empty($property->utilities))
                     <section aria-labelledby="utilities-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
                         <h2 id="utilities-title" class="font-display text-lg font-bold text-gray-900">{{ __('properties.admin.sections.utilities') }}</h2>
-                        <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" data-test="property-utilities">
+                        <ul class="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-3" data-test="property-utilities">
                             @foreach ($property->utilities as $utility)
                                 <li class="flex items-center gap-2 text-sm text-gray-700">@svg('lucide-plug-zap', 'h-4 w-4 shrink-0 text-brand-700', ['aria-hidden' => 'true']) {{ __('properties.utilities.'.$utility) }}</li>
                             @endforeach
@@ -108,7 +108,7 @@
                 @if (! empty($property->amenities))
                     <section aria-labelledby="amenities-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
                         <h2 id="amenities-title" class="font-display text-lg font-bold text-gray-900">{{ __('properties.show.amenities') }}</h2>
-                        <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" data-test="property-amenities">
+                        <ul class="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-3" data-test="property-amenities">
                             @foreach ($property->amenities as $amenity)
                                 <li class="flex items-center gap-2 text-sm text-gray-700">@svg('lucide-check', 'h-4 w-4 shrink-0 text-brand-700', ['aria-hidden' => 'true']) {{ __('properties.amenities.'.$amenity) }}</li>
                             @endforeach
@@ -134,7 +134,7 @@
 
             {{-- The price and how to ask about it, kept in view on large screens. --}}
             <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
-                <section aria-labelledby="property-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
+                <section data-order="summary" aria-labelledby="property-title" class="rounded-2xl border border-gray-200 bg-white p-5 dark:bg-surface">
                     <p class="flex flex-wrap gap-1.5">
                         <span @class(['rounded-full px-2.5 py-0.5 text-xs font-semibold', 'bg-brand-700 text-white' => $property->purpose === 'sale', 'bg-accent text-brand-900' => $property->purpose === 'rent'])>{{ __('properties.purposes.'.$property->purpose) }}</span>
                         @if ($property->status !== 'available')<span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-800">{{ __('properties.statuses.'.$property->status) }}</span>@endif
@@ -180,7 +180,7 @@
                 {{-- Book a viewing or register interest: goes to Admin > Requests. Sold and rented properties take no requests; the form can be switched off (Admin > Properties > Request forms). --}}
                 @php $requestForm = \App\Models\RequestForm::for('property'); @endphp
                 @if ($requestForm['enabled'] || ! $property->isListed())
-                <section id="request" class="scroll-mt-24 rounded-2xl bg-brand-800 p-5 text-white" aria-labelledby="interested-title" data-test="property-interest">
+                <section data-order="request" id="request" class="scroll-mt-24 rounded-2xl bg-brand-800 p-5 text-white" aria-labelledby="interested-title" data-test="property-interest">
                     <h2 id="interested-title" class="font-display text-lg font-bold">{{ __('properties.show.interested') }}</h2>
                     @if ($property->isListed())
                         <p class="mt-1 text-sm text-white/85">{{ __('requests.property.intro') }}</p>

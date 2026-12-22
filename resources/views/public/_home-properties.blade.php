@@ -7,8 +7,8 @@
             <h2 id="home-properties-title" class="mt-5 font-display text-4xl font-black text-gray-900 sm:text-5xl">{{ $homepage->text('public.home.properties_title') }}</h2>
             <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.properties_intro') }}</p>
         </div>
-        <div class="flex items-center gap-3">
-            <a href="{{ route('properties.index') }}" class="me-2 text-sm font-medium text-brand-800 underline-offset-4 hover:underline">{{ $homepage->text('public.home.properties_all') }}</a>
+        <div class="flex w-full items-center gap-3 sm:w-auto">
+            <a href="{{ route('properties.index') }}" class="me-auto sm:me-2 text-sm font-medium text-brand-800 underline-offset-4 hover:underline">{{ $homepage->text('public.home.properties_all') }}</a>
             <button type="button" class="home-arrow" @click="move(-1)" aria-label="{{ __('public.home.previous') }}">@svg('lucide-chevron-left', 'h-5 w-5 rtl:rotate-180', ['aria-hidden' => 'true'])</button>
             <button type="button" class="home-arrow" @click="move(1)" aria-label="{{ __('public.home.next') }}">@svg('lucide-chevron-right', 'h-5 w-5 rtl:rotate-180', ['aria-hidden' => 'true'])</button>
         </div>

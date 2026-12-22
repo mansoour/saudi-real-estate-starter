@@ -46,7 +46,7 @@
         @else
         <ul class="mt-8 grid gap-4 sm:grid-cols-3">
             @foreach (['news' => 'megaphone', 'tips' => 'lightbulb', 'stop' => 'mail-x'] as $point => $icon)
-                <li class="rounded-3xl border border-gray-200 bg-cream p-5">
+                <li class="rounded-3xl border border-gray-200 bg-white p-5 dark:bg-surface">
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/30 text-brand-700" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5')</span>
                     <p class="mt-3 text-sm leading-relaxed text-gray-700">{{ __("public.newsletter.points.{$point}") }}</p>
                 </li>

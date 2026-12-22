@@ -60,13 +60,13 @@
         <section class="mt-10" aria-labelledby="city-properties-title">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <h2 id="city-properties-title" class="font-display text-2xl font-medium text-gray-900">{{ __('places.public.available') }}</h2>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                     <nav class="flex gap-1 rounded-full bg-white p-1 ring-1 ring-gray-200" aria-label="{{ __('properties.filters.purpose') }}">
                         @foreach (['' => 'public.home.search.all', 'sale' => 'ui.nav.sale', 'rent' => 'ui.nav.rent'] as $value => $label)
                             <a href="{{ $here($value ? ['purpose' => $value] : []) }}" @class(['rounded-full px-4 py-1.5 text-sm font-medium', 'bg-brand-800 text-white' => ($purpose ?? '') === $value, 'text-gray-600 hover:text-gray-900' => ($purpose ?? '') !== $value]) @if (($purpose ?? '') === $value) aria-current="page" @endif>{{ __($label) }}</a>
                         @endforeach
                     </nav>
-                    <a href="{{ route('properties.index', array_filter(['city' => $code, 'district' => $district, 'purpose' => $purpose, 'view' => 'map'])) }}" class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-brand-800 ring-1 ring-gray-200 hover:bg-white">@svg('lucide-map', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('places.public.on_map') }}</a>
+                    <a href="{{ route('properties.index', array_filter(['city' => $code, 'district' => $district, 'purpose' => $purpose, 'view' => 'map'])) }}" class="ms-auto inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-medium text-brand-800 ring-1 ring-gray-200 hover:bg-gray-50">@svg('lucide-map', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('places.public.on_map') }}</a>
                 </div>
             </div>
             @if ($properties->isEmpty())

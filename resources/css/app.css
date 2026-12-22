@@ -663,6 +663,14 @@ body[data-seal-open]::after { content: ""; position: fixed; inset: 0; z-index: 2
 .js-motion [data-reveal] [data-reveal-wipe] { clip-path: inset(0 0 0 100%); transition: clip-path 1300ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--reveal-delay, 0ms) + 150ms); }
 .js-motion [dir="rtl"] [data-reveal] [data-reveal-wipe], [dir="rtl"].js-motion [data-reveal] [data-reveal-wipe] { clip-path: inset(0 100% 0 0); }
 .js-motion [data-reveal].is-revealed [data-reveal-wipe], .js-motion [dir] [data-reveal].is-revealed [data-reveal-wipe], [dir].js-motion [data-reveal].is-revealed [data-reveal-wipe] { clip-path: inset(0 0 0 0); }
+/* Phones: sliding in from a side would push the page wider than the screen, so those rise instead,
+   and nothing may scroll the page sideways. */
+@media (max-width: 767px) {
+    .js-motion [data-reveal="start"], .js-motion [data-reveal="end"],
+    .js-motion [dir="rtl"] [data-reveal="start"], [dir="rtl"].js-motion [data-reveal="start"],
+    .js-motion [dir="rtl"] [data-reveal="end"], [dir="rtl"].js-motion [data-reveal="end"] { transform: translateY(40px); }
+    html, body { overflow-x: clip; }
+}
 /* Revealed always wins over the starting positions above, whatever the page's direction. */
 .js-motion [dir] [data-reveal].is-revealed, [dir].js-motion [data-reveal].is-revealed { opacity: 1; transform: none; filter: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -783,8 +791,6 @@ details[data-animate] > :not(summary) {
 
 /* Projects: the summary card, the status colours (available green, reserved amber, sold grey), the
    interactive plan and the plot cards. */
-.project-card { display: block; height: 100%; border-radius: 1.5rem; border: 1px solid rgb(var(--gray-200)); background: rgb(var(--surface)); padding: .75rem; transition: transform 200ms ease, box-shadow 200ms ease; }
-.project-card:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -24px rgb(15 23 42 / .4); }
 .project-hero { border-radius: 2rem; border: 1px solid rgb(var(--gray-200)); background: rgb(var(--surface)); padding: 1.75rem; box-shadow: 0 14px 34px -26px rgb(15 23 42 / .35); }
 @media (min-width: 640px) { .project-hero { padding: 2.5rem; } }
 .project-stat { border-radius: 1.25rem; background: rgb(var(--cream)); padding: 1.1rem 1.25rem; color: rgb(var(--gray-900)); }
@@ -816,6 +822,17 @@ polygon.project-plot.is-selected { stroke-width: 3; fill-opacity: 1; }
 .project-plot-card.is-reserved { border-inline-start-color: #e3a72f; }
 .project-plot-card.is-sold { border-inline-start-color: #b8b2a7; }
 .project-plot-card.is-selected { box-shadow: 0 0 0 2px rgb(var(--brand-700)); }
+
+/* A property's page on phones and tablets: the pictures, then the price card, then the details,
+   and the request form last (the two columns become one list that can be ordered). */
+@media (max-width: 1023px) {
+    .property-layout { display: flex; flex-direction: column; gap: 2rem; }
+    .property-layout > div, .property-layout > aside { display: contents; }
+    .property-layout > * > * { order: 3; margin-top: 0 !important; }
+    .property-layout [data-order="pictures"] { order: 1; }
+    .property-layout [data-order="summary"] { order: 2; }
+    .property-layout [data-order="request"] { order: 4; }
+}
 
 /* Admin overview: the welcome banner on the brand green with a soft gold glow, white figure cards and panels. */
 .admin-hero { background: radial-gradient(40rem 18rem at 100% 0%, rgb(var(--accent) / .28), transparent 60%), linear-gradient(135deg, rgb(var(--brand-900)), rgb(var(--brand-700))); box-shadow: 0 18px 40px -24px rgb(var(--brand-900) / .6); }
@@ -1632,6 +1649,8 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 .home-about-tagline::after { content: ""; display: block; width: 3.5rem; height: 3px; margin-top: .75rem; border-radius: 999px; background: rgb(var(--accent)); }
 :lang(ar) .home-about-tagline { font-family: var(--font-arabic); font-style: normal; line-height: 1.35; }
 .home-about-stat { min-width: 0; padding-inline-end: 1rem; }
+/* Phones: the figures sit centred, two by two. */
+@media (max-width: 639px) { .home-about-stat { padding-inline: .5rem; } }
 @media (min-width: 640px) { .home-about-stat + .home-about-stat { border-inline-start: 1px solid rgb(var(--gray-200)); padding-inline-start: 1.25rem; } }
 
 .home-track { scrollbar-width: none; }
@@ -1648,12 +1667,20 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 
 /* Cities: tall photo cards with the name over a dark fade. */
 /* A page's illustrated banner: on wide screens the drawing sits at the end side and the title over the
-   empty cream half (the drawing is flipped on left-to-right pages); on phones the drawing, then the title. */
+   empty cream half (the drawing is flipped on left-to-right pages), on phones as well. */
 .page-banner { position: relative; overflow: hidden; border-radius: 1.75rem; border: 1px solid rgb(var(--border)); background: #fdf2e2; }
 /* The drawing's own cream is #fdf2e2; its inner edge fades into the banner (the mask flips with the drawing). */
 .page-banner-art { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left center;
     -webkit-mask-image: linear-gradient(to right, #000 55%, transparent 98%); mask-image: linear-gradient(to right, #000 55%, transparent 98%); }
 .page-banner-copy { position: relative; padding: 1.5rem; }
+/* Phones: the drawing and the title side by side too, in a shorter banner. */
+@media (max-width: 767px) {
+    .page-banner { display: flex; min-height: 11.5rem; align-items: center; }
+    .page-banner-art { position: absolute; inset-block: 0; inset-inline-end: -12%; width: auto; height: 100%; max-width: none; aspect-ratio: auto; object-fit: initial; }
+    .page-banner-copy { width: 60%; padding: 1.25rem; }
+    .page-banner-copy .public-heading-title { font-size: 1.45rem; }
+    .page-banner-copy .public-heading-intro { margin-top: .4rem; font-size: .8125rem; line-height: 1.6; }
+}
 @media (min-width: 768px) {
     .page-banner { display: flex; min-height: clamp(15rem, 27vw, 21rem); align-items: center; }
     .page-banner-art { position: absolute; inset-block: 0; inset-inline-end: 0; width: auto; height: 100%; max-width: none; aspect-ratio: auto; object-fit: initial; }

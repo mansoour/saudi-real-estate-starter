@@ -26,7 +26,7 @@
         <div class="mt-6 grid gap-8 lg:grid-cols-[17rem_1fr]">
             {{-- Filters: a form that reloads the list (works without JavaScript). --}}
             <aside aria-label="{{ __('properties.filters.title') }}" x-data="{ open: false }">
-                <button type="button" class="mb-3 inline-flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm font-medium ring-1 ring-gray-200 lg:hidden" @click="open = ! open" :aria-expanded="open.toString()">
+                <button type="button" class="mb-3 ms-auto flex w-fit items-center gap-2 rounded-md bg-white px-3 py-2 text-sm font-medium ring-1 ring-gray-200 lg:hidden" @click="open = ! open" :aria-expanded="open.toString()">
                     @svg('lucide-sliders-horizontal', 'h-4 w-4', ['aria-hidden' => 'true']) {{ __('properties.filters.show_filters') }}
                 </button>
                 <form method="GET" action="{{ route($listRoute) }}" class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 lg:block" :class="open ? 'block' : 'hidden'" data-test="property-filters"

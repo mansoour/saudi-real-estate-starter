@@ -84,7 +84,7 @@
         <section aria-labelledby="about-story-title" data-test="about-story">
             <div data-reveal class="flex flex-wrap items-end justify-between gap-6">
                 <h2 class="max-w-xl font-display text-3xl font-bold leading-tight text-gray-900 sm:text-4xl">{{ __('public.about.range_title') }}</h2>
-                <p class="text-end">
+                <p class="ms-auto text-end">
                     <span class="block font-display text-4xl font-bold tabular-nums text-brand-600">{{ $number($listed) }}+</span>
                     <span class="mt-1 block text-sm text-gray-600">{{ __('public.about.range_figure') }}</span>
                 </p>

@@ -15,32 +15,35 @@
                 <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-test="projects">
                     @foreach ($projects as $project)
                         @php($counts = $project->counts())
-                        <li data-reveal="zoom" style="--reveal-delay: {{ ($loop->index % 3) * 110 }}ms">
-                            <a href="{{ $project->url() }}" class="project-card group" data-test="project-card">
-                                <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-sage">
+                        @php($smallest = $project->smallestAvailableArea())
+                        <li data-reveal="zoom" class="min-w-0" style="--reveal-delay: {{ ($loop->index % 3) * 110 }}ms">
+                            {{-- The property card's format: picture with the type cut into its corner, the name, the place, the counts under a line, then the smallest available area and the way in. --}}
+                            <article class="prop-card group h-full" data-test="project-card">
+                                <div class="prop-card-media">
                                     @if ($cover = $project->images->first())
-                                        <img src="{{ $cover->url(800) }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
+                                        <img src="{{ $cover->url(480) }}" alt="{{ $project->localized('title') }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]">
                                     @else
-                                        <span class="flex h-full w-full items-center justify-center text-brand-700" aria-hidden="true">@svg('lucide-map', 'h-12 w-12')</span>
+                                        <span class="flex h-full w-full items-center justify-center text-brand-300" aria-hidden="true">@svg('lucide-map', 'h-12 w-12')</span>
                                     @endif
-                                    <span class="absolute start-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand-800">{{ __('projects.kinds.'.$project->kind) }}</span>
+                                    <span class="prop-card-tab text-brand-700">{{ __('projects.kinds.'.$project->kind) }}</span>
                                 </div>
-                                <div class="p-2 pt-4">
-                                    <h2 class="font-display text-xl font-bold text-gray-900">{{ $project->localized('title') }}</h2>
+                                <div class="flex flex-1 flex-col px-2 pb-1 pt-4">
+                                    <h2 class="font-display text-lg font-black leading-snug text-gray-900"><a href="{{ $project->url() }}" class="after:absolute after:inset-0 after:content-['']">{{ $project->localized('title') }}</a></h2>
                                     @if ($location = $project->locationLabel())
-                                        <p class="mt-1 flex items-center gap-1.5 text-sm text-gray-600">@svg('lucide-map-pin', 'h-4 w-4 text-brand-600', ['aria-hidden' => 'true']){{ $location }}</p>
+                                        <p class="mt-1.5 flex items-center gap-1.5 text-sm text-gray-500">@svg('lucide-map-pin', 'h-4 w-4 shrink-0', ['aria-hidden' => 'true']) {{ $location }}</p>
                                     @endif
-                                    <dl class="mt-4 grid grid-cols-3 gap-2 text-center">
-                                        @foreach (['available' => 'bg-emerald-50 text-emerald-800', 'reserved' => 'bg-amber-50 text-amber-800', 'sold' => 'bg-gray-100 text-gray-700'] as $status => $tone)
-                                            <div class="rounded-xl px-2 py-2 {{ $tone }}">
-                                                <dd class="text-lg font-bold tabular-nums">{{ $number($counts[$status]) }}</dd>
-                                                <dt class="text-[11px] font-medium">{{ __('projects.statuses.'.$status) }}</dt>
-                                            </div>
+                                    <ul class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-gray-100 pt-4 text-sm text-gray-600">
+                                        @foreach (['available' => ['circle-check', 'text-emerald-600'], 'reserved' => ['clock', 'text-amber-600'], 'sold' => ['circle-x', 'text-gray-500']] as $status => [$icon, $tone])
+                                            <li class="flex items-center gap-1.5">@svg('lucide-'.$icon, 'h-4 w-4 '.$tone, ['aria-hidden' => 'true']) {{ $number($counts[$status]) }} {{ __('projects.statuses.'.$status) }}</li>
                                         @endforeach
-                                    </dl>
-                                    <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">{{ __('projects.view') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</span>
+                                    </ul>
+                                    <p class="mt-auto pe-36 pt-5 font-display text-gray-900">
+                                        <span class="block whitespace-nowrap text-lg font-black">{{ $smallest !== null ? __('projects.area', ['area' => $number($smallest)]) : '—' }}</span>
+                                        <span class="block text-xs font-semibold text-gray-500">{{ __('projects.smallest') }}</span>
+                                    </p>
                                 </div>
-                            </a>
+                                <span class="prop-card-notch" aria-hidden="true"><span class="prop-card-cta">{{ __('properties.card.view') }}</span></span>
+                            </article>
                         </li>
                     @endforeach
                 </ul>

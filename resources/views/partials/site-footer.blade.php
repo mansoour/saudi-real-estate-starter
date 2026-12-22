@@ -64,7 +64,7 @@
                         </ul>
                     </div>
                 @endforeach
-                <div data-test="footer-property-types">
+                <div class="col-span-2 text-center sm:col-span-1 sm:text-start" data-test="footer-property-types">
                     <h2 class="font-sans font-semibold text-white">{{ __('ui.footer.types') }}</h2>
                     <ul class="mt-5 space-y-3">
                         @foreach ($propertyTypes as $type)
@@ -97,7 +97,7 @@
                     @if ($footerContact)
                         <div @class(['mt-8' => $newsletterShown]) data-test="footer-contact">
                             <h2 class="font-sans font-semibold text-white">{{ __('ui.footer.contact_title') }}</h2>
-                            <ul class="mt-4 space-y-2">
+                            <ul class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 lg:block lg:space-y-2">
                                 @if ($footerEmail !== '')
                                     <li><a href="mailto:{{ $footerEmail }}" class="footer-link inline-flex items-center gap-2.5">@svg('lucide-mail', 'h-4 w-4 shrink-0 text-accent', ['aria-hidden' => 'true'])<span dir="ltr">{{ $footerEmail }}</span></a></li>
                                 @endif
