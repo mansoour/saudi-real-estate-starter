@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, CircleHelp, Cookie, FileText, Heart, House, Inbox, LayoutDashboard, LogIn, Menu, PanelLeftClose, PanelLeftOpen, Receipt, ReceiptText, ShieldCheck, X } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, CircleHelp, Cookie, FileText, Heart, House, Inbox, LayoutDashboard, LogIn, Menu, PanelLeftClose, PanelLeftOpen, Receipt, ReceiptText, Settings, ShieldCheck, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { startSectionMotion } from '../../js/section-motion';
 import { useI18n } from 'vue-i18n';
@@ -194,6 +194,10 @@ onBeforeUnmount(() => stopSectionMotion?.());
                     <button type="button" class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100" :aria-label="t('app.nav.close')" @click="drawerOpen = false"><X class="h-5 w-5" aria-hidden="true" /></button>
                 </div>
                 <AppSectionNav :groups="sectionGroups" @navigate="drawerOpen = false" />
+                <a :href="bootstrap.urls.account" class="mt-4 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900" data-test="drawer-settings">
+                    <Settings class="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{{ t('app.nav.settings') }}</span>
+                </a>
             </nav>
         </Transition>
 
@@ -203,6 +207,11 @@ onBeforeUnmount(() => stopSectionMotion?.());
             <aside v-if="session.user" :class="['app-sidebar relative hidden shrink-0 border-e border-brand-100 transition-[width] duration-200 lg:block', sidebarCompact ? 'w-[4.5rem]' : 'w-80']" data-test="app-sidebar">
                 <nav :aria-label="t('app.nav.sections')" class="app-sidebar-scroll sticky top-16 flex h-[calc(100vh-4rem)] flex-col overflow-y-auto px-3 py-6" data-test="app-tabs">
                     <AppSectionNav :groups="sectionGroups" :compact="sidebarCompact" />
+                    <!-- The account settings, on the site's own /account pages. -->
+                    <a :href="bootstrap.urls.account" :title="sidebarCompact ? t('app.nav.settings') : undefined" :class="['mt-4 flex items-center gap-2.5 rounded-xl text-sm font-medium text-gray-600 transition hover:bg-white/70 hover:text-gray-900', sidebarCompact ? 'justify-center p-2.5' : 'px-3 py-2']" data-test="sidebar-settings">
+                        <Settings class="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span :class="sidebarCompact ? 'sr-only' : 'min-w-0 flex-1 leading-snug'">{{ t('app.nav.settings') }}</span>
+                    </a>
                     <button type="button" :class="['mt-auto flex items-center gap-2 rounded-xl text-xs font-bold text-brand-800 hover:bg-white/70', sidebarCompact ? 'justify-center p-2.5' : 'px-3 py-2']" :aria-pressed="sidebarCompact" :title="sidebarCompact ? t('app.nav.expand') : undefined" data-test="sidebar-compact" @click="sidebarCompact = !sidebarCompact">
                         <component :is="sidebarCompact ? PanelLeftOpen : PanelLeftClose" class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
                         <span :class="sidebarCompact ? 'sr-only' : ''">{{ sidebarCompact ? t('app.nav.expand') : t('app.nav.collapse') }}</span>

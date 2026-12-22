@@ -22,7 +22,6 @@ return [
     'plot_line' => ':area · :status',
     'price' => 'السعر',
     'call' => 'اتصل :phone',
-    'whatsapp' => 'راسلنا على واتساب',
     'kb' => ':size كيلوبايت',
     'mb' => ':size ميجابايت',
     'plan_title' => 'المخطط',
@@ -141,8 +140,6 @@ return [
         ],
     ],
     'call_short' => 'اتصل بنا',
-    'brochure' => 'حمّل المخطط',
-    'brochure_size' => 'حمّل المخطط PDF · :size',
     'plan' => [
         'street' => 'شارع :widthم',
         'road' => 'طريق :widthم (تجاري)',
@@ -214,4 +211,7 @@ return [
         ],
         'from_price' => 'السعر من',
     ],
+    'whatsapp' => 'واتساب',
+    'brochure' => 'حمّل المخطط (PDF)',
+    'brochure_size' => 'حمّل المخطط (PDF) · :size',
 ];

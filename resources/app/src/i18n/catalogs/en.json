@@ -1,5 +1,5 @@
 {
-    "version": "1a950338f536",
+    "version": "5f1230c22bf1",
     "messages": {
         "app": {
             "brand": "Teezaar",
@@ -32,7 +32,8 @@
                 "open_app": "Open the app",
                 "terms": "Terms of use",
                 "refunds": "Refund policy",
-                "cookies": "Cookie policy"
+                "cookies": "Cookie policy",
+                "settings": "Settings"
             },
             "tabs": {
                 "assistant": "AI Assistant",

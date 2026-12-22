@@ -34,6 +34,7 @@ return [
         'terms' => 'Terms of use',
         'refunds' => 'Refund policy',
         'cookies' => 'Cookie policy',
+        'settings' => 'Settings',
     ],
     'tabs' => [
         'assistant' => 'AI Assistant',

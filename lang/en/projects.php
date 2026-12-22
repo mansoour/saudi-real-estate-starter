@@ -22,7 +22,6 @@ return [
     'plot_line' => ':area · :status',
     'price' => 'Price',
     'call' => 'Call :phone',
-    'whatsapp' => 'Message us on WhatsApp',
     'kb' => ':size KB',
     'mb' => ':size MB',
     'plan_title' => 'The plan',
@@ -141,8 +140,6 @@ return [
         ],
     ],
     'call_short' => 'Call us',
-    'brochure' => 'Download the plan (PDF)',
-    'brochure_size' => 'Download the plan PDF · :size',
     'plan' => [
         'street' => ':width m street',
         'road' => ':width m road (commercial)',
@@ -214,4 +211,7 @@ return [
         ],
         'from_price' => 'Price from',
     ],
+    'whatsapp' => 'WhatsApp',
+    'brochure' => 'Download plan (PDF)',
+    'brochure_size' => 'Download plan (PDF) · :size',
 ];
