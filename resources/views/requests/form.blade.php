@@ -182,7 +182,7 @@
             @if ($charges && ! $blocked)
                 @include('requests._pricing', ['form' => $form, 'formId' => 'request-form', 'service' => $title])
             @endif
-            <aside class="blog-side-card rounded-3xl p-6" aria-labelledby="steps-title">
+            <aside class="rounded-3xl border border-gray-200 bg-white p-6" aria-labelledby="steps-title">
                 <h2 id="steps-title" class="font-display text-lg font-bold text-gray-900">{{ __('requests.steps_title') }}</h2>
                 <ol class="mt-4 space-y-4">
                     @foreach (['1', '2', '3'] as $step)

@@ -13,12 +13,12 @@
             $settings = app(\App\Settings\SettingsService::class);
             $inLocale = fn (string $key) => ((array) $settings->get($key))[app()->getLocale()] ?? null;
             $details = array_filter([
-                'email' => ($email = $settings->get('contact.email')) ? ['mail', $email, 'mailto:'.$email, 'from-brand-700 to-brand-500', true] : null,
-                'phone' => ($phone = $settings->get('contact.phone')) ? ['phone', $phone, 'tel:'.preg_replace('/[^0-9+]/', '', $phone), 'from-brand-600 to-accent', true] : null,
-                'whatsapp' => ($whatsapp = $settings->get('contact.whatsapp')) ? ['message-circle', __('public.contact.whatsapp_open'), 'https://wa.me/'.ltrim($whatsapp, '+'), 'from-brand-600 to-accent', false] : null,
-                'address' => ($address = $inLocale('contact.address')) ? ['map-pin', $address, $settings->get('contact.map_url'), 'from-brand-800 to-brand-500', false] : null,
-                'hours' => ($hours = $inLocale('contact.hours')) ? ['clock', $hours, null, 'from-brand-800 to-brand-500', false] : null,
-                'fal' => ($fal = $settings->get('contact.fal_licence')) ? ['badge-check', $fal, null, 'from-brand-700 to-accent', true] : null,
+                'email' => ($email = $settings->get('contact.email')) ? ['mail', $email, 'mailto:'.$email, 'from-brand-800 to-brand-600', true] : null,
+                'phone' => ($phone = $settings->get('contact.phone')) ? ['phone', $phone, 'tel:'.preg_replace('/[^0-9+]/', '', $phone), 'from-brand-800 to-brand-600', true] : null,
+                'whatsapp' => ($whatsapp = $settings->get('contact.whatsapp')) ? ['message-circle', __('public.contact.whatsapp_open'), 'https://wa.me/'.ltrim($whatsapp, '+'), 'from-brand-800 to-brand-600', false] : null,
+                'address' => ($address = $inLocale('contact.address')) ? ['map-pin', $address, $settings->get('contact.map_url'), 'from-brand-800 to-brand-600', false] : null,
+                'hours' => ($hours = $inLocale('contact.hours')) ? ['clock', $hours, null, 'from-brand-800 to-brand-600', false] : null,
+                'fal' => ($fal = $settings->get('contact.fal_licence')) ? ['badge-check', $fal, null, 'from-brand-800 to-brand-600', true] : null,
             ]);
         @endphp
 
@@ -98,7 +98,7 @@
                 <ul class="mt-5 grid gap-3">
                     @foreach ($details as $kind => [$icon, $value, $href, $tone, $ltr])
                         <li class="flex items-start gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm dark:bg-surface">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{ $tone }} text-white shadow-sm" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5', ['aria-hidden' => 'true'])</span>
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br {{ $tone }} text-accent shadow-sm" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5', ['aria-hidden' => 'true'])</span>
                             <div class="min-w-0">
                                 <p class="text-xs font-medium text-gray-500">{{ __('public.contact.'.$kind) }}</p>
                                 @if ($href)

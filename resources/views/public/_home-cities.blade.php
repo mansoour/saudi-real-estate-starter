@@ -1,33 +1,50 @@
-{{-- The cities with the most listings, each a picture card opening that city's page, and a link to every city (Admin > Homepage > Cities). --}}
-<section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="home-cities-title" data-test="home-cities">
-    <div data-reveal class="flex flex-wrap items-end justify-between gap-6">
-        <div class="max-w-2xl">
-            <p class="home-pill">{{ $homepage->text('public.home.cities_kicker') }}</p>
-            <h2 id="home-cities-title" class="mt-5 font-display text-4xl font-black leading-tight text-gray-900 sm:text-5xl">{{ $homepage->text('public.home.cities_title') }}</h2>
-            <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.cities_intro') }}</p>
-        </div>
-        @if (app(\App\Support\SitePages::class)->url('cities'))
-            <a href="{{ route('cities.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline" data-test="home-cities-all">
-                {{ $homepage->text('public.home.cities_all') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])
-            </a>
-        @endif
-    </div>
-    <ul class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        @foreach ($homeCities as $city)
-            <li data-reveal style="--reveal-delay: {{ $loop->index * 80 }}ms">
-                <a href="{{ route('cities.show', $city['code']) }}" class="city-card group" data-test="home-city-{{ $city['code'] }}">
-                    @if ($city['image'])
-                        <img src="{{ $city['image'] }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105">
-                    @else
-                        <span class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-800 to-brand-600" aria-hidden="true"><img src="{{ asset('images/logo-mark.svg') }}" alt="" class="h-24 w-24 opacity-20 brightness-0 invert"></span>
-                    @endif
-                    <span class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" aria-hidden="true"></span>
-                    <span class="relative mt-auto p-4 sm:p-5">
-                        <span class="block font-display text-2xl font-black text-white sm:text-3xl">{{ $city['name'] }}</span>
-                        <span class="mt-1 inline-flex items-center gap-1.5 text-sm text-white/85">{{ trans_choice('public.home.cities_count', $city['count'], ['count' => $number($city['count'])]) }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])</span>
-                    </span>
+{{-- The cities, in the sister store's "four steps" format (Admin > Homepage > Cities): one city open at a time,
+     with its words, its count and its picture; the closed ones show their picture as their background. On wide
+     screens the cards sit in a row and the section holds still while the page scrolls, opening one city after
+     another; on small screens they pile up like a deck as the page scrolls and the one on top opens. Focusing or
+     tapping a card opens it too (resources/js/step-cards.ts). The open card leads to that city's page. --}}
+<section class="steps-section" aria-labelledby="home-cities-title" data-test="home-cities" x-data="stepCards">
+    <div class="step-track" data-step-track>
+    <div class="step-stage">
+    <div class="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div data-reveal class="flex flex-wrap items-end justify-between gap-6">
+            <div class="max-w-2xl">
+                <p class="home-pill">{{ $homepage->text('public.home.cities_kicker') }}</p>
+                <h2 id="home-cities-title" class="mt-5 font-display text-4xl font-black leading-tight text-gray-900 sm:text-5xl">{{ $homepage->text('public.home.cities_title') }}</h2>
+                <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.cities_intro') }}</p>
+            </div>
+            @if (app(\App\Support\SitePages::class)->url('cities'))
+                <a href="{{ route('cities.index') }}" class="inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-brand-700" data-test="home-cities-all">
+                    {{ $homepage->text('public.home.cities_all') }}
+                    <span class="step-link-arrow" aria-hidden="true">@svg('lucide-arrow-up-right', 'h-3.5 w-3.5 rtl:-scale-x-100')</span>
                 </a>
-            </li>
-        @endforeach
-    </ul>
+            @endif
+        </div>
+        <ol class="step-row mt-10" @mouseleave="hover(null)">
+            @foreach ($homeCities as $city)
+                <li class="step-card" data-step-card style="--i: {{ $loop->index }}" :class="{ 'is-open': shown() === {{ $loop->index }} }" @class(['is-open' => $loop->first])
+                    @mouseenter="hover({{ $loop->index }})" @focusin="open = {{ $loop->index }}" @click="open = {{ $loop->index }}" tabindex="0" data-test="home-city-{{ $city['code'] }}">
+                    @if ($city['image'])
+                        <img src="{{ $city['image'] }}" alt="" loading="lazy" decoding="async" class="step-bg">
+                    @else
+                        <span class="step-bg bg-gradient-to-br from-brand-800 to-brand-600" aria-hidden="true"></span>
+                    @endif
+                    <div class="step-text">
+                        <h3 class="font-display text-xl font-black leading-snug text-gray-900 sm:text-2xl">{{ $city['name'] }}</h3>
+                        <p class="step-body mt-3 text-sm leading-relaxed text-gray-600">{{ $city['description'] ?: $homepage->text('public.home.cities_card', ['city' => $city['name']]) }}</p>
+                        <a href="{{ route('cities.show', $city['code']) }}" class="step-more mt-auto flex items-center gap-2 pt-6 text-sm font-bold text-gray-900 hover:text-brand-700" @click.stop>
+                            {{ trans_choice('public.home.cities_count', $city['count'], ['count' => $number($city['count'])]) }}
+                            <span class="step-dot" aria-hidden="true">@svg('lucide-arrow-right', 'h-3.5 w-3.5 rtl:rotate-180')</span>
+                        </a>
+                    </div>
+                    @if ($city['image'])
+                        <img src="{{ $city['image'] }}" alt="" loading="lazy" decoding="async" class="step-image">
+                    @endif
+                    <span class="step-corner" aria-hidden="true">@svg('lucide-arrow-up-right', 'h-3.5 w-3.5 rtl:-scale-x-100')</span>
+                </li>
+            @endforeach
+        </ol>
+    </div>
+    </div>
+    </div>
 </section>

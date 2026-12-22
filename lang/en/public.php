@@ -337,6 +337,7 @@ A better way to find your next home.',
         'cities_title' => 'Explore by city',
         'cities_intro' => 'Homes and land in the Kingdom\'s main cities, chosen and checked by our team.',
         'cities_all' => 'All cities',
+        'cities_card' => 'Homes, apartments and land in :city, with photos, prices and their place on the map.',
     ],
     'about' => [
         'title' => 'About :brand',

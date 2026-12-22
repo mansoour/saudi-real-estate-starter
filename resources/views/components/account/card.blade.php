@@ -4,7 +4,7 @@
     <header class="mb-5 flex items-start gap-3">
         <span @class([
             'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
-            'bg-accent text-brand-900 ring-1 ring-brand-300' => $tone !== 'danger',
+            'bg-gradient-to-br from-brand-800 to-brand-600 text-accent' => $tone !== 'danger',
             'bg-red-50 text-red-600 ring-1 ring-red-100' => $tone === 'danger',
         ])>
             @svg('lucide-'.$icon, 'h-5 w-5', ['aria-hidden' => 'true'])

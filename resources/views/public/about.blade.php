@@ -66,10 +66,10 @@
         <section aria-labelledby="about-stats-title">
             <h2 id="about-stats-title" class="sr-only">{{ __('public.home.stats.title') }}</h2>
             <dl class="grid grid-cols-2 gap-4" data-test="about-stats">
-                @foreach (['properties' => ['building-2', 'from-brand-700 to-brand-500'], 'cities' => ['map-pin', 'from-brand-600 to-accent']] as $stat => [$icon, $tone])
+                @foreach (['properties' => ['building-2', 'from-brand-800 to-brand-600'], 'cities' => ['map-pin', 'from-brand-800 to-brand-600']] as $stat => [$icon, $tone])
                     {{-- The icon beside the number and its label, as on the cards below; the number counts up when it comes into view. --}}
                     <div data-reveal style="--reveal-delay: {{ $loop->index * 70 }}ms" class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-3xl border border-gray-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5 dark:bg-surface">
-                        <span class="row-span-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br {{ $tone }} text-white shadow-sm" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5')</span>
+                        <span class="row-span-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br {{ $tone }} text-accent shadow-sm" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5')</span>
                         <dt class="col-start-2 row-start-2 text-sm leading-snug text-gray-600">{{ __("public.home.stats.{$stat}") }}</dt>
                         <dd class="col-start-2 row-start-1 font-display text-2xl font-bold leading-tight tabular-nums text-brand-700 sm:text-3xl"><span class="sr-only">{{ $number($stats[$stat]) }}</span><span aria-hidden="true" data-count="{{ $stats[$stat] }}">{{ $number($stats[$stat]) }}</span></dd>
                     </div>
@@ -85,12 +85,12 @@
             <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach (['listings' => 'building-2', 'viewings' => 'calendar-clock', 'listing' => 'house-plus', 'valuation' => 'calculator'] as $offer => $icon)
                     @php
-                        $tone = ['from-brand-700 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500', 'from-brand-800 to-brand-500', 'from-brand-600 to-accent', 'from-brand-800 to-brand-500'][$loop->index % 8];
+                        $tone = 'from-brand-800 to-brand-600';
                     @endphp
                     {{-- The icon beside the title, the description underneath at full width. --}}
                     <li data-reveal style="--reveal-delay: {{ ($loop->index % 4) * 70 }}ms" class="flex flex-col rounded-3xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-surface">
                         <div class="flex items-center gap-3">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br {{ $tone }} text-white shadow-sm" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5')</span>
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br {{ $tone }} text-accent shadow-sm" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5')</span>
                             <h3 class="font-bold leading-snug text-brand-700">{{ __("public.about.offers.{$offer}.title") }}</h3>
                         </div>
                         <p class="mt-3 text-sm leading-relaxed text-gray-600">{{ __("public.about.offers.{$offer}.body") }}</p>
@@ -127,7 +127,7 @@
                 <dl class="card-text divide-y divide-gray-100 !py-1">
                     @foreach (['licensed' => 'badge-check', 'clear' => 'scale', 'privacy' => 'lock-keyhole', 'support' => 'heart-handshake'] as $principle => $icon)
                         <div class="flex items-center gap-3 py-3">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/25 text-brand-700" aria-hidden="true">@svg('lucide-'.$icon, 'h-4 w-4')</span>
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-800 to-brand-600 text-accent" aria-hidden="true">@svg('lucide-'.$icon, 'h-4 w-4')</span>
                             <div class="grid flex-1 gap-1 sm:grid-cols-3 sm:gap-4">
                                 <dt class="font-semibold text-gray-900">{{ __("public.about.principles.{$principle}.title") }}</dt>
                                 <dd class="text-sm leading-relaxed text-gray-600 sm:col-span-2">{{ __("public.about.principles.{$principle}.body") }}</dd>

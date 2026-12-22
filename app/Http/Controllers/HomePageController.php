@@ -52,7 +52,7 @@ class HomePageController extends Controller
      * The first cities in the order staff set (Admin > Properties > Cities), those with listings
      * first, each with its picture and count; none while nothing is listed.
      *
-     * @return list<array{code: string, name: string, image: ?string, count: int}>
+     * @return list<array{code: string, name: string, description: ?string, image: ?string, count: int}>
      */
     private function cities(): array
     {
@@ -63,7 +63,7 @@ class HomePageController extends Controller
         }
 
         return collect($catalog->cityCodes())
-            ->map(fn (string $code): ?array => ($city = $catalog->city($code)) && $city['active'] ? ['code' => $code, 'name' => $city['name'], 'image' => $city['image'], 'count' => $counts[$code] ?? 0] : null)
+            ->map(fn (string $code): ?array => ($city = $catalog->city($code)) && $city['active'] ? ['code' => $code, 'name' => $city['name'], 'description' => $city['description'], 'image' => $city['image'], 'count' => $counts[$code] ?? 0] : null)
             ->filter()
             ->sortBy([fn (array $a, array $b): int => ($b['count'] > 0) <=> ($a['count'] > 0)])
             ->take(self::CITIES)->values()->all();

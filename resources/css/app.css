@@ -1533,14 +1533,74 @@ body[data-floating-seen] .whatsapp-fab, body[data-floating-seen] .whatsapp-fab::
 /* Cities: tall photo cards with the name over a dark fade. */
 /* A page's illustrated banner: on wide screens the drawing sits at the end side and the title over the
    empty cream half (the drawing is flipped on left-to-right pages); on phones the drawing, then the title. */
-.page-banner { position: relative; overflow: hidden; border-radius: 1.75rem; border: 1px solid rgb(var(--border)); background: #fcf4e7; }
-.page-banner-art { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left center; }
+.page-banner { position: relative; overflow: hidden; border-radius: 1.75rem; border: 1px solid rgb(var(--border)); background: #fdf2e2; }
+/* The drawing's own cream is #fdf2e2; its inner edge fades into the banner (the mask flips with the drawing). */
+.page-banner-art { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left center;
+    -webkit-mask-image: linear-gradient(to right, #000 55%, transparent 98%); mask-image: linear-gradient(to right, #000 55%, transparent 98%); }
 .page-banner-copy { position: relative; padding: 1.5rem; }
 @media (min-width: 768px) {
     .page-banner { display: flex; min-height: clamp(15rem, 27vw, 21rem); align-items: center; }
     .page-banner-art { position: absolute; inset-block: 0; inset-inline-end: 0; width: auto; height: 100%; max-width: none; aspect-ratio: auto; object-fit: initial; }
     .page-banner-copy { width: min(52%, 36rem); padding: 2.5rem 3rem; }
 }
+/* The home page cities, in the sister store's "four steps" format (resources/js/step-cards.ts): a closed card shows
+   its picture, darkened, with the name in cream; the open one is white with its words and the picture inset. */
+.steps-section { background: rgb(var(--cream)); }
+.step-link-arrow, .step-corner { display: inline-flex; width: 1.6rem; height: 1.6rem; align-items: center; justify-content: center; border-radius: 9999px;
+    border: 1px solid rgb(var(--text) / .2); color: rgb(var(--text)); }
+.step-row { display: grid; gap: .75rem; }
+.step-card { position: relative; display: flex; flex-direction: column; height: 23rem; gap: 1rem; overflow: hidden; border-radius: 1rem; background: #fff; padding: 1.25rem;
+    outline: none; cursor: pointer; isolation: isolate; transition: flex-grow .6s cubic-bezier(.65, 0, .35, 1), transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s ease; }
+.step-card:focus-visible { box-shadow: 0 0 0 3px rgb(var(--accent)); }
+.step-text { position: relative; z-index: 1; display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.step-dot { display: inline-flex; width: 1.6rem; height: 1.6rem; align-items: center; justify-content: center; border-radius: 9999px; background: rgb(var(--brand-fill-800)); color: rgb(var(--accent)); }
+.step-corner { position: absolute; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; transition: opacity .3s ease; }
+.step-card.is-open .step-corner { opacity: 0; }
+.step-bg { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .45s ease, transform .9s ease; }
+.step-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / .65), rgb(0 0 0 / .1) 55%, rgb(0 0 0 / .3));
+    transition: opacity .45s ease; }
+.step-card.is-open .step-bg, .step-card.is-open::after { opacity: 0; }
+.step-text h3 { transition: color .35s ease; }
+.step-card:not(.is-open) h3 { color: #FFF4E8; text-shadow: 0 1px 8px rgb(0 0 0 / .35); }
+.step-card:not(.is-open) .step-corner { border-color: rgb(255 244 232 / .6); color: #FFF4E8; }
+.step-body, .step-more { opacity: 0; transform: translateY(.5rem); transition: opacity .3s ease, transform .3s ease; }
+.step-card:not(.is-open) .step-more { pointer-events: none; }
+.step-card.is-open .step-body, .step-card.is-open .step-more { opacity: 1; transform: none; transition-delay: .25s; }
+.step-image { flex-shrink: 0; border-radius: .9rem; object-fit: cover; opacity: 0; transform: scale(.92); transition: width .6s cubic-bezier(.65, 0, .35, 1), opacity .4s ease, transform .6s ease; }
+.step-card.is-open .step-image { opacity: 1; transform: none; transition-delay: 0s, .15s, 0s; }
+/* Small screens: the cards pile up like a deck as the page scrolls and the one on top is open. */
+@media (max-width: 1023px) {
+    .step-row { display: block; padding-block-end: 1rem; }
+    .step-card { position: sticky; inset-block-start: calc(5rem + var(--i, 0) * .9rem); margin-block-end: 1.25rem; box-shadow: 0 -10px 30px -18px rgb(var(--brand-fill-900) / .45); }
+    .step-image { width: 100%; height: 9.5rem; }
+}
+@media (min-width: 1024px) {
+    /* The section holds still under the header while the page scrolls through its track, one city per share. */
+    .step-track { height: 260vh; }
+    .step-stage { position: sticky; inset-block-start: 4rem; display: flex; min-height: calc(100vh - 4rem); align-items: center; }
+    .step-row { display: flex; }
+    .step-card { flex: 1 1 0; flex-direction: row; min-width: 0; height: clamp(19rem, 52vh, 30rem); }
+    .step-card.is-open { flex-grow: 2.6; }
+    .step-card:not(.is-open):hover .step-bg { transform: scale(1.05); }
+    .step-image { width: 0; max-width: 17rem; align-self: center; aspect-ratio: 1; }
+    .step-card.is-open .step-image { width: 46%; }
+    .step-card:not(.is-open) .step-text { max-width: 12rem; }
+}
+@media (prefers-reduced-motion: reduce) { .step-card, .step-card::after, .step-bg, .step-body, .step-image, .step-corner, .step-text h3, .step-more { transition: none !important; } }
+/* Review cards in the sister store's format; the author's cut-out takes the section's background. */
+.home-testimonials { --review-ground: rgb(var(--cream)); --review-curve: 1.25rem; }
+.review-card { position: relative; display: flex; height: 100%; min-height: 17rem; flex-direction: column; border-radius: 1.5rem; background: #fff; padding: 1.5rem 1.6rem 6rem; overflow-wrap: anywhere; }
+.review-mark { font-family: Georgia, 'Times New Roman', serif; font-size: 4rem; line-height: .8; color: rgb(var(--text) / .14); }
+.review-author { position: absolute; inset-inline-start: 0; inset-block-end: 0; display: flex; max-width: 80%; align-items: center; gap: .75rem;
+    border-start-end-radius: var(--review-curve); background: var(--review-ground); padding-block: .85rem 0; padding-inline-end: 1.4rem; }
+.review-author::before, .review-author::after { content: ""; position: absolute; width: var(--review-curve); height: var(--review-curve);
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--review-curve) - .5px), var(--review-ground) var(--review-curve)); }
+.review-author::before { inset-block-end: 100%; inset-inline-start: 0; }
+.review-author::after { inset-block-end: 0; inset-inline-start: 100%; }
+[dir="rtl"] .review-author::before, [dir="rtl"] .review-author::after { background: radial-gradient(circle at 0 0, transparent calc(var(--review-curve) - .5px), var(--review-ground) var(--review-curve)); }
+.dark .review-card { background: rgb(var(--surface)); }
+/* Arabic headings in the heaviest weight need room between their lines. */
+:lang(ar) h1.font-display, :lang(ar) h2.font-display { line-height: 1.45; }
 /* Request forms: roomy fields, numbered sections, and the pricing card beside a paid form. */
 .form-field { margin-top: .375rem; display: block; width: 100%; min-height: 2.75rem; border-radius: .875rem; border: 1px solid rgb(var(--border)); background-color: #fff; padding: .6rem .9rem; font-size: .9rem; color: rgb(17 24 39); box-shadow: none; transition: border-color .15s ease, box-shadow .15s ease; }
 .form-field:focus { border-color: rgb(var(--brand-600)); box-shadow: 0 0 0 3px rgb(var(--brand-600) / .15); outline: none; }
@@ -1561,9 +1621,18 @@ textarea.form-field { min-height: 6rem; }
 .picture-arrow:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
 .picture-arrow--large { height: 2.5rem; width: 2.5rem; }
 @media (hover: hover) { .group .picture-arrow:not(.picture-arrow--large) { opacity: 0; } .group:hover .picture-arrow, .picture-arrow:focus-visible { opacity: 1; } }
-.home-service { display: flex; height: 100%; flex-direction: column; border-radius: 1.75rem; border: 1px solid rgb(var(--border)); background: rgb(var(--surface)); padding: 1.75rem; box-shadow: 0 2px 10px -4px rgb(0 0 0 / .06); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-.home-service:hover { transform: translateY(-4px); border-color: rgb(var(--accent) / .7); box-shadow: 0 8px 20px -10px rgb(0 0 0 / .12); }
-.home-service:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }
+.service-card { position: relative; display: flex; min-height: 24rem; flex-direction: column; overflow: hidden; isolation: isolate; border-radius: 1.25rem; padding: 1.25rem; background: rgb(var(--brand-fill-900)); }
+@media (min-width: 1024px) { .service-card { min-height: 28rem; padding: 1.4rem; } }
+.service-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / .78), rgb(0 0 0 / .18) 55%, rgb(0 0 0 / .35)); }
+.service-card-image { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .9s ease; }
+.service-card:hover .service-card-image { transform: scale(1.04); }
+.service-card-icon { display: inline-flex; height: 2.5rem; width: 2.5rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid rgb(255 255 255 / .3); background: rgb(255 255 255 / .16); color: rgb(var(--accent)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.why-cta { display: inline-flex; align-items: center; gap: .6rem; white-space: nowrap; border-radius: 999px; background: rgb(var(--accent)); padding: .4rem .45rem .4rem 1rem; font-size: .8125rem; font-weight: 700; color: #1c1917; transition: transform .2s; }
+.why-cta:dir(rtl) { padding: .4rem 1rem .4rem .45rem; }
+.why-cta:hover { transform: translateY(-2px); }
+.why-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.why-cta-arrow { display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: 999px; background: #1c1917; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .service-card-image, .why-cta { transition: none; } .service-card:hover .service-card-image { transform: none; } }
 .city-card { position: relative; display: flex; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 1.75rem; background: rgb(var(--brand-fill-800)); box-shadow: 0 6px 18px -10px rgb(0 0 0 / .22); }
 .city-card:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 3px; }
 

@@ -7,7 +7,7 @@
 @endphp
 <section class="pricing-card" aria-labelledby="pricing-title" data-test="request-pricing">
     <div class="flex items-center gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage text-brand-800" aria-hidden="true">@svg('lucide-receipt-text', 'h-5 w-5')</span>
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-800 to-brand-600 text-accent" aria-hidden="true">@svg('lucide-receipt-text', 'h-5 w-5')</span>
         <h2 id="pricing-title" class="font-display text-lg font-black text-gray-900">{{ __('requests.pricing.title') }}</h2>
     </div>
     <dl class="mt-5 space-y-3 text-sm">

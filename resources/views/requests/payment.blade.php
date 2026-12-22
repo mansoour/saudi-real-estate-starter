@@ -57,7 +57,7 @@
                                                 @if ($logo = $account->logoUrl())
                                                     <img src="{{ $logo }}" alt="" @class(['shrink-0 object-contain', 'h-8 w-auto max-w-[7rem]' => $kind === 'bank', 'h-9 w-9 rounded-xl' => $kind === 'wallet']) loading="lazy">
                                                 @else
-                                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage text-brand-800" aria-hidden="true">@svg($kind === 'bank' ? 'lucide-landmark' : 'lucide-smartphone', 'h-5 w-5')</span>
+                                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-800 to-brand-600 text-accent" aria-hidden="true">@svg($kind === 'bank' ? 'lucide-landmark' : 'lucide-smartphone', 'h-5 w-5')</span>
                                                 @endif
                                                 <span class="font-semibold text-gray-900">{{ $account->name() }}</span>
                                             </span>

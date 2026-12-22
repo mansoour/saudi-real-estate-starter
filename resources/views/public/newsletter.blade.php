@@ -3,8 +3,6 @@
 @php(app(\App\Support\PageMeta::class)->describe($custom ? $custom->localized('summary') : __('public.newsletter.intro')))
 <x-layouts.public :title="app(\App\Support\SitePages::class)->title('newsletter', __('public.newsletter.title'))">
     <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-        {{-- The newsletter's illustration (public/images/banners), flipped on left-to-right pages. --}}
-        <img src="{{ asset('images/banners/newsletter.webp') }}" alt="" width="1774" height="887" decoding="async" class="mb-6 block aspect-[16/7] w-full rounded-3xl border border-gray-200 bg-[#fcf4e7] object-cover object-left ltr:-scale-x-100" data-test="newsletter-banner">
         <section class="relative overflow-hidden rounded-3xl bg-primary px-6 py-10 text-on-primary shadow-lg sm:px-10" data-test="newsletter">
             <div class="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-accent/25 blur-2xl" aria-hidden="true"></div>
             <span class="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-sm">@svg('lucide-mail-plus', 'h-7 w-7', ['aria-hidden' => 'true'])</span>

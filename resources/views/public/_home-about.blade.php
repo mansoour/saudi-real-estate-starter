@@ -30,7 +30,7 @@
                 <ul class="space-y-6" aria-labelledby="home-figures-title" data-test="home-stats">
                     @if ($falLicence)
                         <li class="flex items-center gap-4" data-test="home-stat-fal">
-                            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sage text-brand-800" aria-hidden="true">@svg('lucide-badge-check', 'h-6 w-6')</span>
+                            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-800 to-brand-600 text-accent" aria-hidden="true">@svg('lucide-badge-check', 'h-6 w-6')</span>
                             <span>
                                 <span class="block font-display text-2xl font-semibold leading-none text-gray-900 lining-nums tabular-nums" dir="ltr">{{ $falLicence }}</span>
                                 <span class="mt-1 block text-sm text-gray-600">{{ $homepage->text('public.home.about_fal') }}</span>
@@ -42,7 +42,7 @@
                             $shown = $homepage->statValue($stat, (int) ($stats[$stat] ?? 0));
                         @endphp
                         <li class="flex items-center gap-4" data-test="home-stat-{{ $stat }}">
-                            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sage text-brand-800" aria-hidden="true">@svg('lucide-'.$statIcons[$stat], 'h-6 w-6')</span>
+                            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-800 to-brand-600 text-accent" aria-hidden="true">@svg('lucide-'.$statIcons[$stat], 'h-6 w-6')</span>
                             <span>
                                 <span class="block font-display text-3xl font-semibold leading-none text-gray-900 lining-nums tabular-nums"><span class="sr-only">{{ $number($shown) }}</span><span aria-hidden="true" @if ($animate) data-count="{{ $shown }}" @endif>{{ $number($shown) }}</span></span>
                                 <span class="mt-1 block text-sm text-gray-600">{{ $homepage->text("public.home.stats.{$stat}") }}</span>

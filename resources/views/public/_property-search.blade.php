@@ -29,7 +29,7 @@
         <div class="hero-enter max-w-xl">
             @include('public._hero-logo')
             <p class="home-pill">{{ $homepage->text('public.home.eyebrow') }}</p>
-            <h1 class="mt-6 font-display text-5xl font-black leading-[1.08] text-gray-900 sm:text-6xl lg:text-7xl">{{ $headlineStart }}<span class="text-brand-600">{{ $headlineEnd }}</span></h1>
+            <h1 class="mt-6 font-display text-5xl font-black leading-[1.15] text-gray-900 sm:text-6xl lg:text-7xl">{{ $headlineStart }}<span class="text-brand-600">{{ $headlineEnd }}</span></h1>
             <p class="mt-6 max-w-md whitespace-pre-line text-lg leading-relaxed text-gray-700">{{ $homepage->text('public.home.intro') }}</p>
             <div class="mt-9 flex flex-wrap items-center gap-5">
                 <a href="{{ route('properties.index') }}" class="home-btn">

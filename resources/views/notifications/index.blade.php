@@ -32,7 +32,7 @@
                             <form method="POST" action="{{ route('notifications.open', $item['id']) }}">
                                 @csrf
                                 <button type="submit" @class(['flex w-full gap-4 px-5 py-4 text-start hover:bg-gray-50', 'bg-brand-50/50' => ! $item['read']])>
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">@svg('lucide-'.$item['icon'], 'h-4 w-4', ['aria-hidden' => 'true'])</span>
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-800 to-brand-600 text-accent">@svg('lucide-'.$item['icon'], 'h-4 w-4', ['aria-hidden' => 'true'])</span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex items-center gap-2">
                                             <span class="font-medium text-gray-900">{{ $item['title'] }}</span>

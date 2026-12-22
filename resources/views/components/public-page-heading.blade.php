@@ -35,7 +35,7 @@
             {{-- The icon beside the title, on one line with it. --}}
             <div class="flex items-center gap-4">
                 @if (! $image && $icon)
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent/25 text-brand-700" aria-hidden="true">@svg('lucide-'.$icon, 'h-6 w-6', ['aria-hidden' => 'true'])</span>
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-800 to-brand-600 text-accent" aria-hidden="true">@svg('lucide-'.$icon, 'h-6 w-6', ['aria-hidden' => 'true'])</span>
                 @endif
                 <h1 class="public-heading-title !mt-0 min-w-0">{{ $title }}</h1>
             </div>

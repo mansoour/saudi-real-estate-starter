@@ -1,4 +1,7 @@
-{{-- What the office does: properties for sale and for rent, finding a property, listing one, a valuation (Admin > Homepage > Services). Pages hidden in Admin > Pages are left out. --}}
+{{-- What the office does, as picture cards in the sister store's "what makes it special" format: sale, rent, finding
+     a property, listing one and a valuation (Admin > Homepage > Services), five in a row on wide screens and one
+     under another on phones. Each card: its picture (public/images/services) darkened towards the bottom, the icon
+     beside the title at the top, then the description and the way in. Pages hidden in Admin > Pages are left out. --}}
 @php
     $services = array_filter([
         'sale' => ['properties.sale', 'key-round'],
@@ -16,18 +19,21 @@
             <h2 id="home-services-title" class="mt-5 font-display text-4xl font-black leading-tight text-gray-900 sm:text-5xl">{{ $homepage->text('public.home.services_title') }}</h2>
             <p class="mt-3 text-gray-600">{{ $homepage->text('public.home.services_intro') }}</p>
         </div>
-        <ul @class(['mt-12 grid gap-5 sm:grid-cols-2', 'lg:grid-cols-5' => count($services) === 5, 'lg:grid-cols-4' => count($services) === 4, 'lg:grid-cols-3' => count($services) <= 3])>
+        <ul @class(['mt-12 grid gap-4 md:grid-cols-2', 'lg:grid-cols-5' => count($services) === 5, 'lg:grid-cols-4' => count($services) === 4, 'lg:grid-cols-3' => count($services) <= 3])>
             @foreach ($services as $key => [$route, $icon])
-                <li data-reveal style="--reveal-delay: {{ $loop->index * 80 }}ms" data-test="home-service-{{ $key }}">
-                    <a href="{{ route($route) }}" class="home-service group">
-                        {{-- The icon beside the title (project rule for cards), the description and the link underneath. --}}
-                        <div class="flex items-center gap-3">
-                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sage text-brand-800 transition group-hover:bg-brand-800 group-hover:text-accent" aria-hidden="true">@svg('lucide-'.$icon, 'h-6 w-6')</span>
-                            <h3 class="font-display text-lg font-black leading-snug text-gray-900">{{ $homepage->text('public.home.services.'.$key.'.title') }}</h3>
-                        </div>
-                        <p class="mt-4 grow text-sm leading-relaxed text-gray-600">{{ $homepage->text('public.home.services.'.$key.'.body') }}</p>
-                        <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">{{ $homepage->text('public.home.services.'.$key.'.cta') }} @svg('lucide-arrow-right', 'h-4 w-4 transition group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5', ['aria-hidden' => 'true'])</span>
-                    </a>
+                <li data-reveal class="service-card" style="--reveal-delay: {{ $loop->index * 90 }}ms" data-test="home-service-{{ $key }}">
+                    <img src="{{ asset('images/services/'.$key.'.webp') }}" alt="" width="720" height="960" loading="lazy" decoding="async" class="service-card-image">
+                    <div class="relative flex items-center gap-3">
+                        <span class="service-card-icon" aria-hidden="true">@svg('lucide-'.$icon, 'h-5 w-5')</span>
+                        <h3 class="font-display text-xl font-black leading-snug text-white">{{ $homepage->text('public.home.services.'.$key.'.title') }}</h3>
+                    </div>
+                    <div class="relative mt-auto">
+                        <p class="text-sm leading-relaxed text-white/85">{{ $homepage->text('public.home.services.'.$key.'.body') }}</p>
+                        <a href="{{ route($route) }}" class="why-cta mt-5">
+                            {{ $homepage->text('public.home.services.'.$key.'.cta') }}
+                            <span class="why-cta-arrow" aria-hidden="true">@svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180')</span>
+                        </a>
+                    </div>
                 </li>
             @endforeach
         </ul>
