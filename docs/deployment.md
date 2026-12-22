@@ -85,3 +85,27 @@ encrypted with `APP_KEY` (ADR-013). Keep `APP_KEY` away from where database back
 
 6. **Processes**: add the scheduler cron line and the queue worker ([operations.md](operations.md)).
 
+
+## Client preview with the showcase listings
+
+For a preview the client looks at before launch, deploy as above with `APP_ENV=staging` (keep
+`APP_DEBUG=false`), then add the showcase: fourteen fictional listings with photos in Riyadh,
+Jeddah, Khobar and Dammam, three blog posts and three demo accounts.
+
+```sh
+php artisan db:seed --class=DemoSeeder --force
+```
+
+It refuses `APP_ENV=production`. Before going live, remove it (only what it added) and switch to
+production:
+
+```sh
+php artisan saas:remove-sample-data --force
+```
+
+Also before going live:
+
+- Admin > Settings > Contact: the real FAL licence number (the footer, About and every listing show it).
+- Admin > Live cards: switch sample cards off, so only real activity shows.
+- Admin > Home page > Opening: replace the three opening pictures with the office's own if wanted.
+- Publish real reviews (Admin > Reviews); they replace the illustrative cards on the home page.
