@@ -55,6 +55,24 @@ export interface MemberRequest {
     created_at: string | null;
 }
 
+/** One of the member's requests in full (App\Http\Resources\MemberRequestDetailResource). */
+export interface MemberRequestDetail extends MemberRequest {
+    preferred_time: string | null;
+    message: string | null;
+    details: { label: string; value: string; ltr: boolean }[];
+    listed_property: { title: string; reference: string; url: string | null } | null;
+    payment_details: {
+        mode_label: string;
+        due: string;
+        total: string | null;
+        paid: string | null;
+        refunded: string | null;
+        paid_into: string | null;
+        receipt_note: string | null;
+    } | null;
+    events: { type: string; label: string; message: string | null; at: string | null }[];
+}
+
 /** The member area's overview (App\Http\Controllers\Api\V1\DashboardController). */
 export interface Dashboard {
     favorites: { count: number; latest: PropertyCard[] };
@@ -72,6 +90,7 @@ export function memberApi(api: ApiClient) {
         favorites: (page = 1) => api.get<Page<PropertyCard>>(`/favorites?page=${page}`),
         forget: (id: number) => api.delete<void>(`/favorites/${id}`),
         requests: (page = 1) => api.get<Page<MemberRequest>>(`/requests?page=${page}`),
+        request: (id: number) => api.get<{ data: MemberRequestDetail }>(`/requests/${id}`).then((r) => r.data),
         payments: (page = 1) => api.get<Page<MemberPayment>>(`/payments?page=${page}`),
     };
 }

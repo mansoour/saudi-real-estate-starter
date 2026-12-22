@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MemberPaymentResource;
+use App\Http\Resources\MemberRequestDetailResource;
 use App\Http\Resources\MemberRequestResource;
 use App\Http\Resources\PropertyCardResource;
 use Illuminate\Http\Request;
@@ -34,6 +36,17 @@ class MemberPropertyController extends Controller
         return MemberRequestResource::collection(
             $request->user()->propertyRequests()->with('property')->latest('id')->paginate(30)
         );
+    }
+
+    /** One of the member's own requests in full; someone else's is not found. */
+    public function request(Request $request, int $propertyRequest): MemberRequestDetailResource
+    {
+        $item = $request->user()->propertyRequests()->with(['property', 'listedProperty', 'paymentAccount', 'events'])->find($propertyRequest);
+        if (! $item) {
+            throw new ApiException('not_found', 404);
+        }
+
+        return new MemberRequestDetailResource($item);
     }
 
     /** What the member paid or owes for their requests (deposits, fees, refunds), newest first. */

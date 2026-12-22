@@ -47,7 +47,6 @@
         @include('partials.site-footer')
         <x-tracking />
         <x-cookie-notice />
-        <x-welcome-card />
         <x-activity-cards />
         <x-whatsapp-button />
     </body>

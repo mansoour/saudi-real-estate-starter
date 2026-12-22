@@ -13,6 +13,7 @@ export function createAppRouter(history: RouterHistory = createWebHistory('/app'
             { path: '/', name: 'home', component: () => import('@/pages/HomePage.vue'), meta: { auth: true } },
             { path: '/favorites', name: 'favorites', component: () => import('@/pages/FavoritesPage.vue'), meta: { auth: true } },
             { path: '/requests', name: 'requests', component: () => import('@/pages/RequestsPage.vue'), meta: { auth: true } },
+            { path: '/requests/:id(\\d+)', name: 'request', component: () => import('@/pages/RequestPage.vue'), props: (route) => ({ id: Number(route.params.id) }), meta: { auth: true } },
             { path: '/payments', name: 'payments', component: () => import('@/pages/PaymentsPage.vue'), meta: { auth: true } },
             // Old addresses of pages that are gone.
             { path: '/start', redirect: { name: 'home' } },

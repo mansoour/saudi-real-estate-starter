@@ -131,8 +131,7 @@ return [
         'newsletter_email' => 'Your email address',
         'newsletter_submit' => 'Subscribe',
         'disclaimer' => 'Listings are published under REGA advertising licences.',
-        'email_us' => 'Email us',
-        'call_us' => 'Call us',
+        'contact_title' => 'Contact us',
     ],
     'noscript' => ':brand needs JavaScript enabled to run this page.',
     'form_failure' => [
@@ -185,10 +184,5 @@ return [
         'add' => 'Save to favourites',
         'remove' => 'Remove from favourites',
         'sign_in' => 'Sign in to save it to your favourites',
-    ],
-    'welcome_card' => [
-        'close' => 'Close',
-        'browse' => 'Browse properties',
-        'request' => 'Request a property',
     ],
 ];

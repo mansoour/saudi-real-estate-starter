@@ -17,7 +17,7 @@ describe('Public section reveals', () => {
         details.forEach(row => {
             Object.defineProperty(row.querySelector('div'), 'animate', { value: (_frames: unknown, options: { duration: number }) => {
                 const animation = { cancel: vi.fn(), onfinish: null as (() => void) | null };
-                if (options.duration === 200) closures.push(() => animation.onfinish?.());
+                if (options.duration === 280) closures.push(() => animation.onfinish?.());
                 return animation;
             } });
         });
@@ -48,6 +48,7 @@ describe('Public section reveals', () => {
         const details = document.querySelector('details')!;
         const content = details.querySelector('div')!;
         Object.defineProperty(content, 'offsetHeight', { value: 96 });
+        Object.defineProperty(content, 'scrollHeight', { value: 96 });
         const animations: Array<{ onfinish: (() => void) | null; cancel: () => void }> = [];
         const animate = vi.fn(() => {
             const animation = { onfinish: null as (() => void) | null, cancel: vi.fn() };
@@ -59,10 +60,10 @@ describe('Public section reveals', () => {
 
         details.querySelector('summary')!.click();
         expect(details.open).toBe(true);
-        expect(animate).toHaveBeenNthCalledWith(1, [{ height: '0px', opacity: 0 }, { height: '96px', opacity: 1 }], { duration: 250, easing: 'ease-out' });
+        expect(animate).toHaveBeenNthCalledWith(1, [{ height: '0px', opacity: 0 }, { height: '96px', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.4, 0, .2, 1)' });
         details.querySelector('summary')!.click();
         expect(details.open).toBe(true);
-        expect(animate).toHaveBeenNthCalledWith(2, [{ height: '96px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 200, easing: 'ease-in' });
+        expect(animate).toHaveBeenNthCalledWith(2, [{ height: '96px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 280, easing: 'cubic-bezier(.4, 0, .2, 1)' });
         animations[1]!.onfinish!();
         expect(details.open).toBe(false);
     });

@@ -203,15 +203,15 @@
                 <h2 id="about-faq-title" class="mt-5 font-display text-3xl font-bold leading-tight text-gray-900 sm:text-4xl">{{ __('public.about.faq_title') }}</h2>
                 <p class="mt-4 text-sm text-gray-600">{{ __('public.about.faq_body') }} <a href="{{ route('contact') }}" class="font-semibold text-brand-700 underline underline-offset-4">{{ __('public.about.cta_contact') }}</a></p>
             </div>
-            <div data-reveal style="--reveal-delay: 80ms">
+            <div data-reveal style="--reveal-delay: 80ms" data-accordion>
                 @foreach ($faqs as $faq)
-                    <details class="about-faq group" name="about-faq" @if ($loop->first) open @endif>
+                    <details class="about-faq group" name="about-faq" data-animate data-test="faq" @if ($loop->first) open @endif>
                         <summary class="about-faq__summary">
                             <span class="w-10 shrink-0 font-semibold tabular-nums text-brand-600" dir="ltr">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}.</span>
                             <span class="flex-1 font-semibold text-gray-900">{{ $faq->localized('question') }}</span>
-                            @svg('lucide-chevron-down', 'h-5 w-5 shrink-0 text-gray-500 transition group-open:rotate-180', ['aria-hidden' => 'true'])
+                            @svg('lucide-chevron-down', 'faq-chevron h-5 w-5 shrink-0 text-gray-500', ['aria-hidden' => 'true'])
                         </summary>
-                        <p class="pb-5 ps-10 text-sm leading-relaxed text-gray-600">{{ $faq->localized('answer') }}</p>
+                        <div><p class="whitespace-pre-line pb-5 ps-10 text-sm leading-relaxed text-gray-600">{{ $faq->localized('answer') }}</p></div>
                     </details>
                 @endforeach
             </div>

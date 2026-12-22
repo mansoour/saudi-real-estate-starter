@@ -295,10 +295,16 @@ header nav a:lang(en), header nav button:lang(en) { text-transform: capitalize; 
 /* Phones and tablets: the portrait's rough bottom edge stays below the frame (15px cropped). */
 @media (max-width: 1023px) { .final-cta-portrait { overflow: hidden; } .final-cta-portrait img { height: calc(100% + 35px); } }
 .home-faq-row { border-block-end: 1px solid rgb(var(--border)); transition: background-color 200ms ease; overflow-wrap: anywhere; }
-.home-faq-row[open] { background: rgb(var(--cream)); }
+.home-faq-row[open]:not([data-open="false"]), .home-faq-row[data-open="true"] { background: rgb(var(--cream)); }
 .home-faq-summary::-webkit-details-marker { display: none; }
 .home-faq-summary:focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: -2px; }
-.home-faq-row[open] .home-faq-toggle { background: rgb(var(--text)); border-color: rgb(var(--text)); color: rgb(var(--surface)); }
+.home-faq-toggle { transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease, transform 280ms ease; }
+.home-faq-row[open]:not([data-open="false"]) .home-faq-toggle, .home-faq-row[data-open="true"] .home-faq-toggle { background: rgb(var(--text)); border-color: rgb(var(--text)); color: rgb(var(--surface)); transform: rotate(180deg); }
+/* The plus becomes a minus by folding its upright stroke, so opening and closing read as one motion. */
+.faq-plus path:last-child { transform-box: fill-box; transform-origin: center; transition: transform 280ms ease; }
+details[open]:not([data-open="false"]) .faq-plus path:last-child, details[data-open="true"] .faq-plus path:last-child { transform: scaleY(0); }
+.faq-chevron { transition: transform 280ms ease; }
+details[open]:not([data-open="false"]) .faq-chevron, details[data-open="true"] .faq-chevron { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .home-faq-row { transition: none; } }
 /* The public footer sits on the brand's darkest green; its bottom row is shared with the account pages, which keep it light. */
 .footer-lower { background: #fff; }
@@ -314,9 +320,6 @@ header nav a:lang(en), header nav button:lang(en) { text-transform: capitalize; 
 .footer-socials > li { flex: 0 0 auto; }
 .footer-social-link { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; background: rgb(255 255 255 / .08); color: #fff; transition: background 180ms ease, color 180ms ease; }
 .footer-social-link:hover { background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
-.footer-contact-link { display: flex; align-items: center; gap: .75rem; max-width: 100%; border-radius: 1rem; padding-block: .5rem; padding-inline: .5rem .75rem; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .1); transition: background 180ms ease, border-color 180ms ease; }
-.footer-contact-link:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .2); }
-.footer-contact-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: .75rem; background: rgb(var(--accent)); color: rgb(var(--on-accent)); }
 .footer-store-link { display: flex; align-items: center; justify-content: center; width: 140px; height: 44px; max-width: 100%; border-radius: 6px; }
 .footer-store-link img { display: block; width: 120px; height: auto; max-width: 100%; }
 /* Google includes transparent clear space in its official artwork. */

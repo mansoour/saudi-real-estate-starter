@@ -4,36 +4,7 @@
         $currency = (string) config('saas.currency', 'SAR');
         $city = $item->detail('city');
         // What the request is about, in words: [label, value, left-to-right].
-        $details = [];
-        foreach (\App\Services\Properties\PropertyRequests::DETAILS[$item->kind] as $key) {
-            $value = $item->detail($key);
-            if ($value === null || $value === '' || $value === false || $value === [] || in_array($key, ['latitude', 'longitude'], true)) {
-                continue;
-            }
-            $details[] = match ($key) {
-                'purpose' => [__('requests.fields.purpose_'.$item->kind), __('requests.purposes_'.$item->kind.'.'.$value), false],
-                'type' => [__('requests.fields.type'), $realEstate->typeName($value), false],
-                'city' => [__('requests.fields.city'), $realEstate->cityName($value), false],
-                'district' => [__('requests.fields.district'), $realEstate->districtName($city, $value), false],
-                'reason' => [__('requests.fields.reason'), __('requests.reasons.'.$value), false],
-                'budget_min', 'budget_max', 'price' => [__('requests.fields.'.$key), \App\Billing\Money::amount((float) $value, $currency), false],
-                'area', 'area_min' => [__('requests.fields.'.$key), __('properties.area_value', ['area' => number_format((float) $value)]), false],
-                'bedrooms' => [__($item->kind === 'wanted' ? 'requests.fields.bedrooms_min' : 'requests.fields.bedrooms'), $value, false],
-                'ad_license' => [__('requests.fields.ad_license'), $value, true],
-                'title' => [__('requests.fields.listing_title'), $value, false],
-                'rent_period' => [__('properties.admin.fields.rent_period'), __('properties.rent_periods.'.$value), false],
-                'negotiable' => [__('properties.admin.fields.negotiable'), __('requests.admin.yes'), false],
-                'living_rooms', 'floor', 'street_width', 'streets_count' => [__('properties.admin.fields.'.$key), $value, false],
-                'facing' => [__('properties.admin.fields.facing'), __('properties.facings.'.$value), false],
-                'furnishing' => [__('properties.admin.fields.furnishing'), __('properties.furnishing.'.$value), false],
-                'usage' => [__('properties.admin.fields.usage'), __('properties.usages.'.$value), false],
-                'condition' => [__('properties.admin.fields.condition'), __('properties.conditions.'.$value), false],
-                'amenities', 'utilities' => [__('requests.listing.'.$key), collect((array) $value)->map(fn ($code) => __('properties.'.$key.'.'.$code))->implode(__('requests.admin.list_separator')), false],
-                'ad_license_expires_on' => [__('properties.admin.fields.ad_license_expires_on'), $value, true],
-                'fal_licence' => [__('properties.admin.fields.fal_licence'), $value, true],
-                default => [__('requests.fields.'.$key), $value, false],
-            };
-        }
+        $details = $item->describedDetails();
         $lat = $item->detail('latitude');
         $lng = $item->detail('longitude');
     @endphp

@@ -66,9 +66,12 @@ const date = (value: string | null) => (value ? new Date(value).toLocaleDateStri
                         <div v-if="payment.refunded"><dt class="text-xs text-gray-500">{{ t('app.payments.refunded') }}</dt><dd class="text-red-700">{{ payment.refunded }}</dd></div>
                         <div v-if="payment.paid_into"><dt class="text-xs text-gray-500">{{ t('app.payments.paid_into') }}</dt><dd class="text-gray-900">{{ payment.paid_into }}</dd></div>
                     </dl>
-                    <a v-if="payment.url" :href="payment.url" class="mt-4 inline-flex items-center rounded-full bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900" data-test="payment-open">
-                        {{ payment.status === 'review' ? t('app.payments.resend') : t('app.payments.pay') }}
-                    </a>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <a v-if="payment.url" :href="payment.url" class="inline-flex items-center rounded-full bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900" data-test="payment-open">
+                            {{ payment.status === 'review' ? t('app.payments.resend') : t('app.payments.pay') }}
+                        </a>
+                        <RouterLink :to="{ name: 'request', params: { id: payment.id } }" class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-brand-800 ring-1 ring-gray-200 hover:bg-gray-50" data-test="payment-request">{{ t('app.payments.view_request') }}</RouterLink>
+                    </div>
                 </li>
             </ul>
             <p v-else class="rounded-3xl border border-dashed border-gray-300 bg-white/60 p-8 text-center text-gray-600" data-test="no-payments">{{ t('app.payments.empty') }}</p>

@@ -1,5 +1,5 @@
 {
-    "version": "a40ff5be5b3d",
+    "version": "34f801231720",
     "messages": {
         "app": {
             "brand": "Teezaar",
@@ -300,7 +300,19 @@
                 "intro": "Viewings, interest, properties wanted or offered, and valuations you sent while signed in.",
                 "empty": "You have not sent any request yet.",
                 "sent_on": "Sent {date}",
-                "payment": "Pay"
+                "payment": "Pay",
+                "view": "View request",
+                "back": "My requests",
+                "details": "What you asked for",
+                "your_message": "Your message",
+                "property": "Property",
+                "listed_property": "Your listing",
+                "preferred": "Preferred visit",
+                "payment_title": "Payment",
+                "history": "Updates and replies",
+                "team_reply": "Message from our team",
+                "receipt_note": "Why we could not confirm your receipt",
+                "not_found": "This request could not be found."
             },
             "more": "Show more",
             "payments": {
@@ -312,7 +324,8 @@
                 "refunded": "Refunded",
                 "paid_into": "Paid into",
                 "pay": "Pay and send the receipt",
-                "resend": "Send another receipt"
+                "resend": "Send another receipt",
+                "view_request": "View request"
             },
             "user_menu": {
                 "dashboard": "My account",

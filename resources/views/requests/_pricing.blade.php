@@ -33,4 +33,6 @@
         {{ __('requests.pricing.submit') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])
     </button>
     <p class="mt-3 flex items-start gap-2 text-xs leading-relaxed text-gray-500">@svg('lucide-lock', 'mt-0.5 h-3.5 w-3.5 shrink-0', ['aria-hidden' => 'true']){{ __('requests.pricing.next', ['amount' => \App\Billing\Money::amount($due, $currency)]) }}</p>
+    {{-- The refund rule, before anyone pays. --}}
+    <p class="mt-2 flex items-start gap-2 text-xs leading-relaxed text-gray-500" data-test="pricing-final">@svg('lucide-info', 'mt-0.5 h-3.5 w-3.5 shrink-0', ['aria-hidden' => 'true'])<span>{{ __('requests.pricing.final') }} <a href="{{ route('refunds') }}" class="underline">{{ __('legal.refunds.title') }}</a></span></p>
 </section>

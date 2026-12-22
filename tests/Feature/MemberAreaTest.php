@@ -62,6 +62,35 @@ class MemberAreaTest extends TestCase
         $this->assertSame(1, $other->favoriteProperties()->count());
     }
 
+    public function test_a_member_opens_their_own_request_with_its_details_and_the_replies_sent_to_them(): void
+    {
+        $member = User::factory()->create();
+        $item = PropertyRequest::factory()->create([
+            'user_id' => $member->id, 'kind' => 'wanted', 'message' => 'Fixture my message',
+            'details' => ['purpose' => 'rent', 'type' => 'apartment', 'city' => 'riyadh', 'bedrooms' => 3],
+            'staff_note' => 'Fixture private note',
+        ]);
+        $item->record('created');
+        $item->record('note');
+        $item->record('status', ['action' => 'start', 'message' => 'Fixture reply to member', 'notified' => true]);
+        $item->record('status', ['action' => 'complete', 'message' => 'Fixture internal message']);
+        $other = PropertyRequest::factory()->create(['user_id' => User::factory()->create()->id]);
+
+        Sanctum::actingAs($member);
+        $response = $this->getJson('/api/v1/requests/'.$item->id)->assertOk()
+            ->assertJsonPath('data.reference', $item->reference())
+            ->assertJsonPath('data.message', 'Fixture my message')
+            ->assertJsonPath('data.events.0.type', 'created')
+            ->assertJsonPath('data.events.1.message', 'Fixture reply to member')
+            ->assertJsonCount(3, 'data.events');
+        $this->assertContains(__('requests.fields.type'), array_column($response->json('data.details'), 'label'));
+        // Staff notes, and messages never sent to the member, stay out.
+        $this->assertStringNotContainsString('Fixture private note', $response->getContent());
+        $this->assertStringNotContainsString('Fixture internal message', $response->getContent());
+
+        $this->getJson('/api/v1/requests/'.$other->id)->assertNotFound()->assertJsonPath('error.code', 'not_found');
+    }
+
     public function test_requests_sent_while_signed_in_are_prefilled_and_land_in_the_members_area(): void
     {
         Mail::fake();

@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Billing\Money;
+use App\Services\Properties\PropertyRequests;
+use App\Support\RealEstateCatalog;
 use Database\Factories\PropertyRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -73,6 +76,51 @@ class PropertyRequest extends Model
     public function record(string $type, array $data = [], ?User $by = null): void
     {
         $this->events()->create(['type' => $type, 'data' => $data ?: null, 'user_id' => $by?->id, 'created_at' => now()]);
+    }
+
+    /**
+     * What the request is about, in words, in the current language: each detail given (location
+     * pins aside) as [label, value, written left to right].
+     *
+     * @return list<array{0: string, 1: string, 2: bool}>
+     */
+    public function describedDetails(): array
+    {
+        $catalog = app(RealEstateCatalog::class);
+        $currency = (string) config('saas.currency', 'SAR');
+        $city = $this->detail('city');
+        $details = [];
+        foreach (PropertyRequests::DETAILS[$this->kind] ?? [] as $key) {
+            $value = $this->detail($key);
+            if ($value === null || $value === '' || $value === false || $value === [] || in_array($key, ['latitude', 'longitude'], true)) {
+                continue;
+            }
+            $details[] = match ($key) {
+                'purpose' => [__('requests.fields.purpose_'.$this->kind), __('requests.purposes_'.$this->kind.'.'.$value), false],
+                'type' => [__('requests.fields.type'), $catalog->typeName($value), false],
+                'city' => [__('requests.fields.city'), $catalog->cityName($value), false],
+                'district' => [__('requests.fields.district'), $catalog->districtName($city, $value), false],
+                'reason' => [__('requests.fields.reason'), __('requests.reasons.'.$value), false],
+                'budget_min', 'budget_max', 'price' => [__('requests.fields.'.$key), Money::amount((float) $value, $currency), false],
+                'area', 'area_min' => [__('requests.fields.'.$key), __('properties.area_value', ['area' => number_format((float) $value)]), false],
+                'bedrooms' => [__($this->kind === 'wanted' ? 'requests.fields.bedrooms_min' : 'requests.fields.bedrooms'), (string) $value, false],
+                'ad_license' => [__('requests.fields.ad_license'), (string) $value, true],
+                'title' => [__('requests.fields.listing_title'), (string) $value, false],
+                'rent_period' => [__('properties.admin.fields.rent_period'), __('properties.rent_periods.'.$value), false],
+                'negotiable' => [__('properties.admin.fields.negotiable'), __('requests.admin.yes'), false],
+                'living_rooms', 'floor', 'street_width', 'streets_count' => [__('properties.admin.fields.'.$key), (string) $value, false],
+                'facing' => [__('properties.admin.fields.facing'), __('properties.facings.'.$value), false],
+                'furnishing' => [__('properties.admin.fields.furnishing'), __('properties.furnishing.'.$value), false],
+                'usage' => [__('properties.admin.fields.usage'), __('properties.usages.'.$value), false],
+                'condition' => [__('properties.admin.fields.condition'), __('properties.conditions.'.$value), false],
+                'amenities', 'utilities' => [__('requests.listing.'.$key), collect((array) $value)->map(fn ($code) => __('properties.'.$key.'.'.$code))->implode(__('requests.admin.list_separator')), false],
+                'ad_license_expires_on' => [__('properties.admin.fields.ad_license_expires_on'), (string) $value, true],
+                'fal_licence' => [__('properties.admin.fields.fal_licence'), (string) $value, true],
+                default => [__('requests.fields.'.$key), is_array($value) ? implode(', ', $value) : (string) $value, false],
+            };
+        }
+
+        return $details;
     }
 
     /** What can still be paid back: what was paid, less what was refunded already. */

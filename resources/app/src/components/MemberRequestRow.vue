@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronRight } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { MemberRequest } from '@/api/member';
@@ -31,6 +32,11 @@ const sent = computed(() => (props.request.created_at ? new Date(props.request.c
                 <a v-if="request.payment.status === 'pending' && request.payment.url" :href="request.payment.url" class="ms-1 font-semibold text-brand-700 hover:underline">{{ t('app.requests.payment') }}</a>
             </p>
         </div>
-        <span :class="['rounded-full px-2.5 py-1 text-xs font-semibold', tone[request.status]]">{{ request.status_label }}</span>
+        <div class="flex items-center gap-3">
+            <span :class="['rounded-full px-2.5 py-1 text-xs font-semibold', tone[request.status]]">{{ request.status_label }}</span>
+            <RouterLink :to="{ name: 'request', params: { id: request.id } }" class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-brand-800 ring-1 ring-gray-200 hover:bg-gray-50" data-test="member-request-view">
+                {{ t('app.requests.view') }}<ChevronRight class="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            </RouterLink>
+        </div>
     </li>
 </template>

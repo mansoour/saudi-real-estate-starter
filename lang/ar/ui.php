@@ -132,8 +132,7 @@ return [
         'newsletter_email' => 'بريدك الإلكتروني',
         'newsletter_submit' => 'اشترك',
         'disclaimer' => 'تُنشر الإعلانات بموجب تراخيص إعلان من الهيئة العامة للعقار.',
-        'email_us' => 'راسلنا',
-        'call_us' => 'اتصل بنا',
+        'contact_title' => 'اتصل بنا',
     ],
     'noscript' => 'يحتاج :brand إلى تفعيل JavaScript لتشغيل هذه الصفحة.',
     'form_failure' => [
@@ -186,10 +185,5 @@ return [
         'add' => 'أضف إلى المفضلة',
         'remove' => 'أزل من المفضلة',
         'sign_in' => 'سجّل الدخول لحفظه في المفضلة',
-    ],
-    'welcome_card' => [
-        'close' => 'إغلاق',
-        'browse' => 'تصفّح العقارات',
-        'request' => 'اطلب عقارك',
     ],
 ];

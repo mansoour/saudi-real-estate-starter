@@ -25,8 +25,7 @@
                     <summary class="home-faq-summary flex cursor-pointer list-none items-center justify-between gap-4 p-6 font-semibold text-gray-900">
                         <span>{{ $faq->localized('question') }}</span>
                         <span class="home-faq-toggle flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-400 text-gray-600" aria-hidden="true">
-                            @svg('lucide-plus', 'h-4 w-4 group-open:hidden', ['aria-hidden' => 'true'])
-                            @svg('lucide-minus', 'hidden h-4 w-4 group-open:block', ['aria-hidden' => 'true'])
+                            @svg('lucide-plus', 'faq-plus h-4 w-4', ['aria-hidden' => 'true'])
                         </span>
                     </summary>
                     <div><p class="whitespace-pre-line px-6 pb-6 text-sm leading-loose text-gray-600">{{ $faq->localized('answer') }}</p></div>

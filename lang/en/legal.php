@@ -211,42 +211,39 @@ return [
     ],
     'refunds' => [
         'title' => 'Refund policy',
-        'intro' => 'When you can get back a fee you paid to :brand, how much, and how to ask. Payments are made by bank transfer or e-wallet, so refunds go back the same way.',
+        'intro' => 'A deposit or fee paid to :brand confirms your request and is final. It is refunded only when we cannot go ahead with your request.',
         'sections' => [
             'scope' => [
                 'title' => 'What this covers',
-                'body' => 'This policy covers the fees paid on the site for our services, such as a valuation or listing a property, including deposits.',
+                'body' => 'This policy covers the deposits and fees paid on the site for our services, such as a valuation or listing a property. Payments are made by bank transfer or e-wallet.',
+            ],
+            'final' => [
+                'title' => 'A deposit is final',
+                'body' => 'Once your transfer is confirmed, the deposit or fee commits us to start your request and is not refundable, including when you change your mind or cancel the request yourself.',
             ],
             'eligibility' => [
-                'title' => 'Full refund',
-                'body' => 'You get the whole amount back when:',
+                'title' => 'When we refund',
+                'body' => 'You get the full amount back only when we cannot go ahead with your request, for example:',
                 'items' => [
-                    'cancel' => 'you cancel before we start the work, for example before the valuation visit;',
-                    'declined' => 'we decline your listing or cannot provide the service you paid for;',
-                    'duplicate' => 'you paid twice, or more than the amount due (the extra is returned);',
-                    'delay' => 'we do not deliver within the time we promised and you no longer want the service.',
+                    'declined' => 'we decline your listing or your request;',
+                    'unable' => 'we are unable to provide the service you paid for.',
                 ],
             ],
-            'partial' => [
-                'title' => 'Partial refund',
-                'body' => 'If you cancel after the work has started, we refund the part of the fee for the work not yet done. For a valuation, the deposit paid with the request covers the visit and is not refunded once the visit has taken place.',
+            'mistakes' => [
+                'title' => 'Payments made by mistake',
+                'body' => 'If you transfer the same amount twice, or more than the amount due, we return the extra. This is not a refund of the deposit.',
             ],
             'not_eligible' => [
-                'title' => 'No refund',
-                'body' => 'A fee is not refunded when:',
-                'items' => [
-                    'delivered' => 'the service has been delivered in full, such as a valuation report sent to you or a listing that has been published;',
-                    'false' => 'the request or listing contained false information or documents;',
-                    'deals' => 'the payment is part of a property deal, such as a deposit, down payment, rent or brokerage commission. These are not paid through this site and follow the contract signed for each deal.',
-                ],
+                'title' => 'Property deals',
+                'body' => 'Deposits on a property, down payments, rent and brokerage commission are not paid through this site. They follow the contract and brokerage agreement signed for each deal.',
             ],
             'request' => [
-                'title' => 'How to ask for a refund',
-                'body' => 'Use the contact page and choose "Refund request", with your request reference (it starts with R-), the account you paid from and the reason.',
+                'title' => 'How a refund is made',
+                'body' => 'When we cannot go ahead with your request, we tell you and return the amount ourselves. If you think this applies to you, use the contact page and choose "Refund request", with your request reference (it starts with R-).',
             ],
             'timeline' => [
                 'title' => 'How long it takes',
-                'body' => 'We answer within 3 working days. Once a refund is approved, we transfer it to the account you paid from within 7 working days; your bank may take a little longer to show it. You can follow the refund in your account under Payments.',
+                'body' => 'We transfer a refund to the account you paid from within 7 working days of telling you; your bank may take a little longer to show it. You can follow it in your account under Payments.',
             ],
             'changes' => [
                 'title' => 'Changes to this policy',

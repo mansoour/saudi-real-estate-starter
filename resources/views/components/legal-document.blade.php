@@ -12,7 +12,7 @@
         'requests' => 'inbox', 'payments' => 'banknote', 'owners' => 'house-plus', 'brokerage' => 'handshake', 'valuations' => 'calculator', 'content' => 'copyright',
         'liability' => 'triangle-alert', 'ending' => 'log-out', 'law' => 'landmark', 'what' => 'info', 'necessary' => 'lock', 'analytics' => 'chart-no-axes-combined',
         'marketing' => 'megaphone', 'storage' => 'hard-drive', 'third_party' => 'globe', 'choices' => 'sliders-horizontal', 'scope' => 'receipt',
-        'eligibility' => 'circle-check', 'partial' => 'percent', 'not_eligible' => 'circle-x', 'request' => 'send', 'timeline' => 'clock',
+        'eligibility' => 'circle-check', 'final' => 'lock', 'mistakes' => 'repeat', 'not_eligible' => 'circle-x', 'request' => 'send', 'timeline' => 'clock',
     ];
     $date = \Illuminate\Support\Carbon::parse(config('saas.legal.updated_on'))->locale(app()->getLocale())->translatedFormat('j F Y');
 @endphp

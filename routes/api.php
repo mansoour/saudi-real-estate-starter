@@ -27,6 +27,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('/favorites', [MemberPropertyController::class, 'favorites'])->name('favorites.index');
         Route::delete('/favorites/{property}', [MemberPropertyController::class, 'forget'])->whereNumber('property')->name('favorites.destroy');
         Route::get('/requests', [MemberPropertyController::class, 'requests'])->name('requests.index');
+        Route::get('/requests/{propertyRequest}', [MemberPropertyController::class, 'request'])->whereNumber('propertyRequest')->name('requests.show');
         Route::get('/payments', [MemberPropertyController::class, 'payments'])->name('payments.index');
 
         Route::middleware('verified.api')->group(function () {

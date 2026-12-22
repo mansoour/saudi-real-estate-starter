@@ -37,7 +37,8 @@ class LiveController extends Controller
     {
         $real = (bool) $settings->get('engagement.activity_cards');
         $samples = (bool) $settings->get('engagement.activity_samples');
-        abort_unless($real || $samples, 404);
+        $first = (bool) $settings->get('engagement.first_card');
+        abort_unless($real || $samples || $first, 404);
 
         $since = $request->validate(['since' => ['nullable', 'date']])['since'] ?? null;
         $events = $real && $since ? $activity->since(Carbon::parse($since), (array) $settings->get('engagement.activity_types')) : [];
@@ -48,7 +49,8 @@ class LiveController extends Controller
                 'text' => __('ui.live.'.$event['type'], ['name' => $event['name']]),
                 'type' => $event['type'],
             ], $events),
-            'samples' => $samples ? [
+            // What a sample card is made of, also for a new visitor's first card.
+            'samples' => $samples || $first ? [
                 'texts' => array_combine(LiveActivity::SAMPLE_TYPES, array_map(fn (string $type): string => __('ui.live.'.$type, ['name' => ':name']), LiveActivity::SAMPLE_TYPES)),
                 'names' => $activity->sampleNames(),
             ] : null,

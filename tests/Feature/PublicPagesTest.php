@@ -116,13 +116,20 @@ class PublicPagesTest extends TestCase
         }
     }
 
-    public function test_the_welcome_card_comes_once_after_the_minutes_staff_set_and_can_be_switched_off(): void
+    public function test_a_new_visitor_gets_one_live_card_after_the_minutes_staff_set(): void
     {
-        $this->get('/')->assertSee('data-test="welcome-card"', false)->assertSee('data-delay="120000"', false)->assertSee(__('ui.welcome_card.request'));
-        app(SettingsService::class)->update(['engagement.welcome_card_minutes' => 5], $this->staff());
-        $this->get('/')->assertSee('data-delay="300000"', false);
-        app(SettingsService::class)->update(['engagement.welcome_card' => false], $this->staff());
-        $this->get('/')->assertDontSee('data-test="welcome-card"', false);
+        $staff = $this->staff();
+        // Even with the other cards off, the first card for new visitors stays on its own.
+        app(SettingsService::class)->update(['engagement.activity_cards' => false, 'engagement.activity_samples' => false], $staff);
+        $this->get('/')->assertSee('data-test="activity-card"', false)->assertSee('data-first="120000"', false)->assertDontSee('data-test="welcome-card"', false);
+        $this->getJson(route('live.activity'))->assertOk()->assertJsonPath('data', [])->assertJsonStructure(['samples' => ['texts', 'names']]);
+
+        app(SettingsService::class)->update(['engagement.first_card_minutes' => 5], $staff);
+        $this->get('/')->assertSee('data-first="300000"', false);
+
+        app(SettingsService::class)->update(['engagement.first_card' => false], $staff);
+        $this->get('/')->assertDontSee('data-test="activity-card"', false);
+        $this->getJson(route('live.activity'))->assertNotFound();
     }
 
     public function test_bisha_leads_the_cities_english_pages_use_the_english_logo_and_the_footer_offers_the_newsletter(): void
