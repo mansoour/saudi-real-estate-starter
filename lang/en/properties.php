@@ -129,6 +129,7 @@ return [
         'no_picture' => 'No picture yet',
         'previous_picture' => 'Previous picture',
         'next_picture' => 'Next picture',
+        'view' => 'View details',
     ],
     'show' => [
         'breadcrumb' => 'Where you are',

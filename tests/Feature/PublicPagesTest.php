@@ -98,6 +98,22 @@ class PublicPagesTest extends TestCase
         $this->get('/register')->assertSee(asset('images/auth/sign-up.webp'), false);
     }
 
+    public function test_pages_fetch_their_first_screen_fonts_at_once_and_draw_with_the_font_stylesheet(): void
+    {
+        $styling = app(\App\Branding\Styling::class);
+        $this->assertCount(3, $styling->preloadFontFiles('ar'));
+        $this->assertNotEmpty($styling->preloadFontFiles('en'));
+
+        $english = $this->get('/')->assertSee('<link rel="stylesheet" href="'.asset('fonts/fonts.css').'">', false)->getContent();
+        foreach ($styling->preloadFontFiles('en') as $file) {
+            $this->assertStringContainsString('rel="preload" as="font" type="font/woff2" href="'.asset($file).'"', $english);
+        }
+        $arabic = $this->withSession(['locale' => 'ar'])->get('/')->getContent();
+        foreach ($styling->preloadFontFiles('ar') as $file) {
+            $this->assertStringContainsString('href="'.asset($file).'"', $arabic);
+        }
+    }
+
     public function test_the_welcome_card_comes_once_after_the_minutes_staff_set_and_can_be_switched_off(): void
     {
         $this->get('/')->assertSee('data-test="welcome-card"', false)->assertSee('data-delay="120000"', false)->assertSee(__('ui.welcome_card.request'));

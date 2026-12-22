@@ -92,28 +92,38 @@ class Styling
     }
 
     /**
-     * The Arabic font files (regular and bold, Arabic letters) of the site's own Arabic font, for
-     * Arabic pages to fetch with the page: text then appears in its font instead of changing
-     * font, and moving, a moment later. Empty when Arabic uses a Google font.
+     * The font files a page in $locale draws its first screen with, for the page to fetch at once:
+     * text then appears in its own font instead of changing font, and moving, a moment later.
+     * Arabic pages: the site's Arabic font in regular, bold and black (the headings); other pages:
+     * the text font's regular and semibold and the heading font's bold, Latin letters. A role on a
+     * Google font is left out.
      *
      * @return list<string> addresses under /fonts
      */
-    public function arabicFontFiles(): array
+    public function preloadFontFiles(string $locale): array
     {
-        if ($this->all()['fonts']['arabic'] !== 'local' || ! is_file($css = public_path('fonts/fonts.css'))) {
+        if (! is_file($css = public_path('fonts/fonts.css'))) {
             return [];
         }
+        $fonts = $this->all()['fonts'];
+        $wanted = $locale === 'ar'
+            ? [['arabic', 'arabic', [400, 700, 900]]]
+            : [['body', 'latin', [400, 600]], ['heading', 'latin', [700]]];
+        $wanted = array_values(array_filter($wanted, fn (array $want): bool => $fonts[$want[0]] === 'local'));
 
-        return Cache::rememberForever('saas.styling.arabic-fonts.'.filemtime($css), function () use ($css): array {
-            preg_match_all('#/\* arabic \*/\s*@font-face \{([^}]*)\}#', (string) file_get_contents($css), $faces);
+        return Cache::rememberForever('saas.styling.preload-fonts.'.$locale.'.'.md5((string) json_encode($wanted)).'.'.filemtime($css), function () use ($css, $wanted): array {
             $files = [];
-            foreach ($faces[1] as $face) {
-                if (str_contains($face, 'Site '.self::LOCAL_FONTS['arabic']) && preg_match('/font-weight: (400|700);/', $face) && preg_match('#url\(\./([^)]+)\)#', $face, $file)) {
-                    $files[] = 'fonts/'.$file[1];
+            foreach ($wanted as [$role, $subset, $weights]) {
+                preg_match_all('#/\* '.$subset.' \*/\s*@font-face \{([^}]*)\}#', (string) file_get_contents($css), $faces);
+                foreach ($faces[1] as $face) {
+                    if (str_contains($face, "'Site ".self::LOCAL_FONTS[$role]."'") && preg_match('/font-weight: (\d+);/', $face, $weight)
+                        && in_array((int) $weight[1], $weights, true) && preg_match('#url\(\./([^)]+)\)#', $face, $file)) {
+                        $files[] = 'fonts/'.$file[1];
+                    }
                 }
             }
 
-            return $files;
+            return array_values(array_unique($files));
         });
     }
 

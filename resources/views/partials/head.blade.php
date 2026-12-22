@@ -59,15 +59,12 @@
 @php($stylingService = app(\App\Branding\Styling::class))
 <meta name="theme-color" content="{{ $stylingService->all()['light']['primary'] }}">
 <style data-saas-styling>{{ $stylingService->cssVariables() }}</style>
-{{-- Arabic pages fetch their two main font files with the page, so the text does not change font, and move, once drawn. --}}
-@if (app()->getLocale() === 'ar')
-    @foreach ($stylingService->arabicFontFiles() as $fontFile)
-        <link rel="preload" as="font" type="font/woff2" href="{{ asset($fontFile) }}" crossorigin>
-    @endforeach
-@endif
-{{-- Font files swap in when they arrive (font-display: swap), so their stylesheets do not hold up the first paint. --}}
-<link rel="preload" as="style" href="{{ asset('fonts/fonts.css') }}" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}"></noscript>
+{{-- The page fetches the font files of its first screen at once, and the small font stylesheet before it draws,
+     so text appears in the site's fonts instead of a system font that changes, and moves, a moment later. --}}
+@foreach ($stylingService->preloadFontFiles(app()->getLocale()) as $fontFile)
+    <link rel="preload" as="font" type="font/woff2" href="{{ asset($fontFile) }}" crossorigin>
+@endforeach
+<link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}">
 @if ($googleFontsUrl = $stylingService->googleFontsUrl())
     {{-- No early connection to fonts.gstatic.com: an Arabic page often needs none of its font files. --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

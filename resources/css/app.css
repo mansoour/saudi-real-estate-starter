@@ -1616,6 +1616,24 @@ textarea.form-field { min-height: 6rem; }
 .form-chip:has(:checked) { border-color: rgb(var(--brand-fill-800)); background: rgb(var(--brand-fill-800)); color: #fff; }
 .form-chip:has(:focus-visible) { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
 .pricing-card { border-radius: 1.5rem; background: rgb(var(--surface)); border: 1px solid rgb(var(--accent) / .55); padding: 1.5rem; box-shadow: 0 4px 16px -8px rgb(0 0 0 / .12); }
+/* A property card: white on the page's cream, the sale or rent tab cut into the picture's top corner, and the
+   "View details" button in a cut-out of the card's bottom corner (both with inward curves). --ground: the page behind. */
+.prop-card { --ground: rgb(var(--cream)); --notch: 1.1rem; position: relative; display: flex; height: 100%; flex-direction: column; border-radius: 1.5rem; background: #fff; padding: .6rem; transition: transform .25s ease, box-shadow .25s ease; }
+.prop-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -16px rgb(0 0 0 / .18); }
+.prop-card-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1.1rem; background: rgb(var(--sage)); }
+.prop-card-tab { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: 5; background: #fff; padding: .4rem 1rem .55rem .9rem; border-end-end-radius: var(--notch); font-size: .8rem; font-weight: 700; line-height: 1.2; }
+.prop-card-tab::before, .prop-card-tab::after { content: ""; position: absolute; width: var(--notch); height: var(--notch); background: radial-gradient(circle at 100% 100%, transparent calc(var(--notch) - .5px), #fff var(--notch)); }
+.prop-card-tab::before { inset-block-start: 0; inset-inline-start: 100%; }
+.prop-card-tab::after { inset-block-start: 100%; inset-inline-start: 0; }
+[dir="rtl"] .prop-card-tab::before, [dir="rtl"] .prop-card-tab::after { background: radial-gradient(circle at 0 100%, transparent calc(var(--notch) - .5px), #fff var(--notch)); }
+.prop-card-notch { position: absolute; inset-block-end: 0; inset-inline-end: 0; background: var(--ground); padding-block-start: .55rem; padding-inline-start: .55rem; border-start-start-radius: 1.4rem; }
+.prop-card-notch::before, .prop-card-notch::after { content: ""; position: absolute; width: var(--notch); height: var(--notch); background: radial-gradient(circle at 0 0, transparent calc(var(--notch) - .5px), var(--ground) var(--notch)); }
+.prop-card-notch::before { inset-block-end: 100%; inset-inline-end: 0; }
+.prop-card-notch::after { inset-block-end: 0; inset-inline-end: 100%; }
+[dir="rtl"] .prop-card-notch::before, [dir="rtl"] .prop-card-notch::after { background: radial-gradient(circle at 100% 0, transparent calc(var(--notch) - .5px), var(--ground) var(--notch)); }
+.prop-card-cta { display: inline-flex; align-items: center; border-radius: 999px; background: rgb(var(--accent)); padding: .6rem 1.3rem; font-size: .875rem; font-weight: 700; color: #1c1917; transition: background-color .2s ease; }
+.prop-card:hover .prop-card-cta { background: rgb(var(--brand-fill-800)); color: #fff; }
+.dark .prop-card, .dark .prop-card-tab { background: rgb(var(--surface)); }
 .picture-arrow { position: absolute; top: 50%; z-index: 10; display: flex; height: 2rem; width: 2rem; transform: translateY(-50%); align-items: center; justify-content: center; border-radius: 999px; background: rgb(255 255 255 / .92); color: rgb(var(--gray-900)); box-shadow: 0 2px 8px -3px rgb(0 0 0 / .2); transition: opacity .2s ease, background-color .2s ease; }
 .picture-arrow:hover { background: #fff; }
 .picture-arrow:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
