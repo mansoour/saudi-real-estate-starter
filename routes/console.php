@@ -38,16 +38,8 @@ Schedule::call(fn () => app(CoverStudio::class)->prune())->hourly()->name('cover
 // Telegram news that comes with time: blog posts going live, scheduled messages and posts (ADR-015).
 Schedule::command('saas:telegram-tick')->everyFiveMinutes()->onOneServer()->withoutOverlapping();
 
-// Reminders about checkouts left before paying, when switched on (Billing → Abandoned checkouts).
 // Follow-up emails, as set in Admin → Settings → Follow-ups.
 Schedule::command('saas:follow-ups')->hourlyAt(20)->onOneServer()->withoutOverlapping();
-Schedule::command('saas:checkout-reminders')->everyFifteenMinutes()->onOneServer()->withoutOverlapping();
-// Online payments (Tuwaiq Pay): re-check bills still waiting, in case a webhook was missed.
-// The store: unpaid orders lapse (stock back), delivered ones complete, members hear of carts left behind.
-Schedule::command('store:tick')->everyTenMinutes()->onOneServer()->withoutOverlapping();
-Schedule::command('saas:check-payments')->everyFiveMinutes()->onOneServer()->withoutOverlapping();
-// Plans ending soon: renewal reminders (or renewal bills with auto-renew).
-Schedule::command('saas:send-renewal-reminders')->dailyAt('09:30')->timezone(config('saas.business_timezone'))->onOneServer()->withoutOverlapping();
 
 // Yesterday in numbers, for staff who receive the daily report (Admin → Staff alerts).
 Schedule::command('saas:staff-daily-report')->dailyAt('07:00')->timezone(config('saas.business_timezone'))->onOneServer()->withoutOverlapping();
