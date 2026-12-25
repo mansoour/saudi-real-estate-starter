@@ -132,6 +132,10 @@ AI: :ai_calls tasks, $:ai_cost',
             'title' => 'Transfer receipt for request :reference',
             'body' => 'From :name: :amount into :account. Confirm it or ask for another.',
         ],
+        'staff_request_paid' => [
+            'title' => 'Request :reference was paid online',
+            'body' => 'From :name: :amount with :provider.',
+        ],
     ],
     'security' => [
         'password_changed' => [
@@ -341,6 +345,10 @@ AI: :ai_calls tasks, $:ai_cost',
             'staff_request_receipt' => [
                 'label' => 'Request transfer receipts',
                 'hint' => 'A visitor uploads the receipt of a deposit or fee they transferred for a request.',
+            ],
+            'staff_request_paid' => [
+                'label' => 'Requests paid online',
+                'hint' => 'A visitor pays a request\'s deposit or fee with Tabby or Tamara.',
             ],
         ],
     ],

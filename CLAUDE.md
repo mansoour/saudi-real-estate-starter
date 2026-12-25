@@ -13,7 +13,8 @@ What is included and how to rebrand: [README.md](README.md). Architecture:
 [docs/architecture.md](docs/architecture.md). Settled decisions:
 [docs/decisions.md](docs/decisions.md). Local commands: [docs/development.md](docs/development.md).
 Building on it: [docs/adding-a-feature.md](docs/adding-a-feature.md). There is no shop:
-payments are only for requests and owner listings, by bank or e-wallet transfer (ADR-020).
+payments are only for requests and owner listings, by bank or e-wallet transfer (ADR-020)
+or with Tabby or Tamara (ADR-021).
 
 ## Toolchain on this machine (adjust for yours)
 

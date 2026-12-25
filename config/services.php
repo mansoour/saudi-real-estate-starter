@@ -85,6 +85,30 @@ return [
         'secret_key' => null,
     ],
 
+    // Tabby for requests that cost something (App\Billing\Instalments\TabbyClient, https://docs.tabby.ai). The
+    // secret key is entered in Admin > Integrations > Tabby; test keys (sk_test_) use the same host.
+    'tabby' => [
+        'base_url' => env('TABBY_BASE_URL', 'https://api.tabby.sa'),
+        // The messages on the form and payment pages load from here (the Saudi host, as the API above).
+        'widget_url' => env('TABBY_WIDGET_URL', 'https://checkout.tabby.sa'),
+        'secret_key' => null,
+    ],
+
+    // Tamara for requests that cost something (App\Billing\Instalments\TamaraClient, https://docs.tamara.co).
+    // The API and notification tokens are entered in Admin > Integrations > Tamara.
+    'tamara' => [
+        'api_token' => null,
+        'notification_token' => null,
+        'base_urls' => [
+            'sandbox' => 'https://api-sandbox.tamara.co',
+            'production' => 'https://api.tamara.co',
+        ],
+        'widget_urls' => [
+            'sandbox' => 'https://cdn-sandbox.tamara.co/widget-v2/tamara-widget.js',
+            'production' => 'https://cdn.tamara.co/widget-v2/tamara-widget.js',
+        ],
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

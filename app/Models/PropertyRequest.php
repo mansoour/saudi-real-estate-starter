@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -52,6 +53,18 @@ class PropertyRequest extends Model
     public function paymentAccount(): BelongsTo
     {
         return $this->belongsTo(PaymentAccount::class);
+    }
+
+    /** The Tabby or Tamara payment that settled it, when it was paid that way. @return HasOne<InstalmentPayment, $this> */
+    public function paidInstalment(): HasOne
+    {
+        return $this->hasOne(InstalmentPayment::class)->where('status', InstalmentPayment::PAID);
+    }
+
+    /** What it was paid with or into, in words: Tabby, Tamara, or the bank or wallet account. */
+    public function paidInto(): ?string
+    {
+        return $this->paidInstalment?->providerName() ?? $this->paymentAccount?->name();
     }
 
     /** @return BelongsTo<User, $this> */
@@ -165,6 +178,12 @@ class PropertyRequest extends Model
     public function receiptUrl(): string
     {
         return URL::signedRoute('requests.payment.receipt', $this);
+    }
+
+    /** Where the payment page starts a Tabby or Tamara payment. */
+    public function instalmentsUrl(): string
+    {
+        return URL::signedRoute('requests.instalments.start', $this);
     }
 
     /** What kind of request it is, in words: a built-in kind, or the name of a form staff made. */

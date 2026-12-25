@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Billing\Instalments\InstalmentException;
+use App\Billing\Instalments\InstalmentTesting;
+use App\Billing\Instalments\TabbyClient;
+use App\Billing\Instalments\TamaraClient;
 use App\Http\Controllers\Controller;
 use App\Jobs\TransferMediaJob;
 use App\Mail\IntegrationTestMail;
@@ -52,13 +56,16 @@ class IntegrationsController extends Controller
         'ycloud_api_key' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
         'tawked_api_key' => ['required', 'string', 'max:255', 'regex:/^tk_(live|test)_[A-Za-z0-9_-]+$/'],
         'ycloud_webhook_secret' => ['required', 'string', 'max:255'],
+        'tabby_secret_key' => ['required', 'string', 'max:255', 'regex:/^sk_[A-Za-z0-9_\-]+$/'],
+        'tamara_api_token' => ['required', 'string', 'max:4000', 'regex:/^[A-Za-z0-9_\-=.]+$/'],
+        'tamara_notification_token' => ['required', 'string', 'max:1000', 'regex:/^[A-Za-z0-9_\-=.]+$/'],
         'x_api_key' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
         'x_api_secret' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
         'x_access_token' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
         'x_access_secret' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
     ];
 
-    public function index(SettingsService $settings, SecretStore $secrets, CloudStorage $cloud, SocialProviders $socialProviders): View
+    public function index(SettingsService $settings, SecretStore $secrets, CloudStorage $cloud, SocialProviders $socialProviders, TabbyClient $tabby, TamaraClient $tamara): View
     {
         return view('admin.integrations.index', [
             // The file storage settings (the R2 bucket), set here beside its keys.
@@ -70,6 +77,11 @@ class IntegrationsController extends Controller
                 'server_bytes' => $cloud->serverBytes($place),
                 'transfer' => Cache::get(MediaTransfer::statusKey($place)),
             ]])->all(),
+            'instalments' => [
+                'tabby' => ['enabled' => (bool) $settings->get('tabby.enabled'), 'merchant_code' => $tabby->merchantCode(), 'public_key' => $tabby->publicKey(), 'test' => $tabby->testMode()],
+                'tamara' => ['enabled' => (bool) $settings->get('tamara.enabled'), 'environment' => $tamara->environment(), 'public_key' => $tamara->publicKey(), 'test' => $tamara->testMode()],
+            ],
+            'instalmentsTestLink' => app(InstalmentTesting::class)->link(),
             'integrations' => [
                 'mail' => [
                     'configured' => config('mail.default') !== 'resend' || filled($secrets->get('resend_api_key')),
@@ -111,6 +123,23 @@ class IntegrationsController extends Controller
                     'details' => [
                         'tawked_status' => app(LoginCodes::class)->phoneSender() === 'tawked' ? __('admin.integrations.on') : __('admin.integrations.off'),
                         'tawked_mode' => app(TawkedVerify::class)->configured() ? __('admin.integrations.tawked.modes.'.(app(TawkedVerify::class)->testMode() ? 'test' : 'live')) : null,
+                    ],
+                ],
+                // Tabby and Tamara: other ways to pay for a request, beside the transfer.
+                'tabby' => [
+                    'configured' => $tabby->configured(),
+                    'secrets' => ['tabby_secret_key'],
+                    'details' => [
+                        'tabby_status' => $tabby->enabled() ? __('admin.integrations.on') : __('admin.integrations.off'),
+                        'tabby_mode' => filled($secrets->get('tabby_secret_key')) ? __('admin.integrations.instalments.modes.'.($tabby->testMode() ? 'test' : 'live')) : null,
+                    ],
+                ],
+                'tamara' => [
+                    'configured' => $tamara->configured(),
+                    'secrets' => ['tamara_api_token', 'tamara_notification_token'],
+                    'details' => [
+                        'tamara_status' => $tamara->enabled() ? __('admin.integrations.on') : __('admin.integrations.off'),
+                        'tamara_environment' => __('admin.integrations.instalments.environments.'.$tamara->environment()),
                     ],
                 ],
                 'x' => [
@@ -239,6 +268,36 @@ class IntegrationsController extends Controller
         $audit->record('integrations.ai_test', metadata: ['model' => $ai->model()], result: $ok ? 'success' : 'failure');
 
         return back()->with('status', $ok ? 'ai-test-ok' : 'ai-test-failed');
+    }
+
+    /** Tabby's or Tamara's options: on or off, the public key, and Tabby's merchant code or Tamara's environment. */
+    public function saveInstalments(Request $request, SettingsService $settings, string $provider): RedirectResponse
+    {
+        $data = $request->validateWithBag($provider, ['enabled' => ['boolean']] + ($provider === 'tabby'
+            ? ['merchant_code' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_\-]+$/'], 'public_key' => ['nullable', 'string', 'max:255', 'regex:/^pk_[A-Za-z0-9_\-]+$/']]
+            : ['environment' => ['required', 'in:sandbox,production'], 'public_key' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9_\-]+$/']]));
+        $settings->update([
+            $provider.'.enabled' => $request->boolean('enabled'),
+            $provider.'.public_key' => (string) ($data['public_key'] ?? ''),
+            ...($provider === 'tabby' ? ['tabby.merchant_code' => (string) ($data['merchant_code'] ?? '')] : ['tamara.environment' => $data['environment']]),
+        ], $request->user());
+
+        return back()->with('status', $provider.'-saved');
+    }
+
+    /** Tells Tabby or Tamara where to send payment updates (our webhook address). */
+    public function registerInstalmentsWebhook(AuditLogger $audit, string $provider): RedirectResponse
+    {
+        try {
+            $provider === 'tabby' ? app(TabbyClient::class)->registerWebhook(route('webhooks.tabby')) : app(TamaraClient::class)->registerWebhook(route('webhooks.tamara'));
+        } catch (InstalmentException $exception) {
+            $audit->record('integrations.'.$provider.'_webhook', metadata: ['reason' => $exception->reason], result: 'failure');
+
+            return back()->with('status', $provider.'-webhook-failed')->with('instalments-reason', $exception->reason);
+        }
+        $audit->record('integrations.'.$provider.'_webhook');
+
+        return back()->with('status', $provider.'-webhook-ok');
     }
 
     private function mask(?string $secret): ?string

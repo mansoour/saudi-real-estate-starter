@@ -101,7 +101,8 @@
                                         @case('listing_property') {{ __($d['listed'] ?? false ? 'requests.manage.events.listing_listed' : 'requests.manage.events.listing_draft', ['reference' => $d['property'] ?? '']) }} @break
                                         @case('listing_published') {{ __('requests.manage.events.listing_published', ['reference' => $d['property'] ?? '']) }} @break
                                         @case('receipt_uploaded') {{ __('requests.manage.events.receipt_uploaded', ['account' => $d['account'] ?? '']) }} @break
-                                        @default {{ __('requests.manage.events.'.($d['action'] ?? 'start'), ['amount' => $d['amount'] ?? '']) }}
+                                        @case('instalment_note') {{ __('requests.manage.events.'.$d['action'], ['provider' => __('requests.instalments.providers.'.$d['provider']), 'amount' => $d['amount'] ?? '']) }} @break
+                                        @default {{ __('requests.manage.events.'.($d['action'] ?? 'start'), ['amount' => $d['amount'] ?? '', 'provider' => ($d['provider'] ?? null) ? __('requests.instalments.providers.'.$d['provider']) : '']) }}
                                     @endswitch
                                     @if ($d['reference'] ?? null)<span class="font-mono text-xs text-gray-500" dir="ltr">· {{ $d['reference'] }}</span>@endif
                                 </p>
@@ -202,8 +203,8 @@
                         @if ($item->payment_total !== null)
                             <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.payment.total') }}</dt><dd class="font-medium">{{ \App\Billing\Money::amount((float) $item->payment_total, $currency) }}</dd></div>
                         @endif
-                        @if ($item->paymentAccount)
-                            <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.paid_into') }}</dt><dd class="font-medium">{{ $item->paymentAccount->name() }}</dd></div>
+                        @if ($item->paidInto())
+                            <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __($item->paidInstalment ? 'requests.manage.paid_with' : 'requests.manage.paid_into') }}</dt><dd class="font-medium">{{ $item->paidInto() }}</dd></div>
                         @endif
                         @if ($item->receipt_path)
                             <div class="flex justify-between gap-3"><dt class="text-gray-500">{{ __('requests.manage.receipt') }}</dt><dd><a href="{{ route('admin.requests.receipt', $item) }}" target="_blank" rel="noopener" class="font-medium text-brand-700 underline" data-test="request-receipt-link">{{ __('requests.manage.receipt_open') }}</a> <span class="text-xs text-gray-500">{{ $item->receipt_uploaded_at?->timezone(config('saas.business_timezone'))->translatedFormat('j M, H:i') }}</span></dd></div>
@@ -265,7 +266,7 @@
                     @endif
                     @if ($item->refundable() > 0)
                         <form method="POST" action="{{ route('admin.requests.action', $item) }}" class="space-y-2 border-t border-gray-100 pt-4" data-test="request-refund"
-                              onsubmit="return confirm(@js(__('requests.manage.refund_confirm')))">
+                              onsubmit="return confirm(@js($item->paidInstalment ? __('requests.manage.refund_confirm_provider', ['provider' => $item->paidInto()]) : __('requests.manage.refund_confirm')))">
                             @csrf
                             <input type="hidden" name="action" value="refund">
                             <x-input-label for="refund_amount" :value="__('requests.manage.refund_amount', ['amount' => \App\Billing\Money::amount($item->refundable(), $currency)])" />
@@ -274,7 +275,7 @@
                             <textarea name="message" rows="2" maxlength="2000" class="block w-full rounded-md border-gray-300 text-sm shadow-sm" placeholder="{{ __('requests.manage.refund_note') }}"></textarea>
                             @if ($notify)<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="notify" value="1" class="rounded border-gray-300 text-brand-600"> {{ __('requests.manage.notify', ['email' => $item->email]) }}</label>@endif
                             <button type="submit" class="rounded-md px-3 py-2 text-sm font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50">{{ __('requests.manage.actions.refund') }}</button>
-                            <p class="text-xs text-gray-500">{{ __('requests.manage.refund_hint') }}</p>
+                            <p class="text-xs text-gray-500">{{ $item->paidInstalment ? __('requests.manage.refund_hint_provider', ['provider' => $item->paidInto()]) : __('requests.manage.refund_hint') }}</p>
                         </form>
                     @endif
                 </section>

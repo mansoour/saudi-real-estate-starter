@@ -41,7 +41,7 @@ class MemberPropertyController extends Controller
     /** One of the member's own requests in full; someone else's is not found. */
     public function request(Request $request, int $propertyRequest): MemberRequestDetailResource
     {
-        $item = $request->user()->propertyRequests()->with(['property', 'listedProperty', 'paymentAccount', 'events'])->find($propertyRequest);
+        $item = $request->user()->propertyRequests()->with(['property', 'listedProperty', 'paymentAccount', 'paidInstalment', 'events'])->find($propertyRequest);
         if (! $item) {
             throw new ApiException('not_found', 404);
         }
@@ -53,7 +53,7 @@ class MemberPropertyController extends Controller
     public function payments(Request $request): AnonymousResourceCollection
     {
         return MemberPaymentResource::collection(
-            $request->user()->propertyRequests()->whereNotNull('payment_status')->with('paymentAccount')->latest('id')->paginate(30)
+            $request->user()->propertyRequests()->whereNotNull('payment_status')->with(['paymentAccount', 'paidInstalment'])->latest('id')->paginate(30)
         );
     }
 }

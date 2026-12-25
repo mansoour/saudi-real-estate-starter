@@ -32,7 +32,7 @@ class MemberPaymentResource extends JsonResource
             'total' => $this->payment_total !== null ? Money::amount((float) $this->payment_total, $currency) : null,
             'paid' => $this->paid_amount !== null ? Money::amount((float) $this->paid_amount, $currency) : null,
             'refunded' => (float) $this->refunded_amount > 0 ? Money::amount((float) $this->refunded_amount, $currency) : null,
-            'paid_into' => $this->paymentAccount?->name(),
+            'paid_into' => $this->paidInto(),
             'paid_at' => $this->paid_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
             'url' => in_array($this->payment_status, ['pending', 'review'], true) ? $this->paymentUrl() : null,

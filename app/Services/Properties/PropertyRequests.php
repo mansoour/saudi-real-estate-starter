@@ -3,7 +3,9 @@
 namespace App\Services\Properties;
 
 use App\Billing\Money;
+use App\Billing\RequestInvoices;
 use App\Mail\PropertyRequestReceivedMail;
+use App\Models\InstalmentPayment;
 use App\Models\PaymentAccount;
 use App\Models\Property;
 use App\Models\PropertyRequest;
@@ -302,6 +304,38 @@ final class PropertyRequests
             'name' => $request->name,
             'amount' => Money::text((float) $request->payment_amount, (string) config('saas.currency', 'SAR')),
             'account' => $account->name(),
+        ], route('admin.requests.show', $request));
+    }
+
+    /**
+     * The visitor paid with Tabby or Tamara: the same steps as when staff confirm a transfer (the
+     * listing goes up when its form says so, the invoice goes out), and staff are told. A test
+     * payment moved no money, so it publishes and invoices nothing.
+     */
+    public function paidByInstalments(PropertyRequest $request, InstalmentPayment $payment): void
+    {
+        $amount = Money::text((float) $payment->amount, $payment->currency);
+        $request->record('payment', ['action' => 'instalments', 'payment' => 'paid', 'provider' => $payment->provider, 'amount' => $amount, 'reference' => $payment->transaction_id]);
+        if ($payment->is_test) {
+            $request->record('instalment_note', ['action' => 'instalment_test', 'provider' => $payment->provider]);
+        } else {
+            if ($request->kind === 'listing' && (RequestForm::for('listing')['auto_publish'] ?? false)) {
+                $this->publishListing($request);
+            }
+            // The money is taken: an invoice that could not be sent must not undo that (staff can email it again).
+            rescue(fn () => app(RequestInvoices::class)->issue($request));
+        }
+        $this->alertPaid($request, $payment);
+    }
+
+    /** Tells staff that a Tabby or Tamara payment came in for a request. */
+    public function alertPaid(PropertyRequest $request, InstalmentPayment $payment): void
+    {
+        StaffAlerts::send('staff_request_paid', [
+            'reference' => $request->reference(),
+            'name' => $request->name,
+            'amount' => Money::text((float) $payment->amount, $payment->currency),
+            'provider' => $payment->providerName(),
         ], route('admin.requests.show', $request));
     }
 

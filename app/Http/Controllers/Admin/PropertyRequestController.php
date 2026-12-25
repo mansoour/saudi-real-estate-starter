@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Billing\Instalments\InstalmentException;
+use App\Billing\Instalments\InstalmentPayments;
 use App\Billing\Money;
 use App\Billing\RequestInvoices;
 use App\Http\Controllers\Controller;
@@ -93,7 +95,7 @@ class PropertyRequestController extends Controller
     public function show(PropertyRequest $request): View
     {
         return view('admin.requests.show', [
-            'item' => $request->load(['property', 'listedProperty', 'user', 'assignee', 'images', 'events.user', 'paymentAccount']),
+            'item' => $request->load(['property', 'listedProperty', 'user', 'assignee', 'images', 'events.user', 'paymentAccount', 'paidInstalment']),
             'staff' => User::query()->permission('requests.manage')->orderBy('name')->get(['id', 'name'])
                 ->merge(User::role('owner')->orderBy('name')->get(['id', 'name']))->unique('id')->values(),
         ]);
@@ -141,10 +143,21 @@ class PropertyRequestController extends Controller
         if (in_array($action, ['mark_paid', 'waive', 'refund'], true) && $request->payment_status === null) {
             abort(404);
         }
+        // Paid with Tabby or Tamara: the provider's payment stands, and a refund goes back through it.
+        $instalment = $request->paidInstalment;
+        abort_if($instalment && in_array($action, ['mark_paid', 'waive'], true), 404);
         abort_if($action === 'reject_receipt' && $request->payment_status !== 'review', 404);
         abort_if($action === 'approve_listing' && ($request->listedProperty?->status !== 'draft' || ! $httpRequest->user()->can('properties.manage')), 404);
         if ($action === 'refund' && (float) $data['amount'] > $request->refundable() + 0.001) {
             throw ValidationException::withMessages(['amount' => __('requests.manage.refund_too_much', ['amount' => Money::amount($request->refundable(), $currency)])]);
+        }
+
+        if ($action === 'refund' && $instalment) {
+            try {
+                app(InstalmentPayments::class)->refund($request, $instalment, (float) $data['amount'], (string) ($data['message'] ?? ''));
+            } catch (InstalmentException $exception) {
+                throw ValidationException::withMessages(['amount' => __('requests.manage.refund_failed', ['provider' => $instalment->providerName(), 'reason' => __('admin.integrations.instalments.reasons.'.$exception->reason)])]);
+            }
         }
 
         match ($action) {
@@ -159,7 +172,8 @@ class PropertyRequestController extends Controller
             'reject_receipt' => $request->fill(['payment_status' => 'pending', 'receipt_note' => $data['note'] ?? null]),
             // The owner's listing is checked: its property goes up, and the request is done.
             'approve_listing' => $request->fill(['status' => 'completed', 'handled_at' => now()]),
-            'refund' => $request->fill([
+            // Through the provider, the amount is recorded with the refund itself (above).
+            'refund' => $instalment ? null : $request->fill([
                 'refunded_amount' => round((float) $request->refunded_amount + (float) $data['amount'], 2),
                 'refunded_at' => now(),
             ]),

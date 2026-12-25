@@ -133,6 +133,10 @@ return [
             'title' => 'إيصال تحويل للطلب :reference',
             'body' => 'من :name: :amount إلى :account. أكّده أو اطلب إيصالًا آخر.',
         ],
+        'staff_request_paid' => [
+            'title' => 'دُفع الطلب :reference إلكترونيًا',
+            'body' => 'من :name: :amount عبر :provider.',
+        ],
     ],
     'security' => [
         'password_changed' => [
@@ -342,6 +346,10 @@ return [
             'staff_request_receipt' => [
                 'label' => 'إيصالات تحويل الطلبات',
                 'hint' => 'يرفع زائر إيصال عربون أو رسوم حوّلها لطلب.',
+            ],
+            'staff_request_paid' => [
+                'label' => 'طلبات مدفوعة إلكترونيًا',
+                'hint' => 'يدفع زائر عربون طلب أو رسومه عبر تابي أو تمارا.',
             ],
         ],
     ],

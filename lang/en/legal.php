@@ -50,7 +50,7 @@ return [
             ],
             'providers' => [
                 'title' => 'Service providers',
-                'body' => 'We rely on trusted providers for hosting, email, text and WhatsApp messages, maps (Google Maps), spam protection on forms (Google reCAPTCHA), and sign-in with Google or Apple if you choose it. Each receives only what it needs to do its part.',
+                'body' => 'We rely on trusted providers for hosting, email, text and WhatsApp messages, maps (Google Maps), spam protection on forms (Google reCAPTCHA), and sign-in with Google or Apple if you choose it. Each receives only what it needs to do its part. If you choose to pay with Tabby or Tamara, we send them your name, mobile number, email, the amount and a summary of your earlier payments to us; they decide whether to approve the payment, and use this data under their own privacy policies.',
             ],
             'transfers' => [
                 'title' => 'Data outside the Kingdom',
@@ -119,7 +119,7 @@ return [
             ],
             'payments' => [
                 'title' => 'Fees and payment',
-                'body' => 'Some services, such as valuations and listing a property, carry a fee shown on the form before you send it. You pay by bank transfer or e-wallet into one of our accounts listed on the payment page, then upload the receipt. The service starts once we confirm the transfer. Refunds follow the refund policy.',
+                'body' => 'Some services, such as valuations and listing a property, carry a fee shown on the form before you send it. You pay by bank transfer or e-wallet into one of our accounts listed on the payment page, then upload the receipt, or with Tabby or Tamara where the payment page offers them, under their own terms. The service starts once your payment is confirmed. Refunds follow the refund policy.',
             ],
             'owners' => [
                 'title' => 'Offering your property',
@@ -197,7 +197,7 @@ return [
             ],
             'third_party' => [
                 'title' => 'Other services',
-                'body' => 'Google Maps on property pages, Google reCAPTCHA on forms, and sign-in with Google or Apple may set their own cookies when they load, under their own policies.',
+                'body' => 'Google Maps on property pages, Google reCAPTCHA on forms, sign-in with Google or Apple, and the payment messages of Tabby and Tamara where we offer them, may set their own cookies when they load, under their own policies.',
             ],
             'choices' => [
                 'title' => 'Your choices',
@@ -215,11 +215,11 @@ return [
         'sections' => [
             'scope' => [
                 'title' => 'What this covers',
-                'body' => 'This policy covers the deposits and fees paid on the site for our services, such as a valuation or listing a property. Payments are made by bank transfer or e-wallet.',
+                'body' => 'This policy covers the deposits and fees paid on the site for our services, such as a valuation or listing a property. Payments are made by bank transfer or e-wallet, or with Tabby or Tamara where offered.',
             ],
             'final' => [
                 'title' => 'A deposit is final',
-                'body' => 'Once your transfer is confirmed, the deposit or fee commits us to start your request and is not refundable, including when you change your mind or cancel the request yourself.',
+                'body' => 'Once your payment is confirmed, the deposit or fee commits us to start your request and is not refundable, including when you change your mind or cancel the request yourself.',
             ],
             'eligibility' => [
                 'title' => 'When we refund',
@@ -243,7 +243,7 @@ return [
             ],
             'timeline' => [
                 'title' => 'How long it takes',
-                'body' => 'We transfer a refund to the account you paid from within 7 working days of telling you; your bank may take a little longer to show it. You can follow it in your account under Payments.',
+                'body' => 'We transfer a refund to the account you paid from within 7 working days of telling you; your bank may take a little longer to show it. A payment made with Tabby or Tamara is refunded through them. You can follow it in your account under Payments.',
             ],
             'changes' => [
                 'title' => 'Changes to this policy',

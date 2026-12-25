@@ -74,6 +74,7 @@ use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\HeroImageController;
 use App\Http\Controllers\HomePageController;
+use App\Http\Controllers\InstalmentController;
 use App\Http\Controllers\LiveController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MemberProfileController;
@@ -91,6 +92,8 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ShareImageController;
 use App\Http\Controllers\SharePictureController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\TabbyWebhookController;
+use App\Http\Controllers\TamaraWebhookController;
 use App\Http\Controllers\TelegramAccountController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\TwoFactorSettingsController;
@@ -158,6 +161,10 @@ Route::post('/forms/{key}', [CustomRequestFormController::class, 'store'])->wher
 Route::get('/invoices/{request}', RequestInvoiceController::class)->whereNumber('request')->middleware(['signed', 'throttle:30,1'])->name('invoices.show');
 Route::get('/requests/{request}/payment', [PropertyRequestController::class, 'payment'])->whereNumber('request')->middleware('signed')->name('requests.payment');
 Route::post('/requests/{request}/payment', [PropertyRequestController::class, 'receipt'])->whereNumber('request')->middleware(['signed', 'throttle:10,1'])->name('requests.payment.receipt');
+// Paying with Tabby or Tamara: to the provider's page, and back (by the try's own token: the providers add to the address, which a signature would refuse).
+Route::post('/requests/{request}/instalments', [InstalmentController::class, 'start'])->whereNumber('request')->middleware(['signed', 'throttle:10,1'])->name('requests.instalments.start');
+Route::get('/requests/instalments/{token}/{result}', [InstalmentController::class, 'back'])->where('token', '[A-Za-z0-9]{40}')->whereIn('result', ['success', 'cancel', 'failure'])->middleware('throttle:30,1')->name('requests.instalments.back');
+Route::get('/requests/instalments-test/{token}', [InstalmentController::class, 'test'])->where('token', '[a-z0-9]+')->middleware('throttle:20,1')->name('requests.instalments.test');
 Route::post('/properties/{property:slug}/requests', [PropertyRequestController::class, 'storeForProperty'])->where('property', '[a-z0-9-]+')->middleware('throttle:requests')->name('properties.requests.store');
 // Requests from visitors (App\Services\Properties\PropertyRequests), each to Admin > Requests.
 foreach (['wanted' => '/request-property', 'listing' => '/list-your-property', 'valuation' => '/valuation-request'] as $requestKind => $requestPath) {
@@ -192,6 +199,8 @@ Route::get('/media/blog/{post}', [BlogController::class, 'cover'])->name('media.
 Route::post('/webhooks/resend', ResendWebhookController::class)->middleware('throttle:120,1')->name('webhooks.resend');
 Route::post('/webhooks/ycloud', YCloudWebhookController::class)->middleware('throttle:600,1')->name('webhooks.ycloud');
 Route::post('/webhooks/telegram/{bot}', TelegramWebhookController::class)->whereNumber('bot')->middleware('throttle:600,1')->name('webhooks.telegram');
+Route::post('/webhooks/tabby', TabbyWebhookController::class)->middleware('throttle:120,1')->name('webhooks.tabby');
+Route::post('/webhooks/tamara', TamaraWebhookController::class)->middleware('throttle:120,1')->name('webhooks.tamara');
 
 // Vue applicant app. Guests may browse (onboarding, finder); data endpoints enforce auth.
 // Paths containing a dot are left to real 404s so missing assets are never masked.
@@ -648,6 +657,8 @@ Route::prefix('admin')
                     ->name('integrations.mail-test');
                 Route::put('/integrations/ai-model', [IntegrationsController::class, 'saveAiModel'])->name('integrations.ai-model');
                 Route::post('/integrations/ai-test', [IntegrationsController::class, 'testAi'])->middleware('throttle:5,1')->name('integrations.ai-test');
+                Route::put('/integrations/instalments/{provider}', [IntegrationsController::class, 'saveInstalments'])->whereIn('provider', ['tabby', 'tamara'])->name('integrations.instalments');
+                Route::post('/integrations/instalments/{provider}/webhook', [IntegrationsController::class, 'registerInstalmentsWebhook'])->whereIn('provider', ['tabby', 'tamara'])->middleware('throttle:5,1')->name('integrations.instalments-webhook');
                 Route::post('/integrations/storage-test', [IntegrationsController::class, 'testStorage'])
                     ->middleware('throttle:5,1')
                     ->name('integrations.storage-test');

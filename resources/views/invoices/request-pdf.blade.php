@@ -84,7 +84,7 @@
                         'issued' => $issued,
                         'request' => $request->reference(),
                         'paid_on' => $paidOn,
-                        'method' => __('invoices.transfer'),
+                        'method' => $method,
                         'account' => $account,
                         'reference' => $reference,
                     ]) as $key => $value)

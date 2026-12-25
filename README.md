@@ -51,7 +51,7 @@ for the Personal Data Protection Law (PDPL).
 | **Projects and land plans** | Compounds and land plans with an interactive plan drawn like printed Saudi plans: streets with their widths, parks, mosques, schools and pools, and every plot coloured available, reserved or sold. Tap a plot for its number, area and price, then ask on WhatsApp. A designed PDF of the plan is made automatically. |
 | **Cities and districts** | `/cities`, `/cities/{city}` and `/cities/{city}/{district}` with photos, descriptions and listings. |
 | **Client requests** | Book a viewing, register interest, request a property, list your property (with photos and a map pin), valuation, and forms of your own, with spam protection. |
-| **Payments** | A deposit or fee per form, paid by bank or e-wallet transfer with a receipt the client uploads, then a PDF invoice by email to the client and the office. |
+| **Payments** | A deposit or fee per form, paid by bank or e-wallet transfer with a receipt the client uploads, or with Tabby or Tamara, then a PDF invoice by email to the client and the office. |
 | **Member area (`/app`)** | Favourites, requests and payments, account settings, and sign-in with a 6-digit code by SMS, WhatsApp or email. |
 | **Content** | Blog (11 Saudi real estate articles included), reviews, FAQs and help, about, contact, newsletter, and privacy, terms, cookies and refund policies for a licensed Saudi office. |
 | **Search engines** | Clean addresses, page descriptions, structured data, a sitemap and IndexNow. |

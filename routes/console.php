@@ -40,6 +40,8 @@ Schedule::command('saas:telegram-tick')->everyFiveMinutes()->onOneServer()->with
 
 // Follow-up emails, as set in Admin → Settings → Follow-ups.
 Schedule::command('saas:follow-ups')->hourlyAt(20)->onOneServer()->withoutOverlapping();
+// Tabby and Tamara: payments still open are checked with the provider, in case a webhook was missed.
+Schedule::command('requests:check-instalments')->everyFiveMinutes()->onOneServer()->withoutOverlapping();
 
 // Yesterday in numbers, for staff who receive the daily report (Admin → Staff alerts).
 Schedule::command('saas:staff-daily-report')->dailyAt('07:00')->timezone(config('saas.business_timezone'))->onOneServer()->withoutOverlapping();

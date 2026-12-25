@@ -38,7 +38,7 @@ class MemberRequestDetailResource extends JsonResource
                 'total' => $this->payment_total !== null ? Money::amount((float) $this->payment_total, $currency) : null,
                 'paid' => $this->paid_amount !== null ? Money::amount((float) $this->paid_amount, $currency) : null,
                 'refunded' => (float) $this->refunded_amount > 0 ? Money::amount((float) $this->refunded_amount, $currency) : null,
-                'paid_into' => $this->paymentAccount?->name(),
+                'paid_into' => $this->paidInto(),
                 // Why a receipt was sent back, written for the member.
                 'receipt_note' => $this->payment_status === 'pending' ? $this->receipt_note : null,
                 'invoice' => $this->invoice_number ? ['number' => $this->invoice_number, 'url' => $this->invoiceUrl(false, app()->getLocale()), 'download' => $this->invoiceUrl(true, app()->getLocale())] : null,

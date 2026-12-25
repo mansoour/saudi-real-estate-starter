@@ -135,6 +135,14 @@ class SettingsRegistry
             // The Telegram bot staff alerts come from (a bot id; empty: the members bot), on Admin → Staff alerts.
             new SettingDefinition('staff_alerts.telegram_bot', 'integer', null, ['min:1'], group: 'staff_alerts'),
 
+            // Tabby and Tamara, set on the Integrations page (the group "payments" stays off the Settings page).
+            new SettingDefinition('tabby.enabled', 'boolean', false, nullable: false, group: 'payments'),
+            new SettingDefinition('tabby.merchant_code', 'string', '', ['max:64', 'regex:/^[A-Za-z0-9_\-]*$/'], nullable: false, group: 'payments'),
+            new SettingDefinition('tabby.public_key', 'string', '', ['max:255', 'regex:/^(pk_[A-Za-z0-9_\-]+)?$/'], nullable: false, group: 'payments'),
+            new SettingDefinition('tamara.enabled', 'boolean', false, nullable: false, group: 'payments'),
+            new SettingDefinition('tamara.environment', 'choice', 'sandbox', nullable: false, group: 'payments', options: ['sandbox', 'production']),
+            new SettingDefinition('tamara.public_key', 'string', '', ['max:255', 'regex:/^[A-Za-z0-9_\-]*$/'], nullable: false, group: 'payments'),
+
             new SettingDefinition('maintenance.enabled', 'boolean', false, nullable: false, group: 'maintenance'),
             new SettingDefinition('maintenance.message', 'localized', null, ['max:500'], group: 'maintenance'),
 

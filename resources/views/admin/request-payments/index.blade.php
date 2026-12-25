@@ -53,7 +53,7 @@
                         <td class="px-4 py-3"><span class="block font-medium text-gray-900">{{ $item->name }}</span><span class="block text-xs text-gray-500" dir="ltr">{{ \App\Support\MobileNumber::local($item->phone) }}</span></td>
                         <td class="px-4 py-3 tabular-nums">{{ $money((float) $item->payment_amount) }}<span class="block text-xs text-gray-500">{{ __('requests.payment.modes.'.$item->payment_mode) }}@if ($item->payment_total !== null) · {{ __('requests.payment.total') }} {{ $money((float) $item->payment_total) }}@endif</span></td>
                         <td class="px-4 py-3 tabular-nums">{{ $item->paid_amount !== null ? $money((float) $item->paid_amount) : '–' }}@if ((float) $item->refunded_amount > 0)<span class="block text-xs text-red-700">{{ __('requests.manage.refunded') }} {{ $money((float) $item->refunded_amount) }}</span>@endif</td>
-                        <td class="px-4 py-3">{{ $item->paymentAccount?->name() ?? '–' }}@if ($item->receipt_path)<a href="{{ route('admin.requests.receipt', $item) }}" target="_blank" rel="noopener" class="block text-xs text-brand-700 underline">{{ __('requests.manage.receipt_open') }}</a>@endif</td>
+                        <td class="px-4 py-3">{{ $item->paidInto() ?? '–' }}@if ($item->receipt_path)<a href="{{ route('admin.requests.receipt', $item) }}" target="_blank" rel="noopener" class="block text-xs text-brand-700 underline">{{ __('requests.manage.receipt_open') }}</a>@endif</td>
                         <td class="px-4 py-3"><span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $tone[$item->payment_status] ?? 'bg-gray-100 text-gray-700' }}">{{ __('requests.payment.statuses.'.$item->payment_status) }}</span></td>
                     </tr>
                 @empty

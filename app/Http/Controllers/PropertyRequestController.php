@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Billing\Instalments\InstalmentPayments;
 use App\Http\Requests\PropertyRequestForm;
 use App\Models\PaymentAccount;
 use App\Models\Property;
@@ -59,20 +60,26 @@ class PropertyRequestController extends Controller
         return $this->sent($saved, $property->url().'#request');
     }
 
-    /** What a request costs, where it stands, and the bank and wallet accounts to pay it into. */
-    public function payment(PropertyRequest $request): View
+    /** What a request costs, where it stands, and the ways to pay: Tabby, Tamara, and the bank and wallet accounts. */
+    public function payment(PropertyRequest $request, InstalmentPayments $instalments): View
     {
         abort_unless($request->payment_status !== null, 404);
 
         return view('requests.payment', [
             'item' => $request->load(['property', 'paymentAccount']),
             'accounts' => PaymentAccount::query()->active()->get(),
+            'instalments' => $instalments->options($request),
         ]);
     }
 
     /** The visitor's transfer receipt and the account they paid into, for staff to confirm. */
-    public function receipt(Request $httpRequest, PropertyRequest $request): RedirectResponse
+    public function receipt(Request $httpRequest, PropertyRequest $request, InstalmentPayments $instalments): RedirectResponse
     {
+        // Paid with Tabby or Tamara a moment ago: no transfer is needed.
+        $instalments->refreshOpen($request);
+        if ($request->refresh()->payment_status === 'paid') {
+            return redirect($request->paymentUrl());
+        }
         abort_unless(in_array($request->payment_status, ['pending', 'review'], true), 404);
         $data = $httpRequest->validate([
             'payment_account_id' => ['required', 'integer', Rule::exists('payment_accounts', 'id')->where('is_active', true)],

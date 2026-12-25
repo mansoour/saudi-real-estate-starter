@@ -28,6 +28,7 @@ import { comboField } from './combo-field';
 import { authOverlay } from './auth-overlay';
 import { stepCards } from './step-cards';
 import { planEditor } from './plan-editor';
+import { startInstalments } from './instalments';
 
 window.Alpine = Alpine;
 
@@ -57,4 +58,5 @@ startHero();
 startFooterSeal();
 startFloatingActions();
 startPageLoader();
+startInstalments();
 void startHeroLogo();

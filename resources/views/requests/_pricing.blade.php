@@ -3,7 +3,8 @@
     $currency = (string) config('saas.currency', 'SAR');
     $due = (float) $form['payment_amount'];
     $total = $form['payment_mode'] === 'deposit' && ($form['payment_total'] ?? 0) > $due ? (float) $form['payment_total'] : null;
-    $logos = \App\Models\PaymentAccount::query()->active()->get()->map(fn ($account) => [$account->logoUrl(), $account->name()])->filter(fn ($logo) => $logo[0])->unique(0)->take(8);
+    $logos = \App\Models\PaymentAccount::query()->active()->get()->map(fn ($account) => [$account->logoUrl(), $account->name()])->filter(fn ($logo) => $logo[0])->unique(0)->take(8)
+        ->concat(array_map(fn ($provider) => [asset("images/payments/{$provider}.svg"), __('requests.instalments.providers.'.$provider)], app(\App\Billing\Instalments\InstalmentPayments::class)->providers()));
 @endphp
 <section class="pricing-card" aria-labelledby="pricing-title" data-test="request-pricing">
     <div class="flex items-center gap-3">
@@ -25,10 +26,11 @@
         <p class="mt-5 text-xs font-medium text-gray-500">{{ __('requests.pricing.methods') }}</p>
         <ul class="mt-2 flex flex-wrap items-center gap-2" aria-label="{{ __('requests.pricing.methods') }}">
             @foreach ($logos as [$logo, $name])
-                <li class="flex h-9 items-center rounded-lg border border-gray-200 bg-white px-1.5"><img src="{{ $logo }}" alt="{{ $name }}" class="h-6 w-auto max-w-[4.5rem] rounded object-contain" loading="lazy"></li>
+                <li class="flex h-9 items-center rounded-lg border border-gray-200 bg-[#fff] px-1.5"><img src="{{ $logo }}" alt="{{ $name }}" class="h-6 w-auto max-w-[4.5rem] rounded object-contain" loading="lazy"></li>
             @endforeach
         </ul>
     @endif
+    <x-instalments place="form" :amount="$due" class="mt-4" />
     <button type="submit" form="{{ $formId }}" class="home-btn mt-6 w-full justify-center" data-test="pricing-submit">
         {{ __('requests.pricing.submit') }} @svg('lucide-arrow-right', 'h-4 w-4 rtl:rotate-180', ['aria-hidden' => 'true'])
     </button>

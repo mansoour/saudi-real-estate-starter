@@ -1,8 +1,9 @@
-{{-- A request that costs something (a deposit or the full price, Admin → Properties → Request forms): the amount and where the payment stands, the bank and wallet accounts to transfer it to (Admin → Billing → Payment accounts), and the receipt the visitor uploads for staff to confirm. Opened from a signed link. --}}
+{{-- A request that costs something (a deposit or the full price, Admin → Properties → Request forms): the amount and where the payment stands, the bank and wallet accounts to transfer it to (Admin → Billing → Payment accounts), Tabby and Tamara when they are on (Admin → Integrations), and the receipt the visitor uploads for staff to confirm. Opened from a signed link. --}}
 @php
     $currency = (string) config('saas.currency', 'SAR');
     $amount = \App\Billing\Money::amount((float) $item->payment_amount, $currency);
     $canPay = in_array($item->payment_status, ['pending', 'review'], true);
+    $offered = $instalments['offered'];
     $groups = ['bank' => $accounts->where('kind', 'bank'), 'wallet' => $accounts->where('kind', 'wallet')];
 @endphp
 <x-layouts.public :title="__('requests.payment.title')">
@@ -10,11 +11,15 @@
         <div class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-gray-200/70 sm:p-8">
             <p class="home-pill">{{ $item->kindLabel() }} · <span dir="ltr">{{ $item->reference() }}</span></p>
             <h1 class="mt-4 font-display text-3xl font-black text-gray-900">{{ __('requests.payment.title') }}</h1>
-            <p class="mt-2 text-gray-600">{{ __('requests.payment.intro') }}</p>
+            <p class="mt-2 text-gray-600">{{ __($offered !== [] ? 'requests.instalments.intro' : 'requests.payment.intro') }}</p>
 
             @if (session('status') === 'receipt-sent')
                 <p role="status" class="mt-5 rounded-2xl bg-green-50 px-4 py-3 text-sm font-medium text-green-800" data-test="receipt-sent">{{ __('requests.payment.receipt_sent') }}</p>
             @endif
+
+            @foreach (array_filter([session('instalment-message'), ...$instalments['declined']]) as $notice)
+                <p role="status" class="mt-5 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900" data-test="instalment-message">{{ $notice }}</p>
+            @endforeach
 
             <dl class="mt-6 divide-y divide-gray-100 rounded-2xl bg-cream px-5 text-sm">
                 @if ($item->property)
@@ -30,11 +35,38 @@
                 <div class="flex justify-between gap-4 py-3"><dt class="text-gray-500">{{ __('requests.payment.status') }}</dt><dd class="font-medium text-gray-900" data-test="payment-status">{{ __('requests.payment.statuses.'.$item->payment_status) }}</dd></div>
             </dl>
 
+            @if ($offered !== [])
+                <section class="mt-8" aria-labelledby="instalments-title" data-test="instalments">
+                    <h2 id="instalments-title" class="font-display text-xl font-black text-gray-900">{{ __('requests.instalments.title') }}</h2>
+                    <form method="POST" action="{{ $item->instalmentsUrl() }}" class="mt-3 space-y-3">
+                        @csrf
+                        @unless ($item->email)
+                            <div>
+                                <x-input-label for="instalments-email" :value="__('requests.instalments.email')" :required="true" />
+                                <x-text-input id="instalments-email" name="email" type="email" dir="ltr" autocomplete="email" maxlength="255" required :value="old('email')" class="mt-1 block w-full" />
+                            </div>
+                        @endunless
+                        <x-input-error :messages="[...$errors->get('email'), ...$errors->get('provider')]" />
+                        @foreach ($offered as $provider)
+                            <div class="rounded-2xl border border-gray-200 p-4" data-test="pay-{{ $provider }}">
+                                <div class="flex items-center gap-3">
+                                    <span class="flex h-9 w-20 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-[#fff] px-2"><img src="{{ asset("images/payments/{$provider}.svg") }}" alt="" class="max-h-5 w-full object-contain"></span>
+                                    <h3 class="font-semibold text-gray-900">{{ __('requests.instalments.names.'.$provider) }}</h3>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-600">{{ __('requests.instalments.hints.'.$provider) }}</p>
+                                <x-instalments place="payment" :only="$provider" :amount="$item->payment_amount" class="mt-3" />
+                                <button type="submit" name="provider" value="{{ $provider }}" class="home-btn mt-4 w-full justify-center">{{ __('requests.instalments.pay', ['provider' => __('requests.instalments.providers.'.$provider)]) }}</button>
+                            </div>
+                        @endforeach
+                    </form>
+                </section>
+            @endif
+
             @if ($item->payment_status === 'paid')
                 <p class="mt-6 rounded-2xl bg-sage p-4 text-sm text-brand-900">{{ __('requests.payment.paid_note') }}</p>
-            @elseif ($canPay && $accounts->isEmpty())
+            @elseif ($canPay && $accounts->isEmpty() && $offered === [])
                 <p class="mt-6 rounded-2xl bg-sage p-4 text-sm text-brand-900" data-test="payment-soon">{{ __('requests.payment.no_accounts') }}</p>
-            @elseif ($canPay)
+            @elseif ($canPay && $accounts->isNotEmpty())
                 @if ($item->payment_status === 'review')
                     <p class="mt-6 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900" data-test="receipt-in-review">{{ __('requests.payment.in_review') }}</p>
                 @elseif ($item->receipt_path)
@@ -44,7 +76,7 @@
                 <form method="POST" action="{{ $item->receiptUrl() }}" enctype="multipart/form-data" class="mt-8 space-y-6" data-test="receipt-form"
                       x-data="{ account: @js((string) old('payment_account_id', $item->payment_account_id ?? '')), copied: null, copy(text, key) { navigator.clipboard?.writeText(text); this.copied = key; setTimeout(() => this.copied = null, 1500) } }">
                     @csrf
-                    <h2 class="font-display text-xl font-black text-gray-900">{{ __('requests.payment.how_title') }}</h2>
+                    <h2 class="font-display text-xl font-black text-gray-900">{{ __($offered !== [] ? 'requests.instalments.or_transfer' : 'requests.payment.how_title') }}</h2>
                     @foreach ($groups as $kind => $group)
                         @if ($group->isNotEmpty())
                             <fieldset>

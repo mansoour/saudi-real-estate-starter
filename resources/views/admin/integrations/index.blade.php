@@ -19,18 +19,22 @@
         <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('admin.integrations.ai.'.str_replace(['ai-', '-'], ['', '_'], session('status'))) }}</p>
     @elseif (session('status') === 'ai-test-failed')
         <p role="alert" class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{{ __('admin.integrations.ai.test_failed') }}</p>
+    @elseif (in_array(session('status'), ['tabby-saved', 'tamara-saved', 'tabby-webhook-ok', 'tamara-webhook-ok'], true))
+        <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('admin.integrations.instalments.status.'.str_replace(['tabby-', 'tamara-', '-'], ['', '', '_'], session('status'))) }}</p>
+    @elseif (in_array(session('status'), ['tabby-webhook-failed', 'tamara-webhook-failed'], true))
+        <p role="alert" class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{{ __('admin.integrations.instalments.status.webhook_failed') }} {{ __('admin.integrations.instalments.reasons.'.(session('instalments-reason') ?? 'provider_error')) }}</p>
     @elseif (in_array(session('status'), ['secret-saved', 'secret-removed'], true))
         <p role="status" class="mt-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">{{ __('admin.integrations.'.str_replace('-', '_', session('status'))) }}</p>
     @endif
 
     @php
-        $icons = ['mail' => 'mail', 'ai' => 'sparkles', 'backups' => 'archive', 'storage' => 'cloud', 'recaptcha' => 'shield-check', 'maps' => 'map', 'social' => 'log-in', 'tawked' => 'smartphone', 'whatsapp' => 'message-circle', 'x' => 'twitter'];
-        // In the order staff set them up: email and AI, maps, the chat apps and sign-in, then files and backups.
-        $order = ['mail', 'ai', 'maps', 'whatsapp', 'x', 'social', 'tawked', 'recaptcha', 'storage', 'backups'];
+        $icons = ['mail' => 'mail', 'ai' => 'sparkles', 'backups' => 'archive', 'storage' => 'cloud', 'recaptcha' => 'shield-check', 'maps' => 'map', 'tabby' => 'calendar-clock', 'tamara' => 'calendar-clock', 'social' => 'log-in', 'tawked' => 'smartphone', 'whatsapp' => 'message-circle', 'x' => 'twitter'];
+        // In the order staff set them up: email and AI, maps, payments, the chat apps and sign-in, then files and backups.
+        $order = ['mail', 'ai', 'maps', 'tabby', 'tamara', 'whatsapp', 'x', 'social', 'tawked', 'recaptcha', 'storage', 'backups'];
         $integrations = collect($integrations)->sortBy(fn ($integration, $name) => array_search($name, $order, true) === false ? 99 : array_search($name, $order, true))->all();
         $tabs = collect($integrations)->map(fn ($integration, $name) => ['label' => __("admin.integrations.tab_names.{$name}"), 'icon' => $integration['configured'] ? 'circle-check' : 'circle-alert', 'tone' => $integration['configured'] ? 'text-green-600' : 'text-amber-500'])->all();
         // A test or save of one service comes back to its tab.
-        $statusTab = preg_match('/^(mail|storage|ai)-/', (string) session('status'), $match) ? $match[1] : null;
+        $statusTab = preg_match('/^(mail|storage|ai|tabby|tamara)-/', (string) session('status'), $match) ? $match[1] : null;
     @endphp
     <x-admin.tabs id="integrations" :label="__('admin.integrations.title')" :tabs="$tabs" :initial="$statusTab">
         @foreach ($integrations as $name => $integration)
@@ -199,6 +203,59 @@
                             @endunless
                         </div>
                     </form>
+                @elseif (in_array($name, ['tabby', 'tamara'], true))
+                    @php($options = $instalments[$name])
+                    <form method="POST" action="{{ route('admin.integrations.instalments', $name) }}" class="mt-4 space-y-4 border-t border-gray-100 pt-4 text-sm" data-test="{{ $name }}-options">
+                        @csrf
+                        @method('PUT')
+                        <label class="flex items-center gap-2 font-medium">
+                            <input type="hidden" name="enabled" value="0">
+                            <input type="checkbox" name="enabled" value="1" @checked($options['enabled']) class="rounded border-gray-300">
+                            {{ __("admin.integrations.{$name}.enabled") }}
+                        </label>
+                        @if ($name === 'tabby')
+                            <div>
+                                <x-input-label for="tabby-merchant-code" :value="__('admin.integrations.tabby.merchant_code')" />
+                                <x-text-input id="tabby-merchant-code" name="merchant_code" dir="ltr" autocomplete="off" :value="$options['merchant_code']" class="mt-1 block w-full sm:w-80" />
+                                <p class="mt-1 text-xs text-gray-500">{{ __('admin.integrations.tabby.merchant_code_hint') }}</p>
+                            </div>
+                        @else
+                            <div>
+                                <x-input-label for="tamara-environment" :value="__('admin.integrations.tamara.environment')" />
+                                <select id="tamara-environment" name="environment" class="mt-1 block rounded-md border-gray-300 text-sm shadow-sm">
+                                    @foreach (['sandbox', 'production'] as $environment)
+                                        <option value="{{ $environment }}" @selected($options['environment'] === $environment)>{{ __('admin.integrations.instalments.environments.'.$environment) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+                        <div>
+                            <x-input-label :for="$name.'-public-key'" :value="__('admin.integrations.instalments.public_key')" />
+                            <x-text-input :id="$name.'-public-key'" name="public_key" dir="ltr" autocomplete="off" :value="$options['public_key']" class="mt-1 block w-full" />
+                            <p class="mt-1 text-xs text-gray-500">{{ __("admin.integrations.{$name}.public_key_hint") }}</p>
+                        </div>
+                        <x-input-error :messages="$errors->getBag($name)->all()" />
+                        <x-primary-button>{{ __('ui.actions.save') }}</x-primary-button>
+                    </form>
+                    <div class="mt-4 space-y-3 border-t border-gray-100 pt-4 text-sm">
+                        @if ($integration['configured'] && $options['test'])
+                            {{-- Test payments move no money: on the live site only this link offers them. --}}
+                            <div class="rounded-md bg-amber-50 p-3 text-amber-900" data-test="{{ $name }}-test-link">
+                                <p class="font-medium">{{ __('admin.integrations.instalments.test_title') }}</p>
+                                <p class="mt-1 text-xs">{{ __('admin.integrations.instalments.test_hint') }}</p>
+                                <p class="mt-2 break-all rounded bg-white px-2 py-1 font-mono text-xs" dir="ltr">{{ $instalmentsTestLink }}</p>
+                            </div>
+                        @endif
+                        <div class="rounded-md bg-gray-50 p-3" data-test="{{ $name }}-webhook">
+                            <p class="font-medium text-gray-800">{{ __('admin.integrations.instalments.webhook') }}</p>
+                            <p class="mt-1 text-xs text-gray-500">{{ __("admin.integrations.{$name}.webhook_hint") }}</p>
+                            <p class="mt-2 break-all rounded bg-white px-2 py-1 font-mono text-xs" dir="ltr">{{ route('webhooks.'.$name) }}</p>
+                        </div>
+                        <form method="POST" action="{{ route('admin.integrations.instalments-webhook', $name) }}">
+                            @csrf
+                            <x-secondary-button type="submit" :disabled="! $integration['configured']">{{ __('admin.integrations.instalments.register') }}</x-secondary-button>
+                        </form>
+                    </div>
                 @elseif ($name === 'recaptcha')
                     <a href="{{ route('admin.settings.edit') }}#settings-security" class="mt-4 inline-block text-sm text-brand-700 underline">{{ __('admin.integrations.recaptcha.settings') }}</a>
                 @endif

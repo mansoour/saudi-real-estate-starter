@@ -49,13 +49,20 @@ Every sent email is logged at `/admin/emails` (kept 180 days,
 Integrations. Replies to the support address can land in the support inbox (Admin > Integrations >
 Email receiving).
 
-## Payments (transfers for requests)
+## Payments (requests and owner listings)
 
 Request forms that cost something (Admin > Request forms: a deposit or the full price) are paid by
 bank or e-wallet transfer into the accounts in Admin > Payments > Payment accounts. The visitor
 uploads the receipt on the request's payment page; staff who handle requests confirm it, refund it or
 ask for another on the request, and Admin > Payments lists every payment with receipts to check
 first. Members see theirs under Payments in /app. There is no online card payment (ADR-020).
+
+Tabby and Tamara are offered on the same page once set up in Admin > Integrations (ADR-021): save the
+keys, the merchant code (Tabby) or environment (Tamara) and the public key, switch it on, then press
+*Register the webhook*. With test keys on the live site, use the testing link shown there, and delete
+the test requests afterwards: they count in the payment totals. Going live: save the live keys and
+public key, choose Live for Tamara, register the webhook again and pay one real request. The
+scheduler checks open payments every five minutes in case a webhook is missed.
 
 ## Search engines (IndexNow)
 

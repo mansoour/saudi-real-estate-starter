@@ -41,6 +41,7 @@ final class NotificationCatalog
         'staff_partner_application' => ['handshake', true, true, 'staff', Permission::BillingView],
         'staff_partner_payout_request' => ['banknote', true, true, 'staff', Permission::BillingView],
         'staff_request_receipt' => ['file-search', true, true, 'staff', Permission::RequestsManage],
+        'staff_request_paid' => ['banknote', true, true, 'staff', Permission::RequestsManage],
         'staff_blog_comment' => ['message-circle', true, true, 'staff', Permission::BlogManage],
         'staff_email_failed' => ['mail-x', true, false, 'staff', Permission::EmailsView],
         'staff_health_failing' => ['heart-pulse', true, true, 'staff', Permission::HealthView],

@@ -75,7 +75,7 @@ class RequestInvoices
         App::setLocale($locale);
 
         try {
-            $html = view('invoices.request-pdf', $this->details($request->loadMissing('paymentAccount', 'property'), $locale))->render();
+            $html = view('invoices.request-pdf', $this->details($request->loadMissing('paymentAccount', 'paidInstalment', 'property'), $locale))->render();
             $pdf = $this->mpdf($locale);
             $pdf->SetTitle(__('invoices.title').' '.$request->invoice_number);
             $pdf->SetAuthor($this->branding->name($locale));
@@ -149,7 +149,8 @@ class RequestInvoices
             'refunded' => $refunded > 0 ? $money($refunded) : null,
             'refundedOn' => $refunded > 0 ? $date($request->refunded_at) : null,
             'status' => in_array($request->payment_status, ['refunded', 'partly_refunded'], true) ? $request->payment_status : 'paid',
-            'account' => $request->paymentAccount?->name(),
+            'method' => $request->paidInstalment?->providerName() ?? __('invoices.transfer'),
+            'account' => $request->paidInstalment ? null : $request->paymentAccount?->name(),
             'reference' => $request->payment_reference,
         ];
     }

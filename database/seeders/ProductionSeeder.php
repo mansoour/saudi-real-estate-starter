@@ -138,6 +138,7 @@ class ProductionSeeder extends Seeder
             'staff_new_member' => [['owner', 'support'], false],
             'staff_partner_application' => [['owner', 'billing'], true], 'staff_partner_payout_request' => [['owner', 'billing'], true],
             'staff_request_receipt' => [['owner', 'property_manager', 'billing'], true],
+            'staff_request_paid' => [['owner', 'property_manager', 'billing'], true],
             'staff_blog_comment' => [['owner', 'content_editor'], true],
             'staff_email_failed' => [['owner'], false],
             'staff_health_failing' => [['owner'], true], 'staff_new_review' => [['owner', 'content_editor'], true],

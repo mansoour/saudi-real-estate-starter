@@ -122,7 +122,7 @@ notifies staff by email and WhatsApp.
   off and reworded in Admin > Home page. The starter's animated hero is still there, off by
   default.
 - **Payments:** request forms and owner listings can cost a deposit or a fee, paid by bank or
-  e-wallet transfer with a receipt (Admin > Payments). There is no shop.
+  e-wallet transfer with a receipt (Admin > Payments), or with Tabby or Tamara (ADR-021). There is no shop.
 - **About, help, reviews, contact:** written for a real estate office. The help questions are
   seeded once (Admin > FAQs edits them).
 - **Policies:** privacy, terms, cookies and refunds are written for a licensed real estate

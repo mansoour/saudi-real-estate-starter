@@ -3,6 +3,28 @@
 Architecture decision records: the *why* behind non-obvious choices. Newest first. Numbers
 are stable because code comments refer to them (for example `ADR-013`).
 
+## ADR-021: Tabby and Tamara for requests and owner listings, beside the transfer
+
+Amends ADR-020: there is still no shop and no card gateway.
+
+**Decision:** a request that waits for its payment can also be paid with Tabby or Tamara, once each is
+set up and switched on in Admin > Integrations (`App\Billing\Instalments`). The provider's API is the
+only source trusted: the return page, the webhook and `requests:check-instalments` all just ask for the
+payment to be read back, and it counts as paid once captured. It then follows the same steps as a
+transfer staff confirm (invoice, auto-publishing a listing), and a refund on the request goes back
+through the provider.
+
+- Each try is a new session and a row in `instalment_payments` (sessions live about 20 minutes). The
+  payment that settled the request is copied onto `property_requests`, as for a transfer.
+- One request is worked on at a time (a lock). A second payment, or one for a request that was paid,
+  waived or deleted meanwhile, is released at the provider instead of captured.
+- Test keys approve payments that move no money, so on the live site they are offered only in a
+  browser that opened the testing link in Integrations. Such a payment gets a staff note, no invoice,
+  and publishes nothing.
+
+**Why:** the owner asked for both as ways to pay (2026-12-24). The clients come from the removed
+shop's integration, in git history before `a89f019`.
+
 ## ADR-020: no shop; payments only for requests and owner listings, by transfer
 
 **Decision:** the shop (catalog, cart, checkout, orders, shipping, coupons, digital downloads,

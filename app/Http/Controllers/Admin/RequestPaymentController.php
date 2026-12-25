@@ -26,7 +26,7 @@ class RequestPaymentController extends Controller
         $paidOnes = PropertyRequest::query()->whereNotNull('paid_at');
 
         return view('admin.request-payments.index', [
-            'payments' => PropertyRequest::query()->whereNotNull('payment_status')->with(['paymentAccount', 'property'])
+            'payments' => PropertyRequest::query()->whereNotNull('payment_status')->with(['paymentAccount', 'paidInstalment', 'property'])
                 ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('payment_status', $status))
                 ->when($search !== '', fn ($query) => $query->where(function ($inner) use ($search) {
                     $like = '%'.addcslashes($search, '%_\\').'%';
