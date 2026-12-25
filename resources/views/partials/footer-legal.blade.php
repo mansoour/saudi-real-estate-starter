@@ -52,7 +52,7 @@
                 @foreach (['verification', 'payment'] as $kind)
                     @php($visibleAssets = collect($footer['assets'])->filter(fn ($asset) => $asset['enabled'] && $asset['kind'] === $kind))
                     @if ($visibleAssets->isNotEmpty())
-                        <div class="flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2" data-test="footer-{{ $kind }}-logos">
+                        <div class="flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-gray-200 bg-[#fff] px-3 py-2" data-test="footer-{{ $kind }}-logos">
                         @foreach ($visibleAssets as $asset)
                             <div class="footer-asset">
                                 @if ($kind === 'verification' && $asset['url'])<a href="{{ $asset['url'] }}" target="_blank" rel="noopener noreferrer">@endif
@@ -65,6 +65,7 @@
                 @endforeach
                 @if ($footerService->sealShownOn($sealRoute = request()->route()?->getName(), auth()->check()))
                     @php($sealOnPhone = $footerService->sealOnPhone($sealRoute, true))
+                    @include('partials.seal-colors')
                     <div class="sbc-verify-seal" data-token="{{ $footer['seal_token'] }}" data-position="bottom-{{ ($localeDirection ?? 'ltr') === 'rtl' ? 'left' : 'right' }}" data-phone="{{ $sealOnPhone }}" @if ($sealOnPhone === 'off') data-seal-hide-mobile @endif @if (! $footer['seal_desktop']) data-seal-hide-desktop @endif data-test="footer-sbc-seal"></div>
                     {{-- Without a position the official script puts the badge here, in the footer, instead of floating it. --}}
                     @if ($sealOnPhone === 'footer')<script>if (matchMedia('(max-width: 639px)').matches) { document.currentScript.previousElementSibling.removeAttribute('data-position'); }</script>@endif

@@ -40,6 +40,7 @@
         @php($footerService = app(\App\Branding\Footer::class))
         @if ($footerService->sealShownOn('dashboard', auth()->check()))
             @php($footer = $footerService->all())
+            @include('partials.seal-colors')
             <div class="sbc-verify-seal" data-token="{{ $footer['seal_token'] }}" data-position="bottom-{{ $bootstrap['direction'] === 'rtl' ? 'left' : 'right' }}" @if ($footerService->sealOnPhone('dashboard', false) === 'off') data-seal-hide-mobile @endif @if (! $footer['seal_desktop']) data-seal-hide-desktop @endif data-test="footer-sbc-seal"></div>
             <script src="https://eauthenticate.saudibusiness.gov.sa/EAuthSealApi/seal.js" async></script>
         @endif

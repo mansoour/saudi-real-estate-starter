@@ -4,6 +4,8 @@ namespace Tests\Feature\Admin;
 
 use App\Branding\Branding;
 use App\Branding\Footer;
+use App\Branding\Hero;
+use App\Branding\SealTint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -44,6 +46,21 @@ class FooterTest extends TestCase
         $this->assertNull(Footer::sealPageFor('dashboard', true));
     }
 
+    public function test_the_verification_badge_follows_the_hero_button_colours(): void
+    {
+        $staff = $this->staff();
+        $this->actingAsStaff($staff)->put(route('admin.branding.footer.update'), $this->form([
+            'seal_enabled' => '1', 'seal_token' => 'Rml4dHVyZVNlYWxUb2tlbjEyMzQ=', 'seal_pages' => ['about'],
+        ]))->assertSessionHasNoErrors();
+        $this->get(route('about'))->assertSee('--seal-filter: '.SealTint::filter(Hero::COLORS['primary_bg'], Hero::COLORS['primary_text']), false);
+
+        $hero = app(Hero::class);
+        $hero->save(array_replace_recursive($hero->all(), ['colors' => ['primary_bg' => '#123456', 'primary_text' => '#FEDCBA']]), $staff);
+
+        $this->get(route('about'))->assertSee('--seal-filter: '.SealTint::filter('#123456', '#FEDCBA'), false);
+        $this->get(route('blog.index'))->assertDontSee('footer-seal-colors', false);
+    }
+
     public function test_on_phones_the_badge_floats_where_people_pay_and_sits_in_the_footer_elsewhere(): void
     {
         $this->actingAsStaff($this->staff())->put(route('admin.branding.footer.update'), $this->form([
@@ -54,7 +71,7 @@ class FooterTest extends TestCase
         $this->assertSame('float', app(Footer::class)->sealOnPhone('requests.payment', true));
         $this->get(route('about'))->assertSee('data-phone="footer"', false)->assertSee("removeAttribute('data-position')", false);
         // The visitors' finder is in the app, which has no footer for it.
-        $this->get(route('dashboard'))->assertSee('data-test="footer-sbc-seal"', false)->assertSee('data-seal-hide-mobile', false);
+        $this->get(route('dashboard'))->assertSee('data-test="footer-sbc-seal"', false)->assertSee('data-seal-hide-mobile', false)->assertSee('--seal-filter: ', false);
 
         $this->actingAsStaff($this->staff())->put(route('admin.branding.footer.update'), $this->form(['seal_enabled' => '1', 'seal_token' => 'Rml4dHVyZVNlYWxUb2tlbjEyMzQ=', 'seal_mobile' => '0']))->assertSessionHasNoErrors();
         $this->app['auth']->forgetGuards();
